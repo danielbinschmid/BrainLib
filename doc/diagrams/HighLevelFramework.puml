@@ -1,0 +1,36 @@
+@startuml HighLevelAPI
+
+class Model{
+    am: AssociativeStore
+    get_class(vector:list[Any]):Any
+    update_class(class:String, vector:List[Any]):
+}
+
+class Trainer{
+    encoder: Encoder
+    data: Any
+    pipeline: List[str]
+    model: Model
+    train_model(data:List[Any]):Model
+    retrain_model(learning_rate:float, data:List[Any]):Model
+    run_pipeline()
+}
+
+class Separator{
+    separate_by_percentage(rate:float):List[Any]
+    separate_by_class(samples_per_class:int):List[Any]
+}
+
+class Test{
+    model:Model
+    test_model(data:dict(str,Any)):List[float]
+}
+
+abstract Encoder{
+    {field}item_memory: dict(string, Any)
+    dimension: int
+    encode(raw_data:Any):list[Any]
+    generate_item_memory(alphabet: list[Any]): dict(str, Any)
+}
+
+@enduml
