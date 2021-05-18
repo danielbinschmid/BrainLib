@@ -1,0 +1,85 @@
+@startuml
+
+skinparam monochrome true
+
+abstract class VSA<VectorType> {
+    + VSA(implementation: VSAImplementation[Self], config: dict[string, Any])
+
+    + config: dict[string, Any]
+
+    + static supports_config(config: dict[string, Any]): bool
+
+    + import_vector(vector: VectorType): VectorRef
+    + export_vector(ref: VectorRef): VectorType
+    + execute(function: DSLFunction, params: Any): Any
+}
+
+abstract class VSAImplementation<VSA> {
+    + static supports_config(config: dict[string, Any]): bool
+    + static config_effectiveness(config: dict[string, Any]): float
+}
+
+class VectorRef {
+
+}
+
+class SerializableVSA {
+    + config: dict[string, Any]
+    + data: list[Any] //TODO
+}
+
+abstract class AssociativeStore {
+    + all_vectors(): DSLFunction
+    + get_vector(): DSLFunction
+}
+
+class AutoAssocitiveStore extends AssociativeStore {
+}
+
+class HeteroAssociativeStore extends AssociativeStore {
+
+}
+
+class VSARegistry <<singleton>> {
+    + register_vsa(identifier: str, vsa: Type[VSA])
+    + register_vsa_implementation(identifier: str, Type[VSAImplementation])
+}
+
+package dsl <<Rectangle>> {
+    class DSL <<singleton>> {
+
+    }
+
+    interface DSLType {
+
+    }
+
+    interface FloatType extends DSLType {
+
+    }
+
+    interface IntType extends DSLType {
+
+    }
+
+    interface VectorType extends DSLType {
+
+    }
+
+    interface ListType extends DSLType {
+        + types: DSLType
+    }
+
+    interface TupleType extends DSLType {
+        + types: list[DSLType]
+    }
+
+    class DSLFunction {
+        + input_types: list[DSLType]
+        + output_types: list[DSLType]
+    }
+
+
+}
+
+@enduml.png
