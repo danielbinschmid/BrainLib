@@ -1,0 +1,53 @@
+@startuml
+
+skinparam monochrome true
+
+:User:
+
+rectangle Web-Frontend {
+	usecase "Display model plots" as w1
+	usecase "Load model" as w2
+	usecase "Save frontend configuration" as w3
+	usecase "Save plot" as w4
+}
+rectangle Python-API {
+	usecase "Build experimental setup" as p1
+	usecase "Run experimental setup" as p2
+	usecase "Save experimental setup" as p3
+	usecase "Load experimental setup" as p4
+}
+rectangle DSL {
+	usecase "Define pipeline" as d1
+}
+rectangle Low-level-API {
+	usecase "Calculation" as l1
+}
+rectangle Host-system {
+	usecase "FileIO" as h1
+}
+
+:User: --> w1
+:User: --> w2
+:User: --> w3
+:User: --> w4
+
+:User: --> p1
+:User: --> p2
+:User: --> p3
+
+p2 ..> p1 : needs
+p3 ..> p1 : needs
+p2 ..> p4 : or needs
+
+p1 --> d1
+p2 --> l1
+
+p3 --> h1
+p4 --> h1
+w2 --> h1
+w3 --> h1
+w4 --> h1
+
+l1 --> h1 : on
+
+@enduml
