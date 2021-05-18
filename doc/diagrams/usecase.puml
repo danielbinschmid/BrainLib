@@ -18,12 +18,14 @@ rectangle Python-API {
 }
 rectangle DSL {
 	usecase "Define pipeline" as d1
+	usecase "Check types" as d2
 }
 rectangle Low-level-API {
 	usecase "Calculation" as l1
 }
 rectangle Host-system {
 	usecase "FileIO" as h1
+	usecase "Computation resources" as h2
 }
 
 :User: --> w1
@@ -48,6 +50,8 @@ w2 --> h1
 w3 --> h1
 w4 --> h1
 
-l1 --> h1 : on
+l1 --> h2 : on
+
+d1 --> d2
 
 @enduml
