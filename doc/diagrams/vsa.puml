@@ -1,6 +1,7 @@
 @startuml
 
 skinparam monochrome true
+left to right direction
 
 abstract class VSA<VectorType> {
     + VSA(implementation: VSAImplementation[Self], config: dict[string, Any])
@@ -14,9 +15,15 @@ abstract class VSA<VectorType> {
     + execute(function: DSLFunction, params: Any): Any
 }
 
-abstract class VSAImplementation<VSA> {
-    + static supports_config(config: dict[string, Any]): bool
-    + static config_effectiveness(config: dict[string, Any]): float
+abstract class VSAImplementation<VSA, TFunction> {
+    + {static} {abstract} supports_config(config: dict[string, Any]): bool
+    + {static} {abstract} config_effectiveness(config: dict[string, Any]): float
+    + supports_int: bool
+    + supports_float: bool
+    + supports_bool: bool
+    + {abstract} supports_function(function: Type[DSLFunction]): bool
+    + {abstract} register_function(function: DSLFunction): TFunction
+    + {abstract} execute_function(function: TFunction, values: Any): Any
 }
 
 class VectorRef {
@@ -46,39 +53,116 @@ class VSARegistry <<singleton>> {
 }
 
 package dsl <<Rectangle>> {
-    class DSL <<singleton>> {
+    
+    class DSLType {
 
     }
 
-    interface DSLType {
+    class FloatType extends DSLType {
 
     }
 
-    interface FloatType extends DSLType {
+    class IntType extends DSLType {
 
     }
 
-    interface IntType extends DSLType {
+    class VectorType extends DSLType {
 
     }
 
-    interface VectorType extends DSLType {
-
-    }
-
-    interface ListType extends DSLType {
+    class ListType extends DSLType {
         + types: DSLType
     }
 
-    interface TupleType extends DSLType {
+    class TupleType extends DSLType {
         + types: list[DSLType]
     }
 
     class DSLFunction {
-        + input_types: list[DSLType]
-        + output_types: list[DSLType]
+        + input_type: Optional[DSLType]
+        + output_type: Optional[DSLType]
+        + __add__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __radd__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __sub__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __rsub__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __mul__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __rmul__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __truediv__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __rtruediv__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __floordiv__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __rfloordiv__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __and__(other: Union[bool, DSLFunction]): DSLFunction
+        + __rand__(other: Union[bool, DSLFunction]): DSLFunction
+        + __or__(other: Union[bool, DSLFunction]): DSLFunction
+        + __ror__(other: Union[bool, DSLFunction]): DSLFunction
+        + __xor__(other: Union[bool, DSLFunction]): DSLFunction
+        + __rxor__(other: Union[bool, DSLFunction]): DSLFunction
+        + __index__(indices: list[int]): DSLFunction
     }
 
+    class Ident extends DSLFunction {
+        + Ident(types: DSLType)
+    }
+
+    class Int extends Ident {
+        + Int()
+    }
+
+    class Float extends Ident {
+        + Float()
+    }
+
+    class Bool extends Ident {
+        + Bool()
+    }
+
+    class List extends Ident {
+        + List(type: DSLType)
+    }
+
+    package Math <<rectangle>> {
+
+        class Add extends DSLFunction {
+            
+        }
+
+        class Sub extends DSLFunction {
+
+        }
+
+        class Mul extends DSLFunction {
+
+        }
+
+        class TrueDiv extends DSLFunction {
+
+        }
+
+        class FloorDiv extends DSLFunction {
+
+        }
+
+        class And extends DSLFunction {
+
+        }
+
+        class Or extends DSLFunction {
+
+        }
+
+        class Xor extends DSLFunction {
+
+        }
+
+    }
+
+    class Permutation extends DSLFunction {
+        + Permutation(indices: list[int])
+    }
+
+    class Substitution extends DSLFunction {
+        + Substitution(outer: DSLFunction, inner: DSLFunction)
+    }
 
 }
 
