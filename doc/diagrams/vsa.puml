@@ -7,57 +7,68 @@ abstract class VSA<VectorType> {
     + VSA(implementation: VSAImplementation[Self], config: dict[string, Any])
 
     + config: dict[string, Any]
+    + supported_profilers: list[Hashable]
+    # _implementation: VSAImplementation[Self]
 
     + static supports_config(config: dict[string, Any]): bool
 
     + import_vector(vector: VectorType): VectorRef
     + export_vector(ref: VectorRef): VectorType
-    + execute(function: DSLFunction, params: Any): Any
+    + compile_function(function: DSLFunction): Callable[Any]
+    + serialize(): SerializableVSA[VectorType]
+    + import_serialized(serialized: SerializableVSA[VectorType]): NoReturn
+    + start_profiling(*profilers: list[Hashable]): NoReturn
+    + end_profiling(): dict[Hashable, Any]
 }
 
 abstract class VSAImplementation<VectorType, VSA[VectorType], TFunction> {
     + supports_int: bool
     + supports_float: bool
     + supports_bool: bool
+    + supported_profilers: list[Hashable]
 
     + {static} {abstract} supports_config(config: dict[string, Any]): bool
     + {static} {abstract} config_effectiveness(config: dict[string, Any]): float
 
     + {abstract} supports_function(function: Type[DSLFunction]): bool
-    + {abstract} register_function(function: DSLFunction): TFunction
+    + {abstract} compile_function(function: DSLFunction): TFunction
     + {abstract} execute_function(function: TFunction, values: Any): Any
     + {abstract} import_vector(vector: VectorType): VectorRef
     + {abstract} export_vector(ref: VectorRef): VectorType
+    + {abstract} delete_vector(ref: VectorRef): NoReturn
+    + {abstract} start_profiling(*profilers: list[Hashable]): NoReturn
+    + {abstract} end_profiling(): dict[Hashable, Any]
 }
 
-class VectorRef {
+class VectorRef  {
 
 }
 
-class SerializableVSA {
-    + identifier: str
+class SerializableVSA<VectorType>  {
+    + identifier: Hashable
     + config: dict[string, Any]
-    + data: list[Any]
+    + vectors: dict[VectorRef, VectorType]
+    + data: Any
 }
 
-abstract class AssociativeStore {
+abstract class AssociativeStore  {
     + all_vectors(): AllVectorsFromStore
-    + get_vector(): GetVectorFromStore
+    + get_vector(): GetVectorFromStore 
 }
 
-class AutoAssocitiveStore extends AssociativeStore {
+class AutoAssocitiveStore extends AssociativeStore  {
     + set_vector(): SetVectorOnAutoAssociativeStore
 }
 
-class HeteroAssociativeStore extends AssociativeStore {
+class HeteroAssociativeStore extends AssociativeStore  {
     + all_entries(): AllEntiresFromHeteroAssociativeStore
     + set_vector(): SetVectorOnHeteroAssociativeStore
 }
 
 class VSARegistry <<static>> {
-    + {static} register_vsa(identifier: str, vsa: Type[VSA]): NoReturn
-    + {static} register_vsa_implementation(identifier: str, Type[VSAImplementation]): NoReturn
-    + {static} get_best_implementation(identifier: str, config: dict[string, Any]): VSAImplementation
+    + {static} register_vsa(identifier: Hashable, vsa: Type[VSA]): NoReturn
+    + {static} register_vsa_implementation(identifier: Hashable, Type[VSAImplementation]): NoReturn
+    + {static} get_best_implementation(identifier: Hashable, config: dict[string, Any]): VSAImplementation
     + {static} get_vsa(serialized: SerializableVSA): VSA
 }
 
@@ -96,6 +107,7 @@ package DSL <<Rectangle>> {
         + input_type: Optional[DSLType]
         + output_type: Optional[DSLType]
         + supports_input_type(type: DSLType): bool
+        --operator overloads--
         + __add__(other: Union[int, float, DSLFunction]): DSLFunction
         + __radd__(other: Union[int, float, DSLFunction]): DSLFunction
         + __sub__(other: Union[int, float, DSLFunction]): DSLFunction
@@ -233,7 +245,7 @@ package DSL <<Rectangle>> {
 
     }
 
-    package VSA <<rectangle>> {
+    package vsa <<rectangle>> {
 
         class Permutate extends DSLFunction {
             + Permutate(new_vector: bool = False, permutation: Optional[list[int]] = None)
