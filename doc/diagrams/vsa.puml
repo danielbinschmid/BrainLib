@@ -15,15 +15,19 @@ abstract class VSA<VectorType> {
     + execute(function: DSLFunction, params: Any): Any
 }
 
-abstract class VSAImplementation<VSA, TFunction> {
-    + {static} {abstract} supports_config(config: dict[string, Any]): bool
-    + {static} {abstract} config_effectiveness(config: dict[string, Any]): float
+abstract class VSAImplementation<VectorType, VSA[VectorType], TFunction> {
     + supports_int: bool
     + supports_float: bool
     + supports_bool: bool
+
+    + {static} {abstract} supports_config(config: dict[string, Any]): bool
+    + {static} {abstract} config_effectiveness(config: dict[string, Any]): float
+
     + {abstract} supports_function(function: Type[DSLFunction]): bool
     + {abstract} register_function(function: DSLFunction): TFunction
     + {abstract} execute_function(function: TFunction, values: Any): Any
+    + {abstract} import_vector(vector: VectorType): VectorRef
+    + {abstract} export_vector(ref: VectorRef): VectorType
 }
 
 class VectorRef {
@@ -31,28 +35,33 @@ class VectorRef {
 }
 
 class SerializableVSA {
+    + identifier: str
     + config: dict[string, Any]
-    + data: list[Any] //TODO
+    + data: list[Any]
 }
 
 abstract class AssociativeStore {
-    + all_vectors(): DSLFunction
-    + get_vector(): DSLFunction
+    + all_vectors(): AllVectorsFromStore
+    + get_vector(): GetVectorFromStore
 }
 
 class AutoAssocitiveStore extends AssociativeStore {
+    + set_vector(): SetVectorOnAutoAssociativeStore
 }
 
 class HeteroAssociativeStore extends AssociativeStore {
-
+    + all_entries(): AllEntiresFromHeteroAssociativeStore
+    + set_vector(): SetVectorOnHeteroAssociativeStore
 }
 
-class VSARegistry <<singleton>> {
-    + register_vsa(identifier: str, vsa: Type[VSA])
-    + register_vsa_implementation(identifier: str, Type[VSAImplementation])
+class VSARegistry <<static>> {
+    + {static} register_vsa(identifier: str, vsa: Type[VSA]): NoReturn
+    + {static} register_vsa_implementation(identifier: str, Type[VSAImplementation]): NoReturn
+    + {static} get_best_implementation(identifier: str, config: dict[string, Any]): VSAImplementation
+    + {static} get_vsa(serialized: SerializableVSA): VSA
 }
 
-package dsl <<Rectangle>> {
+package DSL <<Rectangle>> {
     
     class DSLType {
 
@@ -67,7 +76,8 @@ package dsl <<Rectangle>> {
     }
 
     class VectorType extends DSLType {
-
+        + has_normalized: bool
+        + has_unnormalized: bool
     }
 
     class ListType extends DSLType {
@@ -78,9 +88,14 @@ package dsl <<Rectangle>> {
         + types: list[DSLType]
     }
 
+    class VoidType extends DSLType {
+
+    }
+
     class DSLFunction {
         + input_type: Optional[DSLType]
         + output_type: Optional[DSLType]
+        + supports_input_type(type: DSLType): bool
         + __add__(other: Union[int, float, DSLFunction]): DSLFunction
         + __radd__(other: Union[int, float, DSLFunction]): DSLFunction
         + __sub__(other: Union[int, float, DSLFunction]): DSLFunction
@@ -97,6 +112,12 @@ package dsl <<Rectangle>> {
         + __ror__(other: Union[bool, DSLFunction]): DSLFunction
         + __xor__(other: Union[bool, DSLFunction]): DSLFunction
         + __rxor__(other: Union[bool, DSLFunction]): DSLFunction
+        + __lt__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __le__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __gt__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __ge__(other: Union[int, float, DSLFunction]): DSLFunction
+        + __eq__(other: Any): DSLFunction
+        + __ne__(other: Any): DSLFunction
         + __index__(indices: list[int]): DSLFunction
     }
 
@@ -154,14 +175,146 @@ package dsl <<Rectangle>> {
 
         }
 
+        class LesserThan extends DSLFunction {
+
+        }
+
+        class LesserEquals extends DSLFunction {
+
+        }
+
+        class GreaterThan extends DSLFunction {
+
+        }
+
+        class GreaterEquals extends DSLFunction {
+
+        }
+
+        class Equals extends DSLFunction {
+
+        }
+
+        class NotEquals extends DSLFunction {
+
+        }
+
+        class Min extends DSLFunction {
+
+        }
+
+        class Max extends DSLFunction {
+
+        }
+
+        class Sqrt extends DSLFunction {
+
+        }
+
+        class Sin extends DSLFunction {
+
+        }
+
+        class Cos extends DSLFunction {
+
+        }
+
     }
 
-    class Permutation extends DSLFunction {
-        + Permutation(indices: list[int])
+    package VSA <<rectangle>> {
+
+        class Permutate extends DSLFunction {
+            + Permutate(new_vector: bool = False, permutation: Optional[list[int]] = None)
+        }
+
+        class Bundle extends DSLFunction {
+            + Bundle(new_vector: bool = False, normalize: bool = True)
+        }
+
+        class Bind extends DSLFunction {
+            + Bind(new_vector: bool = False, normalize: bool = True)
+        }
+
+        class Unpermutate extends DSLFunction {
+            + Permutate(new_vector: bool = False, permutation: Optional[list[int]] = None)
+        }
+
+        class Unbundle extends DSLFunction {
+            + Bundle(new_vector: bool = False, normalize: bool = True)
+        }
+
+        class Unbind extends DSLFunction {
+            + Bind(new_vector: bool = False, normalize: bool = True)
+        }
+
+        class Normalize extends DSLFunction {
+            + Normalize(new_vector: bool = False, keep_unnormalized = True)
+        }
+
+        class CalcSimilarity extends DSLFunction {
+            
+        }
+
+        class Copy extends DSLFunction {
+            
+        }
+
+        class SetVector extends DSLFunction {
+
+        }
+
+        class RandomVector extends DSLFunction {
+
+        }
+
+        class AllVectorsFromStore extends DSLFunction {
+            + AllVectorsFromStore(store: AssociativeStore)
+        }
+
+        class AllEntiresFromHeteroAssociativeStore extends DSLFunction {
+            + AllEntiresFromHeteroAssociativeStore(store: HeteroAssociativeStore)
+        }
+
+        class GetVectorFromStore extends DSLFunction {
+            + GetVectorFromStore(store: AssociativeStore)
+        }
+
+        class SetVectorOnAutoAssociativeStore extends DSLFunction {
+            + SetVectorOnAutoAssociativeStore(store: AutoAssocitiveStore)
+        }
+
+        class SetVectorOnHeteroAssociativeStore extends DSLFunction {
+            + SetVectorOnHeteroAssociativeStore(store: HeteroAssocitiveStore)
+        }
+
+    }
+
+    class Perm extends DSLFunction {
+        + Perm(indices: list[int])
     }
 
     class Substitution extends DSLFunction {
         + Substitution(outer: DSLFunction, inner: DSLFunction)
+    }
+
+    class Foreach extends DSLFunction {
+        + Foreach(function: DSLFunction, parallel: bool = False)
+    }
+
+    class If extends DSLFunction {
+        + If(condition: DSLFunction, if_function: DSLFunction, else_function: Optional[DSLFunction])
+    }
+
+    class Seq extends DSLFunction {
+        + Seq(*functions: list[DSLFunction])
+    }
+
+    class Join extends DSLFunction {
+        + Join(*function: list[DSLFunction])
+    }
+
+    class Const extends DSLFunction {
+        + Const(value: Any)
     }
 
 }
