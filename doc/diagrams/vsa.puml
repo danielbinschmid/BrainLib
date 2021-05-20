@@ -219,6 +219,18 @@ package DSL <<Rectangle>> {
 
         }
 
+        class Floor extends DSLFunction {
+
+        }
+
+        class Ceil extends DSLFunction {
+
+        }
+
+        class Round extends DSLFunction {
+
+        }
+
     }
 
     package VSA <<rectangle>> {
@@ -311,6 +323,10 @@ package DSL <<Rectangle>> {
 
     class Join extends DSLFunction {
         + Join(*function: list[DSLFunction])
+    }
+
+    class Collect extends DSLFunction {
+        + Collect(*function: list[DSLFunction])
     }
 
     class Const extends DSLFunction {
