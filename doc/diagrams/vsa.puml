@@ -79,17 +79,17 @@ package vsa {
     VectorStore --> "config" VectorStoreConfig
 
     abstract class AssociativeStore extends VectorStore {
-        + all_vectors(): AllVectorsFromAssociativeStore
-        + get_vector(): GetVectorFromAssociativeStore 
+        + all_vectors(): DSLFunctionDef
+        + get_vector(): DSLFunctionDef 
     }
 
     class AutoAssocitiveStore extends AssociativeStore  {
-        + set_vector(): SetVectorOnAutoAssociativeStore
+        + set_vector(): DSLFunctionDef
     }
 
     class HeteroAssociativeStore extends AssociativeStore  {
-        + all_entries(): AllEntiresFromHeteroAssociativeStore
-        + set_vector(): SetVectorOnHeteroAssociativeStore
+        + all_entries(): DSLFunctionDef
+        + set_vector(): DSLFunctionDef
     }
 
     abstract class VectorStoreData {
@@ -150,6 +150,7 @@ package DSL <<Rectangle>> {
     class DSLFunctionDef implements Serializable {
         + supports_input_type(type: DSLType): bool
         + return_type(input_type: DSLType): DSLType
+        + is_implementation_supported(implementation: VSAImplementation): bool
         --operator overloads--
         + __add__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __radd__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
@@ -344,26 +345,6 @@ package DSL <<Rectangle>> {
 
         class RandomVector extends DSLFunctionDef {
 
-        }
-
-        class AllVectorsFromAssociativeStore extends DSLFunctionDef {
-            + AllVectorsFromAssociativeStore(store: AssociativeStore)
-        }
-
-        class AllEntiresFromHeteroAssociativeStore extends DSLFunctionDef {
-            + AllEntiresFromHeteroAssociativeStore(store: HeteroAssociativeStore)
-        }
-
-        class GetVectorFromAssociativeStore extends DSLFunctionDef {
-            + GetVectorFromAssociativeStore(store: AssociativeStore)
-        }
-
-        class SetVectorOnAutoAssociativeStore extends DSLFunctionDef {
-            + SetVectorOnAutoAssociativeStore(store: AutoAssocitiveStore)
-        }
-
-        class SetVectorOnHeteroAssociativeStore extends DSLFunctionDef {
-            + SetVectorOnHeteroAssociativeStore(store: HeteroAssocitiveStore)
         }
 
     }
