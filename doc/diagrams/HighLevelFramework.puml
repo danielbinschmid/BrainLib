@@ -10,7 +10,11 @@ class Trainer{
     encoder: Encoder
     data: Any
     pipeline: List[str]
+    ..
+    Any of the Below
     model: Model
+    model: List[Model]
+    ..
     train_model(data:List[Any]):Model
     retrain_model(learning_rate:float, data:List[Any]):Model
     run_pipeline()
