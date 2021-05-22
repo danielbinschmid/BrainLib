@@ -1,0 +1,50 @@
+@startuml Web Frontend
+left to right direction
+skinparam monochrome true
+skinparam packageStyle rectangle
+actor frontendUser as "(web)-frontend user"
+actor frontendInterface as "(web)-frontend interface"
+actor API
+actor IOSystem as "I/O-System"
+
+rectangle webFrontend as "(web)-frontend"{
+
+  usecase addPlot as "add plot
+  --
+  [show new model and plot form]"
+
+  usecase editDisplay as "edit plot display
+  --
+  [hide/show plot]
+  [interactive plot]"
+
+  frontendUser -- (model configuration)
+  (model configuration) -- frontendInterface
+
+  frontendUser -- (plot configuration)
+  (plot configuration) -- frontendInterface
+
+  frontendUser -- addPlot
+  addPlot -- frontendInterface
+
+  frontendUser -- (calculate plot)
+  (calculate plot) -- API
+  (calculate plot) -- frontendInterface
+  (calculate plot) .> (plot configuration) : include
+  (calculate plot) .> (model configuration) : include
+
+  frontendUser -- (save plot)
+  (save plot) -- IOSystem
+
+  frontendUser -- editDisplay
+  editDisplay -- frontendInterface
+
+  frontendUser -- (open existing plot)
+  (open existing plot) -- IOSystem
+
+  frontendUser -- (delete plot)
+  (delete plot) -- frontendInterface
+  (delete plot) .> editDisplay : extends
+
+}
+@enduml
