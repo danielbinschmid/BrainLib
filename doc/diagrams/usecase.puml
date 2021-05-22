@@ -4,26 +4,42 @@ skinparam monochrome true
 
 :User:
 
-rectangle Web-Frontend {
-	usecase "Display model plots" as w1
-	usecase "Load model" as w2
-	usecase "Save frontend configuration" as w3
-	usecase "Save plot" as w4
-}
-rectangle Python-API {
-	usecase "Build experimental setup" as p1
-	usecase "Run experimental setup" as p2
-	usecase "Save experimental setup" as p3
-	usecase "Load experimental setup" as p4
-}
-rectangle DSL {
-	usecase "Define pipeline" as d1
-	usecase "Check types" as d2
-}
-rectangle Low-level-API {
-	usecase "Calculation" as l1
-}
-rectangle Host-system {
+rectangle System {
+	rectangle Web-Frontend {
+		usecase "Display model plots" as w1
+		usecase "Load model" as w2
+		usecase "Save frontend configuration" as w3
+		usecase "Save plot" as w4
+	}
+	rectangle Python-API {
+		rectangle Pipeline as e1 {
+			usecase "Build" as p1
+			usecase "Run" as p2
+			usecase "Save" as p3
+			usecase "Load" as p4
+		}
+		rectangle Distribution {
+			usecase "Calculation query" as q1
+		}
+		rectangle Server as i1 {
+			usecase "Start" as s1
+			usecase "Registry" as s2
+		}
+		rectangle Evaluation as f1 {
+			usecase "Generate diagram" as b1
+		}
+	}
+	rectangle Low-level-API {
+		rectangle DSL as k1 {
+			usecase "Define experimental setup" as d1
+			usecase "Check types" as d2
+		}
+		rectangle VSA as v1 {
+		}
+		rectangle Low-level-implementation as u1 {
+			usecase "Calculation" as l1
+		}
+	}
 	usecase "FileIO" as h1
 	usecase "Computation resources" as h2
 }
@@ -37,21 +53,34 @@ rectangle Host-system {
 :User: --> p2
 :User: --> p3
 
+:User: --> s1
+:User: --> s2
+:User: --> b1
+
 p2 ..> p1 : needs
 p3 ..> p1 : needs
 p2 ..> p4 : or needs
-
-p1 --> d1
-p2 --> l1
+b1 ..> p2 : needs
 
 p3 --> h1
 p4 --> h1
-w2 --> h1
+w2 --> i1 : talks to
 w3 --> h1
 w4 --> h1
 
 l1 --> h2 : on
 
 d1 --> d2
+
+e1 ..> k1 : uses
+
+e1 ..> q1 : runs on
+q1 --> h2 : distributed on
+
+s2 --> e1 : registers
+
+v1 ..> u1 : is implmented in
+
+k1 --> v1 : accesses
 
 @enduml
