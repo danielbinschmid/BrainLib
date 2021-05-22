@@ -6,45 +6,80 @@ actor frontendUser as "(web)-frontend user"
 actor frontendInterface as "(web)-frontend interface"
 actor API
 actor IOSystem as "I/O-System"
+actor docSide as "documentation webside"
 
 rectangle webFrontend as "(web)-frontend"{
+    
+    package Generation {
 
-  usecase addPlot as "add plot
-  --
-  [show new model and plot form]"
+        usecase addPlot as "add plot
+        --
+        [show new model and plot form]"
 
-  usecase editDisplay as "edit plot display
-  --
-  [hide/show plot]
-  [interactive plot]"
+        usecase modelConfig as "model configuration"
+        usecase plotConfig as "plot configuration"
+        usecase calculatePlot as "calculate plot"
 
-  frontendUser -- (model configuration)
-  (model configuration) -- frontendInterface
+    }
 
-  frontendUser -- (plot configuration)
-  (plot configuration) -- frontendInterface
+    package Display {
+        
+        usecase editDisplay as "edit plot display
+        --
+        [after hiding the plot is invisible for the user]
+        [after showing the plot is visible again for the user]
+        [interactive plot]
+        [after deletion the plot is removed from the display]"
 
-  frontendUser -- addPlot
-  addPlot -- frontendInterface
+        usecase deletePlot as "delete plot"
+        usecase hidePlot as "hide plot"
+        usecase showPlot as "show plot"
+        usecase interactPlot as "interact with plot"
+    }
 
-  frontendUser -- (calculate plot)
-  (calculate plot) -- API
-  (calculate plot) -- frontendInterface
-  (calculate plot) .> (plot configuration) : include
-  (calculate plot) .> (model configuration) : include
+    frontendUser -- editDisplay
+    editDisplay -- frontendInterface
 
-  frontendUser -- (save plot)
-  (save plot) -- IOSystem
+    frontendUser -- deletePlot
+    deletePlot -- frontendInterface
+    deletePlot .> editDisplay : extends
 
-  frontendUser -- editDisplay
-  editDisplay -- frontendInterface
+    frontendUser -- hidePlot
+    hidePlot -- frontendInterface
+    hidePlot .> editDisplay : extends
 
-  frontendUser -- (open existing plot)
-  (open existing plot) -- IOSystem
+    frontendUser -- showPlot
+    showPlot -- frontendInterface
+    showPlot .> editDisplay : extends
 
-  frontendUser -- (delete plot)
-  (delete plot) -- frontendInterface
-  (delete plot) .> editDisplay : extends
+    frontendUser -- interactPlot
+    interactPlot -- frontendInterface
+    interactPlot .> editDisplay : extends
 
+    
+    frontendUser -- modelConfig
+    modelConfig -- frontendInterface
+
+    frontendUser -- plotConfig
+    plotConfig -- frontendInterface
+
+    frontendUser -- addPlot
+    addPlot -- frontendInterface
+
+    frontendUser -- calculatePlot
+    calculatePlot -- API
+    calculatePlot -- frontendInterface
+    calculatePlot .> plotConfig : include
+    calculatePlot .> modelConfig : include
+
+    frontendUser -- (save plot)
+    (save plot) -- IOSystem
+
+    frontendUser -- (open existing plot)
+    (open existing plot) -- IOSystem
+
+    frontendUser -- (view documentation)
+    (view documentation) -- frontendInterface
+    (view documentation) -- docSide
 }
 @enduml
