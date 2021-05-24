@@ -1,4 +1,4 @@
-@startuml HighLevelAPI
+@startuml
 
 class Model{
     am: AssociativeStore

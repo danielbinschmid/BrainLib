@@ -1,4 +1,4 @@
-@startuml Web Frontend
+@startuml
 left to right direction
 skinparam monochrome true
 skinparam packageStyle rectangle

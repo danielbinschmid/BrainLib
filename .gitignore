@@ -1,2 +1,3 @@
-*.svg
-*.png
+# plantuml generated files
+doc/diagrams/*.svg
+doc/diagrams/*.png
