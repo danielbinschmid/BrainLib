@@ -1,5 +1,7 @@
 @startuml
 
+skinparam monochrome true
+
 class Model{
     am: AssociativeStore
     get_class(vector:list[Any]):Any
