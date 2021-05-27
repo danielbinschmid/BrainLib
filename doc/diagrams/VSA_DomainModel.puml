@@ -17,20 +17,20 @@ package vsa {
     }
 
     abstract class VSA implements Serializable {
-        + VSA(implementation: VSAImplementation[VSA], config: VSAConfig, data: Optional[VSAData])
-
         + supported_profilers: list[Hashable]
         # _implementation: VSAImplementation[Self]
-
+        --
+        + VSA(implementation: VSAImplementation[VSA], config: VSAConfig, data: Optional[VSAData])
+        ..
         + static supports_config(config: VSAConfig): bool
-
+        ..
         + import_vector(vector: VectorType): VectorRef
         + export_vector(ref: VectorRef): VectorType
         + compile_function(function: DSLFunctionDef): DSLFunction
         + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]): VSAPlugin
         + start_profiling(*profilers: list[Hashable]): NoReturn
         + end_profiling(): dict[Hashable, Any]
-
+        ..
         + __get_state__(): VSAData
         + __set_state__(data: VSAData): NoReturn
     }
@@ -54,13 +54,13 @@ package vsa {
     VSAData "0..1" x-- "0..* : plugins" VSAPluginData
 
     abstract class VSAImplementation {
-        + VSAImplementation(config: VSAConfig)
-
         + supports_int: bool
         + supports_float: bool
         + supports_bool: bool
         + supported_profilers: list[Hashable]
-
+        --
+        + VSAImplementation(config: VSAConfig)
+        ..
         + {abstract} supports_function(function: Type[DSLFunctionDef]): bool
         + {abstract} compile_function(function: DSLFunctionDef): Callable
         + {abstract} supports_plugin(plugin_: VSAPluginDef): bool
@@ -72,7 +72,7 @@ package vsa {
         + {abstract} end_profiling(): dict[Hashable, Any]
     }
 
-    interface VectorRef implements Serializable  {
+    class VectorRef implements Serializable  {
         + vector_identifier: Hashable
     }
 
@@ -171,12 +171,13 @@ package DSL {
     }
 
     class DSLFunctionDef implements Serializable {
+        # _input_type: DSLType
+        # _output_type: DSLType
+        --
         + supports_input_type(type: DSLType): bool
         + return_type(input_type: DSLType): DSLType
         + is_implementation_supported(implementation: VSAImplementation): bool
-        # _input_type: DSLType
-        # _output_type: DSLType
-        --operator overloads--
+        ..operator overloads..
         + __add__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __radd__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __sub__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
