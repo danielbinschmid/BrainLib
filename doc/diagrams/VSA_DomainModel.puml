@@ -16,8 +16,8 @@ package vsa {
         + force_implementation: Optional[Hashable]
     }
 
-    abstract class VSA<VectorType> implements Serializable {
-        + VSA(implementation: VSAImplementation[VSA[VectorType]], config: VSAConfig, data: Optional[VSAData])
+    abstract class VSA implements Serializable {
+        + VSA(implementation: VSAImplementation[VSA], config: VSAConfig, data: Optional[VSAData])
 
         + supported_profilers: list[Hashable]
         # _implementation: VSAImplementation[Self]
@@ -29,13 +29,28 @@ package vsa {
         + compile_function(function: DSLFunctionDef): DSLFunction
         + start_profiling(*profilers: list[Hashable]): NoReturn
         + end_profiling(): dict[Hashable, Any]
-        + __reduce__(): tuple[Callable[ [VSAData[VectorType]], VSA[VectorType]], VSAData[VectorType]]
+
+        + __get_state__(): VSAData
+        + __set_state__(data: VSAData): NoReturn
     }
 
     VSA --> "implementation" VSAImplementation 
     VSA --> "config" VSAConfig
 
-    abstract class VSAImplementation<VectorType, VSA[VectorType], TFunction> {
+    class VSAImplementationDef implements Serializable {
+        + implementation_identifier: Hashable
+        + is_hardware_supported(): bool
+        + supports_config(vsa_config: VSAConfig): bool
+        + config_efficiency(vsa_config: VSAConfig): float
+    }
+
+    class VSAData implements Serializable {
+    }
+
+    VSAData --> "config" VSAConfig
+    VSAData --> "0..* : plugins" VSAPluginData
+
+    abstract class VSAImplementation {
         + VSAImplementation(config: VSAConfig)
 
         + supports_int: bool
@@ -43,13 +58,10 @@ package vsa {
         + supports_bool: bool
         + supported_profilers: list[Hashable]
 
-        + {static} {abstract} supports_config(config: VSAConfig): bool
-        + {static} {abstract} config_effectiveness(config: VSAConfig): float
-
         + {abstract} supports_function(function: Type[DSLFunctionDef]): bool
-        + {abstract} compile_function(function: ParsedDSLFunction): TFunction
-        + {abstract} execute_function(function: TFunction, values: Any): Any
-        + {abstract} supports_store(store: VectorStoreConfig): bool
+        + {abstract} compile_function(function: DSLFunctionDef): Callable
+        + {abstract} supports_plugin(plugin_: VSAPluginDef): bool
+        + {abstract} create_plugin(config: VSAPluginConfig): VSAPlugin
         + {abstract} import_vector(vector: VectorType): VectorRef
         + {abstract} export_vector(ref: VectorRef): VectorType
         + {abstract} delete_vector(ref: VectorRef): NoReturn
@@ -57,29 +69,38 @@ package vsa {
         + {abstract} end_profiling(): dict[Hashable, Any]
     }
 
-    class VSAData<VectorType> implements Serializable {
-        + stores: list[VectorStoreData]
+    interface VectorRef implements Serializable  {
+        + vector_identifier: Hashable
     }
 
-    VSAData --> "config" VSAConfig
-
-    interface VectorRef<VectorType> implements Serializable  {
-        __reduce__(): tuple[Callable[[VectorType], VectorRef[VectorType], VectorType]
+    class VSAPluginDef implements Serializable {
+        + plugin_identifier: Hashable
+        + implementation_identifier: Hashable
+        + is_hardware_supported(): bool
+        + calc_efficiency(config: VSAPluginConfig, vsa: VSA): float
     }
 
-
-    abstract class VectorStoreConfig {
-        + store_identifier: Hashable
+    class VSAPluginConfig implements Serializable {
+        + plugin_identifier: Hashable
         + force_implementation: Optional[Hashable]
     }
 
-    abstract class VectorStore {
-        + {abstract} __reduce__(): tuple[Callable[[VectorStoreData], VectorStore], VectorStoreData]
+    abstract class VSAPlugin {
+        + {abstract} __get_state__(): VSAPluginData
+        + {abstract} __set_state__(data: VSAPluginData): NoReturn
     }
 
-    VectorStore --> "config" VectorStoreConfig
+    VSAPlugin "0..* : plugins" -- "1 : vsa" VSA 
+    VSAPlugin --> "config" VSAPluginConfig
 
-    abstract class AssociativeStore extends VectorStore {
+
+    class VSAPluginData implements Serializable {
+
+    }
+
+    VSAPluginData --> "config" VSAPluginConfig
+
+    abstract class AssociativeStore extends VSAPlugin {
         + all_vectors(): DSLFunctionDef
         + get_vector(): DSLFunctionDef 
     }
@@ -92,27 +113,21 @@ package vsa {
         + all_entries(): DSLFunctionDef
         + set_vector(): DSLFunctionDef
     }
-
-    abstract class VectorStoreData {
-        
-    }
-
-    VectorStoreData --> "config" VectorStoreConfig
     
-    class AutoAssocitiveStoreData extends VectorStoreData {
-        + vectors: list[VectorRef]
+    class AutoAssocitiveStoreData extends VSAPluginData {
+        + vectors: list[tuple[VectorRef, VectorType]]
     }
 
-    class HeteroAssociativeStoreData extends VectorStoreData {
-        + entries: list[tuple[VectorRef, VectorRef]]
+    class HeteroAssociativeStoreData extends VSAPluginData {
+        + entries: list[tuple[tuple[VectorRef, VectorType], tuple[VectorRef, VectorType]]]
     }
 
-    class VSARegistry <<static>> {
-        + {static} register_vsa(identifier: Hashable, vsa: Callable[[VSAImplementation[VSA[VectorType]], VSAConfig, Optional[VSAData]], VSA[VectorType]]): NoReturn
-        + {static} register_vsa_implementation(vsa_identifier: Hashable, identifier: Hashable, Callable[[VSAConfig], VSAImplementation]): NoReturn
-        + {static} register_store_implementation(store_identifier: Hashable, identifier: Hashable, Callable[[VectorStoreConfig, VSA], VectorStore]): NoReturn
-        + {static} get_best_implementation(identifier: Hashable, config: VSAConfig): VSAImplementation
-        + {static} vsa_from_data(VSAData[VectorType]): VSA[VectorType]
+
+    class VSAPluginRegistry implements Serializable {
+        + register_implementation(vsa_identifier: Hashable): NoReturn
+        + register_plugin(plugin_def: VSAPluginDef): NoReturn
+        + create_implementation(config: VSAConfig, vsa: VSA): VSAImplementation
+        + create_plugin(config: VSAPluginConfig, vsa: VSA): VSAPlugin
     }
 
 }
@@ -139,7 +154,7 @@ package DSL {
 
     }
 
-    class ListType extends DSLType {
+    class ArrayType extends DSLType {
         + types: DSLType
     }
 
@@ -155,6 +170,8 @@ package DSL {
         + supports_input_type(type: DSLType): bool
         + return_type(input_type: DSLType): DSLType
         + is_implementation_supported(implementation: VSAImplementation): bool
+        # _input_type: DSLType
+        # _output_type: DSLType
         --operator overloads--
         + __add__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __radd__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
@@ -181,36 +198,14 @@ package DSL {
         + __index__(indices: list[int]): DSLFunctionDef
     }
 
-    class ParsedDSLFunction {
-        + function_def: DSLFunctionDef
-        + input_type: DSLType
-        + output_type: DSLType
-    }
-
     class DSLFunction {
         input_type: DSLType
         output_type: DSLType
-        __call__(input: Any)
+        __call__(input: Any): Any
     }
 
     class Ident extends DSLFunctionDef {
         + Ident(types: DSLType)
-    }
-
-    class Int extends Ident {
-        + Int()
-    }
-
-    class Float extends Ident {
-        + Float()
-    }
-
-    class Bool extends Ident {
-        + Bool()
-    }
-
-    class List extends Ident {
-        + List(type: DSLType)
     }
 
     package Math_functions {
@@ -373,16 +368,20 @@ package DSL {
         + Seq(*functions: list[DSLFunctionDef])
     }
 
-    class Join extends DSLFunctionDef {
-        + Join(*function: list[DSLFunctionDef])
+    class Tuple extends DSLFunctionDef {
+        + Tuple(*function: list[DSLFunctionDef])
     }
 
-    class Collect extends DSLFunctionDef {
-        + Collect(*function: list[DSLFunctionDef])
+    class Array extends DSLFunctionDef {
+        + Array(*function: list[DSLFunctionDef])
     }
 
     class Const extends DSLFunctionDef {
         + Const(value: Any)
+    }
+
+    class PythonFunction extends DSLFunctionDef {
+        + PythonFunction(function: Callable[[Any], Any], input_type: DSLType, output_type: DSLType)
     }
 
 }
