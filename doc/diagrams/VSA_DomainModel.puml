@@ -27,6 +27,7 @@ package vsa {
         + import_vector(vector: VectorType): VectorRef
         + export_vector(ref: VectorRef): VectorType
         + compile_function(function: DSLFunctionDef): DSLFunction
+        + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]): VSAPlugin
         + start_profiling(*profilers: list[Hashable]): NoReturn
         + end_profiling(): dict[Hashable, Any]
 
@@ -42,6 +43,7 @@ package vsa {
         + is_hardware_supported(): bool
         + supports_config(vsa_config: VSAConfig): bool
         + config_efficiency(vsa_config: VSAConfig): float
+        + create_instance(vsa_config: VSAConfig): VSAImplementation
     }
 
     class VSAData implements Serializable {
@@ -78,6 +80,7 @@ package vsa {
         + implementation_identifier: Hashable
         + is_hardware_supported(): bool
         + calc_efficiency(config: VSAPluginConfig, vsa: VSA): float
+        + create_instance(config: VSAPluginConfig, vsa: VSA): VSAPlugin
     }
 
     class VSAPluginConfig implements Serializable {
