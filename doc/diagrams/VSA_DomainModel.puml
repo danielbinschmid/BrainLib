@@ -35,8 +35,9 @@ package vsa {
         + __set_state__(data: VSAData): NoReturn
     }
 
-    VSA --> "implementation" VSAImplementation 
-    VSA --> "config" VSAConfig
+    VSA "1 : vsa" -- "1 : implementation" VSAImplementation 
+    VSA "0..*" x-- "1 : config" VSAConfig
+    VSA "0..*" x-- "1 : plugin_registry" VSAPluginRegistry
 
     class VSAImplementationDef implements Serializable {
         + implementation_identifier: Hashable
@@ -49,8 +50,8 @@ package vsa {
     class VSAData implements Serializable {
     }
 
-    VSAData --> "config" VSAConfig
-    VSAData --> "0..* : plugins" VSAPluginData
+    VSAData "0..*" x-- "1 : config" VSAConfig
+    VSAData "0..1" x-- "0..* : plugins" VSAPluginData
 
     abstract class VSAImplementation {
         + VSAImplementation(config: VSAConfig)
@@ -94,14 +95,14 @@ package vsa {
     }
 
     VSAPlugin "0..* : plugins" -- "1 : vsa" VSA 
-    VSAPlugin --> "config" VSAPluginConfig
+    VSAPlugin "0..*" x-- "1 : config" VSAPluginConfig
 
 
     class VSAPluginData implements Serializable {
 
     }
 
-    VSAPluginData --> "config" VSAPluginConfig
+    VSAPluginData "0..*" x-- "1 : config" VSAPluginConfig
 
     abstract class AssociativeStore extends VSAPlugin {
         + all_vectors(): DSLFunctionDef
