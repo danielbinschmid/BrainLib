@@ -46,7 +46,7 @@ package vsa {
             + is_hardware_supported(): bool
             + supports_config(vsa_config: VSAConfig): bool
             + config_efficiency(vsa_config: VSAConfig): float
-            + create_instance(vsa_config: VSAConfig): VSAImplementation
+            + create_implementation(vsa_config: VSAConfig): VSAImplementation
         }
 
         class VSAData implements Serializable {
@@ -116,7 +116,8 @@ package vsa {
 
         abstract class AssociativeStore extends VSAPlugin {
             + all_vectors(): DSLFunctionDef
-            + get_vector(): DSLFunctionDef 
+            + get_vector(): DSLFunctionDef
+            + remove(): DSLFunctionDef
         }
 
         class AutoAssocitiveStore extends AssociativeStore  {
@@ -144,10 +145,11 @@ package vsa {
             + value_type: DSLType
         }
 
-        class GenralStore extends VSAPlugin {
+        class GeneralStore extends VSAPlugin {
             + all_entries(): DSLFunctionDef
             + set_value(): DSLFunctionDef
             + get_value(): DSLFunctionDef
+            + remove(): DSLFunctionDef
         }
 
         class GeneralStoreData extends VSAPluginData {
@@ -388,6 +390,7 @@ package DSL {
 
         class Perm extends DSLFunctionDef {
             + Perm(indices: list[int])
+            + indices_to_delete : list[int]
         }
 
         class Substitution extends DSLFunctionDef {
