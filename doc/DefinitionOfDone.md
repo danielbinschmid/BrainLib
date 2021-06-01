@@ -6,6 +6,7 @@
 - code is autoformatted
 - all pipelines run successfully
 - only English text
+- code fulfills style guide
 - test cases for new code were added (if possible)
 - no IDE/editor specific files were added to the repository
 - specification, user stories and other documents were updated if necessary
