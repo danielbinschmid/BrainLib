@@ -18,7 +18,15 @@ package vsa {
             + force_implementation: Optional[Hashable]
         }
 
-        abstract class VSA implements Serializable {
+        interface VSABase {
+            + import_vector(vector: VectorType): VectorRef
+            + export_vector(ref: VectorRef): VectorType
+            + delete_vector(ref: VectorRef): NoReturn
+            + start_profiling(*profilers: list[Hashable]): NoReturn
+            + end_profiling(): dict[Hashable, Any]
+        }
+
+        abstract class VSA implements Serializable, VSABase {
             + supported_profilers: list[Hashable]
             # _implementation: VSAImplementation[Self]
             --
@@ -26,13 +34,8 @@ package vsa {
             ..
             + static supports_config(config: VSAConfig): bool
             ..
-            + import_vector(vector: VectorType): VectorRef
-            + export_vector(ref: VectorRef): VectorType
-            + delete_vector(ref: VectorRef): NoReturn
-            + compile_function(function: DSLFunctionDef): DSLFunction
+            + compile_function(function: DSLFunctionDef, input_type: DSLType): DSLFunction
             + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]): VSAPlugin
-            + start_profiling(*profilers: list[Hashable]): NoReturn
-            + end_profiling(): dict[Hashable, Any]
             ..
             + __get_state__(): VSAData
             + __set_state__(data: VSAData): NoReturn
@@ -55,7 +58,7 @@ package vsa {
 
         VSAData "0..*" x-- "1 : config" VSAConfig
 
-        abstract class VSAImplementation {
+        abstract class VSAImplementation implements VSABase {
             + supports_int: bool
             + supports_float: bool
             + supports_bool: bool
@@ -67,11 +70,6 @@ package vsa {
             + {abstract} compile_function(function: DSLFunctionDef): Callable
             + {abstract} supports_plugin(plugin_: VSAPluginDef): bool
             + {abstract} create_plugin(config: VSAPluginConfig): VSAPlugin
-            + {abstract} import_vector(vector: VectorType): VectorRef
-            + {abstract} export_vector(ref: VectorRef): VectorType
-            + {abstract} delete_vector(ref: VectorRef): NoReturn
-            + {abstract} start_profiling(*profilers: list[Hashable]): NoReturn
-            + {abstract} end_profiling(): dict[Hashable, Any]
         }
 
         class VectorRef implements Serializable  {
