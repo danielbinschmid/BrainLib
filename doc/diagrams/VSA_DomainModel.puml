@@ -41,9 +41,9 @@ package vsa {
             + __set_state__(data: VSAData): NoReturn
         }
 
-        VSA "1 : vsa" -- "1 : implementation" VSAImplementation 
-        VSA "0..*" x-- "1 : config" VSAConfig
-        VSA "0..*" x-- "1 : plugin_registry" VSAPluginRegistry
+        VSA "1 : vsa" <--> "1 : implementation" VSAImplementation 
+        VSA "0..*" x--> "1 : config" VSAConfig
+        VSA "0..*" x--> "1 : plugin_registry" VSAPluginRegistry
 
         class VSAImplementationDef implements Serializable {
             + implementation_identifier: Hashable
@@ -56,7 +56,7 @@ package vsa {
         class VSAData implements Serializable {
         }
 
-        VSAData "0..*" x-- "1 : config" VSAConfig
+        VSAData "0..*" x--> "1 : config" VSAConfig
 
         abstract class VSAImplementation implements VSABase {
             + supports_int: bool
@@ -98,16 +98,16 @@ package vsa {
             + {abstract} __set_state__(data: VSAPluginData): NoReturn
         }
 
-        VSAPlugin "0..* : plugins" -- "1 : vsa" VSA 
-        VSAPlugin "0..*" x-- "1 : config" VSAPluginConfig
+        VSAPlugin "0..* : plugins" <--> "1 : vsa" VSA 
+        VSAPlugin "0..*" x--> "1 : config" VSAPluginConfig
 
 
         class VSAPluginData implements Serializable {
 
         }
 
-        VSAPluginData "0..*" x-- "1 : config" VSAPluginConfig
-        VSAData "0..1" x-- "0..* : plugins" VSAPluginData
+        VSAPluginData "0..*" x--> "1 : config" VSAPluginConfig
+        VSAData "0..1" x--> "0..* : plugins" VSAPluginData
 
     }
 
@@ -235,15 +235,16 @@ package DSL {
         + __eq__(other: Any): DSLFunctionDef
         + __ne__(other: Any): DSLFunctionDef
         + __index__(indices: list[int]): DSLFunctionDef
+        + __rshift__(other: DSLFunctionDef): DSLFunctionDef
     }
 
     class DSLFunction {
         __call__(input: Any): Any
     }
 
-    DSLFunction "0..*" x-- "1 : function_def" DSLFunctionDef
-    DSLFunction "0..*" x-- "1 : input_type" DSLType
-    DSLFunction "0..*" x-- "1 : output_type" DSLType
+    DSLFunction "0..*" x--> "1 : function_def" DSLFunctionDef
+    DSLFunction "0..*" x--> "1 : input_type" DSLType
+    DSLFunction "0..*" x--> "1 : output_type" DSLType
 
     package "math functions" {
 
