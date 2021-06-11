@@ -1,42 +1,188 @@
-@startuml
+@startuml 
 
 skinparam monochrome true
+skinparam packageStyle rectangle
 
 class Model{
-    am: AssociativeStore
-    get_class(vector:list[Any]):Any
-    update_class(class:String, vector:List[Any]):
+    + am: AssociativeStore
+    + vsa: VSA
+    + get_class(vector:list[Any]):Any
+    + update_class (class:String, vector:List[Any]): NoReturn
 }
 
-class Trainer{
-    encoder: Encoder
-    data: Any
-    pipeline: List[str]
-    ..
-    Any of the Below
-    model: Model
-    model: List[Model]
-    ..
-    train_model(data:List[Any]):Model
-    retrain_model(learning_rate:float, data:List[Any]):Model
-    run_pipeline()
-}
+package preprocessing{
 
-class Separator{
-    separate_by_percentage(rate:float):List[Any]
-    separate_by_class(samples_per_class:int):List[Any]
+    abstract Preprocessor{
+        + model: Model
+        + vsa: VSA
+        + item_memory: VSAPlugin
+        + classes: List[str]
+        + {abstract} generate_item_memory(input_data:...): NoReturn
+        + {abstract} encode(raw_data: Data): Data
+        + {abstract} train_class(class: str, data: Data): NoReturn
+        + classify(raw_data: Data): str
+    }
+
 }
 
 class Test{
     model:Model
-    test_model(data:dict(str,Any)):List[float]
+    test_model(data:ClassifiedDataSet):List[float]
 }
 
-abstract Encoder{
-    {field}item_memory: dict(string, Any)
-    dimension: int
-    encode(raw_data:Any):list[Any]
-    generate_item_memory(alphabet: list[Any]): dict(str, Any)
+package benchmarking{
+    Class Benchmarking{
+        - models: List[Model]
+        - model_specifications: List[str]
+        - runtime: time
+        - operations: int
+        + get_models(): List[Model]
+        + get_model_specification: List[str]
+        + get_runtime(): time
+        + get_operations(): int
+    }
 }
+
+package pipeline{
+
+    interface Adapter<PropertyType>{
+        + variables: list[PropertyType]
+    }
+
+    class InputAdapter implements Adapter{
+
+    }
+
+    class OutputAdapter implements Adapter{
+
+    }
+
+    class SelectOutputAdapter extends OutputAdapter{
+
+    }
+
+    class Connection{
+        + type: Enum{NoSplit, Merge, Split}
+    }
+
+    Connection --> "1 : input_property" InputProperty
+
+    Connection -- "1 : output_property" OutputProperty
+
+    abstract Node {
+        + input_adapter: InputAdapter
+        + output_adapter: OutputAdapter
+        + input_configuration: list[ParamSet]
+        + benchmark_metrics_for_all_configs: list[str]
+        + benchmark_metrics_for_some_cases: list[str]
+        + create_task(): Task
+    }
+  
+    Node "0..*" <--> "1..* - input_configuration" ParamSet
+
+  
+    class Configuration{
+      + config: list[ParamSet]
+    }
+  
+
+
+    ConfigurationSet "1" <--> "0..1 - default_config, 0..* - extended_configs" Configuration
+
+    Configuration "0..*" <--> "0..* - config" ParamSet
+
+  
+    class ConfigurationSet{
+      + pipeline: list[Node]
+      + default_config: Configuration
+      + extended_configs: list[Configuration]
+      + set_default_config(): NoReturn
+      + append_extended_config(): NoReturn
+    }
+
+    Node "1" <--> "0..1 - output_adapter" OutputAdapter
+    Node "1" <--> "0..1 - input_adapters" InputAdapter
+
+    abstract class Property<AdapterType>{
+        
+    }
+
+    Property "1..* : properties" <--> "1 : adapter" Adapter
+
+    class InputProperty extends Property {
+
+    }
+
+    class OutputProperty extends Property {
+
+    }
+
+    class SelectOutputProperty extends OutputProperty {
+
+    }
+
+    Variable "1 : variable" <--x "0..*" Property
+
+    class Variable {
+        variable: str,
+        type: str
+    }
+    
+    abstract ParamSet {
+      + name: str
+      + parameter: set[Variable]
+    }
+  
+    class Parameter extends ParamSet{
+      + name: str
+      + parameter: set[Variable]
+      + setParameter(): NoReturn
+    }
+  
+    Variable "0..*" <--> "0..* - parameter" ParamSet
+    Variable "0..*" <--> "0..* - sets" ParamCrossProduct
+
+    class ParamCrossProduct extends ParamSet{
+      + name: str
+      + parameter: set[Variable]
+      + sets: list[set[Variable]]      
+      + updateParameterViaCrossProduct(): NoReturn
+    }
+}
+
+package training{
+
+    Class Retraining{
+        + {static} retrain_model(original_model: Model, data: ClassifiedDataSet): tuple[Model, RetrainingLog]]
+    }
+
+    Class RetrainingLog{
+        + class_vector_changes: dict[str, tuple[VectorType, VectorType]]
+        + get_changes_of_class_vector(class: str): tuple[VectorType, VectorType]
+    }
+
+    Class Training{
+        + {static} train_model()
+    }
+
+    Class Verification{
+        + {static} test_model(model: Model): List[float]
+    }
+}
+
+package data{
+    interface Data{
+    }
+
+    interface RawData implements Data{
+
+    }
+
+    interface EncodedData implements Data{
+
+    }
+}
+
+
 
 @enduml
