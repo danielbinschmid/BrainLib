@@ -1,5 +1,5 @@
 import math
 
-def dummy_test_sqrt():
+def test_sqrt_dummy():
    num = 25
    assert math.sqrt(num) == 5
