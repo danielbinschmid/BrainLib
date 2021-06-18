@@ -29,5 +29,5 @@ def function_with_docstring():
 	pass
 
 def test_sqrt_dummy():
-   num = 25
-   assert math.sqrt(num) == 5
+	num = 25
+	assert math.sqrt(num) == 5
