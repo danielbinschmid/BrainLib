@@ -1,0 +1,2 @@
+numpy
+packages.sphinx_rtd_theme
