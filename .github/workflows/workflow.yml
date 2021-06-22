@@ -44,7 +44,6 @@ jobs:
       runs-on: ubuntu-latest
       steps:
       - uses: actions/checkout@v1
-      - name: Build documentation
       - uses: ammaraskar/sphinx-action@master
         with:
           pre-build-command: |
