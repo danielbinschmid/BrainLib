@@ -222,12 +222,6 @@ package DSL {
         + __rtruediv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __floordiv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __rfloordiv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __and__(other: Union[bool, DSLFunctionDef]): DSLFunctionDef
-        + __rand__(other: Union[bool, DSLFunctionDef]): DSLFunctionDef
-        + __or__(other: Union[bool, DSLFunctionDef]): DSLFunctionDef
-        + __ror__(other: Union[bool, DSLFunctionDef]): DSLFunctionDef
-        + __xor__(other: Union[bool, DSLFunctionDef]): DSLFunctionDef
-        + __rxor__(other: Union[bool, DSLFunctionDef]): DSLFunctionDef
         + __lt__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __le__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __gt__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
@@ -277,6 +271,10 @@ package DSL {
         }
 
         class Xor extends DSLFunctionDef {
+
+        }
+
+        class Not extends DSLFunctionDef {
 
         }
 
