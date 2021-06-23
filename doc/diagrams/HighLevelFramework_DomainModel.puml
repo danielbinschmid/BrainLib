@@ -256,28 +256,4 @@ package profiling{
   
 }
 
-
-package training{
-
-    Class Retraining{
-        + {static} retrain_model(original_model: Model, data: ClassifiedDataSet): tuple[Model, RetrainingLog]]
-    }
-
-    Class RetrainingLog{
-        + class_vector_changes: dict[str, tuple[VectorType, VectorType]]
-        + get_changes_of_class_vector(class: str): tuple[VectorType, VectorType]
-    }
-
-    Class Training{
-        + {static} train_model()
-    }
-
-    Class Verification{
-        + {static} test_model(model: Model): List[float]
-    }
-}
-
-
-
-
 @enduml
