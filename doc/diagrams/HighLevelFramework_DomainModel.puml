@@ -10,6 +10,20 @@ class Model{
     + update_class (class:String, vector:List[Any]): NoReturn
 }
 
+package data{
+    interface Data{
+    }
+
+    interface RawData implements Data{
+
+    }
+
+    interface EncodedData implements Data{
+
+    }
+}
+
+
 package preprocessing{
 
     abstract Preprocessor{
@@ -30,21 +44,63 @@ class Test{
     test_model(data:ClassifiedDataSet):List[float]
 }
 
-package benchmarking{
-    Class Benchmarking{
-        - models: List[Model]
-        - model_specifications: List[str]
-        - runtime: time
-        - operations: int
-        + get_models(): List[Model]
-        + get_model_specification: List[str]
-        + get_runtime(): time
-        + get_operations(): int
+package configuration{
+    Variable2 "0..*" <--> "0..* - parameter" ParamSet
+    Variable2 "0..*" <--> "0..* - sets" ParamCrossProduct
+
+    class Variable2 {
+        variable: str,
+        type: str
     }
+  
+    abstract ParamSet {
+      + name: str
+      + parameter: set[Variable]
+    }
+  
+    class Parameter extends ParamSet{
+      + name: str
+      + parameter: set[Variable]
+      + setParameter(): NoReturn
+    }
+  
+    
+    class ParamCrossProduct extends ParamSet{
+      + name: str
+      + parameter: set[Variable]
+      + sets: list[set[Variable]]      
+      + updateParameterViaCrossProduct(): NoReturn
+    }
+  
+    class Configuration{
+      + config: list[ParamSet]
+    }
+  
+
+
+    MetaConfigurationSet "1" <--> "0..1 - default_config, 0..* - extended_configs" Configuration
+
+    Configuration "0..*" <--> "0..* - config" ParamSet
+
+  
+    class MetaConfigurationSet{
+      + meta_pipeline: MetaPipeline
+      + default_config: Configuration
+      + extended_configs: list[Configuration]
+      + set_default_config(): NoReturn
+      + append_extended_config(): NoReturn
+    }
+    
+  
 }
 
-package pipeline{
 
+package pipeline{
+    
+    class Variable {
+        variable: str,
+        type: str
+    }
     interface Adapter<PropertyType>{
         + variables: list[PropertyType]
     }
@@ -70,35 +126,61 @@ package pipeline{
     Connection -- "1 : output_property" OutputProperty
 
     abstract Node {
-        + input_adapter: InputAdapter
         + output_adapter: OutputAdapter
         + input_configuration: list[ParamSet]
-        + benchmark_metrics_for_all_configs: list[str]
-        + benchmark_metrics_for_some_cases: list[str]
         + create_task(): Task
+    }
+  
+    abstract MetaPipelines{
+      + meta_pipelines: dict[str, MetaPipeline]
+    }
+    
+    MetaPipelines "1" <--> "0..* meta_pipelines" MetaPipeline
+  
+    MetaPipeline "1" <--> "1: config_set" MetaConfigurationSet
+    class MetaPipeline{
+      + meta_nodes: list[MetaNode]
+      + config_set: MetaConfigurationSet
+      + name: str
+    }
+  
+    MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
+  
+    abstract MetaNode {
+      + index: int
+      + begin_node: BeginNode
+      + end_node: EndNode
+    }
+    
+    MetaNode "1" <--> "1 - begin_node" BeginNode
+    MetaNode "1" <--> "1 - end_node" EndNode
+  
+    abstract BetweenNode extends Node{
+      + output_adapter: OutputAdapter
+      + input_configuration: list[ParamSet]
+      + create_task(): Task
+      + input_adapter: list[InputAdapter]
+    }
+  
+    abstract BeginNode extends Node{
+      + output_adapter: OutputAdapter
+      + input_configuration: list[ParamSet]
+      + create_task(): Task
+      + input_adapter: InputAdapter
+    }
+    
+    abstract EndNode extends Node{
+      + output_adapter: OutputAdapter
+      + input_configuration: list[ParamSet]
+      + create_task(): Task
+      + input_adapter: list[InputAdapter]
+      + profiling: dict[str, list[]]
     }
   
     Node "0..*" <--> "1..* - input_configuration" ParamSet
 
   
-    class Configuration{
-      + config: list[ParamSet]
-    }
-  
-
-
-    ConfigurationSet "1" <--> "0..1 - default_config, 0..* - extended_configs" Configuration
-
-    Configuration "0..*" <--> "0..* - config" ParamSet
-
-  
-    class ConfigurationSet{
-      + pipeline: list[Node]
-      + default_config: Configuration
-      + extended_configs: list[Configuration]
-      + set_default_config(): NoReturn
-      + append_extended_config(): NoReturn
-    }
+    
 
     Node "1" <--> "0..1 - output_adapter" OutputAdapter
     Node "1" <--> "0..1 - input_adapters" InputAdapter
@@ -123,32 +205,57 @@ package pipeline{
 
     Variable "1 : variable" <--x "0..*" Property
 
-    class Variable {
-        variable: str,
-        type: str
-    }
     
-    abstract ParamSet {
-      + name: str
-      + parameter: set[Variable]
-    }
-  
-    class Parameter extends ParamSet{
-      + name: str
-      + parameter: set[Variable]
-      + setParameter(): NoReturn
-    }
-  
-    Variable "0..*" <--> "0..* - parameter" ParamSet
-    Variable "0..*" <--> "0..* - sets" ParamCrossProduct
-
-    class ParamCrossProduct extends ParamSet{
-      + name: str
-      + parameter: set[Variable]
-      + sets: list[set[Variable]]      
-      + updateParameterViaCrossProduct(): NoReturn
-    }
 }
+
+
+
+package profiling{
+
+  Metric "1" <--> "0..*: metric_results" ConfigToResult
+  
+  class Metric{
+    name: str
+    metric_results: set[ConfigToResult]
+  }
+  
+  ConfigToResult "1" <--> "1: config" Configuration
+  ConfigToResult "0..*" <--> "1: MetaPipeline" MetaPipeline
+  ConfigToResult "1" <--> "1: result" Result
+  
+  class ConfigToResult{
+    + config: Configuration
+    + pipeline: MetaPipeline
+    + result: Result
+  }
+  
+  Result "1" <--> "1: result" Value 
+  interface Result{
+    result: Value
+  }
+  
+  class UnitaryResult implements Result{
+    result: Value
+  }
+  
+  CompositeResult "1" <--> "n: composition" Value 
+  
+  class CompositeResult implements Result{
+    + composition: list[Value]
+    + result: Value
+    + mergeComposition(): NoReturn
+  }
+  
+  class Value{
+    + float_value: float
+    + complex_value: complex
+    + str_value: str
+    
+  }
+  
+  
+}
+
 
 package training{
 
@@ -170,18 +277,6 @@ package training{
     }
 }
 
-package data{
-    interface Data{
-    }
-
-    interface RawData implements Data{
-
-    }
-
-    interface EncodedData implements Data{
-
-    }
-}
 
 
 
