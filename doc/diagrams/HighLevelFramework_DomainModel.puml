@@ -59,22 +59,24 @@ package configuration{
 
 package profiling{
 
-  MetaPipelineResults "1" <--> "0..*: results" KeyToResult
+  MetaPipelineResults "1" --> "0..*: results" KeyToResult
   
-  MetaPipeline "1: pipeline" <--> "1" MetaPipelineResults
+  MetaPipeline "1: pipeline" <-- "1" MetaPipelineResults
   
   class MetaPipelineResults{
     + pipeline: MetaPipeline
     + results: set[KeyToResult]
+    + metrics: dict[str, str]
     + to_data_frame(): DataFrame
+    + add_key_to_result(key_to_result: KeyToResult): NoReturn 
   }
   
   class KeyToResult{
-    + key: Key
+    + keys: list[Key]
     + result: Result
   }
   
-  KeyToResult "0..*" <--> "1: key" Key
+  KeyToResult "0..*" --> "1..*: keys" Key
   
   KeyGenerator --> "1" InstanceMetaConfiguration
   KeyGenerator --> "1" MetaPipeline
@@ -86,13 +88,13 @@ package profiling{
   }
   
   class Key{
-    + identifier: list[str]
+    + identifier: str
+    + value: str
   }
-  Result "1: result" <--> "0..* " KeyToResult 
+
+  Result "1: result" <-- "0..* " KeyToResult 
   
-  class Metrics{
-    + dict[str, str]
-  }
+
   class Result{
     + metric: str
     + type: str
@@ -138,12 +140,12 @@ package pipeline{
     Connection -- "1 : output_property" OutputProperty
     
     Node --> "1: meta_node" MetaNode
-    Node x--> ResultAcceptor 
+    Task x--> ResultAcceptor 
     abstract Node {
         + output_adapter: OutputAdapter
         + input_adapter: list[InputAdapter]
         + meta_node: MetaNode
-        + create_task(): ResultAcceptor, Task
+        + create_task(result_acceptor: ResultAcceptor): Task
     }
   
     MetaPipeline "1" <--> "1: config_set" MetaConfigurationSet
@@ -155,9 +157,10 @@ package pipeline{
       + name_id: str
       
     }
-  
+    
+    
     class Task {
-      + createResult(Result): NoReturn
+      + createResult(keys: list[Key], result: Result): NoReturn
     }
     MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
   
@@ -176,7 +179,7 @@ package pipeline{
 
   
     Node "0..*" <--> "1..* - input_configuration" ParamSet
-    Node x--> Task
+    Node "1" <--x "0..*" Task
   
     
 
