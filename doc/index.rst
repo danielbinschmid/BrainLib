@@ -9,8 +9,11 @@ Welcome to BrainLib's documentation!
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
-
-   modules
+   
+   modules/Modules
+   requirements/Requirements
+   specification/Specification
+   artifacts/Artifacts
 
 
 Indices and tables
