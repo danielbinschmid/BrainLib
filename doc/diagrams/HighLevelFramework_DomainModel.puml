@@ -256,4 +256,54 @@ package profiling{
   
 }
 
+package instance {
+
+  class Instance {
+    + pipelines: dict[str, MetaPipeline]
+    + pipeline_executions: dict[str, PipelineExecution]
+
+    + register_pipeline(pipeline: MetaPipeline): NoReturn
+
+  }
+
+  Instance "1" --> "0..* : pipelines" MetaPipeline
+
+  class Webserver {
+    + Webserver(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
+    ..
+    + get_pipelines(): JSON 
+    + get_pipeline(id: str): JSON
+    + post_execute_pipeline(id: str, ConfigurationCollection_TODO): JSON
+    + get_execution_status(id: str): JSON
+    + get_execution_result(id: str): JSON
+  }
+
+  Instance "1" <--> "1" Webserver
+
+  Instance "1" X--> "1 : executor" PipelineExecutor
+
+  interface PipelineExecutor {
+    + execute_pipeline(pipeline: MetaPipeline, config: MetaConfiguration_TODO)
+  }
+
+  enum PipelineExecutionStatus {
+    PENDING
+    RUNNING
+    PAUSED
+    FAILED
+    SUCCESS
+  }
+
+  class PipelineExecution {
+    id: str
+    result: Optional[ExecutionResult_TODO]
+
+    + result_available(): boolean
+  }
+
+  PipelineExecution "0..*" X--> "1 : pipeline" MetaPipeline
+
+  PipelineExecution "0..*" X--> "1: status" PipelineExecutionStatus
+}
+
 @enduml
