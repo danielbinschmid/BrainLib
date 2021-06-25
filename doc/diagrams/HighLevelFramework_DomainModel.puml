@@ -8,34 +8,40 @@ skinparam packageStyle rectangle
 package configuration{
 
   
-    abstract ParamSet {
+    interface ParamSet {
       + name: str
-      + parameter: set[Variable]
+      + parameter: set[]
     }
   
-    class Parameter extends ParamSet{
+    class Parameter implements ParamSet{
       + name: str
-      + parameter: set[Variable]
-      + setParameter(): NoReturn
+      + parameter: set[str]
     }
   
     
-    class ParamCrossProduct extends ParamSet{
+    class ParamCrossProduct implements ParamSet{
       + name: str
-      + parameter: set[Variable]
-      + sets: list[set[Variable]]      
-      + updateParameterViaCrossProduct(): NoReturn
+      + parameter: set[list[str]]
+      + sets: list[set[str]]      
+      + update_parameter_via_cross_product(): NoReturn
     }
   
     class MetaConfiguration{
-      + config: list[ParamSet]
+      + config_set: list[ParamSet]
     }
-  
+    
+    class InstanceMetaConfiguration{
+      + config_tuple: list[str]
+    }
+    
+    class InputConfigGeneratorDict{
+      + dict[str, int]
+    }
 
 
     MetaConfigurationSet "1" <--> "0..1 - default_config, 0..* - extended_configs" MetaConfiguration
 
-    MetaConfiguration "0..*" <--> "0..* - config" ParamSet
+    MetaConfiguration "0..*" <--> "0..* - config_set" ParamSet
 
   
     class MetaConfigurationSet{
@@ -44,9 +50,10 @@ package configuration{
       + extended_configs: list[Configuration]
       + set_default_config(): NoReturn
       + append_extended_config(): NoReturn
+      + get_instance_configs(): list[int], list[InstanceMetaConfiguration]
     }
     
-  
+ 
 }
 
 
@@ -55,6 +62,7 @@ package profiling{
   MetaPipelineResults "1" <--> "0..*: results" KeyToResult
   
   MetaPipeline "1: pipeline" <--> "1" MetaPipelineResults
+  
   class MetaPipelineResults{
     + pipeline: MetaPipeline
     + results: set[KeyToResult]
@@ -68,13 +76,13 @@ package profiling{
   
   KeyToResult "0..*" <--> "1: key" Key
   
-  KeyGenerator --> "1" MetaConfiguration
+  KeyGenerator --> "1" InstanceMetaConfiguration
   KeyGenerator --> "1" MetaPipeline
   KeyGenerator --> "1" MetaNode
   
   
   class KeyGenerator{
-    + {static} to_key(metric:str, config: Configuration, pipeline: MetaPipeline, meta_node: MetaNode): Key
+    + {static} to_key(metric:str, config: InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node: MetaNode): Key
   }
   
   class Key{
@@ -82,13 +90,21 @@ package profiling{
   }
   Result "1: result" <--> "0..* " KeyToResult 
   
+  class Metrics{
+    + dict[str, str]
+  }
   class Result{
-    + metric: Metric
+    + metric: str
+    + type: str
     + result: str or float or complex
   }
   
-  class ResultAcceptor{
+   class ResultAcceptor{
+    + run_id: int
+    + meta_node: MetaNode
+    + createMapping(result: Result): NoReturn
   }
+  
 }
 
 package pipeline{
@@ -120,12 +136,14 @@ package pipeline{
     Connection --> "1 : input_property" InputProperty
 
     Connection -- "1 : output_property" OutputProperty
-
+    
+    Node --> "1: meta_node" MetaNode
+    Node x--> ResultAcceptor 
     abstract Node {
         + output_adapter: OutputAdapter
         + input_adapter: list[InputAdapter]
-        + meta_pipeline_results: MetaPipelineResults
-        + create_task(): Task
+        + meta_node: MetaNode
+        + create_task(): ResultAcceptor, Task
     }
   
     MetaPipeline "1" <--> "1: config_set" MetaConfigurationSet
@@ -134,20 +152,22 @@ package pipeline{
     class MetaPipeline{
       + meta_nodes: list[MetaNode]
       + config_set: MetaConfigurationSet
-      + name: str
+      + name_id: str
       
     }
   
     class Task {
-      + createResult(): KeyToResult
+      + createResult(Result): NoReturn
     }
     MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
   
     abstract MetaNode {
       + name: str
       + index: int
+      + meta_pipeline: MetaPipeline
       + begin_node: BeginNode
       + end_node: EndNode
+      + beginNodeInputConfigGeneration(version: int): NoReturn
     }
     
     MetaNode "1" <--> "1 - begin_node" Node
@@ -214,10 +234,13 @@ package instance {
 
   Instance "1" X--> "1 : executor" PipelineExecutor
 
+  PipelineExecutor "1: " <--> "1: config_dict_for_communication_with_meta_nodes" InputConfigGeneratorDict  
+  
   interface PipelineExecutor {
-    + execute_pipeline(pipeline: MetaPipeline, config: MetaConfiguration)
+    + config_dict_for_communication_with_meta_nodes: InputConfigGeneratorDict
+    + execute_pipeline(pipeline: MetaPipeline, config: InstanceMetaConfiguration)
   }
-  PipelineExecutor "1" --> "1: config" MetaConfiguration
+  PipelineExecutor "1" --> "1: config" InstanceMetaConfiguration
   PipelineExecutor "1" --> "1: pipeline" MetaPipeline
   enum PipelineExecutionStatus {
     PENDING
