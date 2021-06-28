@@ -184,6 +184,10 @@ package DSL {
 
     }
 
+    class BoolType extends DSLType {
+
+    }
+
     class VectorType extends DSLType {
 
     }

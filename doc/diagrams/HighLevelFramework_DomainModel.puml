@@ -3,189 +3,195 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 
-class Model{
-    + am: AssociativeStore
-    + vsa: VSA
-    + get_class(vector:list[Any]):Any
-    + update_class (class:String, vector:List[Any]): NoReturn
-}
+package configuration {
 
-package data{
-    interface Data{
-    }
+  class ConfigParam {
+    + identifier: str
+    + type: str
+    + default_value: Any
+  }
 
-    interface RawData implements Data{
+  class MetaNodeConfigSchema {
 
-    }
+  }
 
-    interface EncodedData implements Data{
+  MetaNodeConfigSchema "0..*" x--> "0..* : config_params" ConfigParam
 
-    }
-}
+  class MetaPipelineConfigSchema {
 
+  }
 
-package preprocessing{
+  MetaPipelineConfigSchema x--> "0..* : node_config_schemas" MetaNodeConfigSchema
 
-    abstract Preprocessor{
-        + model: Model
-        + vsa: VSA
-        + item_memory: VSAPlugin
-        + classes: List[str]
-        + {abstract} generate_item_memory(input_data:...): NoReturn
-        + {abstract} encode(raw_data: Data): Data
-        + {abstract} train_class(class: str, data: Data): NoReturn
-        + classify(raw_data: Data): str
-    }
+  class InstanceMetaNodeConfig {
 
-}
+  }
 
-class Test{
-    model:Model
-    test_model(data:ClassifiedDataSet):List[float]
-}
-
-package configuration{
-    Variable2 "0..*" <--> "0..* - parameter" ParamSet
-    Variable2 "0..*" <--> "0..* - sets" ParamCrossProduct
-
-    class Variable2 {
-        variable: str,
-        type: str
-    }
-  
-    abstract ParamSet {
-      + name: str
-      + parameter: set[Variable]
-    }
-  
-    class Parameter extends ParamSet{
-      + name: str
-      + parameter: set[Variable]
-      + setParameter(): NoReturn
-    }
-  
+  class InstanceMetaPipelineConfig {
     
-    class ParamCrossProduct extends ParamSet{
-      + name: str
-      + parameter: set[Variable]
-      + sets: list[set[Variable]]      
-      + updateParameterViaCrossProduct(): NoReturn
-    }
-  
-    class Configuration{
-      + config: list[ParamSet]
-    }
-  
+  }
 
+  InstanceMetaPipelineConfig x--> "0..* : node_configs" InstanceMetaNodeConfig
 
-    MetaConfigurationSet "1" <--> "0..1 - default_config, 0..* - extended_configs" Configuration
+  class MetaPipelineConfigSet {
+    + create_instances(): list[InstanceMetaPipelineConfig]
+  }
 
-    Configuration "0..*" <--> "0..* - config" ParamSet
+  MetaPipelineConfigSet x--> "0..* : configs" MetaPipelineConfig
 
-  
-    class MetaConfigurationSet{
-      + meta_pipeline: MetaPipeline
-      + default_config: Configuration
-      + extended_configs: list[Configuration]
-      + set_default_config(): NoReturn
-      + append_extended_config(): NoReturn
-    }
-    
-  
+  class MetaPipelineConfig {
+    + create_instances(): list[InstanceMetaPipelineConfig]
+  }
+
+  MetaPipelineConfig x--> "0..* : node_configs" MetaNodeConfig
+
+  class MetaNodeConfig {
+    + create_instances(): list[InstanceMetaNodeConfig]
+  }
+
+  MetaNodeConfig x--> "0..* : config_params" ConfigParamValues
+
+  class ConfigParamValues {
+    + identifier: str
+    + value: list[Any]
+  }
+
 }
 
 
-package pipeline{
+package profiling {
+
+  MetaPipelineResults "1" --> "0..*: results" KeyToResult
+  
+  class MetaPipelineResults{
+    + pipeline: MetaPipeline
+    + results: set[KeyToResult]
+    + metrics: dict[str, str]
+    + to_data_frame(): DataFrame
+    + add_key_to_result(key_to_result: KeyToResult): NoReturn 
+  }
+  
+  class KeyToResult{
+    + keys: list[Key]
+    + result: Result
+  }
+  
+  KeyToResult "0..*" --> "1..*: keys" Key
+  
+  KeyGenerator --> "1" InstanceMetaConfiguration
+  
+  
+  class KeyGenerator {
+    + {static} to_key(metric:str, config: InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node: MetaNode): Key
+  }
+  
+  class Key {
+    + identifier: str
+    + value: str
+  }
+
+  Result "1: result" <-- "0..* " KeyToResult 
+  
+
+  class Result {
+    + metric: str
+    + type: str
+    + result: str or float or complex
+  }
+  
+   class ResultAcceptor {
+    + run_id: int
+    + meta_node: MetaNode
+    + createMapping(result: Result): NoReturn
+  }
+  
+}
+
+package pipeline {
     
     class Variable {
         variable: str,
         type: str
     }
-    interface Adapter<PropertyType>{
+    interface Adapter<PropertyType> {
         + variables: list[PropertyType]
     }
 
-    class InputAdapter implements Adapter{
+    class InputAdapter implements Adapter {
 
     }
 
-    class OutputAdapter implements Adapter{
+    class OutputAdapter implements Adapter {
 
     }
 
-    class SelectOutputAdapter extends OutputAdapter{
+    class SelectOutputAdapter extends OutputAdapter {
 
     }
 
-    class Connection{
+    class Connection {
         + type: Enum{NoSplit, Merge, Split}
     }
 
     Connection --> "1 : input_property" InputProperty
 
     Connection -- "1 : output_property" OutputProperty
-
-    abstract Node {
+    
+    abstract class Node {
         + output_adapter: OutputAdapter
-        + input_configuration: list[ParamSet]
-        + create_task(): Task
-    }
-  
-    abstract MetaPipelines{
-      + meta_pipelines: dict[str, MetaPipeline]
+        + input_adapter: list[InputAdapter]
+        + create_task(result_acceptor: ResultAcceptor): Task
     }
     
-    MetaPipelines "1" <--> "0..* meta_pipelines" MetaPipeline
-  
-    MetaPipeline "1" <--> "1: config_set" MetaConfigurationSet
-    class MetaPipeline{
+    class MetaPipeline {
       + meta_nodes: list[MetaNode]
-      + config_set: MetaConfigurationSet
-      + name: str
+      + name_id: str
     }
-  
+
     MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
+    MetaPipeline "1 : pipeline" <--> "1 : config_schema" MetaPipelineConfigSchema
+    MetaPipeline "1: pipeline" <-- "1" MetaPipelineResults
+    MetaPipeline "1" <-- KeyGenerator
+    MetaPipeline "1 : pipeline" <--x InstanceMetaPipelineConfig
+    MetaPipeline "1" <--x  MetaPipelineConfigSet
+    MetaPipeline "1" <--x  MetaPipelineConfig
+    MetaPipeline "1" <--> "0..*: results" KeyToResult
+    
+    
+    class Task {
+      + createResult(keys: list[Key], result: Result): NoReturn
+    }
+
+    Task x--> ResultAcceptor 
   
-    abstract MetaNode {
+    class MetaNode {
+      + name: str
       + index: int
+      + meta_pipeline: MetaPipeline
       + begin_node: BeginNode
       + end_node: EndNode
+      + config_output_adapter: OutputAdapter
+      --
+      + MetaNode(begin_node: Node, end_node: Node, config: MetaNodeConfigSchema)
     }
     
-    MetaNode "1" <--> "1 - begin_node" BeginNode
-    MetaNode "1" <--> "1 - end_node" EndNode
-  
-    abstract BetweenNode extends Node{
-      + output_adapter: OutputAdapter
-      + input_configuration: list[ParamSet]
-      + create_task(): Task
-      + input_adapter: list[InputAdapter]
-    }
-  
-    abstract BeginNode extends Node{
-      + output_adapter: OutputAdapter
-      + input_configuration: list[ParamSet]
-      + create_task(): Task
-      + input_adapter: InputAdapter
-    }
-    
-    abstract EndNode extends Node{
-      + output_adapter: OutputAdapter
-      + input_configuration: list[ParamSet]
-      + create_task(): Task
-      + input_adapter: list[InputAdapter]
-      + profiling: dict[str, list[]]
-    }
+    MetaNode "0..1" x--> "1 - begin_node" Node
+    MetaNode "0..1" x--> "1 - end_node" Node
+    MetaNode "1 : meta_node" <--> "1 : config_schema" MetaNodeConfigSchema
+    MetaNode "1" <-- KeyGenerator
+    MetaNode "1 : node" <--x InstanceMetaNodeConfig
+    MetaNode "1" <--x  MetaNodeConfig
+    MetaNode x--> "1 : config_output_adapter" OutputAdapter
   
     Node "0..*" <--> "1..* - input_configuration" ParamSet
-
+    Node "1" <--x "0..*" Task
   
     
 
     Node "1" <--> "0..1 - output_adapter" OutputAdapter
     Node "1" <--> "0..1 - input_adapters" InputAdapter
 
-    abstract class Property<AdapterType>{
+    abstract class Property<AdapterType> {
         
     }
 
@@ -208,52 +214,59 @@ package pipeline{
     
 }
 
+package instance {
 
+  class Instance {
+    + pipelines: dict[str, MetaPipeline]
+    + pipeline_executions: dict[str, PipelineExecution]
 
-package profiling{
+    + register_pipeline(pipeline: MetaPipeline): NoReturn
 
-  Metric "1" <--> "0..*: metric_results" ConfigToResult
-  
-  class Metric{
-    name: str
-    metric_results: set[ConfigToResult]
+  }
+
+  Instance "1" --> "0..* : pipelines" MetaPipeline
+
+  class Webserver {
+    + Webserver(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
+    ..
+    + get_pipelines(): JSON 
+    + get_pipeline(id: str): JSON
+    + post_execute_pipeline(id: str, meta_config_set: MetaPipelineConfigSet): JSON
+    + get_execution_status(id: str): JSON
+    + get_execution_result(id: str): JSON
   }
   
-  ConfigToResult "1" <--> "1: config" Configuration
-  ConfigToResult "0..*" <--> "1: MetaPipeline" MetaPipeline
-  ConfigToResult "1" <--> "1: result" Result
+  Instance "1" <--> "1" Webserver
+
+  Instance "1" x--> "1 : executor" PipelineExecutor
+
+  PipelineExecutor "1: " <--> "1: config_dict_for_communication_with_meta_nodes" InputConfigGeneratorDict  
   
-  class ConfigToResult{
-    + config: Configuration
-    + pipeline: MetaPipeline
-    + result: Result
+  interface PipelineExecutor {
+    + config_dict_for_communication_with_meta_nodes: InputConfigGeneratorDict
+    + execute_pipeline(config: InstanceMetaPipelineConfig)
   }
-  
-  Result "1" <--> "1: result" Value 
-  interface Result{
-    result: Value
+
+  enum PipelineExecutionStatus {
+    PENDING
+    RUNNING
+    PAUSED
+    FAILED
+    SUCCESS
   }
-  
-  class UnitaryResult implements Result{
-    result: Value
+
+  class PipelineExecution {
+    id: str
+    result: MetaPipeLineResult
+
+    + result_available(): boolean
   }
-  
-  CompositeResult "1" <--> "n: composition" Value 
-  
-  class CompositeResult implements Result{
-    + composition: list[Value]
-    + result: Value
-    + mergeComposition(): NoReturn
-  }
-  
-  class Value{
-    + float_value: float
-    + complex_value: complex
-    + str_value: str
-    
-  }
-  
-  
+
+  PipelineExecution "0..*" x--> "1 : result" MetaPipelineResults
+  PipelineExecution "0..*" x--> "1 : status" PipelineExecutionStatus
+  PipelineExecution "0..*" x--> "1 : pipeline" MetaPipeline
+  PipelineExecution x--> "1 : config" InstanceMetaPipelineConfig
 }
+
 
 @enduml
