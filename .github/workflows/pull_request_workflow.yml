@@ -1,0 +1,24 @@
+# This workflow will install Python dependencies, run tests and lint with a single version of Python
+# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
+
+name: BrainLib
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  docs:
+      runs-on: ubuntu-latest
+      steps:
+      - uses: actions/checkout@v1
+      - name: Generate SVG Diagrams
+        uses: cloudbees/plantuml-github-action@master
+        with:
+            args: -v -tsvg $(git ls-files *.puml)
+      - uses: ammaraskar/sphinx-action@master
+        with:
+          pre-build-command: |
+            python -m pip install --upgrade pip
+            pip install sphinx-rtd-theme myst-parser
+          docs-folder: "doc/"
