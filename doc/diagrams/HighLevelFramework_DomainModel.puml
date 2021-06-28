@@ -82,7 +82,7 @@ package profiling {
   
   
   class KeyGenerator {
-    + {static} to_key(metric:str, config: InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node: MetaNode): Key
+    + {static} to_key(metric:str, config: InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node: MetaNode): list[Key]
   }
   
   class Key {
@@ -104,6 +104,7 @@ package profiling {
     + meta_node: MetaNode
     + createMapping(result: Result): NoReturn
   }
+  ResultAcceptor "0..*" --> "1: meta_pipeline_results" MetaPipelineResults
   
 }
 
@@ -239,11 +240,8 @@ package instance {
   Instance "1" <--> "1" Webserver
 
   Instance "1" x--> "1 : executor" PipelineExecutor
-
-  PipelineExecutor "1: " <--> "1: config_dict_for_communication_with_meta_nodes" InputConfigGeneratorDict  
   
   interface PipelineExecutor {
-    + config_dict_for_communication_with_meta_nodes: InputConfigGeneratorDict
     + execute_pipeline(config: InstanceMetaPipelineConfig)
   }
 
