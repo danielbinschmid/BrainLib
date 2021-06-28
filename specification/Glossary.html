@@ -1,0 +1,403 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>Glossary &mdash; BrainLib  documentation</title>
+  
+
+  
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+
+  
+  
+
+  
+  
+
+  
+
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/doctools.js"></script>
+    
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+
+    
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="High Level Framework: Architecture" href="high-level-framework/HighLevelFramework.html" />
+    <link rel="prev" title="Specification" href="Specification.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> BrainLib
+          
+
+          
+            
+            <img src="../_static/BrainLibLogo.svg" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../modules/Modules.html">BrainLib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../requirements/Requirements.html">Requirements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="Specification.html">Specification</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Glossary</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#associative-store">Associative store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#autoassociative-store">Autoassociative store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#bind">Bind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#bundle">Bundle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#connection">Connection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#detailed-pipeline">Detailed-pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dissimilar-vector">Dissimilar vector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dsl">DSL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dynamic-merge-connection">Dynamic merge connection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dynamic-split-connection">Dynamic split connection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#frontend">Frontend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#general-store">General store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hdc">HDC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#heteroassociative-store">Heteroassociative store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#input-adapter">Input-Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#meta-node">Meta-node</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#meta-pipeline">Meta-Pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#node">Node</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#output-adapter">Output-Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#permutate">Permutate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pipeline">Pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pipeline-constraints">Pipeline-constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#primary-input-adapter">Primary Input-Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#property">Property</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#secondary-input-adapter">Secondary Input-Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#select">Select</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#select-output-property">Select Output Property</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#similar-vector">Similar vector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#store">Store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#task">Task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vsa">VSA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vsa-implementation">VSA-Implementation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vsa-plugin">VSA-Plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#web-frontend">Web Frontend</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="high-level-framework/HighLevelFramework.html">High Level Framework: Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="low-level-framework/LowLevelFramework.html">Low Level Framework: Architecture</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../artifacts/Artifacts.html">Artifacts</a></li>
+</ul>
+
+            
+          
+        </div>
+        
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">BrainLib</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="Specification.html">Specification</a> &raquo;</li>
+        
+      <li>Glossary</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="../_sources/specification/Glossary.md.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="tex2jax_ignore mathjax_ignore section" id="glossary">
+<h1>Glossary<a class="headerlink" href="#glossary" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="associative-store">
+<h2>Associative store<a class="headerlink" href="#associative-store" title="Permalink to this headline">¶</a></h2>
+<p>A <a class="reference external" href="#store">Store</a> which saves and is addressed by a hyperdimensional vector. Important implementations are the <a class="reference external" href="#auto-associative-store">Autoassociative store</a> and the <a class="reference external" href="#heteroassociative-store">Heteroassociative store</a>.
+When queried, returns the entry most <a class="reference external" href="#similar-vector">similar</a> to the query vector.</p>
+</div>
+<div class="section" id="autoassociative-store">
+<h2>Autoassociative store<a class="headerlink" href="#autoassociative-store" title="Permalink to this headline">¶</a></h2>
+<p>An <a class="reference external" href="#associative-store">Associative store</a>, where the address vector and the data vector are identical.</p>
+</div>
+<div class="section" id="bind">
+<h2>Bind<a class="headerlink" href="#bind" title="Permalink to this headline">¶</a></h2>
+<p><a class="reference external" href="#hdc">HDC</a>-Operation, which takes two vectors as input, and creates a vector which is <a class="reference external" href="#dissimilar-vector">dissimilar</a> to both input vectors. This operation can be extended to more than two input vectors by nesting bind operations. A typical implementation of this operation is elementwise multiplication.</p>
+</div>
+<div class="section" id="bundle">
+<h2>Bundle<a class="headerlink" href="#bundle" title="Permalink to this headline">¶</a></h2>
+<p><a class="reference external" href="#hdc">HDC</a>-Operation, which takes a list of vectors as input, and creates a vector which is <a class="reference external" href="#similar-vector">similar</a> to all its input vectors. A typical implementation of this operation is elementwise addition</p>
+</div>
+<div class="section" id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Permalink to this headline">¶</a></h2>
+<p>A configuration is a set of configuration properties, which define how a <a class="reference external" href="#meta-pipeline">Pipeline</a> is executed. A configuration can have sub-configurations.</p>
+</div>
+<div class="section" id="connection">
+<h2>Connection<a class="headerlink" href="#connection" title="Permalink to this headline">¶</a></h2>
+<p>A connection between a <a class="reference external" href="#property">Property</a> of an <a class="reference external" href="#input-adapter">Input-Adapter</a> and an <a class="reference external" href="#output-adapter">Output-Adapter</a>. If the ouput is of the type list, a <a class="reference external" href="#dynamic-split-connection">Dynamic split connection</a> can be used. If the output property is on a node which was split, a <a class="reference external" href="#dynamic-merge-connection">Dynamic merge connection</a> can be used</p>
+</div>
+<div class="section" id="detailed-pipeline">
+<h2>Detailed-pipeline<a class="headerlink" href="#detailed-pipeline" title="Permalink to this headline">¶</a></h2>
+<p>A pipeline consisting of <a class="reference external" href="#node">nodes</a>, which performs <a class="reference external" href="#hdc">HDC</a>-Computing. <a class="reference external" href="#pipeline-constraints">Pipeline-constraints</a> guarantee that the pipeline is valid. During execution, the detailed pipeline handles parallelization on a machine or a cluster of machines.</p>
+</div>
+<div class="section" id="dissimilar-vector">
+<h2>Dissimilar vector<a class="headerlink" href="#dissimilar-vector" title="Permalink to this headline">¶</a></h2>
+<p>Two hyperdimensional vectors are dissimilar, if the angle between them is approximatly 90° degrees.</p>
+</div>
+<div class="section" id="dsl">
+<h2>DSL<a class="headerlink" href="#dsl" title="Permalink to this headline">¶</a></h2>
+<p>A domain specific language used to perform HDC computing using a <a class="reference external" href="#vsa">VSA</a>. The VSA checks the DSL function for integrety, and then passes all supported parts to the <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> to execute the function efficiently. DSL function include <a class="reference external" href="#hdc">HDC</a>-specific functions like <a class="reference external" href="#bundle">Bundle</a>, <a class="reference external" href="#bind">Bind</a>, and <a class="reference external" href="#permutate">Permutate</a>, but also general functional programming concepts like output piping and loops. Supported data types are hyperdimensional vectors (both normalized and unnormalized), ints, floats, booleans, arrays of any supported type and tuples of any supported types. For details, please have a look at the DSL-specification (TODO link)</p>
+</div>
+<div class="section" id="dynamic-merge-connection">
+<h2>Dynamic merge connection<a class="headerlink" href="#dynamic-merge-connection" title="Permalink to this headline">¶</a></h2>
+<p>A special kind of <a class="reference external" href="#connection">Connection</a>. If the <a class="reference external" href="#node">Node</a> providing the Output <a class="reference external" href="#property">Property</a> is represented during runtime by multiple <a class="reference external" href="#task">Tasks</a>, a dynamic merge connection can be used to merge the outputs together. The Input Property therefore must be of the type list of the type of the Output Property.</p>
+</div>
+<div class="section" id="dynamic-split-connection">
+<h2>Dynamic split connection<a class="headerlink" href="#dynamic-split-connection" title="Permalink to this headline">¶</a></h2>
+<p>A special kind of <a class="reference external" href="#connection">Connection</a>. If the type of the output <a class="reference external" href="#property">property</a> is a list, the output can be split dynamically, meaning that for each entry of the list, a new <a class="reference external" href="#task">Task</a> is created during execution. The <a class="reference external" href="#pipeline-constraints">Pipeline-constraints</a> require that a dynamic split is merged, this can be done by a <a class="reference external" href="#dynamic-merge-connection">Dynamic merge connection</a></p>
+</div>
+<div class="section" id="frontend">
+<h2>Frontend<a class="headerlink" href="#frontend" title="Permalink to this headline">¶</a></h2>
+<p>Also known as <a class="reference external" href="#web-frontend">Web Frontend</a>. The user can execute <a class="reference external" href="#pipeline">Pipelines</a>, and display diagrams based on the pipeline results.</p>
+</div>
+<div class="section" id="general-store">
+<h2>General store<a class="headerlink" href="#general-store" title="Permalink to this headline">¶</a></h2>
+<p>A generic <a class="reference external" href="#store">Store</a>, which is addressed by a vector, but can save any kind of valid <a class="reference external" href="#dsl">DSL</a> data-type. When queried, returns the entry most <a class="reference external" href="#similar-vector">similar</a> to the query vector.</p>
+</div>
+<div class="section" id="hdc">
+<h2>HDC<a class="headerlink" href="#hdc" title="Permalink to this headline">¶</a></h2>
+<p>Hyperdimensional computing is a novel brain-inspired computation approach, which operates on hyperdimensional vectors.</p>
+</div>
+<div class="section" id="heteroassociative-store">
+<h2>Heteroassociative store<a class="headerlink" href="#heteroassociative-store" title="Permalink to this headline">¶</a></h2>
+<p>An <a class="reference external" href="#associative-store">Associative store</a>, where the address vector and content vector can, but may not be different.</p>
+</div>
+<div class="section" id="input-adapter">
+<h2>Input-Adapter<a class="headerlink" href="#input-adapter" title="Permalink to this headline">¶</a></h2>
+<p>The adapter of a <a class="reference external" href="#node">Node</a> which defines the input of the node. It has a list of <a class="reference external" href="#property">Properties</a>, which can/must be provided.</p>
+</div>
+<div class="section" id="meta-node">
+<h2>Meta-node<a class="headerlink" href="#meta-node" title="Permalink to this headline">¶</a></h2>
+<p>A Meta-node is a part of the <a class="reference external" href="#meta-pipeline">Meta-pipeline</a>. It consists of a self-contained <a class="reference external" href="#detailed-pipeline">Detailed pipeline</a>, and is defined by an <a class="reference external" href="#input-adapter">Input</a>- and <a class="reference external" href="#output-adapter">Output-Adapter</a></p>
+</div>
+<div class="section" id="meta-pipeline">
+<h2>Meta-Pipeline<a class="headerlink" href="#meta-pipeline" title="Permalink to this headline">¶</a></h2>
+<p>A pipeline which can be executed on a specific <a class="reference external" href="#configuration">Configuration</a> to perform Hyperdimensional computing. The result of a pipeline execution is a dataframe with all profiling results. The Meta-Pipeline consists of <a class="reference external" href="#meta-node">Meta-nodes</a></p>
+</div>
+<div class="section" id="node">
+<h2>Node<a class="headerlink" href="#node" title="Permalink to this headline">¶</a></h2>
+<p>A node is a part of the <a class="reference external" href="#detailed-pipeline">Detailed-pipeline</a>. It has defined input- and output data, is configurable. It defines which <a class="reference external" href="#task">Task</a> is created during runtime to execute the Node. It has a single <a class="reference external" href="#output-adapter">Output-Adapter</a>, which can be used to pipe the output into other nodes, and one or more <a class="reference external" href="#input-adapter">Input-Adapters</a>, which can be used to pipe input into the node, one of the input adapters is the <a class="reference external" href="#primary-input-adapter">Primary Input-Adapter</a>, all other input adapters are <a class="reference external" href="#secondary-input-adapter">Secondary Input-Adaptes</a>.</p>
+</div>
+<div class="section" id="output-adapter">
+<h2>Output-Adapter<a class="headerlink" href="#output-adapter" title="Permalink to this headline">¶</a></h2>
+<p>The adapter of a <a class="reference external" href="#node">node</a> which defines the output of the node. It has a list of <a class="reference external" href="#property">Properties</a>, which can be piped into <a class="reference external" href="#input-adapter">Input-Adapters</a> using <a class="reference external" href="#connection">Connections</a>.</p>
+</div>
+<div class="section" id="permutate">
+<h2>Permutate<a class="headerlink" href="#permutate" title="Permalink to this headline">¶</a></h2>
+<p><a class="reference external" href="#hdc">HDC</a>-Operation which takes a vector as input, and permutates this vector. The resulting vector is <a class="reference external" href="#dissimilar-vector">dissimilar</a> to the input vector</p>
+</div>
+<div class="section" id="pipeline">
+<h2>Pipeline<a class="headerlink" href="#pipeline" title="Permalink to this headline">¶</a></h2>
+<p>See <a class="reference external" href="#meta-pipeline">Meta-Pipeline</a></p>
+</div>
+<div class="section" id="pipeline-constraints">
+<h2>Pipeline-constraints<a class="headerlink" href="#pipeline-constraints" title="Permalink to this headline">¶</a></h2>
+<p>A set of rules, which guarantee that a guarantee that a <a class="reference external" href="#detailed-pipeline">Detailed-Pipeline</a> is valid. They guarantee, that a single input- and output-node exist, the output is available in all cases, all input for a node is provided, and that foreach <a class="reference external" href="#property">Property</a> only one input is provided in all possible cases. For more details see the Pipeline-constraints document (TODO link)</p>
+</div>
+<div class="section" id="primary-input-adapter">
+<h2>Primary Input-Adapter<a class="headerlink" href="#primary-input-adapter" title="Permalink to this headline">¶</a></h2>
+<p>A special kind of <a class="reference external" href="#input-adapter">Input-Adapter</a>. It is the first Input-Adapter encountered when analyzing the pipeline. It cannot be used for cycles in the pipeline.</p>
+</div>
+<div class="section" id="property">
+<h2>Property<a class="headerlink" href="#property" title="Permalink to this headline">¶</a></h2>
+<p>A property on an <a class="reference external" href="#input-adapter">Input</a>- or <a class="reference external" href="#output-adapter">Output-Adapter</a>. Consits of a name and data type. Properties on Input-Adapters are called Input Properties, Properties on Output-Adapters are called Output-Properties</p>
+</div>
+<div class="section" id="secondary-input-adapter">
+<h2>Secondary Input-Adapter<a class="headerlink" href="#secondary-input-adapter" title="Permalink to this headline">¶</a></h2>
+<p>A special kind of <a class="reference external" href="#input-adapter">Input-Adapter</a>. Any non-<a class="reference external" href="#primary-input-adapter">Primary Input-Adapter</a> is a secondary input adapter. As it was discovered after during analyzing the pipeline, it is automatically used in a cycle.</p>
+</div>
+<div class="section" id="select">
+<h2>Select<a class="headerlink" href="#select" title="Permalink to this headline">¶</a></h2>
+<p>A case, which depends on an Output-<a class="reference external" href="#property">Property</a>. Can be used by <a class="reference external" href="#select-output-property">Select Output Properties</a>, to create properties which are only available in a specific case. The select must always be closed, meaning that there must always be an else-case</p>
+</div>
+<div class="section" id="select-output-property">
+<h2>Select Output Property<a class="headerlink" href="#select-output-property" title="Permalink to this headline">¶</a></h2>
+<p>A special kind of <a class="reference external" href="#property">Property</a> on an output adapter. This property is only available in a specific <a class="reference external" href="#select">Select-case</a></p>
+</div>
+<div class="section" id="similar-vector">
+<h2>Similar vector<a class="headerlink" href="#similar-vector" title="Permalink to this headline">¶</a></h2>
+<p>Two hyperdimensional vectors are similar, if they face in roughly the same direction.</p>
+</div>
+<div class="section" id="store">
+<h2>Store<a class="headerlink" href="#store" title="Permalink to this headline">¶</a></h2>
+<p>A stores is a <a class="reference external" href="#vsa-plugin">VSA-Plugin</a> which can be used to save hyperdimensional vectors for later usage. The most important types are the <a class="reference external" href="#general-store">General Store</a>, and the <a class="reference external" href="#associative-store">Associative Stores</a>, however the user can also implement custom stores via the VSA-Plugin functionality.</p>
+</div>
+<div class="section" id="task">
+<h2>Task<a class="headerlink" href="#task" title="Permalink to this headline">¶</a></h2>
+<p>A task is the runtime version of a <a class="reference external" href="#node">Node</a>. Due to loops and dynamic splits, multiple tasks can exist for a single Node. However, due to <a class="reference external" href="#select">Select</a>, there also might be no task for a specific Node.</p>
+</div>
+<div class="section" id="vsa">
+<h2>VSA<a class="headerlink" href="#vsa" title="Permalink to this headline">¶</a></h2>
+<p>The Vector Symbolic Architecture defines the vector datatype and the <a class="reference external" href="#hdc">HDC</a> operations <a class="reference external" href="#bundle">Bundle</a>, <a class="reference external" href="#bind">Bind</a>, and <a class="reference external" href="#permutate">Permutate</a>. Uses a <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> to provide these operations and all other <a class="reference external" href="#dsl">DSL</a>-functions. DSL-functions that are not provided by the VSA-Implementation are executed via python replacement functions.</p>
+</div>
+<div class="section" id="vsa-implementation">
+<h2>VSA-Implementation<a class="headerlink" href="#vsa-implementation" title="Permalink to this headline">¶</a></h2>
+<p>The internal implementation of a <a class="reference external" href="#vsa">VSA</a>. Must implement the basic VSA operations like <a class="reference external" href="#bundle">Bundle</a>, <a class="reference external" href="#bind">Bind</a>, and <a class="reference external" href="#permutate">Permutate</a>. Also defines how vectors are stored internally, and handles memory management for vectors. The implementation can define which <a class="reference external" href="#dsl">DSL-functions</a> it supports. Typically uses a low-level programming language like C++, frameworks which are written in low-level programming language, or specialized Hardware like Graphics cards to improve performance.</p>
+</div>
+<div class="section" id="vsa-plugin">
+<h2>VSA-Plugin<a class="headerlink" href="#vsa-plugin" title="Permalink to this headline">¶</a></h2>
+<p>A plugin for a <a class="reference external" href="#vsa">VSA</a>. This should be used, to provide DSL functions, which are state-dependant (for exmple writing a vector from a <a class="reference external" href="#store">Store</a>, which depends on the store itself). The user can provide multiple implementations via a registry, and force the usage of a specific implementation. Additionally, the <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> can provide a default implementation which integrates better into the low-level implementation and therefore results in improved efficiency.</p>
+</div>
+<div class="section" id="web-frontend">
+<h2>Web Frontend<a class="headerlink" href="#web-frontend" title="Permalink to this headline">¶</a></h2>
+<p>See <a class="reference external" href="#frontend">Frontend</a></p>
+</div>
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+        <a href="high-level-framework/HighLevelFramework.html" class="btn btn-neutral float-right" title="High Level Framework: Architecture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="Specification.html" class="btn btn-neutral float-left" title="Specification" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &#169; Copyright 2021, BrainLib team.
+
+    </p>
+  </div>
+    
+    
+    
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    
+    provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>

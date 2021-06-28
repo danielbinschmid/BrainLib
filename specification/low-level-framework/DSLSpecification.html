@@ -1,0 +1,1151 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>DSL Function Specification &mdash; BrainLib  documentation</title>
+  
+
+  
+  <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+
+  
+  
+
+  
+  
+
+  
+
+  
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/underscore.js"></script>
+        <script src="../../_static/doctools.js"></script>
+    
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+
+    
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Artifacts" href="../../artifacts/Artifacts.html" />
+    <link rel="prev" title="Low Level Framework: Architecture" href="LowLevelFramework.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="../../index.html" class="icon icon-home"> BrainLib
+          
+
+          
+            
+            <img src="../../_static/BrainLibLogo.svg" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../modules/Modules.html">BrainLib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../requirements/Requirements.html">Requirements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../Specification.html">Specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../Glossary.html">Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../high-level-framework/HighLevelFramework.html">High Level Framework: Architecture</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="LowLevelFramework.html">Low Level Framework: Architecture</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">DSL Function Specification</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#definitions">0. Definitions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vsa-functions">1. VSA functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#math-functions">2. Math functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#core-functions">3. Core functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="LowLevelFramework.html#domain-model">Domain model</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../artifacts/Artifacts.html">Artifacts</a></li>
+</ul>
+
+            
+          
+        </div>
+        
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">BrainLib</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="../Specification.html">Specification</a> &raquo;</li>
+        
+          <li><a href="LowLevelFramework.html">Low Level Framework: Architecture</a> &raquo;</li>
+        
+      <li>DSL Function Specification</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="../../_sources/specification/low-level-framework/DSLSpecification.md.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="tex2jax_ignore mathjax_ignore section" id="dsl-function-specification">
+<h1>DSL Function Specification<a class="headerlink" href="#dsl-function-specification" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="definitions">
+<h2>0. Definitions<a class="headerlink" href="#definitions" title="Permalink to this headline">¶</a></h2>
+<ul class="simple">
+<li><p>Inputs are values, that must be provided when the function is called</p></li>
+<li><p>Outputs are values, that are provided when the function returns after it was called</p></li>
+<li><p>Params are values, that must be provided when the function definition is created</p>
+<ul>
+<li><p>There may be default values for some params</p></li>
+</ul>
+</li>
+<li><p>Datatypes</p>
+<ul>
+<li><p>Vector: normalized vector</p></li>
+<li><p>UVector: unnormalized vector</p></li>
+<li><p>int inputs can be implizitly coverted into floats</p></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="vsa-functions">
+<h2>1. VSA functions<a class="headerlink" href="#vsa-functions" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="bind">
+<h3>1.1 Bind<a class="headerlink" href="#bind" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Binds an array of vectors and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>Vector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Binds an array of vectors, createa a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Binds an array of unnormalized vectors and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Binds an array of unnormalized vectors, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="bundle">
+<h3>1.2 Bundle<a class="headerlink" href="#bundle" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Bundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>Vector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Bundles an array of vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Bundles an array of unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>Vector</p></td>
+<td><p>Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>UVector</p></td>
+<td><p>Bundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Bundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Bundles an array of vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>Vector</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>UVector</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="permutate">
+<h3>1.3 Permutate<a class="headerlink" href="#permutate" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vector</p></td>
+<td><p>Vector</p></td>
+<td><p>Permutates a vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>UVector</p></td>
+<td><p>UVector</p></td>
+<td><p>Permutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>(Vector, int)</p></td>
+<td><p>Vector</p></td>
+<td><p>Permutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, int)</p></td>
+<td><p>UVector</p></td>
+<td><p>Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="unbind">
+<h3>1.4 Unbind<a class="headerlink" href="#unbind" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbinds all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>Vector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbinds all except the first vector from the first vector, createa a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbinds all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="unbundle">
+<h3>1.5 Unbundle<a class="headerlink" href="#unbundle" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundle all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>Vector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundle all except the first vector from the first vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundle all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundle all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundle all except the first vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundle all except the first vector-weighting-pairs from the first one, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundle all except the first unnormalized vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundle all except the first unnormalized vector-weighting-pairs from the first one, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="unpermutate">
+<h3>1.6 Unpermutate<a class="headerlink" href="#unpermutate" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vector</p></td>
+<td><p>Vector</p></td>
+<td><p>Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>UVector</p></td>
+<td><p>UVector</p></td>
+<td><p>Unpermutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>(Vector, int)</p></td>
+<td><p>Vector</p></td>
+<td><p>Unpermutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, int)</p></td>
+<td><p>UVector</p></td>
+<td><p>Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="normalize">
+<h3>1.7 Normalize<a class="headerlink" href="#normalize" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>UVector</p></td>
+<td><p>Vector</p></td>
+<td><p>Normalizes a vector, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="calcsimilarity">
+<h3>1.8 CalcSimilarity<a class="headerlink" href="#calcsimilarity" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(Vector, Vector)</p></td>
+<td><p>float</p></td>
+<td><p>Calculates the similarity between two vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse)</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, UVector)</p></td>
+<td><p>float</p></td>
+<td><p>Calculates the similarity between two unnormalized vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="randomvector">
+<h3>1.9 RandomVector<a class="headerlink" href="#randomvector" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Void</p></td>
+<td><p>Vector</p></td>
+<td><p>Creates a new random normalized vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="setvector">
+<h3>1.10 SetVector<a class="headerlink" href="#setvector" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(Vector, Vector)</p></td>
+<td><p>(Vector, Vector)</p></td>
+<td><p>Sets a vector to the value of another vector, returns both vectors</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, UVector)</p></td>
+<td><p>(UVector, UVector)</p></td>
+<td><p>Sets an unnormalized vector to the value of another unnormalized vector, returns both vectors</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="copy">
+<h3>1.11 Copy<a class="headerlink" href="#copy" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vector</p></td>
+<td><p>(Vector, Vector)</p></td>
+<td><p>Copies a vector, returns both the copy and original vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>UVector</p></td>
+<td><p>(UVector, UVector)</p></td>
+<td><p>Copies an unnormalized vector, returns both the copy and original unnormalized vector</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section" id="math-functions">
+<h2>2. Math functions<a class="headerlink" href="#math-functions" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="add">
+<h3>2.1 Add<a class="headerlink" href="#add" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>adds two floating point numbers</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>int</p></td>
+<td><p>adds two integers</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="sub">
+<h3>2.2 Sub<a class="headerlink" href="#sub" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>subtracts the second floating point number from the first floating point number</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>int</p></td>
+<td><p>subtracts the second integer from the first integer</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="mul">
+<h3>2.3 Mul<a class="headerlink" href="#mul" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>multiplies two floating point numbers</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>int</p></td>
+<td><p>multiplies two integers</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="truediv">
+<h3>2.4 TrueDiv<a class="headerlink" href="#truediv" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>divides two floating point numbers</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>float</p></td>
+<td><p>divides two integers, result is the exact floating point number</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="floordiv">
+<h3>2.5 FloorDiv<a class="headerlink" href="#floordiv" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>divides two floating point numbers, floors the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>int</p></td>
+<td><p>divides two integers, floors the result</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="and">
+<h3>2.6 And<a class="headerlink" href="#and" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(bool, bool)</p></td>
+<td><p>bool</p></td>
+<td><p>logical AND of two boolean</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="or">
+<h3>2.7 Or<a class="headerlink" href="#or" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(bool, bool)</p></td>
+<td><p>bool</p></td>
+<td><p>logical OR of two boolean</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="xor">
+<h3>2.8 Xor<a class="headerlink" href="#xor" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(bool, bool)</p></td>
+<td><p>bool</p></td>
+<td><p>logical XOR of two boolean</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="not">
+<h3>2.9 Not<a class="headerlink" href="#not" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bool</p></td>
+<td><p>bool</p></td>
+<td><p>returns the negated input</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="lesserthan">
+<h3>2.10 LesserThan<a class="headerlink" href="#lesserthan" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two numbers, returns true if the first value is lesser than the second value</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="lesserequals">
+<h3>2.11 LesserEquals<a class="headerlink" href="#lesserequals" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two numbers, returns true if the first value is lesser than or equal to the second value</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="greaterthan">
+<h3>2.12 GreaterThan<a class="headerlink" href="#greaterthan" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two numbers, returns true if the first value is greater than the second value</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="greaterequals">
+<h3>2.13 GreaterEquals<a class="headerlink" href="#greaterequals" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two numbers, returns true if the first value is greater than or equal to the second value</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="equals">
+<h3>2.14 Equals<a class="headerlink" href="#equals" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two numbers, returns true if the first value is equal to the second value</p></td>
+</tr>
+<tr class="row-odd"><td><p>(bool, bool)</p></td>
+<td><p>bool</p></td>
+<td><p>returns true if both booleans are eighter true or false</p></td>
+</tr>
+<tr class="row-even"><td><p>(Vector, Vector)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two vectors, returns true if both vectors are identical</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, UVector)</p></td>
+<td><p>bool</p></td>
+<td><p>compares two unnormalized vectors, returns true if both vectors are identical</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="min">
+<h3>2.15 Min<a class="headerlink" href="#min" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>returns the minimum of two floating point numbers</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>int</p></td>
+<td><p>returns the minimum of two integers</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="max">
+<h3>2.16 Max<a class="headerlink" href="#max" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(float, float)</p></td>
+<td><p>float</p></td>
+<td><p>returns the maximum of two floating point numbers</p></td>
+</tr>
+<tr class="row-odd"><td><p>(int, int)</p></td>
+<td><p>int</p></td>
+<td><p>returns the maximum of two integers</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="sqrt">
+<h3>2.17 Sqrt<a class="headerlink" href="#sqrt" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>float</p></td>
+<td><p>float</p></td>
+<td><p>calculates the square root of a number</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="sin">
+<h3>2.18 Sin<a class="headerlink" href="#sin" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>float</p></td>
+<td><p>float</p></td>
+<td><p>calculates the sinus of a number</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="cos">
+<h3>2.19 Cos<a class="headerlink" href="#cos" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>float</p></td>
+<td><p>float</p></td>
+<td><p>calculates the cosinus of a number</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="floor">
+<h3>2.20 Floor<a class="headerlink" href="#floor" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>float</p></td>
+<td><p>float</p></td>
+<td><p>floors a floating point number (rounds towards negative infinity)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="ceil">
+<h3>2.21 Ceil<a class="headerlink" href="#ceil" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>float</p></td>
+<td><p>float</p></td>
+<td><p>ceils a floating point number (rounds towards positive infinity)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="round">
+<h3>2.22 Round<a class="headerlink" href="#round" title="Permalink to this headline">¶</a></h3>
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>float</p></td>
+<td><p>float</p></td>
+<td><p>rounds a floating point number to the next integer (round to nearest, ties to even)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section" id="core-functions">
+<h2>3. Core functions<a class="headerlink" href="#core-functions" title="Permalink to this headline">¶</a></h2>
+<blockquote>
+<div><p>Note: these are special functions, which do not fit the general schema. Therfore no table is given for these functions</p>
+</div></blockquote>
+<div class="section" id="tuple">
+<h3>3.1 Tuple<a class="headerlink" href="#tuple" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Constructed with a list of functions, all functions must be compatible with the same input</p></li>
+<li><p>Input type: same as input of all subfunctions</p></li>
+<li><p>Output type: Tuple which consists of all output types of the subfunctions</p></li>
+<li><p>Behaviour: pipes the input into all subfunctions, creates a tuple of all results</p></li>
+</ul>
+</div>
+<div class="section" id="array">
+<h3>3.2 Array<a class="headerlink" href="#array" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Similar to Tuple, however returns an array instead of a tuple, all functions must be compatible with the same input and have the same output</p></li>
+<li><p>Input type: same as for all subfunctions</p></li>
+<li><p>Output type: array of the type of all subfunctions</p></li>
+<li><p>Behaviour: pipes the input into all subfunctions, creates an array of all results</p></li>
+</ul>
+</div>
+<div class="section" id="const">
+<h3>3.3 Const<a class="headerlink" href="#const" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Takes a constant value as input</p></li>
+<li><p>Input type: Void</p></li>
+<li><p>Output type: depends on the constant value, might be bool, float or int</p></li>
+<li><p>Behaviour: takes no input and returns the specified constant value</p></li>
+</ul>
+</div>
+<div class="section" id="pythonfunction">
+<h3>3.4 PythonFunction<a class="headerlink" href="#pythonfunction" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Can be used to evaluate a python expression</p></li>
+<li><p>Never handeled by the VSAImplementation</p></li>
+<li><p>input and output types depend on the provided python functions and have to be specified</p></li>
+<li><p>Behaviour: pipes the input into the provided function, and returns the result</p></li>
+<li><p>Note: this should only be used if absolutely necessary, as it has a performance impact</p></li>
+</ul>
+</div>
+<div class="section" id="ident">
+<h3>3.5 Ident<a class="headerlink" href="#ident" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Identity function</p></li>
+<li><p>Input type = output type</p></li>
+<li><p>Behaviour: returns the input value</p></li>
+<li><p>Note: most likely used in combination with Perm</p></li>
+</ul>
+</div>
+<div class="section" id="perm">
+<h3>3.6 Perm<a class="headerlink" href="#perm" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Permutates the input</p></li>
+<li><p>List of ints specify the applied permutation</p></li>
+<li><p>Input type must be a tuple</p></li>
+<li><p>For example, if the input type is (int, float), and the indices is [0, 1, 0], the output type is (int, float, int)</p></li>
+<li><p>Only function which can discard input values</p></li>
+<li><p>Note: users should always try to use the index operator <code class="docutils literal notranslate"><span class="pre">[]</span></code> instead of using this function directly</p></li>
+</ul>
+</div>
+<div class="section" id="substitution">
+<h3>3.7 Substitution<a class="headerlink" href="#substitution" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Substitutes a function: pipes the output of the inner function into the input of the outer function</p></li>
+<li><p>Input type: input type of the inner function</p></li>
+<li><p>Output type: output type of the outer function</p></li>
+<li><p>Input type of the outer function has to be compatible with the output type of the inner function</p></li>
+<li><p>Note: users should always try to use the pipe operator <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code> instead of using this function directly</p></li>
+</ul>
+</div>
+<div class="section" id="foreach">
+<h3>3.8 Foreach<a class="headerlink" href="#foreach" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Calls a function foreach element of an input array</p></li>
+<li><p>Input type: Array of type T</p></li>
+<li><p>The input type of the provided function must be compatible with T</p></li>
+<li><p>The provided function has output type R</p></li>
+<li><p>Output type: Void if R is Void, otherwise R[]</p></li>
+<li><p>Note: if parallel is set to True, the foreach loop might be executed parallelly</p></li>
+</ul>
+</div>
+<div class="section" id="if">
+<h3>3.9 If<a class="headerlink" href="#if" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Input is piped into condition, if true the original input is piped into if_function, otherwise piped into else_function</p></li>
+<li><p>Input type of condition, if_function and else_funtion have to be compatible</p></li>
+<li><p>Output type of if_function and else_function have to be compatible</p></li>
+<li><p>Default value vor else_function is Ident()</p></li>
+<li><p>condition must have bool as output type</p></li>
+</ul>
+</div>
+<div class="section" id="seq">
+<h3>3.10 Seq<a class="headerlink" href="#seq" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p>Sequentially executes several statements on the same input data</p></li>
+<li><p>Input type: same as input type of all subfunctions</p></li>
+<li><p>Output type: same as output type of last subfunctions</p></li>
+<li><p>All but the last subfunction should have the output type Void, if not they are wrapped in a Perm which returns nothing</p></li>
+<li><p>Behaviour: calls all functions in order on the input value, retuns the result of the last function</p></li>
+</ul>
+</div>
+</div>
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+        <a href="../../artifacts/Artifacts.html" class="btn btn-neutral float-right" title="Artifacts" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="LowLevelFramework.html" class="btn btn-neutral float-left" title="Low Level Framework: Architecture" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &#169; Copyright 2021, BrainLib team.
+
+    </p>
+  </div>
+    
+    
+    
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    
+    provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>

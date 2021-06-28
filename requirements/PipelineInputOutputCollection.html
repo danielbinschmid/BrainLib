@@ -1,0 +1,833 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>Input- and Output Parameter collection &mdash; BrainLib  documentation</title>
+  
+
+  
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+
+  
+  
+
+  
+  
+
+  
+
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/doctools.js"></script>
+    
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+
+    
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Frontend Use case diagram" href="FrontendUseCaseDiagram.html" />
+    <link rel="prev" title="Requirements" href="Requirements.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> BrainLib
+          
+
+          
+            
+            <img src="../_static/BrainLibLogo.svg" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../modules/Modules.html">BrainLib</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="Requirements.html">Requirements</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Input- and Output Parameter collection</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#modules">Modules</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#encoding">Encoding</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#initial-training-am-creation">Initial training (/AM creation)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#retraining">Retraining</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#model-transformation">Model transformation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#accuracy-evaluation">Accuracy evaluation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#plot-generation">Plot generation</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#sources">Sources</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="FrontendUseCaseDiagram.html">Frontend Use case diagram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Requirements.html#overview">Overview</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../specification/Specification.html">Specification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../artifacts/Artifacts.html">Artifacts</a></li>
+</ul>
+
+            
+          
+        </div>
+        
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">BrainLib</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="Requirements.html">Requirements</a> &raquo;</li>
+        
+      <li>Input- and Output Parameter collection</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="../_sources/requirements/PipelineInputOutputCollection.md.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="tex2jax_ignore mathjax_ignore section" id="input-and-output-parameter-collection">
+<h1>Input- and Output Parameter collection<a class="headerlink" href="#input-and-output-parameter-collection" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="modules">
+<h2>Modules<a class="headerlink" href="#modules" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="encoding">
+<h3>Encoding<a class="headerlink" href="#encoding" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Language recognition</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA to perform HD operations</p></li>
+<li><p>HD vectors associated with all letters</p></li>
+<li><p>(Some) (1-k) times permutated cached letter vectors</p></li>
+<li><p>String to encode</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Hypervector which represents input text (normalized)</p>
+<ul>
+<li><p>done by N-gram: text partitioned into n-tuples, tuple encoded with permutate and bind, all n-gram vectors than bound</p></li>
+</ul>
+</li>
+<li><p>(Some) energy consumption measure</p></li>
+<li><p>(Some) spent time measurement</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA: no constraints on operations</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>QuantHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA to perform HD operations</p></li>
+<li><p>Level vectors {min, …, max}</p></li>
+<li><p>Feature vectors</p></li>
+<li><p>Value (level) foreach feature</p></li>
+<li><p>Note: extraction of features (including levels) is done by underlaying framework (QuantHD is usage-independant))</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Vector representing each class ()</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>VoiceHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA to perform HD operations</p></li>
+<li><p>maped (Mel-frequency cepstral coefficients) frequency domain data</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>binary vector (elements from {0, 1})</p>
+<ul>
+<li><p>random unique channel ID per frequency (ID Hypervector)</p></li>
+<li><p>level vector from continous item memory ([-1, 1]) for amplitude of frequency</p></li>
+<li><p>multiply ID HV to amplitude HV</p></li>
+<li><p>bundle these HVs together for a voice HV</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA</p></li>
+<li><p>maped data for encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Hand Gesture Recognition</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA to perform HD operations</p></li>
+<li><p>Preprocessed EMG signals (zero-mean differential signals) –&gt; enveloped EMG signals (for every electrode aka channel one signal)</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>“Binary” hypervectors (elements from {-1, 1})</p>
+<ul>
+<li><p>Spatial Encoder:</p>
+<ul>
+<li><p>Orthogonal and random ID hypervectors</p></li>
+<li><p>Level hypervectors {min, …, max} (with min and max being orthogonal) from continuous item memory (CiM)</p></li>
+<li><p>Record which consists of paired (bound) vectors of the iM and CiM</p></li>
+<li><p>Gesture hypervector (GV) to represent known gesture (set that contains all the records that are labeled with that specific gesture)</p></li>
+</ul>
+</li>
+<li><p>Spatiotemporal Encoder (extension of Spatial Encoder):</p>
+<ul>
+<li><p>Sequence of records encoded as single hypervector for the n-gram</p></li>
+<li><p>However, a single sum hypervector for every gesture is computed with the n-grams depending on a timestamp</p></li>
+<li><p>Time windows</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Classification of EEG Error-Related Potentials (EEG ERPs)</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA to perform HD operations</p></li>
+<li><p>Preprocessed EEG ERP signals</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>“Binary” hypervectors (elements from {-1, 1})</p>
+<ul>
+<li><p>Temporal Encoder:</p>
+<ul>
+<li><p>field-value pairs: name and signal level of an electrode</p></li>
+<li><p>“Seed vectors”: orthogonal and random ID hypervectors</p></li>
+<li><p>Level hypervectors {min, …, max} (with min and max being orthogonal) from the continuous item memory (CiM)</p></li>
+<li><p>Time windows</p></li>
+<li><p>Sequence of signal levels (level hypervectors) of an electrode encoded as n-gram hypervector</p></li>
+</ul>
+</li>
+<li><p>Temporal-Spatial Encoder (extension of Temporal Encoder):</p>
+<ul>
+<li><p>“a single temporal-spatial hypervector E for the event in a manner analogous to the holistic record”</p></li>
+<li><p>class prototypes: hypervectors representing the entire class (here: 2 classes C for “correct” and W for “wrong”)</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Bric</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Encoded Binary Hypervector</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Locallity-Based Sparse Random Ternary Hypervector</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Sparsity Value (s, representing the % of non-zero elements in the output vector)</p></li>
+<li><p>Dimensions d (likely higher than input vector dimension)</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="initial-training-am-creation">
+<h3>Initial training (/AM creation)<a class="headerlink" href="#initial-training-am-creation" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Language recognition</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Set of texts foreach language being trained</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Class vectors foreach language</p></li>
+<li><p>Autoassociative memory with all language class vectors</p></li>
+<li><p>(Some) total energy consumption measurement</p></li>
+<li><p>(Some) total spent time measurement</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>QuantHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA</p></li>
+<li><p>Set of “features”</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Depends on used framework (QuantHD does not define a usage like voice recognition etc.)</p></li>
+<li><p>Level Hypervectors {min, …, max}</p></li>
+<li><p>Hypervectors for each feature</p></li>
+<li><p>Hypervectors represnting each class to recognize</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA with level based encoding support</p></li>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>BinHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Set of binary hypervectors for each class to recognize</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Integer based counter vector for each class</p></li>
+<li><p>Binary version of the integer based counter vector for each class</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>HoloGN</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>one dimensional array of n integer values (e.g. when representing an image as a 1D array)</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Item memory: n mutually orthogonal hypervectors (index vectors (IV))</p></li>
+<li><p>class hypervector for the 1D array (bundle of accordingly shifted index vectors)</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>VoiceHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Min- and Max-Amplitude</p></li>
+<li><p>frequency bins</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>unique frequency ID vectors</p></li>
+<li><p>continuous item memory for amplitude</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Hand Gesture Recognition</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Preprocessed EMG signals</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Level hypervectors {min, …, max}</p></li>
+<li><p>Records</p></li>
+<li><p>Gesture hypervectors (GV)</p></li>
+<li><p>Associative memory with all GVs</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Classification of EEG Error-Related Potentials (EEG ERPs)</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Preprocessed EEG ERP signals</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Level hypervectors {min, …, max}</p></li>
+<li><p>Signal level n-gram hypervectors</p></li>
+<li><p>Single temporal-spatial hypervector</p></li>
+<li><p>Class prototypes C and W</p></li>
+<li><p>Associative memory with all C and W hypervectors</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Robust HD MANN (memory-augmented neural networks)</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Omniglot dataset: images from character types out of different alphabets, contains many classes but only few samples per class</p></li>
+<li><p>dataset is divided into training set and testing set</p></li>
+<li><p>(trained) CNN (convolutional neural networks) controller for encoding the images</p></li>
+<li><p>transformation &amp; approximation with activation function - input of the function: real-valued HD vector</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>CNN controler output: real-valued HD vector (stored in key memory first during training phase)</p></li>
+<li><p>transformation &amp; approximation output: quasi-orthogonal HD dense binary vectors (in the inference phase: transform the first stored real-valued HD vectors into bipolar vectors and store them in the key memory, also for the query vectors. Afterwards transform the bipolar vectors into binary vectors.)</p></li>
+<li><p>training output: weights to adjust the controller</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Bric</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>encrypted vectors per class, likely smaller dimension than final model vectors</p>
+<ul>
+<li><p>extending the vector by concatinating itself onto itself</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>trained model</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="retraining">
+<h3>Retraining<a class="headerlink" href="#retraining" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p><strong>QuantHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Quantized model</p></li>
+<li><p>Original / Unquanized model</p></li>
+<li><p>Preclassified training examples</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Modified original model</p></li>
+<li><p>New quantized model (newly generated from unquantized model)</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>Encoding (for both Quanized and Unquantized)</p></li>
+<li><p>Model transformation</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>BinHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Counter vectors for each class</p></li>
+<li><p>Binary version of counter vector for each class</p></li>
+<li><p>Preclassified training samples</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Modified counter vectors and biary vectors</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>VoiceHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>trained model</p></li>
+<li><p>preclassified training data</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>model with improved accuracy</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="model-transformation">
+<h3>Model transformation<a class="headerlink" href="#model-transformation" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p><strong>QuantHD</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>Model (labeled hypervectors) with integer vector elements</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>Quantized model</p>
+<ul>
+<li><p>integer vector elements mapped to either binary ({-1, 1}) or ternary ({-1, 0, 1}) elements</p></li>
+</ul>
+</li>
+<li><p>Original model</p>
+<ul>
+<li><p>original vectors for all classes are passed through, necessary for retraining</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>Dependencies</p></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="accuracy-evaluation">
+<h3>Accuracy evaluation<a class="headerlink" href="#accuracy-evaluation" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Language recognition</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>VSA to perform HD operations</p></li>
+<li><p>Trained model</p>
+<ul>
+<li><p>language-vector pairs</p></li>
+<li><p>autoassociative store with all language class vectors</p></li>
+</ul>
+</li>
+<li><p>Sample texts for each language</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>(Some) required energy for language interference</p></li>
+<li><p>Average accuracy</p></li>
+<li><p>Average accuracy per language</p></li>
+</ul>
+</li>
+<li><p>Dependencies</p>
+<ul>
+<li><p>VSA</p></li>
+<li><p>Encoding</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Our ideas</strong></p>
+<ul>
+<li><p>Output</p>
+<ul>
+<li><p>Dataframe with measured accuracies</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="plot-generation">
+<h3>Plot generation<a class="headerlink" href="#plot-generation" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Language recognition</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>accuracies</p>
+<ul>
+<li><p>per language</p></li>
+<li><p>average over all language</p></li>
+<li><p>dependent on N-gram size</p></li>
+<li><p>dependent on vector length</p></li>
+</ul>
+</li>
+<li><p>plot config: which plot to generate (no further details)</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>generated plot</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Our ideas</strong></p>
+<ul>
+<li><p>Input</p>
+<ul>
+<li><p>file format specification</p></li>
+</ul>
+</li>
+<li><p>Output</p>
+<ul>
+<li><p>plot in requested file format</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div class="section" id="sources">
+<h2>Sources<a class="headerlink" href="#sources" title="Permalink to this headline">¶</a></h2>
+<ul class="simple">
+<li><p>Language recognition</p>
+<ul>
+<li><p><a class="reference external" href="https://link.springer.com/chapter/10.1007/978-3-319-52289-0_21">Language Geometry Using Random Indexing</a></p></li>
+<li><p><a class="reference external" href="https://dl.acm.org/doi/abs/10.1145/2934583.2934624">A Robust and Energy-Efficient Classifier Using Brain-Inspired Hyperdimensional Computing</a></p></li>
+<li><p><a class="reference external" href="https://github.com/nk-coding/WordRecognition">Custom prototype</a></p></li>
+</ul>
+</li>
+<li><p>QuantHD</p>
+<ul>
+<li><p><a class="reference external" href="https://ieeexplore.ieee.org/abstract/document/8906150">QuantHD: A Quantization Framework for Hyperdimensional Computing</a></p></li>
+</ul>
+</li>
+<li><p>HoloGN</p>
+<ul>
+<li><p><a class="reference external" href="https://arxiv.org/abs/1501.03784">Holographic Graph Neuron: a Bio-Inspired Architecture for Pattern Processing</a></p></li>
+</ul>
+</li>
+<li><p>VoiceHD</p>
+<ul>
+<li><p><a class="reference external" href="https://ieeexplore.ieee.org/abstract/document/8123650?casa_token=x5_76rEGqE4AAAAA:WmEGLRa5i1D3YNO9OcAvvsLQMDGDmqAJiTw2Fk0fUoEkQ9QT2jSgQo9JYyhWwauxZVO0thmg">VoiceHD: Hyperdimensional Computing for
+Efficient Speech Recognition</a></p></li>
+</ul>
+</li>
+<li><p>Hand Gesture Recognition</p>
+<ul>
+<li><p><a class="reference external" href="https://ieeexplore.ieee.org/abstract/document/7738683">Hyperdimensional Biosignal Processing: A Case
+Study for EMG-based Hand Gesture Recognition</a></p></li>
+</ul>
+</li>
+<li><p>Classification of EEG Error-Related Potentials (EEG ERPs)</p>
+<ul>
+<li><p><a class="reference external" href="https://link.springer.com/article/10.1007/s11036-017-0942-6">Hyperdimensional Computing for Blind and One-Shot
+Classification of EEG Error-Related Potentials</a></p></li>
+</ul>
+</li>
+<li><p>Bric:</p>
+<ul>
+<li><p><a class="reference external" href="https://dl.acm.org/doi/abs/10.1145/3316781.3317785?casa_token=UE0lF4f-oncAAAAA:Mm4FqTGY5yx8jvkqJ941CeympEKE7T6RCzbnnPh8s1K0thZ8ixGjRH-H1MNk6LsVyQRiYGqmVEk">BRIC: Locality-based Encoding for Energy-Efficient
+Brain-Inspired Hyperdimensional Computing</a></p></li>
+</ul>
+</li>
+<li><p>Our ideas</p></li>
+</ul>
+</div>
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+        <a href="FrontendUseCaseDiagram.html" class="btn btn-neutral float-right" title="Frontend Use case diagram" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="Requirements.html" class="btn btn-neutral float-left" title="Requirements" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &#169; Copyright 2021, BrainLib team.
+
+    </p>
+  </div>
+    
+    
+    
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    
+    provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>

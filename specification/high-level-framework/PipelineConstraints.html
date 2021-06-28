@@ -1,0 +1,315 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>Integrity constrains for pipeline graphs &mdash; BrainLib  documentation</title>
+  
+
+  
+  <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+
+  
+  
+
+  
+  
+
+  
+
+  
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/underscore.js"></script>
+        <script src="../../_static/doctools.js"></script>
+    
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+
+    
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Low Level Framework: Architecture" href="../low-level-framework/LowLevelFramework.html" />
+    <link rel="prev" title="High Level Framework: Architecture" href="HighLevelFramework.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="../../index.html" class="icon icon-home"> BrainLib
+          
+
+          
+            
+            <img src="../../_static/BrainLibLogo.svg" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../modules/Modules.html">BrainLib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../requirements/Requirements.html">Requirements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../Specification.html">Specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../Glossary.html">Glossary</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="HighLevelFramework.html">High Level Framework: Architecture</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Integrity constrains for pipeline graphs</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#glossary">Glossary</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#general-constraints">General constraints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cycle-constraints">Cycle constraints</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="HighLevelFramework.html#domain-model">Domain model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../low-level-framework/LowLevelFramework.html">Low Level Framework: Architecture</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../artifacts/Artifacts.html">Artifacts</a></li>
+</ul>
+
+            
+          
+        </div>
+        
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">BrainLib</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="../Specification.html">Specification</a> &raquo;</li>
+        
+          <li><a href="HighLevelFramework.html">High Level Framework: Architecture</a> &raquo;</li>
+        
+      <li>Integrity constrains for pipeline graphs</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="../../_sources/specification/high-level-framework/PipelineConstraints.md.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="tex2jax_ignore mathjax_ignore section" id="integrity-constrains-for-pipeline-graphs">
+<h1>Integrity constrains for pipeline graphs<a class="headerlink" href="#integrity-constrains-for-pipeline-graphs" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="glossary">
+<h2>Glossary<a class="headerlink" href="#glossary" title="Permalink to this headline">¶</a></h2>
+<ul class="simple">
+<li><p>Task: a node in the graph, executes a function with a defined input and output, has input- and output adapters</p></li>
+<li><p>Input adapter: Adapter connected to a task which handles the input of the function</p></li>
+<li><p>Output adapter: Adapter connected to a task which handles the output of the function</p></li>
+<li><p>Connection: A connection from a specific property on an input adapter to a specific property on an output adapter</p></li>
+<li><p>Dynamic split markers (DSM): If a dynamic split occurs, a DSM is created. These markers are handled by adapters, connections and tasks</p></li>
+<li><p>DSMS: List of DSM, represents the split state of a connection or node</p></li>
+<li><p>Select markers (SM): If a select (condition based split) occurs, for each branch, a select marker is created. These marrkers are handled by adapters, connections and tasks</p></li>
+<li><p>SMS: Set of selection marks, represents a sequence of conditions</p></li>
+<li><p>SMSC: Set of SMS, represents all options with which a a connection can be provided</p></li>
+</ul>
+</div>
+<div class="section" id="general-constraints">
+<h2>General constraints<a class="headerlink" href="#general-constraints" title="Permalink to this headline">¶</a></h2>
+<ol class="simple">
+<li><p>Each task has exactly one output adapter</p></li>
+<li><p>Each task has exactly one primary input adapter. The prrimary is the first input adapter reached (reached means that all input variables of the input adapter are connected)</p></li>
+<li><p>Each pipeline has exactly one input and one output task</p>
+<ol class="simple">
+<li><p>The input task has no input adapter</p></li>
+<li><p>The DSMS of the output task must be empty</p></li>
+<li><p>The SMSC of the output task must be empty</p></li>
+</ol>
+</li>
+<li><p>Each task has 0..* secundary input adapters</p></li>
+<li><p>A secundary input adapter must be reached via a cycle</p></li>
+<li><p>A connection has a defined DSMS and a non-empty SMSC (each of the SMS can lead to the availability of the output)</p></li>
+<li><p>Rules for SMSC</p>
+<ol class="simple">
+<li><p>If a SM x is part of all SMS of a SMSC, x is removed from all SMS of the SMSC</p></li>
+<li><p>Empty SMS are removed from a SMSC</p></li>
+</ol>
+</li>
+<li><p>An input adapter variable can be connected to a set of connections.</p>
+<ol class="simple">
+<li><p>All these connections must have the same DSMS</p></li>
+<li><p>The SMSC have to be pairwise distinct for all connections (all SMS are normalized so that all SMS have SM of the same kind, missing SM are replaced with a any marker)</p></li>
+<li><p>The DSMS of an input variable is defined as the DSMS of any connection</p></li>
+<li><p>The set of SMS of the input variable is defined as the union over all SMSC for all connections</p></li>
+</ol>
+</li>
+<li><p>An input adapter consists of a set of input adapter variables
+5. The SMSC of an input adapter is defined as the intersection of all SMSC of its variables
+6. The SMSC of an input adapter must not be empty
+7. The DSMS of an input adapter is defined the max DSMS of any of its inputs
+8. Each DSMS of a variable must be a sublist of the input adapter DSMS</p></li>
+<li><p>The DSMS and SMSC of the output adapter are defined as DSMS and SMSC of the primary input adapter</p></li>
+</ol>
+</div>
+<div class="section" id="cycle-constraints">
+<h2>Cycle constraints<a class="headerlink" href="#cycle-constraints" title="Permalink to this headline">¶</a></h2>
+<ol class="simple">
+<li><p>First, the graph is completely evaluated without loops. Each secondary input adapter is pushed on a list</p></li>
+<li><p>For a specific loop input adapter, for a specific SMS S</p>
+<ol class="simple">
+<li><p>Define X as the max subset of SM of SMS, where foreach SM x in X, there is no SM y in any SMS Y of the SMSC of the primary input adapter where y and x have the same type</p></li>
+<li><p>Define W as S without X, W must be in the SMSC of the primary input adapter</p></li>
+<li><p>The graph is now traversed from the input node</p>
+<ol class="simple">
+<li><p>Secondary input adapters are handled like primary input adapters</p></li>
+<li><p>If a condition SelectionOutputAdapter is encountered, which is of the type of any SM in X,</p>
+<ul class="simple">
+<li><p>all paths with a different SM are marked as resolved</p></li>
+</ul>
+</li>
+<li><p>If the starting secondary input adapter is encountered, the path is marked as resolved</p></li>
+<li><p>Any input, that was also available at the starting node, is marked as resolved</p></li>
+<li><p>A SMS of an input adapter is marked as resolved if any of its inputs are marked as an</p></li>
+<li><p>Any other encountered input is marked as unresolved</p></li>
+<li><p>At At the end, there must not be an ending node with a SMS that is marked as unresolved</p></li>
+</ol>
+</li>
+</ol>
+</li>
+<li><p>Conditions which go into loops are then added to the list of SMS, as to complete select complettness check (as they will leave the loop sooner or later)</p></li>
+</ol>
+</div>
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+        <a href="../low-level-framework/LowLevelFramework.html" class="btn btn-neutral float-right" title="Low Level Framework: Architecture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="HighLevelFramework.html" class="btn btn-neutral float-left" title="High Level Framework: Architecture" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &#169; Copyright 2021, BrainLib team.
+
+    </p>
+  </div>
+    
+    
+    
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    
+    provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>

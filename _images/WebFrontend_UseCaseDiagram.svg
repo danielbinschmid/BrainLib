@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1103px" preserveAspectRatio="none" style="width:996px;height:1103px;" version="1.1" viewBox="0 0 996 1103" width="996px" zoomAndPan="magnify"><defs><filter height="300%" id="f1b0w6xmj2ofzu" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><!--MD5=[77a4a9a1a15b35de9487373bd5418b49]
+cluster webFrontend--><rect fill="#FFFFFF" filter="url(#f1b0w6xmj2ofzu)" height="1068" style="stroke: #000000; stroke-width: 1.5;" width="527" x="243" y="24"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="121" x="446" y="38.9951">(web)-frontend</text><!--MD5=[e3fdb4ad10761b5eeb3f480bd141ef1c]
+cluster Generation--><polygon fill="#FFFFFF" filter="url(#f1b0w6xmj2ofzu)" points="361.5,551,455.5,551,462.5,573.2969,651.5,573.2969,651.5,883,361.5,883,361.5,551" style="stroke: #000000; stroke-width: 1.5;"/><line style="stroke: #000000; stroke-width: 1.5;" x1="361.5" x2="462.5" y1="573.2969" y2="573.2969"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="88" x="365.5" y="565.9951">Generation</text><!--MD5=[c5d01eb2b9c0678fb2653c7d7a78ce86]
+cluster Display--><polygon fill="#FFFFFF" filter="url(#f1b0w6xmj2ofzu)" points="267,67,329,67,336,89.2969,746,89.2969,746,527,267,527,267,67" style="stroke: #000000; stroke-width: 1.5;"/><line style="stroke: #000000; stroke-width: 1.5;" x1="267" x2="336" y1="89.2969" y2="89.2969"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="56" x="271" y="81.9951">Display</text><ellipse cx="506.3406" cy="1061.0236" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="46.8406" ry="14.5236" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="62" x="475.3406" y="1065.6721">save plot</text><ellipse cx="506.2711" cy="992.7542" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="76.7711" ry="17.7542" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="123" x="444.7711" y="997.4027">open existing plot</text><ellipse cx="506.5616" cy="921.1123" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="83.5616" ry="19.1123" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="139" x="437.0616" y="925.7608">view documentation</text><ellipse cx="506.6581" cy="687.2316" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="129.1581" ry="28.2316" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="56" x="478.6581" y="675.4262">add plot</text><line style="stroke: #383838; stroke-width: 1.0;" x1="384.4984" x2="628.8177" y1="678.7279" y2="678.7279"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="222" x="395.6581" y="695.723">[show new model and plot form]</text><ellipse cx="506.7005" cy="604.9401" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="82.7005" ry="18.9401" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="137" x="438.2005" y="609.5885">model configuration</text><ellipse cx="506.5253" cy="768.0051" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="75.5253" ry="17.5051" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="120" x="446.5253" y="772.6535">plot configuration</text><ellipse cx="506.5752" cy="852.215" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="64.0752" ry="15.215" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="91" x="461.0752" y="856.8635">calculate plot</text><ellipse cx="506.2656" cy="239.7984" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="223.2656" ry="57.2984" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="107" x="452.7656" y="199.9229">edit plot display</text><line style="stroke: #383838; stroke-width: 1.0;" x1="335.3991" x2="677.1321" y1="203.2246" y2="203.2246"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="301" x="355.7656" y="220.2198">[after hiding the plot is invisible for the user]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="346" x="333.2656" y="236.5166">[after showing the plot is visible again for the user]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="111" x="450.7656" y="252.8135">[interactive plot]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="351" x="330.7656" y="269.1104">[after deletion the plot is removed from the display]</text><ellipse cx="506.3259" cy="117.0236" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="55.3259" ry="14.5236" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="74" x="469.3259" y="121.6721">delete plot</text><ellipse cx="506.4264" cy="363.0236" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="45.4264" ry="14.5236" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="60" x="476.4264" y="367.6721">hide plot</text><ellipse cx="506.3762" cy="427.0236" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="50.3762" ry="14.5236" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="67" x="472.8762" y="431.6721">show plot</text><ellipse cx="506.5637" cy="494.0127" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="73.0637" ry="17.0127" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="114" x="449.5637" y="498.6612">interact with plot</text><!--MD5=[7fb00ef287ea48557a023b9ad79d5f7c]
+entity frontendUser--><ellipse cx="75" cy="616" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="8" ry="8" style="stroke: #383838; stroke-width: 1.5;"/><path d="M75,624 L75,651 M62,632 L88,632 M75,651 L62,666 M75,651 L88,666 " fill="none" filter="url(#f1b0w6xmj2ofzu)" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="138" x="6" y="684.4951">(web)-frontend user</text><!--MD5=[d346eb9d6d722d134674393aea7fb83d]
+entity frontendInterface--><ellipse cx="900.5" cy="523" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="8" ry="8" style="stroke: #383838; stroke-width: 1.5;"/><path d="M900.5,531 L900.5,558 M887.5,539 L913.5,539 M900.5,558 L887.5,573 M900.5,558 L913.5,573 " fill="none" filter="url(#f1b0w6xmj2ofzu)" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="167" x="817" y="591.4951">(web)-frontend interface</text><!--MD5=[645d8587175d8f7ad110cd370775931d]
+entity API--><ellipse cx="900.5" cy="781" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="8" ry="8" style="stroke: #383838; stroke-width: 1.5;"/><path d="M900.5,789 L900.5,816 M887.5,797 L913.5,797 M900.5,816 L887.5,831 M900.5,816 L913.5,831 " fill="none" filter="url(#f1b0w6xmj2ofzu)" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="21" x="890" y="849.4951">API</text><!--MD5=[565c15ab0607941c971b7732861cbe57]
+entity IOSystem--><ellipse cx="900.5" cy="1014" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="8" ry="8" style="stroke: #383838; stroke-width: 1.5;"/><path d="M900.5,1022 L900.5,1049 M887.5,1030 L913.5,1030 M900.5,1049 L887.5,1064 M900.5,1049 L913.5,1064 " fill="none" filter="url(#f1b0w6xmj2ofzu)" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="75" x="863" y="1082.4951">I/O-System</text><!--MD5=[882cea324ec59488b3bf02a34bc5f239]
+entity docSide--><ellipse cx="900.5" cy="897" fill="#F8F8F8" filter="url(#f1b0w6xmj2ofzu)" rx="8" ry="8" style="stroke: #383838; stroke-width: 1.5;"/><path d="M900.5,905 L900.5,932 M887.5,913 L913.5,913 M900.5,932 L887.5,947 M900.5,932 L913.5,947 " fill="none" filter="url(#f1b0w6xmj2ofzu)" style="stroke: #383838; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="167" x="817" y="965.4951">documentation webside</text><!--MD5=[9a4bbabf2b1d97e8d82bce43d85afb44]
+link frontendUser to editDisplay--><path d="M78.17,606.26 C83.72,542.87 103.51,420.61 174,350 C212.34,311.59 264.39,286.6 315.88,270.33 " fill="none" id="frontendUser-editDisplay" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[fa6a1877fa1aaae08b612d2c52a49fc1]
+link editDisplay to frontendInterface--><path d="M679.62,276.45 C714.76,289.53 749.63,307.19 778,331 C836.09,379.75 870.97,463.66 887.6,513.47 " fill="none" id="editDisplay-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[931536bbac3989ade79e6ac871476d17]
+link frontendUser to deletePlot--><path d="M75.58,606.42 C77.04,511.6 95.24,275.22 235,165 C297.82,115.46 394.46,110.23 453.62,112.52 " fill="none" id="frontendUser-deletePlot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[32b729530daa55467835880e65888378]
+link deletePlot to frontendInterface--><path d="M557.97,111.47 C617.83,107.84 717.14,111.42 778,165 C881.42,256.05 897.81,433.69 899.72,513.49 " fill="none" id="deletePlot-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[e7ffdbc5126d9869dd6b05cadb8e94e4]
+link deletePlot to editDisplay--><path d="M506.5,131.73 C506.5,143.26 506.5,160.15 506.5,177.18 " fill="none" id="deletePlot-&gt;editDisplay" style="stroke: #383838; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#383838" points="506.5,182.46,510.5,173.46,506.5,177.46,502.5,173.46,506.5,182.46" style="stroke: #383838; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="51" x="469.5" y="161.5669">extends</text><!--MD5=[ee752663fcbcf81df08927b0b54caa0a]
+link frontendUser to hidePlot--><path d="M78.41,606.27 C84.29,547.41 104.51,439.97 174,388 C262.51,321.8 404.1,340.65 469.83,354.35 " fill="none" id="frontendUser-hidePlot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[26b91aa6ab43af63bc8b076ba6f60adb]
+link hidePlot to frontendInterface--><path d="M550.01,358.28 C606.1,354.11 706.1,354.02 778,395 C825.39,422.01 860.35,475.69 880.3,513.17 " fill="none" id="hidePlot-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[f25c75081ca1e5a5f37761001997eb05]
+link hidePlot to editDisplay--><path d="M506.5,348.41 C506.5,336.87 506.5,319.92 506.5,302.83 " fill="none" id="hidePlot-&gt;editDisplay" style="stroke: #383838; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#383838" points="506.5,297.53,502.5,306.53,506.5,302.53,510.5,306.53,506.5,297.53" style="stroke: #383838; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="51" x="469.5" y="327.5669">extends</text><!--MD5=[dcb0512b9f22b2d65a839c79398e95e4]
+link frontendUser to showPlot--><path d="M104.72,606.48 C140.92,556.67 202.34,476.56 235,459 C305.81,420.93 401.86,419.31 458.4,422.52 " fill="none" id="frontendUser-showPlot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[533de2762e24413ed2f252b64569b40e]
+link showPlot to frontendInterface--><path d="M556.62,425.01 C612.39,424.48 705.09,428.97 778,459 C808.21,471.44 837.22,493.6 859.31,513.39 " fill="none" id="showPlot-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[f8edb439f02bfb5e2e76fce46f164163]
+link showPlot to editDisplay--><path d="M472.27,437.9 C412.32,454.6 288.65,477.99 225,410.5 C211.16,395.82 197.98,374.68 235,331 C256.43,305.71 285.12,287.42 315.83,274.2 " fill="none" id="showPlot-&gt;editDisplay" style="stroke: #383838; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#383838" points="320.78,272.12,310.9334,271.9109,316.1689,274.0532,314.0265,279.2887,320.78,272.12" style="stroke: #383838; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="51" x="175" y="406.5669">extends</text><!--MD5=[9266bb77ee6f8d6e550324e31254d2aa]
+link frontendUser to interactPlot--><path d="M144.09,610.74 C171.81,596.85 204.46,581.58 235,570 C309.23,541.85 398.41,518.78 453.52,505.7 " fill="none" id="frontendUser-interactPlot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[0291c59728a6e2f7e7aa6926daf46e8e]
+link interactPlot to frontendInterface--><path d="M567.89,503.24 C634.58,513.45 742.34,529.94 816.83,541.35 " fill="none" id="interactPlot-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[d23eca919d5108faa82e48b3b67a79ac]
+link interactPlot to editDisplay--><path d="M454.04,505.83 C388.23,517.18 277.64,523.92 225,456.5 C205.3,431.27 122.77,472.77 235,331 C255.43,305.19 283.45,286.65 313.77,273.34 " fill="none" id="interactPlot-&gt;editDisplay" style="stroke: #383838; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#383838" points="318.66,271.24,308.812,271.1087,314.0643,273.2096,311.9634,278.4619,318.66,271.24" style="stroke: #383838; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="51" x="175" y="452.5669">extends</text><!--MD5=[b695c663c12aea2a8251399969dc5d91]
+link frontendUser to modelConfig--><path d="M144.06,640.34 C221.99,632.72 349.31,620.27 430.18,612.37 " fill="none" id="frontendUser-modelConfig" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[48b84464aac275be99d4dd969b8fd114]
+link modelConfig to frontendInterface--><path d="M578.94,595.71 C645.97,586.99 746.17,573.95 816.66,564.78 " fill="none" id="modelConfig-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[840584cda3ab4e9e2314bd5328980d83]
+link frontendUser to plotConfig--><path d="M107.41,687.62 C124.8,706.97 148.11,728.38 174,740 C258.71,778.01 367.74,779.32 437.16,775.04 " fill="none" id="frontendUser-plotConfig" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[d980fc0f3c378b1eef9ed76a7a81006c]
+link plotConfig to frontendInterface--><path d="M577.97,773.79 C635.85,775.16 717.8,769.08 778,732 C829.93,700.01 864.99,636.6 883.6,594.74 " fill="none" id="plotConfig-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[34ecb2c80d53ba42f59fc8725e9e010c]
+link frontendUser to addPlot--><path d="M144.06,653.34 C209.34,659.42 309.27,668.72 387.52,676.01 " fill="none" id="frontendUser-addPlot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[30f35006fcfb5d5d48d93a0019cf642b]
+link addPlot to frontendInterface--><path d="M629.27,678.14 C677.01,671.65 731.39,660.43 778,641 C805.06,629.72 831.9,611.45 853.45,594.55 " fill="none" id="addPlot-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[7d79ffb3dd291d622b459006f245458c]
+link frontendUser to calculatePlot--><path d="M102.42,687.83 C130.09,726.31 177.5,781.21 235,803 C304.4,829.3 389.29,841.73 445.25,847.43 " fill="none" id="frontendUser-calculatePlot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[3905239bfb1d36cdd747bb7e385c604b]
+link calculatePlot to API--><path d="M565.34,846.1 C658.2,836.62 835.23,818.56 885.74,813.4 " fill="none" id="calculatePlot-API" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[ff62a027c62450c095a37e131c18a309]
+link calculatePlot to frontendInterface--><path d="M568.52,855.95 C627.8,856.61 717.5,848.8 778,803 C813.47,776.14 861.13,658.07 884.83,594.64 " fill="none" id="calculatePlot-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[ac7564fadc4a0c42afa2790e856e0c31]
+link calculatePlot to plotConfig--><path d="M506.5,836.98 C506.5,824.12 506.5,805.41 506.5,790.71 " fill="none" id="calculatePlot-&gt;plotConfig" style="stroke: #383838; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#383838" points="506.5,785.5,502.5,794.5,506.5,790.5,510.5,794.5,506.5,785.5" style="stroke: #383838; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="45" x="472.5" y="815.8169">include</text><!--MD5=[e13de784cb5c794ca60069a9c1f7dc78]
+link calculatePlot to modelConfig--><path d="M451.11,859.61 C388.86,864.73 289.43,861.94 235,803 C208.53,774.34 226.17,754.47 228,715.5 C229.56,682.28 211.94,664.96 235,641 C286,588.02 374.46,585.91 436.51,592.55 " fill="none" id="calculatePlot-&gt;modelConfig" style="stroke: #383838; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#383838" points="441.68,593.13,433.1815,588.1525,436.7111,592.5731,432.2905,596.1028,441.68,593.13" style="stroke: #383838; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="45" x="178" y="728.5669">include</text><!--MD5=[19123ed1933cf8ff042651fa4c39cf5b]
+link frontendUser to save plot--><path d="M77.61,687.78 C83.48,771.73 110.55,961.62 235,1029 C306.94,1067.95 405.18,1068.87 461.32,1065.37 " fill="none" id="frontendUser-save plot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[b25ae508d6697cecf74385ba68a88dad]
+link save plot to IOSystem--><path d="M553.23,1059.13 C631.8,1055.93 790.86,1049.43 862.75,1046.5 " fill="none" id="save plot-IOSystem" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[71b95ea1fafaa8cbecf6dd73b7715bff]
+link frontendUser to open existing plot--><path d="M82.33,687.67 C95.82,758.36 134.8,901.75 235,958 C295.39,991.9 375.06,998.49 432.28,997.91 " fill="none" id="frontendUser-open existing plot" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[d22832f5d67e34ec8376104c2d2099d2]
+link open existing plot to IOSystem--><path d="M578.62,999.42 C635.22,1004.88 716.37,1013.51 787,1024 C812.45,1027.78 840.94,1033.11 862.88,1037.45 " fill="none" id="open existing plot-IOSystem" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[8a2b46f085c38d86ca7db507f1376c6c]
+link frontendUser to view documentation--><path d="M90.22,687.67 C111.9,742.81 158.91,839.41 235,883 C292.61,916 368.11,924.27 424.7,924.99 " fill="none" id="frontendUser-view documentation" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[c9c1792400d2e4e850cd25dd0f368204]
+link view documentation to frontendInterface--><path d="M578.95,930.56 C639,934.45 723.53,929.67 778,883 C823.49,844.03 796.89,810.42 817,754 C836.99,697.92 863.85,634.62 881.41,594.53 " fill="none" id="view documentation-frontendInterface" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[b715095f2fa97df07478f7c83b1e4c6f]
+link view documentation to docSide--><path d="M590.15,922.48 C656.87,923.67 750.28,925.34 816.96,926.53 " fill="none" id="view documentation-docSide" style="stroke: #383838; stroke-width: 1.0;"/><!--MD5=[b38a1bb9acf0164d1c19a73690a8bdd2]
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam packageStyle rectangle
+actor frontendUser as "(web)-frontend user"
+actor frontendInterface as "(web)-frontend interface"
+actor API
+actor IOSystem as "I/O-System"
+actor docSide as "documentation webside"
+
+rectangle webFrontend as "(web)-frontend"{
+    
+    package Generation {
+
+        usecase addPlot as "add plot
+        - -
+        [show new model and plot form]"
+
+        usecase modelConfig as "model configuration"
+        usecase plotConfig as "plot configuration"
+        usecase calculatePlot as "calculate plot"
+
+    }
+
+    package Display {
+        
+        usecase editDisplay as "edit plot display
+        - -
+        [after hiding the plot is invisible for the user]
+        [after showing the plot is visible again for the user]
+        [interactive plot]
+        [after deletion the plot is removed from the display]"
+
+        usecase deletePlot as "delete plot"
+        usecase hidePlot as "hide plot"
+        usecase showPlot as "show plot"
+        usecase interactPlot as "interact with plot"
+    }
+
+    frontendUser - - editDisplay
+    editDisplay - - frontendInterface
+
+    frontendUser - - deletePlot
+    deletePlot - - frontendInterface
+    deletePlot .> editDisplay : extends
+
+    frontendUser - - hidePlot
+    hidePlot - - frontendInterface
+    hidePlot .> editDisplay : extends
+
+    frontendUser - - showPlot
+    showPlot - - frontendInterface
+    showPlot .> editDisplay : extends
+
+    frontendUser - - interactPlot
+    interactPlot - - frontendInterface
+    interactPlot .> editDisplay : extends
+
+    
+    frontendUser - - modelConfig
+    modelConfig - - frontendInterface
+
+    frontendUser - - plotConfig
+    plotConfig - - frontendInterface
+
+    frontendUser - - addPlot
+    addPlot - - frontendInterface
+
+    frontendUser - - calculatePlot
+    calculatePlot - - API
+    calculatePlot - - frontendInterface
+    calculatePlot .> plotConfig : include
+    calculatePlot .> modelConfig : include
+
+    frontendUser - - (save plot)
+    (save plot) - - IOSystem
+
+    frontendUser - - (open existing plot)
+    (open existing plot) - - IOSystem
+
+    frontendUser - - (view documentation)
+    (view documentation) - - frontendInterface
+    (view documentation) - - docSide
+}
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 GMT 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 11.0.9+11-Ubuntu-0ubuntu1
+Operating System: Linux
+Default Encoding: ANSI_X3.4-1968
+Language: en
+Country: US
+--></g></svg>

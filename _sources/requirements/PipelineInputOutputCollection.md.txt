@@ -1,0 +1,269 @@
+# Input- and Output Parameter collection
+
+## Modules
+
+### Encoding
+- **Language recognition**
+    - Input
+        - VSA to perform HD operations
+        - HD vectors associated with all letters
+        - (Some) (1-k) times permutated cached letter vectors
+        - String to encode
+    - Output
+        - Hypervector which represents input text (normalized)
+            - done by N-gram: text partitioned into n-tuples, tuple encoded with permutate and bind, all n-gram vectors than bound
+        - (Some) energy consumption measure
+        - (Some) spent time measurement
+    - Dependencies
+        - VSA: no constraints on operations
+- **QuantHD**
+    - Input
+        - VSA to perform HD operations
+        - Level vectors {min, ..., max}
+        - Feature vectors
+        - Value (level) foreach feature
+        - Note: extraction of features (including levels) is done by underlaying framework (QuantHD is usage-independant))
+    - Output
+        - Vector representing each class ()
+    - Dependencies
+        - VSA
+- **VoiceHD**
+    - Input
+        - VSA to perform HD operations
+        - maped (Mel-frequency cepstral coefficients) frequency domain data
+    - Output
+        - binary vector (elements from {0, 1})
+            - random unique channel ID per frequency (ID Hypervector)
+            - level vector from continous item memory ([-1, 1]) for amplitude of frequency
+            - multiply ID HV to amplitude HV
+            - bundle these HVs together for a voice HV
+    - Dependencies
+        - VSA
+        - maped data for encoding
+- **Hand Gesture Recognition**
+    - Input
+        - VSA to perform HD operations
+        - Preprocessed EMG signals (zero-mean differential signals) --> enveloped EMG signals (for every electrode aka channel one signal)
+    - Output
+        - "Binary" hypervectors (elements from {-1, 1})
+            - Spatial Encoder:
+                - Orthogonal and random ID hypervectors
+                - Level hypervectors {min, ..., max} (with min and max being orthogonal) from continuous item memory (CiM)
+                - Record which consists of paired (bound) vectors of the iM and CiM
+                - Gesture hypervector (GV) to represent known gesture (set that contains all the records that are labeled with that specific gesture)
+            - Spatiotemporal Encoder (extension of Spatial Encoder):
+                - Sequence of records encoded as single hypervector for the n-gram
+                - However, a single sum hypervector for every gesture is computed with the n-grams depending on a timestamp
+                - Time windows
+    - Dependencies
+        - VSA
+- **Classification of EEG Error-Related Potentials (EEG ERPs)**
+    - Input
+        - VSA to perform HD operations
+        - Preprocessed EEG ERP signals
+    - Output
+        - "Binary" hypervectors (elements from {-1, 1})
+            - Temporal Encoder:
+                - field-value pairs: name and signal level of an electrode
+                - "Seed vectors": orthogonal and random ID hypervectors
+                - Level hypervectors {min, ..., max} (with min and max being orthogonal) from the continuous item memory (CiM)
+                - Time windows
+                - Sequence of signal levels (level hypervectors) of an electrode encoded as n-gram hypervector
+            - Temporal-Spatial Encoder (extension of Temporal Encoder):
+                - "a single temporal-spatial hypervector E for the event in a manner analogous to the holistic record"
+                - class prototypes: hypervectors representing the entire class (here: 2 classes C for "correct" and W for "wrong")
+    - Dependencies
+        - VSA
+
+- **Bric**
+    - Input
+        - Encoded Binary Hypervector
+    - Output
+        - Locallity-Based Sparse Random Ternary Hypervector
+    - Dependencies
+        - Sparsity Value (s, representing the % of non-zero elements in the output vector)
+        - Dimensions d (likely higher than input vector dimension)
+
+### Initial training (/AM creation)
+- **Language recognition**
+    - Input
+        - Set of texts foreach language being trained
+    - Output
+        - Class vectors foreach language
+        - Autoassociative memory with all language class vectors
+        - (Some) total energy consumption measurement
+        - (Some) total spent time measurement
+    - Dependencies
+        - Encoding
+- **QuantHD**
+    - Input
+        - VSA
+        - Set of "features"
+    - Output
+        - Depends on used framework (QuantHD does not define a usage like voice recognition etc.)
+        - Level Hypervectors {min, ..., max}
+        - Hypervectors for each feature
+        - Hypervectors represnting each class to recognize
+    - Dependencies
+        - VSA with level based encoding support
+        - Encoding
+- **BinHD**
+    - Input
+        - Set of binary hypervectors for each class to recognize
+    - Output
+        - Integer based counter vector for each class
+        - Binary version of the integer based counter vector for each class
+    - Dependencies
+        - Encoding
+- **HoloGN**
+    - Input
+        - one dimensional array of n integer values (e.g. when representing an image as a 1D array)
+    - Output
+        - Item memory: n mutually orthogonal hypervectors (index vectors (IV))
+        - class hypervector for the 1D array (bundle of accordingly shifted index vectors)
+    - Dependencies
+        - Encoding
+- **VoiceHD**
+    - Input
+        - Min- and Max-Amplitude
+        - frequency bins
+    - Output
+        - unique frequency ID vectors
+        - continuous item memory for amplitude
+    - Dependencies
+        - Encoding
+- **Hand Gesture Recognition**
+    - Input
+        - Preprocessed EMG signals
+    - Output
+        - Level hypervectors {min, ..., max}
+        - Records
+        - Gesture hypervectors (GV)
+        - Associative memory with all GVs
+    - Dependencies
+        - Encoding
+- **Classification of EEG Error-Related Potentials (EEG ERPs)**
+    - Input
+        - Preprocessed EEG ERP signals
+    - Output
+        - Level hypervectors {min, ..., max}
+        - Signal level n-gram hypervectors
+        - Single temporal-spatial hypervector
+        - Class prototypes C and W
+        - Associative memory with all C and W hypervectors
+    - Dependencies
+        - Encoding
+- **Robust HD MANN (memory-augmented neural networks)**
+    - Input
+        - Omniglot dataset: images from character types out of different alphabets, contains many classes but only few samples per class
+        - dataset is divided into training set and testing set
+        - (trained) CNN (convolutional neural networks) controller for encoding the images
+        - transformation & approximation with activation function - input of the function: real-valued HD vector
+    - Output
+        -  CNN controler output: real-valued HD vector (stored in key memory first during training phase)
+        -  transformation & approximation output: quasi-orthogonal HD dense binary vectors (in the inference phase: transform the first stored real-valued HD vectors into bipolar vectors and store them in the key memory, also for the query vectors. Afterwards transform the bipolar vectors into binary vectors.)
+        -  training output: weights to adjust the controller
+- **Bric**
+    - Input
+        - encrypted vectors per class, likely smaller dimension than final model vectors
+            - extending the vector by concatinating itself onto itself
+    - Output
+        - trained model
+
+### Retraining
+- **QuantHD**
+    - Input
+        - Quantized model
+        - Original / Unquanized model
+        - Preclassified training examples
+    - Output
+        - Modified original model
+        - New quantized model (newly generated from unquantized model)
+    - Dependencies
+        - Encoding (for both Quanized and Unquantized)
+        - Model transformation
+- **BinHD**
+    - Input
+        - Counter vectors for each class
+        - Binary version of counter vector for each class
+        - Preclassified training samples
+    - Output
+        - Modified counter vectors and biary vectors
+- **VoiceHD**
+    - Input
+        - trained model
+        - preclassified training data
+    - Output
+        - model with improved accuracy
+
+### Model transformation
+- **QuantHD**
+    - Input
+        - Model (labeled hypervectors) with integer vector elements
+    - Output
+        - Quantized model
+            - integer vector elements mapped to either binary ({-1, 1}) or ternary ({-1, 0, 1}) elements
+        - Original model
+            - original vectors for all classes are passed through, necessary for retraining
+    - Dependencies
+
+### Accuracy evaluation
+- **Language recognition**
+    - Input
+        - VSA to perform HD operations
+        - Trained model
+            - language-vector pairs
+            - autoassociative store with all language class vectors
+        - Sample texts for each language
+    - Output
+        - (Some) required energy for language interference
+        - Average accuracy
+        - Average accuracy per language
+    - Dependencies
+        - VSA
+        - Encoding
+- **Our ideas**
+    - Output
+        - Dataframe with measured accuracies
+
+### Plot generation
+- **Language recognition**
+    - Input
+        - accuracies
+            - per language
+            - average over all language
+            - dependent on N-gram size
+            - dependent on vector length
+        - plot config: which plot to generate (no further details)
+    - Output
+        - generated plot
+- **Our ideas**
+    - Input
+        - file format specification
+    - Output
+        - plot in requested file format
+
+
+
+## Sources
+- Language recognition
+    - [Language Geometry Using Random Indexing](https://link.springer.com/chapter/10.1007/978-3-319-52289-0_21)
+    - [A Robust and Energy-Efficient Classifier Using Brain-Inspired Hyperdimensional Computing](https://dl.acm.org/doi/abs/10.1145/2934583.2934624)
+    - [Custom prototype](https://github.com/nk-coding/WordRecognition)
+- QuantHD
+    - [QuantHD: A Quantization Framework for Hyperdimensional Computing](https://ieeexplore.ieee.org/abstract/document/8906150)
+- HoloGN
+    - [Holographic Graph Neuron: a Bio-Inspired Architecture for Pattern Processing](https://arxiv.org/abs/1501.03784)
+- VoiceHD
+    - [VoiceHD: Hyperdimensional Computing for
+Efficient Speech Recognition](https://ieeexplore.ieee.org/abstract/document/8123650?casa_token=x5_76rEGqE4AAAAA:WmEGLRa5i1D3YNO9OcAvvsLQMDGDmqAJiTw2Fk0fUoEkQ9QT2jSgQo9JYyhWwauxZVO0thmg)
+- Hand Gesture Recognition
+    - [Hyperdimensional Biosignal Processing: A Case
+Study for EMG-based Hand Gesture Recognition](https://ieeexplore.ieee.org/abstract/document/7738683)
+- Classification of EEG Error-Related Potentials (EEG ERPs)
+    - [Hyperdimensional Computing for Blind and One-Shot
+Classification of EEG Error-Related Potentials](https://link.springer.com/article/10.1007/s11036-017-0942-6)
+- Bric:
+    - [BRIC: Locality-based Encoding for Energy-Efficient
+Brain-Inspired Hyperdimensional Computing](https://dl.acm.org/doi/abs/10.1145/3316781.3317785?casa_token=UE0lF4f-oncAAAAA:Mm4FqTGY5yx8jvkqJ941CeympEKE7T6RCzbnnPh8s1K0thZ8ixGjRH-H1MNk6LsVyQRiYGqmVEk)
+- Our ideas
