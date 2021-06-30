@@ -1,0 +1,61 @@
+@startuml 
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+actor User
+
+==Instance==
+User -> Instance: Instance()
+activate Instance
+Instance -> PipelineExecutor: PipelineExecutor()
+activate PipelineExecutor
+PipelineExecutor -> Instance: return pointer
+deactivate PipelineExecutor
+Instance --> User: return pointer
+deactivate Instance
+loop for each meta pipeline
+	User -> Instance: register_pipeline(pipeline: MetaPipeline)
+	activate Instance
+	Instance -> PipelineExecution: PipelineExecution(pipeline: MetaPipeline)
+	activate PipelineExecution 
+	PipelineExecution --> Instance: return pointer
+	deactivate PipelineExecution
+	deactivate Instance
+end
+
+==Run a pipeline==
+User -> Instance: execute_pipeline(config: InstanceMetaPipelineConfig)
+activate Instance
+activate PipelineExecutor
+Instance -> PipelineExecutor: execute_pipeline(config: InstanceMetaPipelineConfig)
+deactivate Instance
+PipelineExecutor -> PipelineExecutor: execute_pipeline(config: InstanceMetaPipelineConfig)
+PipelineExecutor -> Webserver: Webserver(pipeline_executor: PipelineExecutor, start_webserver: TRUE, webserver_port: 8080)
+activate Webserver
+PipelineExecutor -> MetaPipelineResults: MetaPipelineResults(pipeline: MetaPipeline)
+activate MetaPipelineResults
+loop for each MetaNode
+	PipelineExecutor -> ResultAcceptor: ResultAcceptor(meta_node: MetaNode)
+	activate ResultAcceptor
+end
+...TODO... 
+Node -> Task: create_task(result_acceptor: ResultAcceptor) 
+activate Task
+alt Task creates profiling result
+	Task -> ResultAcceptor: createResult(keys: list[Key], result: Result)
+	ResultAcceptor -> ResultAcceptor: KeyGenerator.to_key(metric:str, config:InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node:MetaNode)
+	ResultAcceptor -> MetaPipelineResults: createMapping(keys: list[Key], result: Result)
+  MetaPipelineResults -> MetaPipelineResults: add_key_to_results(key_to_result: KeyToResult)
+	deactivate ResultAcceptor
+end
+
+...pipeline successfully finished...
+PipelineExecutor -> PipelineExecution: PipelineExecutionStatus = SUCCESS
+deactivate PipelineExecutor
+MetaPipelineResults -> Webserver: to_data_frame()
+deactivate MetaPipelineResults
+deactivate PipelineExecutor 
+...WebFrontEnd visualizes result...
+
+@enduml
