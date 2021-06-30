@@ -1,0 +1,63 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+actor User
+
+box "Visible Python code space"
+
+User -> VSAPluginRegistry ** : instantiates
+note left
+	Represents any actor
+	that can be replaced by
+	a higherlevel interface.
+end note
+
+User -> VSA ** : instantiates with template
+
+User -> VSAConfig ** : instantiates
+
+User -> VSAPluginRegistry : create_implementation(VSA, VSAConfig)
+
+VSAPluginRegistry -> VSA : supports_config(VSAConfig)
+
+alt Successful case
+	VSAPluginRegistry <-- VSA : true
+	group for a copy of implementation_defs
+		VSAPluginRegistry -> VSAPluginRegistry : filter is_hardware_supported()\n for implementation_defs
+		VSAPluginRegistry -> VSAPluginRegistry : reduce to min(calc_efficiency)\n for implementation_defs
+		VSAPluginRegistry -> VSAImplementation ** : instantiate
+	end
+else Failure
+	VSAPluginRegistry <-- VSA : false
+	VSAPluginRegistry -> User !! : Exception
+
+	note left
+		User has to take
+		action to improve
+		VSAConfig.
+	end note
+end
+
+User -> VectorType ** : instantiates
+
+User -> VSAImplementation : import_vector(VectorType)
+
+VSAImplementation -> VectorRef ** : instantiates
+
+User -> DSLFunctionDef ** : creates recursive
+DSLFunctionDef -> DSLFunctionDef : Correctness check on creation
+
+note left
+	This is a recursive type.
+end note
+
+User -> VSAImplementation : compile(DSLFunctionDef)
+
+VSAImplementation -> DSLFunction ** : instantiates
+
+User -> DSLFunction : call(VectorRef)
+
+end box
+@enduml
