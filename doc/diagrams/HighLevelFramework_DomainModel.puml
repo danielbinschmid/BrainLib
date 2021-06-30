@@ -9,43 +9,52 @@ package configuration {
     + identifier: str
     + type: str
     + default_value: Any
+    --
+    + ConfigParam(identifier: str, type: str, default_value: Any)
   }
 
   class MetaNodeConfigSchema {
-
+    + MetaNodeConfigSchema(dict[str, ConfigParam])
   }
 
   MetaNodeConfigSchema "0..*" x--> "0..* : config_params" ConfigParam
 
   class MetaPipelineConfigSchema {
-
+    + MetaPipelineConfigSchema(list[MetaNodeConfigSchema])
   }
 
   MetaPipelineConfigSchema x--> "0..* : node_config_schemas" MetaNodeConfigSchema
 
   class InstanceMetaNodeConfig {
-
+    + InstanceMetaNodeConfig(meta_node: MetaNode, values: dict[str, Any])
   }
 
   class InstanceMetaPipelineConfig {
-    
+    + InstanceMetaPipelineConfig(pipeline: MetaPipeline, node_configs: list[InstanceMetaNodeConfig])
   }
 
   InstanceMetaPipelineConfig x--> "0..* : node_configs" InstanceMetaNodeConfig
 
   class MetaPipelineConfigSet {
+    + MetaPipelineConfigSet(pipeline: MetaPipeline)
+    ..
     + create_instances(): list[InstanceMetaPipelineConfig]
+   
   }
 
   MetaPipelineConfigSet x--> "0..* : configs" MetaPipelineConfig
 
   class MetaPipelineConfig {
+    + MetaPipelineConfig(pipeline: MetaPipeline, extended_configs: dict[str, MetaNodeConfig])
+    ..
     + create_instances(): list[InstanceMetaPipelineConfig]
   }
 
   MetaPipelineConfig x--> "0..* : node_configs" MetaNodeConfig
 
   class MetaNodeConfig {
+    + MetaNodeConfig(meta_node: MetaNode, extended_params: dict[str, list[Any])
+    ..
     + create_instances(): list[InstanceMetaNodeConfig]
   }
 
@@ -53,7 +62,9 @@ package configuration {
 
   class ConfigParamValues {
     + identifier: str
-    + value: list[Any]
+    + values: list[Any]
+    --
+    + ConfigParamValues(identifier: str, values: list[Any])
   }
 
 }
@@ -61,33 +72,41 @@ package configuration {
 
 package profiling {
 
-  MetaPipelineResults "1" --> "0..*: results" KeyToResult
-  
   class MetaPipelineResults{
     + pipeline: MetaPipeline
     + results: set[KeyToResult]
     + metrics: dict[str, str]
+    --
+    + MetaPipelineResults(pipeline: MetaPipeline)
+    ..
     + to_data_frame(): DataFrame
     + add_key_to_result(key_to_result: KeyToResult): NoReturn 
   }
   
+  MetaPipelineResults "1" --> "0..*: results" KeyToResult
+  
+  
   class KeyToResult{
     + keys: list[Key]
     + result: Result
+    --
+    + KeyToResult(keys: list[Key], result: Result)
   }
   
   KeyToResult "0..*" --> "1..*: keys" Key
-  
-  KeyGenerator --> "1" InstanceMetaConfiguration
-  
   
   class KeyGenerator {
     + {static} to_key(metric:str, config: InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node: MetaNode): list[Key]
   }
   
+  KeyGenerator --> "1" InstanceMetaConfiguration
+  
+  
   class Key {
     + identifier: str
     + value: str
+    --
+    + Key(id: str, value: str)
   }
 
   Result "1: result" <-- "0..* " KeyToResult 
@@ -96,14 +115,18 @@ package profiling {
   class Result {
     + metric: str
     + type: str
-    + result: str or float or complex
+    + result: Any
+    --
+    + Result(metric: str, type: str, result: Any)
   }
   
    class ResultAcceptor {
-    + run_id: int
-    + meta_node: MetaNode
-    + createMapping(result: Result): NoReturn
+    + ResultAcceptor(config_instance: InstanceMetaPipelineConfig, meta_node: MetaNode)
+    ..
+    + createMapping(keys: list[Key], result: Result): NoReturn
   }
+  ResultAcceptor "1" x--> "1" MetaNode 
+  ResultAcceptor "0..*" x--> "1" InstanceMetaPipelineConfig
   ResultAcceptor "0..*" --> "1: meta_pipeline_results" MetaPipelineResults
   
 }
@@ -111,15 +134,23 @@ package profiling {
 package pipeline {
     
     class Variable {
-        variable: str,
-        type: str
+        + variable: str,
+        + type: str
+        --
+        + Variable(variable: str, type: str)
     }
+  
+    Variable "1 : variable" <--x "0..*" Property
+
+  
     interface Adapter<PropertyType> {
         + variables: list[PropertyType]
+        --
+        + Adapter()
+        + Adapter(variables: list[PropertyType])
     }
 
     class InputAdapter implements Adapter {
-
     }
 
     class OutputAdapter implements Adapter {
@@ -132,21 +163,36 @@ package pipeline {
 
     class Connection {
         + type: Enum{NoSplit, Merge, Split}
+        --
+        + Connection(input_property: InputProperty, output_property: OutputProperty)
     }
 
     Connection --> "1 : input_property" InputProperty
 
     Connection -- "1 : output_property" OutputProperty
     
-    abstract class Node {
+    interface Node {
         + output_adapter: OutputAdapter
         + input_adapter: list[InputAdapter]
+        --
+        + Node()
+        + Node(output_adapter: OutputAdapter)
+        + Node(input_adapter: list[InputAdapter])
+        + Node(input_adapter: list[InputAdapter], output_adapter: OutputAdapter)
+        ..
         + create_task(result_acceptor: ResultAcceptor): Task
     }
+    Node "0..*" <--> "1..* - input_configuration" ParamSet
+    Node "1" <--x "0..*" Task
+    Node "1" <--> "0..1 - output_adapter" OutputAdapter
+    Node "1" <--> "0..1 - input_adapters" InputAdapter
+
     
     class MetaPipeline {
       + meta_nodes: list[MetaNode]
       + name_id: str
+      --
+      + MetaPipeline(name_id: str, meta_nodes: list[MetaNode])
     }
 
     MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
@@ -160,6 +206,8 @@ package pipeline {
     
     
     class Task {
+      + Task(node: Node, result_acceptor: ResultAcceptor)
+      ..
       + createResult(keys: list[Key], result: Result): NoReturn
     }
 
@@ -184,16 +232,9 @@ package pipeline {
     MetaNode "1" <--x  MetaNodeConfig
     MetaNode x--> "1 : config_output_adapter" OutputAdapter
   
-    Node "0..*" <--> "1..* - input_configuration" ParamSet
-    Node "1" <--x "0..*" Task
-  
     
-
-    Node "1" <--> "0..1 - output_adapter" OutputAdapter
-    Node "1" <--> "0..1 - input_adapters" InputAdapter
-
     abstract class Property<AdapterType> {
-        
+        + Property(variable: Variable)
     }
 
     Property "1..* : properties" <--> "1 : adapter" Adapter
@@ -210,8 +251,7 @@ package pipeline {
 
     }
 
-    Variable "1 : variable" <--x "0..*" Property
-
+    
     
 }
 
@@ -222,11 +262,14 @@ package instance {
     + pipeline_executions: dict[str, PipelineExecution]
 
     + register_pipeline(pipeline: MetaPipeline): NoReturn
-
+    --
+    + Instance()
   }
 
   Instance "1" --> "0..* : pipelines" MetaPipeline
-
+  Instance "1" <--> "1" Webserver
+  Instance "1" x--> "1 : executor" PipelineExecutor
+  
   class Webserver {
     + Webserver(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
     ..
@@ -237,9 +280,6 @@ package instance {
     + get_execution_result(id: str): JSON
   }
   
-  Instance "1" <--> "1" Webserver
-
-  Instance "1" x--> "1 : executor" PipelineExecutor
   
   interface PipelineExecutor {
     + execute_pipeline(config: InstanceMetaPipelineConfig)
@@ -256,7 +296,9 @@ package instance {
   class PipelineExecution {
     id: str
     result: MetaPipeLineResult
-
+    --
+    + PipelineExecution(id: str, result: MetaPipelineResult)
+    ..
     + result_available(): boolean
   }
 
