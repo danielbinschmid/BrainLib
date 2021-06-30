@@ -1,0 +1,61 @@
+@startuml 
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+actor User
+== Set up detailled pipeline==
+User -> User: set up pipeline
+
+==Set up configuration schema for meta nodes and create meta nodes==
+loop for each MetaNode
+  	User -> MetaNodeConfigSchema: Create MetaConfigSchema for MetaNode
+	activate MetaNodeConfigSchema
+	MetaNodeConfigSchema --> User: return pointer
+  deactivate MetaNodeConfigSchema
+	User -> MetaNode: MetaNode(beginNode: Node, endNode: Node, config_schema: MetaNodeConfigSchema)
+	activate MetaNode
+	MetaNode --> User: return pointer
+  deactivate MetaNode
+end
+
+==Meta pipeline and configuration schema configuration==
+User -> MetaPipeline: MetaPipeline(meta_nodes: list[MetaNode])
+activate MetaPipeline
+MetaPipeline -> MetaPipelineConfigSchema: MetaPipelineConfigSchema(list[MetaNode])
+activate MetaPipelineConfigSchema
+MetaPipelineConfigSchema --> MetaPipeline: return pointer 
+deactivate MetaPipelineConfigSchema
+MetaPipeline --> User: return pointer
+deactivate MetaPipeline
+User -> MetaPipelineConfigSet: create MetaPipelineConfigSet
+activate MetaPipelineConfigSet
+MetaPipelineConfigSet --> User: return pointer
+
+==Extended configurations configuration==
+loop for each extended MetapipelineConfig
+	loop for each MetaNode with extended Configs:
+		User -> MetaNodeConfigSchema: create MetaNodeConfig
+    activate MetaNodeConfigSchema
+		MetaNodeConfigSchema -> MetaNodeConfig: create MetaNodeConfig
+		activate MetaNodeConfig
+		MetaNodeConfig --> MetaNodeConfigSchema: return pointer
+    deactivate MetaNodeConfig
+		MetaNodeConfigSchema --> User: return MetaNodeConfig
+    deactivate MetaNodeConfigSchema
+  end
+	User -> MetaPipelineConfigSchema: createMetaPipelineConfig with dict[str, MetaNodeConfig]
+  activate MetaPipelineConfigSchema
+	MetaPipelineConfigSchema -> MetaPipelineConfig: create MetaPipelineConfig
+	activate MetaPipelineConfig
+	MetaPipelineConfig --> MetaPipelineConfigSchema: return pointer
+  deactivate MetaPipelineConfig
+	MetaPipelineConfigSchema --> User: return MetaPipelineConfig
+  deactivate MetaPipelineConfigSchema
+	User -> MetaPipelineConfigSet: add MetaPipelineConfig
+end
+
+==Create configuration instances==
+User -> MetaPipelineConfigSet: create_instances()
+MetaPipelineConfigSet --> User: list[InstanceMetaPipeline]
+@enduml
