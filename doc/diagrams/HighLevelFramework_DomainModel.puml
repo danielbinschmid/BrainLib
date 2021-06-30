@@ -125,7 +125,7 @@ package profiling {
     ..
     + createMapping(keys: list[Key], result: Result): NoReturn
   }
-  ResultAcceptor "1" x--> "1" MetaNode 
+  
   ResultAcceptor "0..*" x--> "1" InstanceMetaPipelineConfig
   ResultAcceptor "0..*" --> "1: meta_pipeline_results" MetaPipelineResults
   
@@ -231,7 +231,7 @@ package pipeline {
     MetaNode "1 : node" <--x InstanceMetaNodeConfig
     MetaNode "1" <--x  MetaNodeConfig
     MetaNode x--> "1 : config_output_adapter" OutputAdapter
-  
+    MetaNode "1" <--x "1" ResultAcceptor
     
     abstract class Property<AdapterType> {
         + Property(variable: Variable)
