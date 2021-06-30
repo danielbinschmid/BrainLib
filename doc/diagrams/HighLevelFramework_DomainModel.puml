@@ -96,11 +96,8 @@ package profiling {
   KeyToResult "0..*" --> "1..*: keys" Key
   
   class KeyGenerator {
-    + {static} to_key(metric:str, config: InstanceMetaConfiguration, pipeline: MetaPipeline, meta_node: MetaNode): list[Key]
+    + {static} to_key(metric:str, config: InstanceMetaPipelineConfig, pipeline: MetaPipeline, meta_node: MetaNode): list[Key]
   }
-  
-  KeyGenerator --> "1" InstanceMetaConfiguration
-  
   
   class Key {
     + identifier: str
