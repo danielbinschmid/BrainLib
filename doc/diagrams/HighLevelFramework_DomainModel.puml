@@ -45,7 +45,7 @@ package configuration {
   MetaPipelineConfigSet x--> "0..* : configs" MetaPipelineConfig
 
   class MetaPipelineConfig {
-    + __init__(pipeline: MetaPipeline, extended_configs: dict[str, MetaNodeConfig])
+    + __init__(pipeline: MetaPipeline, extended_configs: list[MetaNodeConfig])
     ..
     + create_instances(): list[InstanceMetaPipelineConfig]
   }
@@ -53,7 +53,7 @@ package configuration {
   MetaPipelineConfig x--> "0..* : node_configs" MetaNodeConfig
 
   class MetaNodeConfig {
-    + __init__(meta_node: MetaNode, extended_params: dict[str, list[Any])
+    + __init__(meta_node: MetaNode, extended_params: list[ConfigParamValues])
     ..
     + create_instances(): list[InstanceMetaNodeConfig]
   }
