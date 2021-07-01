@@ -1,0 +1,26 @@
+@startuml
+
+skinparam Monochrome true
+
+actor frontendUser as "(web-)frontend user" order 1
+participant frontendInterface as "(web-)frontend interface" order 2
+participant restAPI as "REST API" order 3
+database db as "Database" order 4
+participant IOSystem as "I/O-System" order 5
+
+frontendUser -> frontendInterface: add Plot
+frontendInterface ->> restAPI: get profiling data
+restAPI ->> db: get profiling data
+restAPI <<-- db: profiling data 
+frontendInterface <<-- restAPI: profiling data
+frontendUser <<-- frontendInterface: show possible plot configurations
+frontendUser -> frontendInterface: configurate plot
+frontendUser <<-- frontendInterface: update display
+frontendUser -> frontendInterface: compute plot
+frontendUser <<-- frontendInterface: show plot
+frontendUser -> frontendInterface: edit plot / explore plot
+frontendUser <<-- frontendInterface: update plot display
+frontendUser -> frontendInterface: save plot
+frontendInterface ->> IOSystem: save plot
+
+@enduml
