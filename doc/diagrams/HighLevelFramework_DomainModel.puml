@@ -171,7 +171,6 @@ package pipeline {
     interface Node {
         + output_adapter: OutputAdapter
         + input_adapter: list[InputAdapter]
-        + task_func: function
         --
         + __init__()
         + __init__(output_adapter: OutputAdapter)
