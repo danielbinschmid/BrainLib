@@ -168,7 +168,7 @@ package pipeline {
 
     Connection -- "1 : output_property" OutputProperty
     
-    class Node {
+    interface Node {
         + output_adapter: OutputAdapter
         + input_adapter: list[InputAdapter]
         + task_func: function
@@ -178,6 +178,7 @@ package pipeline {
         + __init__(input_adapter: list[InputAdapter])
         + __init__(input_adapter: list[InputAdapter], output_adapter: OutputAdapter)
         ..
+        + set_input_set_constraints
         + create_task(result_acceptor: ResultAcceptor): Task
     }
   
@@ -203,8 +204,8 @@ package pipeline {
     MetaPipeline "1" <--> "0..*: results" KeyToResult
     
     
-    class Task {
-      + __init__(node: Node, result_acceptor: ResultAcceptor, run_function: function)
+    interface Task {
+      + __init__(node: Node, result_acceptor: ResultAcceptor)
       ..
       + run()
     }
