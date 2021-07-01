@@ -1,0 +1,86 @@
+@startuml 
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+actor User
+participant Node
+participant InputAdapter
+participant InputProperty
+participant OutputAdapter
+participant OutputProperty
+participant config_output_adapter
+participant Connection
+
+participant Node1
+participant Node2
+
+==Initialize each Node==
+loop for each Node
+  User -> Node: Node()
+  activate Node
+  Node --> User: return pointer
+  loop for each InputAdapter of Node
+    User -> InputAdapter: InputAdapter()
+    activate InputAdapter
+    InputAdapter --> User: return pointer
+    loop for each InputProperty of InputAdapter
+      User -> InputProperty: InputProperty(Variable(variable: str, type: str))
+      activate InputProperty
+      InputProperty --> User: return pointer
+      User -> InputAdapter: InputAdapter.variables.append(InputProperty)
+      deactivate InputProperty
+    end
+    User -> Node: input_adapter.append(InputAdapter)
+    deactivate InputAdapter
+  end
+  User -> OutputAdapter: OutputAdapter()
+  activate OutputAdapter
+  loop for each OutputProperty of OutputAdapter: 
+    User -> OutputProperty: OutputProperty(Variable(variable: str, type: str))
+    activate OutputProperty
+    OutputProperty --> User: return pointer
+    User -> OutputAdapter: OutputAdapter.variables.append(OutputProperty)
+    deactivate OutputProperty
+  end
+  User -> Node: Node.output_adapter = OutputAdapter
+  deactivate OutputAdapter
+end
+
+==Initialize config_output_adapter==
+loop for each MetaNode: 
+  User -> config_output_adapter: OutputAdapter()
+  activate config_output_adapter
+  loop for each necessary configuration property in config_output_adapter
+    User -> OutputProperty: OutputProperty(Variable(variable: str, type: str))
+    activate OutputProperty
+    OutputProperty --> User: return pointer
+    User -> config_output_adapter: config_output_adapter.variables.append(OutputProperty)
+    deactivate OutputProperty
+  end
+end
+
+== Initialize connections== 
+loop for each connection in the detailled pipeline
+  User -> Node1: get InputProperty of i-th adapter and j-th property
+  activate Node1
+  Node1 --> User: return self.input_adapter[i].variables[j]
+    
+  alt example connection between two nodes
+    User -> Node2: get k-th OutputProperty 
+    activate Node2
+    Node2 --> User: self.output_adapter.variables[k]
+    User -> Connection: Connection(InputProperty, OutputProperty)
+    
+    activate Connection
+  else configuration connection
+    User -> config_output_adapter: get k-th OutputProperty
+    config_output_adapter --> User: self.variables[k]
+    User -> Connection: Connection(InputProperty, OutputProperty)
+    activate Connection
+  end
+  deactivate Node1
+  deactivate Node2
+end
+
+@enduml
