@@ -1,0 +1,64 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+actor User
+participant Instance
+participant PipelineExecutor
+participant MetaPipeline
+participant PipelineFramework
+activate Instance
+
+
+User -> Instance : start a pipeline
+Instance -> PipelineExecutor : instantiates
+activate PipelineExecutor
+PipelineExecutor -> MetaPipeline : start pipeline
+PipelineExecutor -> PipelineExecutor : update Status
+activate MetaPipeline
+activate PipelineExecution
+MetaPipeline -> PipelineExecution : instantiates
+activate MetaPipelineResults
+
+== Prepare Pipeline ==
+MetaPipeline -> MetaNode : selects first MetaNode
+loop for each MetaNode
+    activate MetaNode
+    MetaNode -> Node : selects first
+    loop for each Node in MetaNode
+        activate Node
+        Node -> Task : create_task()
+        activate Task
+        activate PipelineFramework
+        Task -> PipelineFramework : register task
+    end
+end
+
+== Run Pipeline ==
+PipelineFramework -> PipelineFramework : run pipeline
+PipelineFramework -> PipelineExecutor : notify
+
+loop for each registered task
+    PipelineFramework -> Task: execution data
+    Task -> ResultAcceptor : createResult()
+    activate ResultAcceptor
+    ResultAcceptor -> ResultAcceptor : gets global context from MetaNode
+    ResultAcceptor -> KeyGenerator : requests key
+    activate KeyGenerator
+    KeyGenerator -> KeyGenerator : to_key()
+    KeyGenerator --> ResultAcceptor : key
+    deactivate KeyGenerator
+    ResultAcceptor -> MetaPipelineResults : create_mapping()
+    deactivate ResultAcceptor
+    deactivate PipelineFramework
+end
+
+PipelineExecutor -> PipelineExecutor : update Status
+
+MetaPipelineResults -> PipelineExecution : passes results
+MetaPipelineResults -> MetaPipelineResults : to_data_frame()
+MetaPipelineResults -> PipelineExecution : passes dataframe
+
+@enduml
+
