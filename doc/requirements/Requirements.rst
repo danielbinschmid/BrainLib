@@ -11,5 +11,5 @@ Requirements
 Overview
 --------
 
-.. image:: ../diagrams/UseCaseDiagram.svg
+.. image:: ../diagrams/use_case_diagrams/UseCaseDiagram.svg
    :target: ../_images/UseCaseDiagram.svg
