@@ -1,0 +1,85 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam packageStyle rectangle
+actor frontendUser as "(web)-frontend user"
+actor frontendInterface as "(web)-frontend interface"
+actor API
+actor IOSystem as "I/O-System"
+actor docSide as "documentation webside"
+
+rectangle webFrontend as "(web)-frontend"{
+    
+    package Generation {
+
+        usecase addPlot as "add plot
+        --
+        [show new model and plot form]"
+
+        usecase modelConfig as "model configuration"
+        usecase plotConfig as "plot configuration"
+        usecase calculatePlot as "calculate plot"
+
+    }
+
+    package Display {
+        
+        usecase editDisplay as "edit plot display
+        --
+        [after hiding the plot is invisible for the user]
+        [after showing the plot is visible again for the user]
+        [interactive plot]
+        [after deletion the plot is removed from the display]"
+
+        usecase deletePlot as "delete plot"
+        usecase hidePlot as "hide plot"
+        usecase showPlot as "show plot"
+        usecase interactPlot as "interact with plot"
+    }
+
+    frontendUser -- editDisplay
+    editDisplay -- frontendInterface
+
+    frontendUser -- deletePlot
+    deletePlot -- frontendInterface
+    deletePlot .> editDisplay : extends
+
+    frontendUser -- hidePlot
+    hidePlot -- frontendInterface
+    hidePlot .> editDisplay : extends
+
+    frontendUser -- showPlot
+    showPlot -- frontendInterface
+    showPlot .> editDisplay : extends
+
+    frontendUser -- interactPlot
+    interactPlot -- frontendInterface
+    interactPlot .> editDisplay : extends
+
+    
+    frontendUser -- modelConfig
+    modelConfig -- frontendInterface
+
+    frontendUser -- plotConfig
+    plotConfig -- frontendInterface
+
+    frontendUser -- addPlot
+    addPlot -- frontendInterface
+
+    frontendUser -- calculatePlot
+    calculatePlot -- API
+    calculatePlot -- frontendInterface
+    calculatePlot .> plotConfig : include
+    calculatePlot .> modelConfig : include
+
+    frontendUser -- (save plot)
+    (save plot) -- IOSystem
+
+    frontendUser -- (open existing plot)
+    (open existing plot) -- IOSystem
+
+    frontendUser -- (view documentation)
+    (view documentation) -- frontendInterface
+    (view documentation) -- docSide
+}
+@enduml

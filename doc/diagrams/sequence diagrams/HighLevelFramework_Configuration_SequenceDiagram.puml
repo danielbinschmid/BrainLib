@@ -6,38 +6,38 @@ skinparam packageStyle rectangle
 actor User
 == Set up detailled pipeline==
 User -> User: set up pipeline
-User -> config_output_adapter: during the pipeline set-up, for each MetaNode a config adapter is created
+User -> config_output_adapter **: during the pipeline set-up, for each MetaNode a config adapter is created
 activate config_output_adapter
 
 ==Set up configuration schema for meta nodes and create meta nodes==
 loop for each MetaNode
   loop for variable in config_output_adapter.variables
-    User -> ConfigParam: ConfigParam(id= variable.variable, type= variable.type, default_value: Any)
+    User -> ConfigParam **: ConfigParam(id= variable.variable, type= variable.type, default_value: Any)
     ConfigParam --> User: return pointer
     activate ConfigParam
     deactivate config_output_adapter
   end
-  User -> MetaNodeConfigSchema: MetaNodeConfigSchema(list[ConfigParam])
+  User -> MetaNodeConfigSchema **: MetaNodeConfigSchema(list[ConfigParam])
   deactivate ConfigParam
   activate MetaNodeConfigSchema
 	MetaNodeConfigSchema --> User: return pointer
   deactivate MetaNodeConfigSchema
-	User -> MetaNode: MetaNode(beginNode: Node, endNode: Node, config_schema: MetaNodeConfigSchema)
+	User -> MetaNode **: MetaNode(beginNode: Node, endNode: Node, config_schema: MetaNodeConfigSchema)
 	activate MetaNode
   MetaNode --> User: return pointer
   deactivate MetaNode
 end
 
 ==Meta pipeline and configuration schema configuration==
-User -> MetaPipeline: MetaPipeline(meta_nodes: list[MetaNode])
+User -> MetaPipeline **: MetaPipeline(meta_nodes: list[MetaNode])
 activate MetaPipeline
-MetaPipeline -> MetaPipelineConfigSchema: MetaPipelineConfigSchema(list[MetaNodeNodeConfigSchema])
+MetaPipeline -> MetaPipelineConfigSchema **: MetaPipelineConfigSchema(list[MetaNodeNodeConfigSchema])
 activate MetaPipelineConfigSchema
 MetaPipelineConfigSchema --> MetaPipeline: return pointer 
 deactivate MetaPipelineConfigSchema
 MetaPipeline --> User: return pointer
 deactivate MetaPipeline
-User -> MetaPipelineConfigSet: MetaPipelineConfigSet(pipeline: MetaPipeline)
+User -> MetaPipelineConfigSet **: MetaPipelineConfigSet(pipeline: MetaPipeline)
 activate MetaPipelineConfigSet
 MetaPipelineConfigSet --> User: return pointer
 
@@ -45,17 +45,17 @@ MetaPipelineConfigSet --> User: return pointer
 loop for each extended MetaPipelineConfig
 	loop for each MetaNode with extended Configs:
     loop for each ConfigParam to extend:  
-      User -> ConfigParamValues: ConfigParamValues(id= ConfigParam.identifier, type= ConfigParam.type, values= list[Any])
+      User -> ConfigParamValues **: ConfigParamValues(id= ConfigParam.identifier, type= ConfigParam.type, values= list[Any])
       activate ConfigParamValues
       ConfigParamValues --> User: return pointer
       deactivate ConfigParamValues
     end
-		User -> MetaNodeConfig: MetaNodeConfig(meta_node: MetaNode, extended_params: list[ConfigParamValues])
+		User -> MetaNodeConfig **: MetaNodeConfig(meta_node: MetaNode, extended_params: list[ConfigParamValues])
     activate MetaNodeConfig
     MetaNodeConfig --> User: return pointer
     deactivate MetaNodeConfig
   end
-	User -> MetaPipelineConfig: MetaPipelineConfig(pipeline: MetaPipeline, extended_configs: list[MetaNodeConfig])
+	User -> MetaPipelineConfig **: MetaPipelineConfig(pipeline: MetaPipeline, extended_configs: list[MetaNodeConfig])
   activate MetaPipelineConfig
   MetaPipelineConfig --> User: return pointer
   deactivate MetaPipelineConfig
