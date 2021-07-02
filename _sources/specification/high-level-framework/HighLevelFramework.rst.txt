@@ -10,5 +10,5 @@ High Level Framework: Architecture
 Domain model
 -------------
 
-.. image:: ../../diagrams/HighLevelFramework_DomainModel.svg
+.. image:: ../../diagrams/class_diagrams/HighLevelFramework_DomainModel.svg
     :target: ../../_images/HighLevelFramework_DomainModel.svg

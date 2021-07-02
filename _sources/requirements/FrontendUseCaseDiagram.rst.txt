@@ -1,5 +1,5 @@
 Frontend Use case diagram
 =========================
 
-.. image:: ../diagrams/WebFrontend_UseCaseDiagram.svg
+.. image:: ../diagrams/use_case_diagrams/WebFrontend_UseCaseDiagram.svg
     :target: ../_images/WebFrontend_UseCaseDiagram.svg

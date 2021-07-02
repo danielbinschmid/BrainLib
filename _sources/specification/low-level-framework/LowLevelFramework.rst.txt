@@ -10,5 +10,5 @@ Low Level Framework: Architecture
 Domain model
 -------------
 
-.. image:: ../../diagrams/VSA_DomainModel.svg
+.. image:: ../../diagrams/class_diagrams/VSA_DomainModel.svg
     :target: ../../_images/VSA_DomainModel.svg
