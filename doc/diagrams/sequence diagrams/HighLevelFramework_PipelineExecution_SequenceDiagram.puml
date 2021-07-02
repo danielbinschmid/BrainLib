@@ -8,30 +8,49 @@ participant Instance
 participant PipelineExecutor
 participant MetaPipeline
 participant PipelineFramework
+
+== Set up pipeline==
+User -> User: Set up Pipeline
+User -> Node **: Nodes get instantiated
+User -> User: Set up MetaPipeline
+User -> MetaPipeline **: MetaPipeline gets instantiated
+User -> MetaNode **: MetaNodes get instantiated
+
+==Register pipelines==
+
+User -> Instance **: start a pipeline
 activate Instance
-
-
-User -> Instance : start a pipeline
-Instance -> PipelineExecutor : instantiates
+Instance -> PipelineExecutor **: instantiates
 activate PipelineExecutor
-PipelineExecutor -> MetaPipeline : start pipeline
-PipelineExecutor -> PipelineExecutor : update Status
-activate MetaPipeline
+User -> Instance: execute pipeline
+Instance -> PipelineExecutor: execute pipeline
+PipelineExecutor -> PipelineExecution **: instantiates
 activate PipelineExecution
-MetaPipeline -> PipelineExecution : instantiates
+PipelineExecutor -> Webserver **: instantiates
+PipelineExecutor -> MetaPipelineResults **: instantiates
+loop for each MetaNode in MetaPipeline
+  PipelineExecutor -> ResultAcceptor **: instantiates
+end
+PipelineExecutor -> MetaPipeline : start pipeline
+activate MetaPipeline
+PipelineExecutor -> PipelineExecutor : update Status
+
 activate MetaPipelineResults
 
 == Prepare Pipeline ==
 MetaPipeline -> MetaNode : selects first MetaNode
+deactivate MetaPipeline
 loop for each MetaNode
     activate MetaNode
     MetaNode -> Node : selects first
+    deactivate MetaNode
     loop for each Node in MetaNode
         activate Node
-        Node -> Task : create_task()
+        Node -> Task **: create_task()
+        deactivate Node
         activate Task
-        activate PipelineFramework
         Task -> PipelineFramework : register task
+        activate PipelineFramework
     end
 end
 
@@ -41,17 +60,21 @@ PipelineFramework -> PipelineExecutor : notify
 
 loop for each registered task
     PipelineFramework -> Task: execution data
-    Task -> ResultAcceptor : createResult()
-    activate ResultAcceptor
-    ResultAcceptor -> ResultAcceptor : gets global context from MetaNode
-    ResultAcceptor -> KeyGenerator : requests key
-    activate KeyGenerator
-    KeyGenerator -> KeyGenerator : to_key()
-    KeyGenerator --> ResultAcceptor : key
-    deactivate KeyGenerator
-    ResultAcceptor -> MetaPipelineResults : create_mapping()
-    deactivate ResultAcceptor
     deactivate PipelineFramework
+    Task -> Task: run()
+    alt Task creates profiling result
+	    Task -> ResultAcceptor: result_acceptor.create_result(keys: list[Key], result: Result)
+      deactivate Task
+	    activate ResultAcceptor
+      ResultAcceptor -> ResultAcceptor : gets global context from MetaNode
+      ResultAcceptor -> KeyGenerator : requests key
+      activate KeyGenerator
+      KeyGenerator -> KeyGenerator : to_key()
+      KeyGenerator --> ResultAcceptor : Key
+      deactivate KeyGenerator
+      ResultAcceptor -> MetaPipelineResults : pass key to result mapping
+      deactivate ResultAcceptor
+    end
 end
 
 PipelineExecutor -> PipelineExecutor : update Status
@@ -59,6 +82,6 @@ PipelineExecutor -> PipelineExecutor : update Status
 MetaPipelineResults -> PipelineExecution : passes results
 MetaPipelineResults -> MetaPipelineResults : to_data_frame()
 MetaPipelineResults -> PipelineExecution : passes dataframe
-
+...WebFrontEnd visualizes result...
 @enduml
 
