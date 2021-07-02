@@ -5,21 +5,57 @@ skinparam Monochrome true
 actor frontendUser as "(web-)frontend user" order 1
 participant frontendInterface as "(web-)frontend interface" order 2
 participant restAPI as "REST API" order 3
-database db as "Database" order 4
+participant highLevelFramework as "high level framework" order 4
 participant IOSystem as "I/O-System" order 5
 
-frontendUser -> frontendInterface: add Plot
-frontendInterface ->> restAPI: get profiling data
-restAPI ->> db: get profiling data
-restAPI <<-- db: profiling data 
-frontendInterface <<-- restAPI: profiling data
-frontendUser <<-- frontendInterface: show possible plot configurations
+== pipeline configuration ==
+frontendInterface -> restAPI: get_pipelines()
+restAPI ->> highLevelFramework: get_pipelines()
+restAPI <<-- highLevelFramework: return: get_pipelines()
+frontendInterface <<-- restAPI: return: get_pipelines()
+frontendInterface -> frontendInterface: load pipeline configuration page
+frontendUser <- frontendInterface: display pipeline configuration page
+
+loop
+frontendUser -> frontendInterface: edit pipeline parameters
+frontendUser <<-- frontendInterface: update configuration pipeline parameters display
+end
+
+frontendUser -> frontendInterface: execute pipeline with selected parameters
+frontendInterface ->> restAPI: post_execute_pipeline(id, config)
+restAPI ->> highLevelFramework: post_execute_pipeline(id, config)
+
+loop
+frontendInterface -> restAPI: get_execution_status(id)
+restAPI ->> highLevelFramework: get_execution_status(id)
+restAPI <<-- highLevelFramework: return: get_execution_status(id)
+frontendInterface <<-- restAPI: return: get_execution_status(id)
+frontendUser <<-- frontendInterface: display execution status
+end
+
+frontendInterface ->> restAPI: get_execution_result(id)
+restAPI ->> highLevelFramework: get_execution_result(id)
+restAPI <<-- highLevelFramework: return: get_execution_result(id) 
+frontendInterface <<-- restAPI: return: get_execution_result(id)
+
+== plot configuration ==
+
+frontendInterface -> frontendInterface: load plot configuration page
+frontendUser <<-- frontendInterface: display plot configuration page
+
+loop
 frontendUser -> frontendInterface: configurate plot
 frontendUser <<-- frontendInterface: update display
+end 
+
 frontendUser -> frontendInterface: compute plot
 frontendUser <<-- frontendInterface: show plot
+
+loop
 frontendUser -> frontendInterface: edit plot / explore plot
 frontendUser <<-- frontendInterface: update plot display
+end
+
 frontendUser -> frontendInterface: save plot
 frontendInterface ->> IOSystem: save plot
 
