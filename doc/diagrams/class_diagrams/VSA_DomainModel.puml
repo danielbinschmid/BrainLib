@@ -303,10 +303,6 @@ package DSL {
 
         }
 
-        class NotEquals extends DSLFunctionDef {
-
-        }
-
         class Min extends DSLFunctionDef {
 
         }
@@ -422,6 +418,10 @@ package DSL {
 
         class ComposeArray extends DSLFunctionDef {
             + ComposeArray(*function: list[DSLFunctionDef])
+        }
+
+        class TupleToArray extends DSLFunctionDef {
+            + TupleToArray()
         }
 
         class Const extends DSLFunctionDef {
