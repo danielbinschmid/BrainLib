@@ -173,7 +173,7 @@ package vsa {
 package DSL {
     
     class DSLType implements Serializable {
-
+        + is_subtype_of(other: DSLType): bool
     }
 
     class FloatType extends DSLType {
@@ -198,10 +198,12 @@ package DSL {
 
     class ArrayType extends DSLType {
         + types: DSLType
+        + ArrayType(dsl_type: DSLType)
     }
 
     class TupleType extends DSLType {
         + types: list[DSLType]
+        + ArrayType(*dsl_types: list[DSLType])
     }
 
     class VoidType extends DSLType {
@@ -209,12 +211,11 @@ package DSL {
     }
 
     class DSLFunctionDef implements Serializable {
-        # _input_type: DSLType
-        # _output_type: DSLType
+        # _io_configurations: list[tuple[DSLType, DSLType]]
+        # _active_io_configuration: tuple[DSLType, DSLType]
         --
-        + supports_input_type(type: DSLType): bool
-        + return_type(input_type: DSLType): DSLType
         + is_implementation_supported(implementation: VSAImplementation): bool
+        + with_input(input_type: DSLType): DSLFunctionDef
         ..operator overloads..
         + __add__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
         + __radd__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
@@ -415,12 +416,12 @@ package DSL {
             + Seq(*functions: list[DSLFunctionDef])
         }
 
-        class Tuple extends DSLFunctionDef {
-            + Tuple(*function: list[DSLFunctionDef])
+        class ComposeTuple extends DSLFunctionDef {
+            + ComposeTuple(*function: list[DSLFunctionDef])
         }
 
-        class Array extends DSLFunctionDef {
-            + Array(*function: list[DSLFunctionDef])
+        class ComposeArray extends DSLFunctionDef {
+            + ComposeArray(*function: list[DSLFunctionDef])
         }
 
         class Const extends DSLFunctionDef {
