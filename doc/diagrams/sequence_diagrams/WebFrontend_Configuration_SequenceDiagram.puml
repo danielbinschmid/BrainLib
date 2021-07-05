@@ -1,0 +1,55 @@
+@startuml 
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+actor User
+== Set up pipeline==
+User -> User: Set up pipeline via python
+User -> MetaPipeline **: gets instantiated during set up
+User -> MetaPipelineConfigSchema **: gets instantiated during set up
+
+==Webservice==
+User -> Instance **: create 
+Instance -> PipelineExecutor **: initialize
+User -> Webserver **: User starts webserver
+Webserver -> WebFrontEnd **: initializes
+activate WebFrontEnd
+WebFrontEnd -> Webserver: get_pipelines()
+activate Webserver
+Webserver -> Instance: request pipelines
+activate Instance
+Instance --> Webserver: return pipelines
+deactivate Instance
+Webserver --> WebFrontEnd: return pipelines
+deactivate Webserver
+deactivate WebFrontEnd
+User -> WebFrontEnd: Configure pipeline with name_id=id
+activate WebFrontEnd
+WebFrontEnd -> MetaPipeline: get config_schema for pipeline with name_id=id
+activate MetaPipeline
+MetaPipeline -> MetaPipelineConfigSchema: request config_schema
+activate MetaPipelineConfigSchema
+MetaPipelineConfigSchema --> MetaPipeline: return pointer
+deactivate MetaPipelineConfigSchema
+MetaPipeline --> WebFrontEnd: return MetaPipelineConfigSchema
+deactivate MetaPipeline
+WebFrontEnd -> WebFrontEnd: display MetaPipelineConfigSchema
+User -> WebFrontEnd: set up MetaPipelineConfigSet
+WebFrontEnd -> MetaPipelineConfigSet **: instantiates
+User -> WebFrontEnd: run MetaPipelineConfigSet for pipeline with name_id = id
+WebFrontEnd -> Webserver: post_execute_pipeline()
+activate Webserver
+Webserver -> MetaPipelineConfigSet: create_instances()
+activate MetaPipelineConfigSet
+MetaPipelineConfigSet --> Webserver: return list[InstanceMetaPipelineConfig]
+deactivate MetaPipelineConfigSet
+loop for each InstanceMetaPipeline
+  Webserver -> PipelineExecutor: execute_pipeline(InstanceMetaPipelineConfig)
+end
+
+... after pipeline execution ...
+Webserver -> WebFrontEnd: pass profiling results
+WebFrontEnd -> WebFrontEnd: provide interactive visualization of results
+
+@enduml
