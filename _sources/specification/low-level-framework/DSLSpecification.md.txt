@@ -261,13 +261,13 @@ float|float|rounds a floating point number to the next integer (round to nearest
 
 > Note: these are special functions, which do not fit the general schema. Therfore no table is given for these functions
 
-### 3.1 Tuple
+### 3.1 ComposeTuple
 - Constructed with a list of functions, all functions must be compatible with the same input
 - Input type: same as input of all subfunctions
 - Output type: Tuple which consists of all output types of the subfunctions
 - Behaviour: pipes the input into all subfunctions, creates a tuple of all results
 
-### 3.2 Array
+### 3.2 ComposeArray
 - Similar to Tuple, however returns an array instead of a tuple, all functions must be compatible with the same input and have the same output
 - Input type: same as for all subfunctions
 - Output type: array of the type of all subfunctions
