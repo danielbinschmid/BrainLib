@@ -1,6 +1,6 @@
 # plantuml generated files
-doc/diagrams/*.svg
-doc/diagrams/*.png
+doc/diagrams/**/*.svg
+doc/diagrams/**/*.png
 
 # Created by https://www.toptal.com/developers/gitignore/api/python
 # Edit at https://www.toptal.com/developers/gitignore?templates=python
