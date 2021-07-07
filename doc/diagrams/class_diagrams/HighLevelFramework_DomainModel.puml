@@ -136,8 +136,6 @@ package pipeline {
         --
         + __init__(variable: str, type: str)
     }
-  
-    Variable "1 : variable" <--x "0..*" Property
 
   
     interface Adapter<PropertyType> {
@@ -151,11 +149,7 @@ package pipeline {
     }
 
     class OutputAdapter implements Adapter {
-
-    }
-
-    class SelectOutputAdapter extends OutputAdapter {
-
+      + case: Optional[str]
     }
 
     class Connection {
@@ -167,23 +161,25 @@ package pipeline {
     Connection --> "1 : input_property" InputProperty
 
     Connection -- "1 : output_property" OutputProperty
+
+    class NodeSchema {
+      + select_cases: set[string]
+      + __init__(input_variables: dict[str, str], output_variables: dict[str, str], select_cases: Optional[set[string]])
+      + create_task(result_acceptor: ResultAcceptor): Task
+    }
+
+    NodeSchema --> "0..* - input_variables" Variable
+    NodeSchema --> "0..* - output_variables" Variable
     
     interface Node {
-        + output_adapter: OutputAdapter
-        + input_adapter: list[InputAdapter]
-        --
-        + __init__()
-        + __init__(output_adapter: OutputAdapter)
-        + __init__(input_adapter: list[InputAdapter])
-        + __init__(input_adapter: list[InputAdapter], output_adapter: OutputAdapter)
-        ..
-        + set_input_set_constraints
-        + create_task(result_acceptor: ResultAcceptor): Task
+        + __init__(schema: NodeSchema)
+        + create_input_adapter(): InputAdapter
     }
   
+    Node "0..*" --> "1 - schema" NodeSchema
     Node "1" <--x "0..*" Task
-    Node "1" <--> "0..1 - output_adapter" OutputAdapter
-    Node "1" <--> "0..1 - input_adapters" InputAdapter
+    Node "1" <--> "0..* - output_adapters" OutputAdapter
+    Node "1" <--> "0..* - input_adapters" InputAdapter
     
     
     class MetaPipeline {
@@ -206,7 +202,12 @@ package pipeline {
     interface Task {
       + __init__(node: Node, result_acceptor: ResultAcceptor)
       ..
-      + run()
+      + run(input_properties: list[Any]): TaskResult
+    }
+
+    interface TaskResult {
+      + results: dict[str, Any]
+      + case: Optional[str]
     }
 
     Task x--> ResultAcceptor 
@@ -231,7 +232,7 @@ package pipeline {
     MetaNode x--> "1 : config_output_adapter" OutputAdapter
     MetaNode "1" <--x "1" ResultAcceptor
     
-    abstract class Property<AdapterType> {
+    abstract class Property<AdapterType> extends Variable {
         + __init__(variable: Variable)
     }
 
@@ -244,12 +245,6 @@ package pipeline {
     class OutputProperty extends Property {
 
     }
-
-    class SelectOutputProperty extends OutputProperty {
-
-    }
-
-    
     
 }
 
@@ -296,8 +291,6 @@ package instance {
     result: MetaPipeLineResult
     --
     + __init__(id: str, result: MetaPipelineResult)
-    ..
-    + result_available(): boolean
   }
 
   PipelineExecution "0..*" x--> "1 : result" MetaPipelineResults
