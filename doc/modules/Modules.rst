@@ -1,10 +1,10 @@
-BrainLib
+brainlib
 ========
 
 .. toctree::
    :maxdepth: 4
 
-.. automodule:: BrainLib.main
+.. automodule:: brainlib.main
    :members:
    :undoc-members:
    :show-inheritance:
