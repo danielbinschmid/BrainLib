@@ -38,7 +38,7 @@ package configuration {
   class MetaPipelineConfigSet {
     + __init__(pipeline: MetaPipeline)
     ..
-    + create_instances(): list[InstanceMetaPipelineConfig]
+    + create_instances() -> list[InstanceMetaPipelineConfig]
    
   }
 
@@ -47,7 +47,7 @@ package configuration {
   class MetaPipelineConfig {
     + __init__(pipeline: MetaPipeline, extended_configs: list[MetaNodeConfig])
     ..
-    + create_instances(): list[InstanceMetaPipelineConfig]
+    + create_instances() -> list[InstanceMetaPipelineConfig]
   }
 
   MetaPipelineConfig x--> "0..* : node_configs" MetaNodeConfig
@@ -55,7 +55,7 @@ package configuration {
   class MetaNodeConfig {
     + __init__(meta_node: MetaNode, extended_params: list[ConfigParamValues])
     ..
-    + create_instances(): list[InstanceMetaNodeConfig]
+    + create_instances() -> list[InstanceMetaNodeConfig]
   }
 
   MetaNodeConfig x--> "0..* : config_params" ConfigParamValues
@@ -79,8 +79,8 @@ package profiling {
     --
     + __init__(pipeline: MetaPipeline)
     ..
-    + to_data_frame(): DataFrame
-    + add_key_to_result(key_to_result: KeyToResult): NoReturn 
+    + to_data_frame() -> DataFrame
+    + add_key_to_result(key_to_result: KeyToResult) -> NoReturn 
   }
   
   MetaPipelineResults "1" --> "0..*: results" KeyToResult
@@ -96,7 +96,7 @@ package profiling {
   KeyToResult "0..*" --> "1..*: keys" Key
   
   class KeyGenerator {
-    + {static} to_key(metric:str, config: InstanceMetaPipelineConfig, pipeline: MetaPipeline, meta_node: MetaNode): list[Key]
+    + {static} to_key(metric:str, config: InstanceMetaPipelineConfig, pipeline: MetaPipeline, meta_node: MetaNode) -> list[Key]
   }
   
   class Key {
@@ -120,7 +120,7 @@ package profiling {
    class ResultAcceptor {
     + __init__(config_instance: InstanceMetaPipelineConfig, meta_node: MetaNode)
     ..
-    + create_result(keys: list[Key], result: Result): NoReturn
+    + create_result(keys: list[Key], result: Result) -> NoReturn
   }
   
   ResultAcceptor "0..*" x--> "1" InstanceMetaPipelineConfig
@@ -164,7 +164,7 @@ package pipeline {
     interface NodeSchema {
       + select_cases: set[string]
       + __init__(input_variables: dict[str, str], output_variables: dict[str, str], select_cases: Optional[set[string]])
-      + create_task(result_acceptor: ResultAcceptor): Task
+      + create_task(result_acceptor: ResultAcceptor) -> Task
     }
 
     NodeSchema --> "0..* - input_variables" Variable
@@ -172,7 +172,7 @@ package pipeline {
     
     class Node {
         + __init__(schema: NodeSchema)
-        + create_input_adapter(): InputAdapter
+        + create_input_adapter() -> InputAdapter
     }
   
     Node "0..*" --> "1 - schema" NodeSchema
@@ -201,7 +201,7 @@ package pipeline {
     interface Task {
       + __init__(node: Node, result_acceptor: ResultAcceptor)
       ..
-      + run(input_properties: list[Any]): TaskResult
+      + run(input_properties: list[Any]) -> TaskResult
     }
 
     interface TaskResult {
@@ -254,7 +254,7 @@ package instance {
     + pipelines: dict[str, MetaPipeline]
     + pipeline_executions: dict[str, PipelineExecution]
 
-    + register_pipeline(pipeline: MetaPipeline): NoReturn
+    + register_pipeline(pipeline: MetaPipeline) -> NoReturn
     --
     + __init__()
   }
@@ -266,11 +266,11 @@ package instance {
   class Webserver {
     + __init__(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
     ..
-    + get_pipelines(): JSON 
-    + get_pipeline(id: str): JSON
-    + post_execute_pipeline(id: str, meta_config_set: MetaPipelineConfigSet): JSON
-    + get_execution_status(id: str): JSON
-    + get_execution_result(id: str): JSON
+    + get_pipelines() -> JSON 
+    + get_pipeline(id: str) -> JSON
+    + post_execute_pipeline(id: str, meta_config_set: MetaPipelineConfigSet) -> JSON
+    + get_execution_status(id: str) -> JSON
+    + get_execution_result(id: str) -> JSON
   }
   
   
