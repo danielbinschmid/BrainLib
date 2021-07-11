@@ -86,7 +86,7 @@ package profiling {
   MetaPipelineResults "1" --> "0..*: results" KeyToResult
   
   
-  class KeyToResult{
+  class KeyResultMapping{
     + keys: list[Key]
     + result: Result
     --
@@ -132,17 +132,16 @@ package pipeline {
     
     class Variable {
         + variable: str,
-        + type: str
+        + type: Type
         --
-        + __init__(variable: str, type: str)
+        + __init__(variable: str, type: Type)
     }
 
   
     interface Adapter<PropertyType> {
-        + variables: list[PropertyType]
+        + properties: list[PropertyType]
         --
-        + __init__()
-        + __init__(variables: list[PropertyType])
+        + __init__(properties: list[PropertyType])
     }
 
     class InputAdapter implements Adapter {
@@ -162,7 +161,7 @@ package pipeline {
 
     Connection -- "1 : output_property" OutputProperty
 
-    class NodeSchema {
+    interface NodeSchema {
       + select_cases: set[string]
       + __init__(input_variables: dict[str, str], output_variables: dict[str, str], select_cases: Optional[set[string]])
       + create_task(result_acceptor: ResultAcceptor): Task
@@ -171,7 +170,7 @@ package pipeline {
     NodeSchema --> "0..* - input_variables" Variable
     NodeSchema --> "0..* - output_variables" Variable
     
-    interface Node {
+    class Node {
         + __init__(schema: NodeSchema)
         + create_input_adapter(): InputAdapter
     }
@@ -232,10 +231,11 @@ package pipeline {
     MetaNode x--> "1 : config_output_adapter" OutputAdapter
     MetaNode "1" <--x "1" ResultAcceptor
     
-    abstract class Property<AdapterType> extends Variable {
+    abstract class Property<AdapterType>{
         + __init__(variable: Variable)
     }
-
+  
+    Property "0..*" x--> "1: variable" Variable 
     Property "1..* : properties" <--> "1 : adapter" Adapter
 
     class InputProperty extends Property {
