@@ -5,6 +5,7 @@ High Level Framework: Architecture
     :maxdepth: 2
  
     PipelineConstraints
+    SequenceDiagrams
 
 
 Domain model
