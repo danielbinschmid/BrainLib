@@ -1,15 +1,19 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, NoReturn
 from ..dsl import DSLFunctionDef, DSLFunction
 from .vector_ref import VectorRef
 
 
 T = TypeVar("T")
 
+
 class VSABase(ABC, Generic[T]):
     """Abstract base class for VSA and VSAImplementation
 
     Defines common methods that both VSA and VSAImplementation define.
+
+    Inputs:
+        T: The vector type used
     """
 
     @abstractmethod
@@ -42,12 +46,48 @@ class VSABase(ABC, Generic[T]):
 
     @abstractmethod
     def import_vector(self, vector: T) -> VectorRef:
+        """Imports a vector
+
+        Imports a vector and saves it in an internal representation.
+        The returned VectorRef is valid until it is deleted using
+        delete_vector
+
+        Args:
+            vector: The vector to import
+
+        Returns:
+            A reference to the imported vector
+        """
         pass
 
     @abstractmethod
     def export_vector(self, ref: VectorRef) -> T:
+        """Exports a VectorRef
+
+        Exports the vector associated with ref.
+        The exportet vector is independent of the internal 
+        vector, changes on the internal vector are not represented
+        on the exported vector and vice versa. Also note that 
+        :func:`~brainlib.lowlevel.vsa.VSABase.delete_vector` does 
+        not affect the exported vector.
+
+        Args:
+            The VectorRef to export the underlaying vector
+        """
         pass
 
     @abstractmethod
-    def delete_vector(self, ref: VectorRef):
+    def delete_vector(self, ref: VectorRef) -> NoReturn:
+        """Deletes the vector represented by ref
+
+        Deletes the internal vector associated with ref and
+        frees all memory required.
+
+        Args:
+            ref: The VectorRef to delete the associated vector
+
+        Note:
+            ref is no legal VectorRef afterwards and therefore cannot
+            be used any longer
+        """
         pass

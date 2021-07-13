@@ -6,6 +6,7 @@ from ..dsl import DSLFunctionDef, DSLFunction
 
 T = TypeVar("T")
 
+
 class VSA(VSABase[T]):
     def __init__(self, implementation: VSAImplementation, config=None, data=None):
         self.implementation = implementation

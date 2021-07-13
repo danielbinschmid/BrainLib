@@ -29,7 +29,13 @@ author = "BrainLib team"
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
-extensions = ["sphinx_rtd_theme", "sphinx.ext.autodoc", "myst_parser", "sphinx.ext.napoleon"]
+extensions = [
+    "sphinx_rtd_theme", 
+    "sphinx.ext.autodoc", 
+    "myst_parser", 
+    "sphinx.ext.napoleon",
+    "sphinx_autodoc_typehints"
+]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -38,6 +44,9 @@ templates_path = ["_templates"]
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
 exclude_patterns = []
+
+# Do not add module name to generate better readable documentation
+add_module_names = False
 
 
 # -- Options for HTML output -------------------------------------------------
