@@ -5,6 +5,7 @@ brainlib
    :maxdepth: 1
    
    brainlib_lowlevel
+   brainlib_lowlevel_vsa
    brainlib_lowlevel_dsl
 
 .. automodule:: brainlib

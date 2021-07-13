@@ -1,8 +1,12 @@
 from abc import ABC, abstractmethod
-from brainlib.lowlevel.dsl import DSLFunctionDef, DSLFunction
+from typing import Generic, TypeVar
+from ..dsl import DSLFunctionDef, DSLFunction
+from .vector_ref import VectorRef
 
 
-class VSABase(ABC):
+T = TypeVar("T")
+
+class VSABase(ABC, Generic[T]):
     """Abstract base class for VSA and VSAImplementation
 
     Defines common methods that both VSA and VSAImplementation define.
@@ -37,11 +41,11 @@ class VSABase(ABC):
         pass
 
     @abstractmethod
-    def import_vector(self, vector: VectorType) -> VectorRef:
+    def import_vector(self, vector: T) -> VectorRef:
         pass
 
     @abstractmethod
-    def export_vector(self, ref: VectorRef) -> VectorType:
+    def export_vector(self, ref: VectorRef) -> T:
         pass
 
     @abstractmethod
