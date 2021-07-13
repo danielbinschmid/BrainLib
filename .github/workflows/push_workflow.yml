@@ -22,6 +22,8 @@ jobs:
           pip install sphinx-rtd-theme myst-parser
           cd doc
           make html
+          mkdir -p generated/html/_static/img
+          cp generated/html/_static/BrainLibLogo.svg  generated/html/_static/img/BrainLibLog.svg
       - uses: actions/checkout@v2
         with:
           ref: gh-pages
