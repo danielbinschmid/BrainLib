@@ -19,26 +19,26 @@ package vsa {
         }
 
         interface VSABase {
-            + import_vector(vector: VectorType): VectorRef
-            + export_vector(ref: VectorRef): VectorType
-            + delete_vector(ref: VectorRef): NoReturn
-            + start_profiling(*profilers: list[Hashable]): NoReturn
-            + end_profiling(): dict[Hashable, Any]
+            + import_vector(vector: VectorType) -> VectorRef
+            + export_vector(ref: VectorRef) -> VectorType
+            + delete_vector(ref: VectorRef) -> NoReturn
+            + start_profiling(*profilers: list[Hashable]) -> NoReturn
+            + end_profiling() -> dict[Hashable, Any]
         }
 
         abstract class VSA implements Serializable, VSABase {
             + supported_profilers: list[Hashable]
             # _implementation: VSAImplementation[Self]
             --
-            + VSA(implementation: VSAImplementation[VSA], config: VSAConfig, data: Optional[VSAData])
+            + __init__(implementation: VSAImplementation[VSA], config: VSAConfig, data: Optional[VSAData])
             ..
-            + static supports_config(config: VSAConfig): bool
+            + static supports_config(config: VSAConfig) -> bool
             ..
-            + compile_function(function: DSLFunctionDef, input_type: DSLType): DSLFunction
-            + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]): VSAPlugin
+            + compile_function(function: DSLFunctionDef, input_type: DSLType) -> DSLFunction
+            + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]) -> VSAPlugin
             ..
-            + __get_state__(): VSAData
-            + __set_state__(data: VSAData): NoReturn
+            + __get_state__() -> VSAData
+            + __set_state__(data: VSAData) -> NoReturn
         }
 
         VSA "1 : vsa" <--> "1 : implementation" VSAImplementation 
@@ -47,10 +47,10 @@ package vsa {
 
         class VSAImplementationDef implements Serializable {
             + implementation_identifier: Hashable
-            + is_hardware_supported(): bool
-            + supports_config(vsa_config: VSAConfig): bool
-            + calc_efficiency(vsa_config: VSAConfig): float
-            + create_implementation(vsa_config: VSAConfig): VSAImplementation
+            + is_hardware_supported() -> bool
+            + supports_config(vsa_config: VSAConfig) -> bool
+            + calc_efficiency(vsa_config: VSAConfig) -> float
+            + create_implementation(vsa_config: VSAConfig) -> VSAImplementation
         }
 
         class VSAData implements Serializable {
@@ -64,12 +64,12 @@ package vsa {
             + supports_bool: bool
             + supported_profilers: list[Hashable]
             --
-            + VSAImplementation(config: VSAConfig)
+            + __init__(config: VSAConfig)
             ..
-            + {abstract} supports_function(function: Type[DSLFunctionDef]): bool
-            + {abstract} compile_function(function: DSLFunctionDef): Callable
-            + {abstract} supports_plugin(plugin_: VSAPluginDef): bool
-            + {abstract} create_plugin(config: VSAPluginConfig): VSAPlugin
+            + {abstract} supports_function(function: Type[DSLFunctionDef]) -> bool
+            + {abstract} compile_function(function: DSLFunctionDef) -> Callable
+            + {abstract} supports_plugin(plugin_: VSAPluginDef) -> bool
+            + {abstract} create_plugin(config: VSAPluginConfig) -> VSAPlugin
         }
 
         class VectorRef implements Serializable  {
@@ -83,9 +83,9 @@ package vsa {
         class VSAPluginDef implements Serializable {
             + plugin_identifier: Hashable
             + implementation_identifier: Hashable
-            + is_hardware_supported(): bool
-            + calc_efficiency(config: VSAPluginConfig, vsa: VSA): float
-            + create_instance(config: VSAPluginConfig, vsa: VSA): VSAPlugin
+            + is_hardware_supported() -> bool
+            + calc_efficiency(config: VSAPluginConfig, vsa: VSA) -> float
+            + create_instance(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
         }
 
         class VSAPluginConfig implements Serializable {
@@ -94,8 +94,8 @@ package vsa {
         }
 
         abstract class VSAPlugin {
-            + {abstract} __get_state__(): VSAPluginData
-            + {abstract} __set_state__(data: VSAPluginData): NoReturn
+            + {abstract} __get_state__() -> VSAPluginData
+            + {abstract} __set_state__(data: VSAPluginData) -> NoReturn
         }
 
         VSAPlugin "0..* : plugins" <--> "1 : vsa" VSA 
@@ -114,18 +114,18 @@ package vsa {
     package "associative stores" {
 
         abstract class AssociativeStore extends VSAPlugin {
-            + all_vectors(): DSLFunctionDef
-            + get_vector(): DSLFunctionDef
-            + remove(): DSLFunctionDef
+            + all_vectors() -> DSLFunctionDef
+            + get_vector() -> DSLFunctionDef
+            + remove() -> DSLFunctionDef
         }
 
         class AutoAssocitiveStore extends AssociativeStore  {
-            + set_vector(): DSLFunctionDef
+            + set_vector() -> DSLFunctionDef
         }
 
         class HeteroAssociativeStore extends AssociativeStore  {
-            + all_entries(): DSLFunctionDef
-            + set_vector(): DSLFunctionDef
+            + all_entries() -> DSLFunctionDef
+            + set_vector() -> DSLFunctionDef
         }
         
         class AutoAssocitiveStoreData extends VSAPluginData {
@@ -145,10 +145,10 @@ package vsa {
         }
 
         class GeneralStore extends VSAPlugin {
-            + all_entries(): DSLFunctionDef
-            + set_value(): DSLFunctionDef
-            + get_value(): DSLFunctionDef
-            + remove(): DSLFunctionDef
+            + all_entries() -> DSLFunctionDef
+            + set_value() -> DSLFunctionDef
+            + get_value() -> DSLFunctionDef
+            + remove() -> DSLFunctionDef
         }
 
         class GeneralStoreData extends VSAPluginData {
@@ -162,10 +162,10 @@ package vsa {
         + implementation_defs_per_vsa : dict[Hashable, list[VSAImplementationDef]]
         + plugin_defs : dict[Hashable, VSAPluginDef]
         + plugin_defs_per_plugin : dict[Hashable, list[VSAPluginDef]]
-        + register_implementation(vsa_identifier: Hashable): NoReturn
-        + register_plugin(plugin_def: VSAPluginDef): NoReturn
-        + create_implementation(config: VSAConfig, vsa: VSA): VSAImplementation
-        + create_plugin(config: VSAPluginConfig, vsa: VSA): VSAPlugin
+        + register_implementation(vsa_identifier: Hashable) -> NoReturn
+        + register_plugin(plugin_def: VSAPluginDef) -> NoReturn
+        + create_implementation(config: VSAConfig, vsa: VSA) -> VSAImplementation
+        + create_plugin(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
     }
 
 }
@@ -173,7 +173,7 @@ package vsa {
 package DSL {
     
     class DSLType implements Serializable {
-        + is_subtype_of(other: DSLType): bool
+        + is_subtype_of(other: DSLType) -> bool
     }
 
     class FloatType extends DSLType {
@@ -214,31 +214,31 @@ package DSL {
         # _io_configurations: list[tuple[DSLType, DSLType]]
         # _active_io_configuration: tuple[DSLType, DSLType]
         --
-        + is_implementation_supported(implementation: VSAImplementation): bool
-        + with_input(input_type: DSLType): DSLFunctionDef
+        + is_implementation_supported(implementation: VSAImplementation) -> bool
+        + with_input(input_type: DSLType) -> DSLFunctionDef
         ..operator overloads..
-        + __add__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __radd__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __sub__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __rsub__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __mul__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __rmul__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __truediv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __rtruediv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __floordiv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __rfloordiv__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __lt__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __le__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __gt__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __ge__(other: Union[int, float, DSLFunctionDef]): DSLFunctionDef
-        + __eq__(other: Any): DSLFunctionDef
-        + __ne__(other: Any): DSLFunctionDef
-        + __index__(indices: list[int]): DSLFunctionDef
-        + __rshift__(other: DSLFunctionDef): DSLFunctionDef
+        + __add__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __radd__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __sub__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __rsub__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __mul__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __rmul__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __truediv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __rtruediv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __floordiv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __rfloordiv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __lt__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __le__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __gt__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __ge__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
+        + __eq__(other: Any) -> DSLFunctionDef
+        + __ne__(other: Any) -> DSLFunctionDef
+        + __index__(indices: list[int]) -> DSLFunctionDef
+        + __rshift__(other: DSLFunctionDef) -> DSLFunctionDef
     }
 
     class DSLFunction {
-        __call__(input: Any): Any
+        __call__(input: Any) -> Any
     }
 
     DSLFunction "0..*" x--> "1 : function_def" DSLFunctionDef

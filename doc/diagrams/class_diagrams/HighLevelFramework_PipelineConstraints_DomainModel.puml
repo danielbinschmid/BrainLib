@@ -1,0 +1,103 @@
+@startuml
+
+skinparam Monochrome true
+
+enum PipelineParseErrorType {
+    
+}
+
+class PipelinePart {
+    + nodes: list[Node]
+    + connections: list[Connection]
+    + input_adapters: list[InputAdapter]
+    + output_adapters: list[OutputAdapter]
+    + input_properties: list[InputProperty]
+    + output_properties: list[OutputProperty]
+}
+
+class PipelineParseError {
+    + message: str
+}
+
+PipelineParseError --> "1 : type" PipelineParseErrorType
+PipelineParseError --> "1 : affected_pipeline_part" PipelinePart
+
+class DynamicSplitMarker {
+    + prop: OutputProperty
+    + adapter: OutputAdapter
+    + property_name: str
+    --
+    + __init__(prop: OutputProperty)
+    ..
+    + __eq__(other: DynamicSplitMarker) -> bool
+}
+
+class DynamicSplitMarkerStack {
+    + is_sub(sub: DynamicSplitMarkerStack) -> bool
+    + __copy__() -> DynamicSplitMarkerStack
+    + __eq__(other: DyamicSolitMarkerStack) -> bool
+}
+
+DynamicSplitMarkerStack --> "0..* : markers" DynamicSplitMarker
+
+class SelectMarker {
+    + adapter: OutputAdapter
+    + case: Optional[str]
+    --
+    + __init__(prop: OutputProperty)
+    ..
+    + __eq__(other: SelectMarker) -> bool
+}
+
+class SelectMarkerSet {
+    + add_marker(marker: SelectMarker) -> NoReturn
+    + has_overlap(other: SelectMarkerSet) -> bool
+    + is_subset_eq(other: SelectMarkerSet) -> bool
+    + intersect(other: SelectMarkerSet) -> Optional[SelectMarkerSet]
+    + __copy__() -> SelectMarkerSet
+    + __eq__(other: SelectmarkerSet) -> bool
+}
+
+SelectMarkerSet --> "0..* : markers" SelectMarker
+
+class SelectMarkerSetCollection {
+    + add_marker_set(marker_set: SelectMarkerSet, ignore_markers: Optional[SelectMarkerSetCollection]) -> NoReturn
+    + has_overlap(other: SelectMarkerSetCollection) -> bool
+    + has_overlapping_marker_set(marker_set: SelectMarkerSet) -> bool
+    + contains_superset(marker_set: SelectMarkerSet) -> bool
+    + intersect(other: SelectMarkerSetCollection) -> SelectMarkerSetCollection
+    + __copy__() -> SelectMarkerSetCollection
+    + __eq__(other: SelectMarkerSetCollection) -> bool 
+}
+
+SelectMarkerSetCollection --> "0..* : marker_sets" SelectMarkerSet 
+
+class SelectSplitState {
+    + __eq__(other: SelectSplitState) -> bool
+    + __copy__() -> SelectSplitState
+}
+
+SelectSplitState --> "1 : select_marker_set_collection" SelectMarkerSetCollection
+SelectSplitState --> "1 : ignore_marker_set_collection" SelectMarkerSetCollection
+SelectSplitState --> "1 : dynamic_split_marker_stack" DynamicSplitMarkerStack
+
+class ParsedNode {
+    + node: Node
+    + primary_input_adapter: Optional[InputAdapter]
+    + __init__(node: Node, primary_input_adapter: Optional[InputAdapter])
+}
+
+ParsedNode --> "1 : select_split_state" SelectSplitState
+
+class ParsedPipeline {
+    + pipeline: Pipeline
+    + nodes: dict[Node, ParsedNode]
+    + __init__(pipeline: Pipeline)
+}
+
+ParsedPipeline --> "0..* constraint_errors" PipelineParseError
+ParsedPipeline --> "0..* type_errors" PipelineParseError
+ParsedPipeline --> "1..* : start_nodes" ParsedNode
+ParsedPipeline --> "1 : end_node" ParsedNode
+
+@enduml
