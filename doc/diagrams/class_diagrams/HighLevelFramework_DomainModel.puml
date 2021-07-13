@@ -6,13 +6,13 @@ skinparam packageStyle rectangle
 package configuration {
 
   class ConfigParam {
-    + identifier: str
-    + type: str
+    + variable: Variable
     + default_value: Any
     --
-    + __init__(identifier: str, type: str, default_value: Any)
+    + __init__(variable: Variable, default_value: Any)
   }
-
+  
+  
   class MetaNodeConfigSchema {
     + __init__(dict[str, ConfigParam])
   }
@@ -83,7 +83,7 @@ package profiling {
     + add_key_to_result(key_to_result: KeyToResult) -> NoReturn 
   }
   
-  MetaPipelineResults "1" --> "0..*: results" KeyToResult
+  MetaPipelineResults "1" --> "0..*: results" KeyResultMapping
   
   
   class KeyResultMapping{
@@ -93,7 +93,7 @@ package profiling {
     + __init__(keys: list[Key], result: Result)
   }
   
-  KeyToResult "0..*" --> "1..*: keys" Key
+  KeyResultMapping "0..*" --> "1..*: keys" Key
   
   class KeyGenerator {
     + {static} to_key(metric:str, config: InstanceMetaPipelineConfig, pipeline: MetaPipeline, meta_node: MetaNode) -> list[Key]
@@ -106,15 +106,15 @@ package profiling {
     + __init__(id: str, value: str)
   }
 
-  Result "1: result" <-- "0..* " KeyToResult 
+  Result "1: result" <-- "0..* " KeyResultMapping 
   
 
   class Result {
     + metric: str
-    + type: str
+    + var_type: Type
     + result: Any
     --
-    + __init__(metric: str, type: str, result: Any)
+    + __init__(metric: str, var_type: Type, result: Any)
   }
   
    class ResultAcceptor {
@@ -131,12 +131,12 @@ package profiling {
 package pipeline {
     
     class Variable {
-        + variable: str,
+        + identifier: str,
         + type: Type
         --
-        + __init__(variable: str, type: Type)
+        + __init__(identifier: str, type: Type)
     }
-
+    Variable "1: variable" <--x "0..*" ConfigParam
   
     interface Adapter<PropertyType> {
         + properties: list[PropertyType]
@@ -195,7 +195,7 @@ package pipeline {
     MetaPipeline "1 : pipeline" <--x InstanceMetaPipelineConfig
     MetaPipeline "1" <--x  MetaPipelineConfigSet
     MetaPipeline "1" <--x  MetaPipelineConfig
-    MetaPipeline "1" <--> "0..*: results" KeyToResult
+    MetaPipeline "1" <--> "0..*: results" KeyResultMapping
     
     
     interface Task {
