@@ -2,6 +2,8 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
+from .dsl_function import DSLFunctionDef
+from .dsl_types import BoolType, TupleType, IntType, FloatType
 
 
 class Xor(DSLFunctionDef):

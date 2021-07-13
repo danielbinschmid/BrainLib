@@ -2,6 +2,8 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
+from .dsl_function import DSLFunctionDef
+from .dsl_types import DSLType
 
 
 class ComposeTuple(DSLFunctionDef):
@@ -106,10 +108,10 @@ class Seq(DSLFunctionDef):
 	Behaviour: calls all functions in order on the input value, retuns the result of the last function.
 	"""
 	def __init__(self, input_argument: DSLFunctionDef = None):
-	"""
-	Args:
-		input_argument (DSLFunctionDef): Is used as input for all subfunctions.
-	"""
+		"""
+		Args:
+			input_argument (DSLFunctionDef): Is used as input for all subfunctions.
+		"""
 		pass
 
 

@@ -10,7 +10,7 @@ Welcome to BrainLib's documentation!
    :maxdepth: 2
    :caption: Contents:
    
-   modules/Modules
+   modules/brainlib
    requirements/Requirements
    specification/Specification
    artifacts/Artifacts

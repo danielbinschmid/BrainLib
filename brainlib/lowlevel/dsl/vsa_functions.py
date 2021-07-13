@@ -2,12 +2,8 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
-
-
-class DSLFunction:
-	def __call__(input_argument):
-		raise NotImplementedError
-
+from .dsl_function import DSLFunctionDef
+from .dsl_types import ArrayType, IntType, VectorType, TupleType
 
 class Add(DSLFunctionDef):
 	def __init__(self, input_argument: DSLFunctionDef = None):

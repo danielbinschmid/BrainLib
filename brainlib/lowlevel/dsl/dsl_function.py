@@ -2,6 +2,7 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
+from .dsl_types import DSLType
 
 
 class DSLFunctionDef:

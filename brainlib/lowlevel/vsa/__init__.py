@@ -1,4 +1,4 @@
-from base import *
+from .base import *
 
 # TODO
-__all__ = ["base"]
+__all__ = ["VectorRef", "VSABase", "VSA", "VSAImplementation", "MAPI", "MAPINumpy"]

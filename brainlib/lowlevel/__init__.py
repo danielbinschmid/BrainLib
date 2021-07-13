@@ -1,5 +1,5 @@
-from dsl import *
-from vsa import *
+import brainlib.lowlevel.dsl
+import brainlib.lowlevel.vsa
 
 # TODO
 __all__ = ["dsl", "vsa"]
