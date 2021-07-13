@@ -23,4 +23,4 @@ jobs:
           cd doc
           make html
           mkdir -p generated/html/_static/img
-          cp generated/html/_static/BrainLibLogo.svg  generated/html/_static/img/BrainLibLog.svg
+          cp generated/html/_static/BrainLibLogo.svg  generated/html/_static/img/BrainLibLogo.svg
