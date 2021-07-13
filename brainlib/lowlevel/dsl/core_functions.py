@@ -5,7 +5,13 @@ import typing
 
 
 class ComposeTuple(DSLFunctionDef):
+	"""Constructed with a list of functions, all functions must be compatible with the same input."""
+	
 	def __init__(self, *input_argument):
+		"""
+		Args:
+			*input_argument: Variable length of DSLFunctionDef instances.
+		"""
 		for i in input_argument:
 			if not isinstance(i, DSLFunctionDef):
 				raise Exception("DSLFunctionDef input is not a DSLFunctionDef")
@@ -33,7 +39,13 @@ class ComposeTuple(DSLFunctionDef):
 
 
 class ComposeArray(DSLFunctionDef):
+	"""Similar to ComposeTuple, however returns an array instead of a tuple, all functions must be compatible with the same input and have the same output."""
+	
 	def __init__(self, *input_argument):
+		"""
+		Args:
+			*input_argument: Variable length of DSLFunctionDef instances.
+		"""
 		if not all(
 			isinstance(i, type(input_argument[0].output_type))
 			for i.output_type in input_argument
@@ -44,6 +56,14 @@ class ComposeArray(DSLFunctionDef):
 
 
 class Ident(DSLFunctionDef):
+	"""Identity function.
+
+	The `active_io_configuration` is defined by `input_argument`.
+	Behaviour: returns the input value.
+
+	Note:
+		most likely used in combination with Permutate.
+	"""
 	def __init__(self, input_argument: DSLFunctionDef = None):
 		if input_argument == None:
 			super().__init__([(DSLType(), DSLType())])
@@ -58,7 +78,15 @@ class Ident(DSLFunctionDef):
 		else:
 			self._postpone_method(self.check_composition, (input_argument,))
 
-	def with_input(self, input_type):
+	def with_input(self, input_type: DSLType):
+		"""Used as header for DSLFunctionDef, to define which input type should be checked during construction.
+
+		Args:
+			input_type (DSLType)
+
+		Returns:
+			self
+		"""
 		io_configuration = next(
 			(i for i in self.io_configurations if input_type.is_subtype_of(i[0])), None
 		)
@@ -72,14 +100,27 @@ class Ident(DSLFunctionDef):
 
 
 class Seq(DSLFunctionDef):
-	pass
-	# Input
-	# Functions
-	# Output of last function
-	# Void except for last function
+	"""Sequentially executes several statements on the same input data.
+
+	All but the last subfunction should have the output type `VoidType`, if not they are wrapped in a Permutate which returns nothing.
+	Behaviour: calls all functions in order on the input value, retuns the result of the last function.
+	"""
+	def __init__(self, input_argument: DSLFunctionDef = None):
+	"""
+	Args:
+		input_argument (DSLFunctionDef): Is used as input for all subfunctions.
+	"""
+		pass
 
 
 class If(DSLFunctionDef):
+	"""Input is piped into condition, if true the original input is piped into if_function, otherwise piped into else_function.
+	
+	Input type of condition, if_function and else_function have to be compatible.
+	Output type of if_function and else_function have to be compatible.
+	Default value vor else_function is Ident().
+	condition must have bool as output type.
+	"""
 	def __init__(self, input_argument: DSLFunctionDef = None):
 		super().__init__([(TupleType(BoolType(), DSLType(), DSLType()), DSLType())])
 		self.check_composition(input_argument)
