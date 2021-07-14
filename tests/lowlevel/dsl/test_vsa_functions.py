@@ -12,6 +12,7 @@ def setup():
 
 
 def test_permutation_as_circular_shift(setup):
+    """Tests if the permutate implementation using a circular shift is correct."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Permutate().with_input(VectorType())
     dsl_function = mapi.compile(example_dsl_operation)
@@ -23,6 +24,7 @@ def test_permutation_as_circular_shift(setup):
 
 
 def test_bundle(setup):
+    """Tests if the bundle operation behaves as expected."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Bundle().with_input(ArrayType(VectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
@@ -31,6 +33,7 @@ def test_bundle(setup):
 
 
 def test_bind(setup):
+    """Tests if the bind operation behaves as expected."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Bind().with_input(ArrayType(VectorType()))
     dsl_function = mapi.compile(example_dsl_operation)

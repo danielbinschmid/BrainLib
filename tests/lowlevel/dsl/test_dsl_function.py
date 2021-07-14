@@ -5,6 +5,7 @@ import typing
 
 
 def test_dsl_composition_check(setup):
+    """Tests if incompatible DSLType headers raise an exception as expected."""
     Permutate(Permutate().with_input(VectorType()))
     Permutate(Bundle().with_input(ArrayType(VectorType())))
     with pytest.raises(Exception) as e_info:
@@ -16,6 +17,7 @@ def test_dsl_composition_check(setup):
 
 
 def test_multi_io_configuration(setup):
+    """Tests if `active_io_configuration` is chosen correctly out of multiple `io_configurations`."""
     Equals().with_input(TupleType(IntType(), IntType())) >> Not()
     Equals().with_input(TupleType(FloatType(), FloatType())) >> Not()
     Equals().with_input(TupleType(FloatType(), IntType())) >> Not()

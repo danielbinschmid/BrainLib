@@ -12,6 +12,7 @@ def setup():
 
 
 def test_type_conversion(setup):
+    """Tests if numpy types are mapped correctly to DSLTypes."""
     mapi_numpy, mapi = setup
     sample_type = mapi_numpy._match_type(IntType())
     assert str(sample_type) == "int32"
@@ -34,6 +35,7 @@ def test_type_conversion(setup):
 
 
 def test_dsl_type_equality(setup):
+    """Tests for correctness of DSLType equality."""
     assert not DSLType() == IntType()
     assert not IntType() == FloatType()
     assert not ArrayType(FloatType()) == ArrayType(IntType())
@@ -42,6 +44,7 @@ def test_dsl_type_equality(setup):
 
 
 def test_is_subtype_of_dsl_type(setup):
+    """Tests if infinite subtyping is working correctly."""
     assert TupleType().is_subtype_of(DSLType())
     assert BoolType().is_subtype_of(DSLType())
     assert FloatType().is_subtype_of(DSLType())
