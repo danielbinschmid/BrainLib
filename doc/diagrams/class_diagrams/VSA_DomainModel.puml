@@ -13,7 +13,7 @@ package vsa {
     package "core vsa" {
 
         class VSAConfig implements Serializable {
-            + vsa_identifier: Hashable
+            + vsa_id: Hashable
             + vector_length: int
             + force_implementation: Optional[Hashable]
         }
@@ -22,15 +22,14 @@ package vsa {
             + import_vector(vector: VectorType) -> VectorRef
             + export_vector(ref: VectorRef) -> VectorType
             + delete_vector(ref: VectorRef) -> NoReturn
-            + start_profiling(*profilers: list[Hashable]) -> NoReturn
-            + end_profiling() -> dict[Hashable, Any]
+            + start_profiling(*profilers: List[Hashable]) -> NoReturn
+            + end_profiling() -> Dict[Hashable, Any]
         }
 
         abstract class VSA implements Serializable, VSABase {
-            + supported_profilers: list[Hashable]
-            # _implementation: VSAImplementation[Self]
+            + supported_profilers: List[Hashable]
             --
-            + __init__(implementation: VSAImplementation[VSA], config: VSAConfig, data: Optional[VSAData])
+            + __init__(registry: VSAPluginRegistry, config: VSAConfig, data: Optional[VSAData])
             ..
             + static supports_config(config: VSAConfig) -> bool
             ..
@@ -41,12 +40,12 @@ package vsa {
             + __set_state__(data: VSAData) -> NoReturn
         }
 
-        VSA "1 : vsa" <--> "1 : implementation" VSAImplementation 
+        VSA "1 : vsa" <--> "1 : _implementation" VSAImplementation 
         VSA "0..*" x--> "1 : config" VSAConfig
-        VSA "0..*" x--> "1 : plugin_registry" VSAPluginRegistry
+        VSA "0..*" x--> "1 : _registry" VSAPluginRegistry
 
         class VSAImplementationDef implements Serializable {
-            + implementation_identifier: Hashable
+            + implementation_id: Hashable
             + is_hardware_supported() -> bool
             + supports_config(vsa_config: VSAConfig) -> bool
             + calc_efficiency(vsa_config: VSAConfig) -> float
@@ -62,7 +61,7 @@ package vsa {
             + supports_int: bool
             + supports_float: bool
             + supports_bool: bool
-            + supported_profilers: list[Hashable]
+            + supported_profilers: List[Hashable]
             --
             + __init__(config: VSAConfig)
             ..
@@ -73,7 +72,7 @@ package vsa {
         }
 
         class VectorRef implements Serializable  {
-            + vector_identifier: Hashable
+            + id: Hashable
         }
     
     }
@@ -81,15 +80,15 @@ package vsa {
     package "vsa plugin" {
 
         class VSAPluginDef implements Serializable {
-            + plugin_identifier: Hashable
-            + implementation_identifier: Hashable
+            + plugin_id: Hashable
+            + implementation_id: Hashable
             + is_hardware_supported() -> bool
             + calc_efficiency(config: VSAPluginConfig, vsa: VSA) -> float
             + create_instance(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
         }
 
         class VSAPluginConfig implements Serializable {
-            + plugin_identifier: Hashable
+            + plugin_id: Hashable
             + force_implementation: Optional[Hashable]
         }
 
@@ -129,11 +128,11 @@ package vsa {
         }
         
         class AutoAssocitiveStoreData extends VSAPluginData {
-            + vectors: list[tuple[VectorRef, VectorType]]
+            + vectors: List[tuple[VectorRef, VectorType]]
         }
 
         class HeteroAssociativeStoreData extends VSAPluginData {
-            + entries: list[tuple[tuple[VectorRef, VectorType], tuple[VectorRef, VectorType]]]
+            + entries: List[tuple[tuple[VectorRef, VectorType], tuple[VectorRef, VectorType]]]
         }
     
     }
@@ -152,17 +151,17 @@ package vsa {
         }
 
         class GeneralStoreData extends VSAPluginData {
-            + entries: list[tuple[tuple[VectorRef, VectorType], Any]]
+            + entries: List[tuple[tuple[VectorRef, VectorType], Any]]
         }
 
     }
 
     class VSAPluginRegistry implements Serializable {
-        + implementation_defs : dict[Hashable, VSAImplementationDef]
-        + implementation_defs_per_vsa : dict[Hashable, list[VSAImplementationDef]]
-        + plugin_defs : dict[Hashable, VSAPluginDef]
-        + plugin_defs_per_plugin : dict[Hashable, list[VSAPluginDef]]
-        + register_implementation(vsa_identifier: Hashable) -> NoReturn
+        + implementation_defs : Dict[Hashable, VSAImplementationDef]
+        + implementation_defs_per_vsa : Dict[Hashable, List[VSAImplementationDef]]
+        + plugin_defs : Dict[Hashable, VSAPluginDef]
+        + plugin_defs_per_plugin : Dict[Hashable, List[VSAPluginDef]]
+        + register_implementation(implementation_def: VSAImplementationDef) -> NoReturn
         + register_plugin(plugin_def: VSAPluginDef) -> NoReturn
         + create_implementation(config: VSAConfig, vsa: VSA) -> VSAImplementation
         + create_plugin(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
@@ -202,8 +201,8 @@ package DSL {
     }
 
     class TupleType extends DSLType {
-        + types: list[DSLType]
-        + ArrayType(*dsl_types: list[DSLType])
+        + types: List[DSLType]
+        + ArrayType(*dsl_types: List[DSLType])
     }
 
     class VoidType extends DSLType {
@@ -211,7 +210,7 @@ package DSL {
     }
 
     class DSLFunctionDef implements Serializable {
-        # _io_configurations: list[tuple[DSLType, DSLType]]
+        # _io_configurations: List[tuple[DSLType, DSLType]]
         # _active_io_configuration: tuple[DSLType, DSLType]
         --
         + is_implementation_supported(implementation: VSAImplementation) -> bool
@@ -233,7 +232,7 @@ package DSL {
         + __ge__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
         + __eq__(other: Any) -> DSLFunctionDef
         + __ne__(other: Any) -> DSLFunctionDef
-        + __index__(indices: list[int]) -> DSLFunctionDef
+        + __index__(indices: List[int]) -> DSLFunctionDef
         + __rshift__(other: DSLFunctionDef) -> DSLFunctionDef
     }
 
@@ -340,7 +339,7 @@ package DSL {
     package "vsa functions" {
 
         class Permutate extends DSLFunctionDef {
-            + Permutate(new_vector: bool = False, permutation: Optional[list[int]] = None)
+            + Permutate(new_vector: bool = False, permutation: Optional[List[int]] = None)
         }
 
         class Bundle extends DSLFunctionDef {
@@ -352,7 +351,7 @@ package DSL {
         }
 
         class Unpermutate extends DSLFunctionDef {
-            + Permutate(new_vector: bool = False, permutation: Optional[list[int]] = None)
+            + Permutate(new_vector: bool = False, permutation: Optional[List[int]] = None)
         }
 
         class Unbundle extends DSLFunctionDef {
@@ -392,8 +391,8 @@ package DSL {
         }
 
         class Perm extends DSLFunctionDef {
-            + Perm(indices: list[int])
-            + indices_to_delete : list[int]
+            + Perm(indices: List[int])
+            + indices_to_delete : List[int]
         }
 
         class Substitution extends DSLFunctionDef {
@@ -409,15 +408,15 @@ package DSL {
         }
 
         class Seq extends DSLFunctionDef {
-            + Seq(*functions: list[DSLFunctionDef])
+            + Seq(*functions: List[DSLFunctionDef])
         }
 
         class ComposeTuple extends DSLFunctionDef {
-            + ComposeTuple(*function: list[DSLFunctionDef])
+            + ComposeTuple(*function: List[DSLFunctionDef])
         }
 
         class ComposeArray extends DSLFunctionDef {
-            + ComposeArray(*function: list[DSLFunctionDef])
+            + ComposeArray(*function: List[DSLFunctionDef])
         }
 
         class TupleToArray extends DSLFunctionDef {
