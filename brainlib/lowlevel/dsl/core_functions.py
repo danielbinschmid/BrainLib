@@ -120,14 +120,6 @@ class Ident(DSLFunctionDef):
             self._postpone_method(self.check_composition, (input_argument,))
 
     def with_input(self, input_type: DSLType):
-        """Used as header for DSLFunctionDef, to define which input type should be checked during construction.
-
-        Args:
-            input_type
-
-        Returns:
-            self
-        """
         io_configuration = next(
             (i for i in self.io_configurations if input_type.is_subtype_of(i[0])), None
         )
@@ -146,7 +138,6 @@ class Perm(DSLFunctionDef):
     Behavior:
         For example, if the input type is (int, float), and the indices is [0, 1, 0], the output type is (int, float, int).
     """
-
     pass
 
 
