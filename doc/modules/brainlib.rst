@@ -4,8 +4,7 @@ brainlib
 .. toctree::
    :maxdepth: 1
    
-   brainlib_lowlevel
-   brainlib_lowlevel_dsl
+   brainlib_dsl
 
 .. automodule:: brainlib
    :members:

@@ -3,7 +3,7 @@ import pytest
 from typing import List, Tuple
 import typing
 from .dsl_function import DSLFunctionDef
-from .dsl_types import DSLType
+from .dsl_types import DSLType, TupleType
 
 
 class ComposeTuple(DSLFunctionDef):
@@ -66,10 +66,10 @@ class ComposeArray(DSLFunctionDef):
 
 class Const(DSLFunctionDef):
     """Takes a constant value as input.
-    
+
     Returns:
         Depends on the constant value, might be bool, float or int.
-    
+
     Behavior:
         Takes no input and returns the specified constant value.
     """
@@ -79,10 +79,10 @@ class Const(DSLFunctionDef):
 
 class PythonFunction(DSLFunctionDef):
     """Can be used to evaluate a Python expression.
-    
+
     Never handeled by the VSAImplementation.
     Input and output types depend on the provided Python functions and have to be specified.
-    
+
     Behavior:
         Pipes the input into the provided function, and returns the result.
 
@@ -97,7 +97,7 @@ class Ident(DSLFunctionDef):
     """Identity function.
 
     The `active_io_configuration` is defined by `input_argument`.
-    
+
     Behavior:
         Returns the input value.
 
@@ -138,6 +138,7 @@ class Perm(DSLFunctionDef):
     Behavior:
         For example, if the input type is (int, float), and the indices is [0, 1, 0], the output type is (int, float, int).
     """
+
     pass
 
 
@@ -146,7 +147,7 @@ class Foreach(DSLFunctionDef):
 
     Note:
         If parallel is set to True, the foreach loop might be executed in parallel.
-    
+
     Returns:
         VoidType if function output type is not given.
     """
@@ -162,7 +163,7 @@ class Foreach(DSLFunctionDef):
 
 class If(DSLFunctionDef):
     """Input is piped into condition, if true the original input is piped into if_function, otherwise piped into else_function.
-    
+
     Input type of condition, if_function and else_function have to be compatible.
     Output type of if_function and else_function have to be compatible.
     Default value vor else_function is Ident().
@@ -183,7 +184,7 @@ class Seq(DSLFunctionDef):
     """Sequentially executes several statements on the same input data.
 
     All but the last subfunction should have the output type VoidType, if not they are wrapped in a Permutate which returns nothing.
-    
+
     Behavior:
         Calls all functions in order on the input value, retuns the result of the last function.
     """
