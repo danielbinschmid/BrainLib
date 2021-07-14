@@ -65,14 +65,14 @@ class VSABase(ABC, Generic[T]):
         """Exports a VectorRef
 
         Exports the vector associated with ref.
-        The exportet vector is independent of the internal 
+        The exportet vector is independent of the internal
         vector, changes on the internal vector are not represented
-        on the exported vector and vice versa. Also note that 
-        :func:`~brainlib.lowlevel.vsa.VSABase.delete_vector` does 
+        on the exported vector and vice versa. Also note that
+        :func:`~brainlib.lowlevel.vsa.VSABase.delete_vector` does
         not affect the exported vector.
 
         Args:
-            The VectorRef to export the underlaying vector
+            ref: The VectorRef to export the underlaying vector
         """
         pass
 

@@ -33,8 +33,7 @@ extensions = [
     "sphinx_rtd_theme", 
     "sphinx.ext.autodoc", 
     "myst_parser", 
-    "sphinx.ext.napoleon",
-    "sphinx_autodoc_typehints"
+    "sphinx.ext.napoleon"
 ]
 
 # Add any paths that contain templates here, relative to this directory.
@@ -47,6 +46,8 @@ exclude_patterns = []
 
 # Do not add module name to generate better readable documentation
 add_module_names = False
+autodoc_typehints = "description"
+python_use_unqualified_type_names = True
 
 
 # -- Options for HTML output -------------------------------------------------
