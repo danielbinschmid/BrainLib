@@ -9,7 +9,7 @@ class VectorRef:
     combination with a VSA / VSAImplementation.
     """
 
-    id: Hashable
+    vector_id: Hashable
     """The unique identifier used for serialization"""
 
     def __init__(self, id: Hashable):

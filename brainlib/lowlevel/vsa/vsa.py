@@ -28,8 +28,8 @@ class VSA(VSABase[T]):
         T: The vector type used
     """
 
-    registry: VSAPluginRegistry
-    implementation: VSAImplementation
+    _registry: VSAPluginRegistry
+    _implementation: VSAImplementation
     config: VSAConfig
 
     def __init__(self, registry: VSAPluginRegistry, config: VSAConfig, data: Optional[VSAData]=None):
@@ -43,9 +43,9 @@ class VSA(VSABase[T]):
             data: Serialized data of a VSA, including vectors and HDC stores
         """
 
-        self.registry = registry
+        self._registry = registry
         self.config = config
-        self.implementation = registry.create_implementation(config, self)
+        self._implementation = registry.create_implementation(config, self)
         if data is not None:
             self.__setstate__(data)
 
