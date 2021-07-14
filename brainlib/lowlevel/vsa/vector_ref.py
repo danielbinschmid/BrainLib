@@ -1,13 +1,14 @@
 from collections.abc import Hashable
 from typing import Any
 
+
 class VectorRef:
     """A reference encapsulating a vector
 
-    A VectorRef uniquely identifies a vector, and is only valid in 
+    A VectorRef uniquely identifies a vector, and is only valid in
     combination with a VSA / VSAImplementation.
     """
-    
+
     id: Hashable
     """The unique identifier used for serialization"""
 

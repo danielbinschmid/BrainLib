@@ -2,7 +2,11 @@ from typing import TypeVar, NoReturn
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
 from .vector_ref import VectorRef
+from .vsa_config import VSAConfig
+from .vsa_data import VSAData
+from .vsa_plugin_registry: VSAPluginRegistry
 from ..dsl import DSLFunctionDef, DSLFunction
+
 
 T = TypeVar("T")
 
@@ -10,9 +14,9 @@ T = TypeVar("T")
 class VSA(VSABase[T]):
     """Implementation of a Vector Symbolic Architecture
 
-    A VSA is an implementation of a Vector Symbolic Architecture an can be used to 
+    A VSA is an implementation of a Vector Symbolic Architecture an can be used to
     perform Hyperdimensional Computing (HDC). The type of vector used by the specific VSA
-    is defined by the generic type ``T``, methods to import and export vectors are 
+    is defined by the generic type ``T``, methods to import and export vectors are
     provided.
     If a vector is imported, a VectorRef is returned, the vector is internally saved
     until the vector is deleted using :func:`~brainlib.lowlevel.vsa.VSABase.delete_vector`.
@@ -24,7 +28,11 @@ class VSA(VSABase[T]):
         T: The vector type used
     """
 
-    def __init__(self, implementation: VSAImplementation, config, data=None):
+    registry: VSAPluginRegistry
+    implementation: VSAImplementation
+    config: VSAConfig
+
+    def __init__(self, registry: VSAPluginRegistry, config: VSAConfig, data: Optional[VSAData]=None):
         """Create new VSA with defined implementation
 
         Creates a new VSA with a defined implementation, config and data
@@ -35,9 +43,11 @@ class VSA(VSABase[T]):
             data: Serialized data of a VSA, including vectors and HDC stores
         """
 
-        self.implementation = implementation
+        self.registry = registry
         self.config = config
-        self.data = data
+        self.implementation = registry.create_implementation(config, self)
+        if data is not None:
+            self.__setstate__(data)
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         return self.implementation.compile(dsl_function_def)
@@ -53,3 +63,9 @@ class VSA(VSABase[T]):
 
     def delete_vector(self, ref: VectorRef) -> NoReturn:
         self.implementation.delete_vector(dsl_function_def)
+
+    def __setstate__(self, state: VSAData) -> NoReturn:
+        pass
+
+    def __getstate__(self) -> VSAData:
+        pass
