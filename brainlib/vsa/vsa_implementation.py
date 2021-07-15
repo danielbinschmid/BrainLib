@@ -3,6 +3,7 @@ from typing import TypeVar, Generic, Optional, List
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vsa_base import VSABase
+from .vsa_plugin import VSAPlugin, VSAPluginConfig
 import brainlib.vsa as vsa
 
 
@@ -44,6 +45,47 @@ class VSAImplementation(VSABase[T]):
         self.config = config
         self.supported_profilers = []
 
+    @abstractmethod
+    def supports_function(self, function_def: DSLFunctionDef) -> bool:
+        """Checks if a DSLFunctionDef is supported
+
+        Checks if the provided DSLFunctionDef is supported
+
+        Args:
+            function_def: The DSLFunctionDef that is checked for support
+
+        Returns:
+            True if function_def is supported, otherwise False
+        """
+
+    @abstractmethod
+    def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:
+        """Checks if a VSAPluginDef is supported
+
+        Checks if the provided VSAPluginDef is supported.
+        If true, create_plugin can be used to create the plugin
+
+        Args:
+            plugin_def: The VSAPluginDef that is checked for support
+
+        Returns:
+            True if plugin_def is supported, otherwise False
+        """
+
+    @abstractmethod
+    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+        """Create a VSAPlugin
+
+        Creates a VSAPlugin for the specified config.
+        Must not be called if the plugin is not supported
+
+        Args:
+            config: The config which defines the plugin
+
+        Returns:
+            The created plugin
+        """
+
 
 class VSAImplementationDef(ABC):
     """Definition for a VSAImplementation
@@ -60,8 +102,8 @@ class VSAImplementationDef(ABC):
 
     implementation_id: Hashable
     """Id of the implementation"""
-    supported_vsa_ids: List[Hashable]
-    """Id of all VSAs that the implementation supports"""
+    supported_vsa_id: Hashable
+    """Id of VSA that the implementation supports"""
 
     @abstractmethod
     def is_hardware_supported(self) -> bool:
@@ -72,20 +114,6 @@ class VSAImplementationDef(ABC):
 
         Returns:
             True if the VSAImplementation is supported by the available hardware
-        """
-        pass
-
-    @abstractmethod
-    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        """Checks if a DSLFunctionDef is supported
-
-        Checks if the provided DSLFunctionDef is supported or can be mocked
-
-        Args:
-            dsl_function_def: The DSLFunctionDef that is checked for support
-
-        Returns:
-            True if dsl_function_def is supported, otherwise False
         """
         pass
 

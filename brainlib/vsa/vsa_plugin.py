@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 import brainlib.vsa as vsa
 
 
-class VSAPlugin:
+class VSAPlugin(ABC):
     """Plugin for a VSA
 
     VSAPlugins are typically used to extend the functionality of a
@@ -14,6 +14,22 @@ class VSAPlugin:
     A VSAImplementation can provide a internal implementation for a
     VSAPlugin, however external implementations are also possible.
     """
+
+    @abstractmethod
+    def __setstate__(self, state: VSAPluginData) -> NoReturn:
+        """Initializes the plugin from a predefined VSAPluginData
+
+        Args:
+            state: The serializable internal state of the VSAPlugin
+        """
+
+    @abstractmethod
+    def __getstate__(self) -> VSAPluginData:
+        """Gets the state of the plugin
+
+        Returns:
+            A VSAPluginData containing the entire state of the VSAPlugin
+        """
 
 
 class VSAPluginDef(ABC):
@@ -63,7 +79,7 @@ class VSAPluginDef(ABC):
 
         Returns:
             A calculated relative efficiency. The higher the value,
-                the more effective is the implementation
+            the more effective is the implementation
         """
         pass
 

@@ -1,10 +1,11 @@
 from __future__ import annotations
-from typing import TypeVar, NoReturn
+from typing import TypeVar, NoReturn, List, Optional
 from dataclasses import dataclass
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
 from .vector_ref import VectorRef
 from .vsa_plugin_registry import VSAPluginRegistry
+from .vsa_plugin import VSAPluginConfig, VSAPlugin, VSAPluginData
 from ..dsl import DSLFunctionDef, DSLFunction
 
 
@@ -29,11 +30,13 @@ class VSA(VSABase[T]):
     """
 
     _registry: VSAPluginRegistry
-    """registry used to create plugins"""
+    """Registry used to create plugins"""
     _implementation: VSAImplementation
-    """implementation used to execute DSL functions"""
+    """Implementation used to execute DSL functions"""
     config: VSAConfig
-    """config of this VSA"""
+    """Config of this VSA"""
+    plugins: List[VSAPlugin]
+    """Plugins known to this VSA"""
 
     def __init__(
         self,
@@ -54,6 +57,7 @@ class VSA(VSABase[T]):
         self._registry = registry
         self.config = config
         self._implementation = registry.create_implementation(config, self)
+        self.plugins = []
         if data is not None:
             self.__setstate__(data)
 
@@ -71,6 +75,39 @@ class VSA(VSABase[T]):
 
     def delete_vector(self, ref: VectorRef) -> NoReturn:
         self.implementation.delete_vector(dsl_function_def)
+
+    def create_plugin(
+        self, config: VSAPluginConfig, data: Optional[VSAPluginData]
+    ) -> VSAPlugin:
+        """Create a VSAPlugin
+
+        Creates a VSAPlugin based on the provided config.
+        If data is provided, the newly created plugin is initalized, too.
+        The returned plugin is registered internally.
+        If the config does not enforce a specific implementation,
+        it is first check if the implementation provides an implementation.
+        Otherwise, the VSAPluginRegistry is used to create a new plugin
+
+        Args:
+            config: The config which defines the plugin
+            data: If provided used to initialize the created plugin
+
+        Returns:
+            The created VSAPlugin
+
+        Raises:
+            Exception: If no implementation for the plugin is available
+        """
+
+        if (
+            config.force_implementation is None
+            and self._implementation.supports_plugin(config)
+        ):
+            plugin = self._implementation.create_plugin(config)
+        else:
+            plugin = self._registry.create_plugin(config, self)
+        self.plugins.append(plugin)
+        return plugin
 
     def __setstate__(self, state: VSAData) -> NoReturn:
         # TODO

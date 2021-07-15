@@ -21,7 +21,7 @@ class VSABase(ABC, Generic[T]):
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         """Compiles a DSLFunctionDef
 
-        The provided DSLFunctionDef is transformed into an executableDSLFunction
+        The provided DSLFunctionDef is transformed into an executable DSLFunction
 
         Args:
             dsl_function_def: The DSLFunctionDef that is transformed into an executable function

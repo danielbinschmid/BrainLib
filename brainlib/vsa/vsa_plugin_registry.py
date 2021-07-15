@@ -43,8 +43,9 @@ class VSAPluginRegistry:
         self.implementation_def[
             implementation_def.implementation_id
         ] = implementation_def
-        for vsa_id in implementation_def.supported_vsa_ids:
-            self.implementation_defs_per_vsa[vsa_id].append(implementation_def)
+        self.implementation_defs_per_vsa[implementation_def.supported_vsa_id].append(
+            implementation_def
+        )
 
     def register_plugin(self, plugin_def: VSAPluginDef) -> NoReturn:
         """Registers a VSAPlugin
@@ -52,27 +53,26 @@ class VSAPluginRegistry:
         Args:
             plugin_def: Definition fo rthe VSAPlugin to register
         """
-        self.plugin_defs[plugin_def.plugin_id] = plugin_def
-        # TODO
+        self.plugin_defs[plugin_def.implementation_id] = plugin_def
+        self.plugin_defs_per_plugin[plugin_def.plugin_id].append(plugin_def)
 
     def create_implementation(self, config: VSAConfig) -> VSAImplementation:
         """Creates a new VSAImplementation
 
-        If a specific implementation is forced, instanciates that enforced
+        If a specific implementation is forced, creates the enforced
         VSAImplementation.
         Otherwise filters all VSAImplementations for the specified VSA for hardware and
         config support and creates an instance of the most efficient one
 
         Args:
             config: The VSAConfig that must be used to create the VSAImplementation
-            vsa: The VSA the VSAImplementation is created for
 
         Returns:
             The newly created VSAImplementation
 
         Raises:
-            Exception: If The enforced implementation is not registered or no
-                sutable implementation was found
+            Exception: If the enforced implementation is not registered or no
+                suitable implementation was found
         """
 
         if config.force_implementation is not None:
@@ -99,4 +99,40 @@ class VSAPluginRegistry:
         return implementation_def.create_implementation(config)
 
     def create_plugin(self, config: VSAPluginConfig, vsa: VSA) -> VSAPlugin:
-        pass
+        """Creates a new VSAPlugin
+
+        If a specific implementation is forced, creates the enforced
+        VSAPlugin implementation.
+        Otherwise filters all VSAPlugins with the specificed plugin_id
+        for hardware and config support and creates the most efficient one
+
+        Args:
+            config: The VSAPluginConfig that define the plugin
+            vsa: The VSA that uses the plugin
+
+        Returns:
+            The newly created VSAPlugin
+
+        Raises:
+            Exception: If the enforced implementation is not registered or no
+                suitable implementation was found
+        """
+
+        if config.force_implementation is not None:
+            if config.force_implementation not in self.plugin_defs:
+                raise Exception("Forced plugin implementation is not registered")
+            plugin_def = config.force_implementation
+        else:
+            supported_defs = [
+                plugin_def
+                for plugin_def in self.plugin_defs_per_plugin[config.plugin_id]
+                if plugin_def.is_hardware_supported()
+                and plugin_def.supports_config(config)
+            ]
+            if len(supported_defs) == 0:
+                raise Exception("No supported VSAPlugin implementations")
+            supported_defs.sort(
+                key=lambda plugin_def: plugin_def.calc_efficiency(config, vsa)
+            )
+            plugin_def = supported_defs[-1]
+        return plugin_def.create_instance(config, vsa)
