@@ -19,7 +19,6 @@ class BrainLib:
     _server: brainlib.webserver.BrainLibServer = None
     """The server used to serve the website"""
 
-
     def __init__(self, config: Optional[Config] = None):
         """Creates a new BrainLib instance
 
@@ -30,7 +29,6 @@ class BrainLib:
         self._server = brainlib.webserver.BrainLibServer(self)
         if self._config.start_webserver:
             self.start_webserver(False)
-            
 
     def start_webserver(self, blocking: bool = True) -> NoReturn:
         """Starts the Webserver
@@ -42,7 +40,10 @@ class BrainLib:
         if blocking:
             _start_webserver(self._config.host, self._config.port, self._server.app)
         else:
-            thread = Thread(target = _start_webserver, args = (self._config.host, self._config.port, self._server.app))
+            thread = Thread(
+                target=_start_webserver,
+                args=(self._config.host, self._config.port, self._server.app),
+            )
             thread.daemon = True
             thread.start()
 

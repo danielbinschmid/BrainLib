@@ -2,6 +2,7 @@ from __future__ import annotations
 from flask import Flask
 import brainlib
 
+
 class BrainLibServer:
     """HTTP Server which serves api and web UI
 
@@ -18,12 +19,10 @@ class BrainLibServer:
         Args:
             instance: the associated BrainLib instance
         """
-        app = Flask(__name__, static_folder = "static", static_url_path = "/")
+        app = Flask(__name__, static_folder="static", static_url_path="/")
         self.app = app
 
         @app.route("/")
         def root():
             """Serves index.html on root"""
             return app.send_static_file("index.html")
-
-

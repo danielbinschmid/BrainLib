@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class Config:
     """Config for BrainLib
@@ -7,6 +8,7 @@ class Config:
     Configures the BrainLib instance,
     especially the webserver
     """
+
     host: str = "localhost"
     """Host on which the webserver ist started. Defaults to localhost. Use `0.0.0.0` if you want the ui to be publicly available"""
     port: int = 8080
