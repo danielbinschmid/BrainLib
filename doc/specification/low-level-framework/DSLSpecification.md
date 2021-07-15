@@ -292,7 +292,7 @@ float|float|rounds a floating point number to the next integer (round to nearest
 - Behaviour: returns the input value
 - Note: most likely used in combination with Permutate
 
-### 3.6 Permutate
+### 3.6 Perm
 - Permutates the input
 - List of ints specify the applied permutation
 - Input type must be a tuple
