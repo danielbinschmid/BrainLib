@@ -5,6 +5,11 @@ import typing
 
 
 class DSLType:
+    """An instance of this class templates a DSL type.
+
+    This is important for type correctness in DSL functions.
+    """
+
     def __eq__(self, other):
         return type(self) == type(other)
 
@@ -13,6 +18,8 @@ class DSLType:
 
 
 class TupleType(DSLType):
+    """Represents a tuple."""
+
     def __init__(self, *dsl_types):
         self.dsl_types = dsl_types
 
@@ -29,6 +36,8 @@ class TupleType(DSLType):
 
 
 class ArrayType(DSLType):
+    """Represents a list of variable length."""
+
     def __init__(self, dsl_type):
         self.dsl_type = dsl_type
 
@@ -43,20 +52,36 @@ class ArrayType(DSLType):
 
 
 class IntType(DSLType):
+    """Represents an integer."""
+
     pass
 
 
 class FloatType(DSLType):
+    """Represents a floating point number."""
+
     pass
 
 
 class BoolType(DSLType):
+    """Represents a boolean value."""
+
     pass
 
 
 class VoidType(DSLType):
+    """Represents a None type."""
+
     pass
 
 
 class VectorType(DSLType):
+    """Represents a vector with elements of for example IntType, FloatType or BoolType."""
+
+    pass
+
+
+class UVectorType(DSLType):
+    """Represents an unnormalized vector with elements of for example IntType, FloatType or BoolType."""
+
     pass

@@ -2,6 +2,7 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
+from collections.abc import Callable
 from .dsl_function import DSLFunctionDef
 from .dsl_types import DSLType, TupleType
 
@@ -13,11 +14,10 @@ class ComposeTuple(DSLFunctionDef):
         Pipes the input into all subfunctions, creates a tuple of all results.
     """
 
-    def __init__(self, *input_argument):
-        """
-        Args:
-            *input_argument: Variable length of DSLFunctionDef instances.
-        """
+    input_argument: DSLFunctionDef
+    """Variable length of DSLFunctionDef instances."""
+
+    def __init__(self, *input_argument: DSLFunctionDef):
         for i in input_argument:
             if not isinstance(i, DSLFunctionDef):
                 raise Exception("DSLFunctionDef input is not a DSLFunctionDef")
@@ -36,7 +36,7 @@ class ComposeTuple(DSLFunctionDef):
             input_argument = input_argument[0]
         self.input_argument = input_argument
 
-    def check_composition(self, *input_argument):
+    def check_composition(self, *input_argument: DSLFunctionDef):
         input_argument_types = [i.active_io_configuration[1] for i in input_argument]
         self.active_io_configuration = (
             input_argument_types[0],
@@ -50,11 +50,10 @@ class ComposeArray(DSLFunctionDef):
     All functions must be compatible with the same input and have the same output.
     """
 
-    def __init__(self, *input_argument):
-        """
-        Args:
-            *input_argument: Variable length of DSLFunctionDef instances.
-        """
+    input_argument: DSLFunctionDef
+    """Variable length of DSLFunctionDef instances."""
+
+    def __init__(self, *input_argument: DSLFunctionDef):
         if not all(
             isinstance(i, type(input_argument[0].output_type))
             for i.output_type in input_argument
@@ -90,7 +89,23 @@ class PythonFunction(DSLFunctionDef):
         This should only be used if absolutely necessary, as it has a performance impact.
     """
 
-    pass
+    python_function: Callable
+    """Applied Python function."""
+
+    output_type: DSLType
+    """Expected output type of Python function."""
+
+    def __init__(
+        self,
+        input_argument: DSLFunctionDef,
+        python_function: Callable,
+        output_type: DSLType,
+    ):
+        super().__init__([(DSLType(), output_type)])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
+        self.python_function = python_function
+        self.output_type = output_type
 
 
 class Ident(DSLFunctionDef):
@@ -113,7 +128,7 @@ class Ident(DSLFunctionDef):
             self.check_composition(input_argument)
         self.input_argument = input_argument
 
-    def check_composition(self, input_argument):
+    def check_composition(self, input_argument: DSLFunctionDef):
         if input_argument.active_io_configuration != None:
             self.active_io_configuration = input_argument.active_io_configuration
         else:
@@ -139,7 +154,14 @@ class Perm(DSLFunctionDef):
         For example, if the input type is (int, float), and the indices is [0, 1, 0], the output type is (int, float, int).
     """
 
-    pass
+    permutation: List[int]
+    """The permutation to apply on the input tuple."""
+
+    def __init__(self, permutation: List[int], input_argument: DSLFunctionDef = None):
+        super().__init__([(TupleType(DSLType()), DSLType())])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
+        self.permutation = permutation
 
 
 class Foreach(DSLFunctionDef):
@@ -152,13 +174,22 @@ class Foreach(DSLFunctionDef):
         VoidType if function output type is not given.
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
-        """
-        Args:
-            input_argument: ArrayType is output in `active_io_configuration`.
-            func: Function that is applied for each element.
-        """
-        pass
+    input_argument: DSLFunctionDef
+    """ArrayType is output in `active_io_configuration`."""
+
+    function: DSLFunctionDef
+    """Function that is applied for each element."""
+
+    def __init__(
+        self,
+        function: DSLFunctionDef,
+        input_argument: DSLFunctionDef = None,
+        parallel=False,
+    ):
+        super().__init__([(ArrayType(DSLType()), function.active_io_configuration[1])])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
+        self.function = function
 
 
 class If(DSLFunctionDef):
@@ -167,14 +198,12 @@ class If(DSLFunctionDef):
     Input type of condition, if_function and else_function have to be compatible.
     Output type of if_function and else_function have to be compatible.
     Default value vor else_function is Ident().
-    condition must have bool as output type.
     """
 
+    input_argument: DSLFunctionDef
+    """Tuple with BoolType at the first index."""
+
     def __init__(self, input_argument: DSLFunctionDef = None):
-        """
-        Args:
-            input_argument: (TupleType(BoolType(), DSLType(), DSLType()), DSLType()) is output in `active_io_configuration`.
-        """
         super().__init__([(TupleType(BoolType(), DSLType(), DSLType()), DSLType())])
         self.check_composition(input_argument)
         self.input_argument = input_argument
@@ -189,9 +218,8 @@ class Seq(DSLFunctionDef):
         Calls all functions in order on the input value, retuns the result of the last function.
     """
 
+    input_argument: DSLFunctionDef
+    """Is used as input for all subfunctions."""
+
     def __init__(self, input_argument: DSLFunctionDef = None):
-        """
-        Args:
-            input_argument: Is used as input for all subfunctions.
-        """
         pass

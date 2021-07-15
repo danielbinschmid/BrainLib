@@ -6,6 +6,13 @@ from ..vsa.mapi import MAPI, MAPINumpy
 from brainlib.dsl import *
 
 
+@pytest.fixture
+def setup():
+    mapi_numpy = MAPINumpy()
+    mapi = MAPI(mapi_numpy)
+    return [mapi_numpy, mapi]
+
+
 def test_dsl_composition_check():
     """Tests if incompatible DSLType headers raise an exception as expected."""
     Permutate(Permutate().with_input(VectorType()))
@@ -23,3 +30,13 @@ def test_multi_io_configuration():
     Equals().with_input(TupleType(IntType(), IntType())) >> Not()
     Equals().with_input(TupleType(FloatType(), FloatType())) >> Not()
     Equals().with_input(TupleType(FloatType(), IntType())) >> Not()
+
+
+def test_dsl_function_def_type_safety(setup):
+    """Tests if composed DSL function definitions are type safe."""
+    with pytest.raises(Exception) as e_info:
+        ComposeTuple(VectorType())
+    with pytest.raises(Exception) as e_info:
+        ComposeArray(VectorType())
+    with pytest.raises(Exception) as e_info:
+        Bundle(TupleType(VectorType(), VectorType()))

@@ -41,3 +41,35 @@ def test_bind(setup):
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
     assert not (numpy.array([1, 4, 9]) - result).any()
+
+
+def test_pipe_operator_with_bundle_and_permutate(setup):
+    """Tests if the bundle operation works using the pipe operator."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bundle().with_input(ArrayType(VectorType())) >> Permutate()
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    assert not (numpy.array([6, 2, 4]) - result).any()
+
+
+def test_pipe_operator_permutation_chain(setup):
+    """Tests if the permutate operation works using the pipe operator."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = (
+        Permutate().with_input(VectorType()) >> Permutate() >> Permutate()
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert not (numpy.array([1, 2, 3]) - dsl_function(numpy.array([1, 2, 3]))).any()
+
+
+def test_pipe_operator_with_traversion(setup):
+    """Tests if a mixed sequence of pipe operators and compositions function properly."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = (
+        Ident().with_input(VectorType())
+        >> Ident(Ident(Ident()))
+        >> Permutate(Permutate(Permutate()))
+        >> Ident(Ident())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert not (numpy.array([1, 2, 3]) - dsl_function(numpy.array([1, 2, 3]))).any()

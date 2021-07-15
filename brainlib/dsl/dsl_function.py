@@ -1,3 +1,4 @@
+from __future__ import annotations
 import numpy
 import pytest
 from typing import List, Tuple
@@ -12,11 +13,11 @@ class DSLFunctionDef:
     Works with a list of `io_configurations` to define input/output constraints.
     """
 
+    io_configurations: List[Tuple[DSLType, DSLType]]
+    """List of `io_configurations`."""
+
     def __init__(self, io_configurations: List[Tuple[DSLType, DSLType]]):
         """
-        Args:
-            io_configurations: List of `io_configurations`.
-
         Behavior:
             TODO: Checks if `io_configurations` do not contain any splits.
         """
@@ -25,7 +26,7 @@ class DSLFunctionDef:
         self.postponed_methods = []
         self.key = None
 
-    def check_composition(self, input_argument):
+    def check_composition(self, input_argument: DSLFunctionDef):
         """Checks if the composed DSLFunctionDef is type safe.
 
         Behavior:
@@ -51,15 +52,8 @@ class DSLFunctionDef:
             else:
                 self._postpone_method(self.check_composition, (input_argument,))
 
-    def with_input(self, input_type):
-        """Used as header for DSLFunctionDef, to define which input type should be checked during construction.
-
-        Args:
-            input_type
-
-        Returns:
-            self
-        """
+    def with_input(self, input_type: DSLType) -> DSLFunctionDef:
+        """Used as header for DSLFunctionDef, to define which input type should be checked during construction."""
         io_configuration = next(
             (i for i in self.io_configurations if input_type.is_subtype_of(i[0])), None
         )
@@ -86,7 +80,7 @@ class DSLFunctionDef:
         other._continue_method(other.__getitem__)
         return other
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: int):
         """Only applicable if output type is a TupleType.
 
         Args:

@@ -17,27 +17,39 @@ def test_type_conversion(setup):
     """Tests if numpy types are mapped correctly to DSLTypes."""
     mapi_numpy, mapi = setup
     sample_type = mapi_numpy._match_type(IntType())
-    assert str(sample_type) == "int32"
+    assert str(sample_type) == numpy.intc.__name__
     sample_type = mapi_numpy._match_type(FloatType())
-    assert str(sample_type) == "float32"
+    assert str(sample_type) == numpy.single.__name__
     sample_type = mapi_numpy._match_type(
         TupleType(IntType(), TupleType(IntType()), FloatType())
     )
     assert (
         str(sample_type)
-        == "typing.Tuple[ForwardRef('int32'), typing.Tuple[ForwardRef('int32')], ForwardRef('float32')]"
+        == "typing.Tuple[ForwardRef('"
+        + numpy.intc.__name__
+        + "'), typing.Tuple[ForwardRef('"
+        + numpy.intc.__name__
+        + "')], ForwardRef('"
+        + numpy.single.__name__
+        + "')]"
     )
     sample_type = mapi_numpy._match_type(
         TupleType(ArrayType(IntType()), TupleType(IntType()), FloatType())
     )
     assert (
         str(sample_type)
-        == "typing.Tuple[typing.List[ForwardRef('int32')], typing.Tuple[ForwardRef('int32')], ForwardRef('float32')]"
+        == "typing.Tuple[typing.List[ForwardRef('"
+        + numpy.intc.__name__
+        + "')], typing.Tuple[ForwardRef('"
+        + numpy.intc.__name__
+        + "')], ForwardRef('"
+        + numpy.single.__name__
+        + "')]"
     )
 
 
 def test_dsl_type_equality(setup):
-    """Tests for correctness of DSLType equality."""
+    """Tests correctness of DSLType equality."""
     assert not DSLType() == IntType()
     assert not IntType() == FloatType()
     assert not ArrayType(FloatType()) == ArrayType(IntType())

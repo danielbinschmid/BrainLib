@@ -7,18 +7,18 @@ from brainlib.dsl import DSLFunctionDef, DSLFunction, DSLType
 class MAPI(VSA):
     """VSA using Multiply add permutate with intergers
 
-    Bind is defined using elementwise multiplikation.
-    Bundle is defined by elementwise addition
-    Permutation is implemented as rotary shift
+    Bind is defined using elementwise multiplication.
+    Bundle is defined by elementwise addition.
+    Permutation is implemented as rotary shift.
     """
 
     pass
 
 
 class MAPINumpy(VSAImplementation):
-    """A demo implementation for MAPI using NumPy
+    """A demo implementation for MAPI using NumPy.
     Note:
-        only for test usage
+        Only for test usage.
     """
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
@@ -37,9 +37,7 @@ class MAPINumpy(VSAImplementation):
                 "Bind": lambda x: numpy.multiply(*x),
                 "Permutate": lambda x: numpy.roll(x, 1),
                 "Ident": lambda x: x,
-                "ComposeArray": lambda x: [
-                    x,
-                ],
+                "ComposeArray": lambda x: [x,],
                 "ComposeTuple": lambda x: (x,),
             }
             next_step = implementation[type(dsl_function_def).__name__]

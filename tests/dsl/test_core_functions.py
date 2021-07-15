@@ -129,3 +129,9 @@ def test_compose_tuple_out_of_ident(setup):
     result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
     assert not (numpy.array([1, 2, 3]) - result[1]).any()
+
+
+def test_python_function(setup):
+    """Tests if a Python function can be called using the DSL."""
+
+    pass
