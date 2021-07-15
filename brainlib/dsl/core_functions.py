@@ -184,7 +184,7 @@ class Foreach(DSLFunctionDef):
         self,
         function: DSLFunctionDef,
         input_argument: DSLFunctionDef = None,
-        parallel = False,
+        parallel=False,
     ):
         super().__init__([(ArrayType(DSLType()), function.active_io_configuration[1])])
         self.check_composition(input_argument)

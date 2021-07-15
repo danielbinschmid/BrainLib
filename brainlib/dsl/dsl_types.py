@@ -79,3 +79,9 @@ class VectorType(DSLType):
     """Represents a vector with elements of for example IntType, FloatType or BoolType."""
 
     pass
+
+
+class UVectorType(DSLType):
+    """Represents an unnormalized vector with elements of for example IntType, FloatType or BoolType."""
+
+    pass
