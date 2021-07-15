@@ -13,14 +13,4 @@ class BrainLibServer:
         def root():
             return app.send_static_file("index.html")
 
-        @app.route("/api/execution", methods=["GET"])
-        def test():
-            return {
-                "executions": [
-                    {
-                        "state": execution.state.name,
-                        "datas": execution.datas
-                    } for execution in instance.executions
-                ]
-            }
 

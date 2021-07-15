@@ -51,23 +51,9 @@ instance = BrainLib()
   instance = BrainLib(Config(start_webserver=False))
   instance.start_webserver()
   ```
-- plots can be added by adding Executions to the instance
   ```python
   from brainlib import BrainLib
-  from brainlib.demo import Execution, ExecutionState
 
   instance = BrainLib()
-  instance.executions.append(Execution(ExecutionState.FINISHED, {
-    "test": [
-          (0, 0),
-          (1, 1),
-          (2, 5),
-          (3, 10),
-          (5, 1)
-      ],
-      "other_test": [
-          (0, -1),
-          (10, 8)
-      ]
-  }))
+  
   ```

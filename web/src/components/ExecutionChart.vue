@@ -17,7 +17,9 @@ import Chart from "chart.js/auto"
 export default class ExecutionChart extends Vue {
 
   @Prop()
-  execution!: Execution
+  execution!: {
+    datas: Record<string, [number, number][]>
+  }
 
   private get chartData() {
     const labels = new Set<number>();

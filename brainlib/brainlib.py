@@ -4,7 +4,6 @@ from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
-from brainlib.demo import Execution
 
 
 class BrainLib:
@@ -18,12 +17,11 @@ class BrainLib:
     _config: Config
     _server: brainlib.webserver.BrainLibServer = None
     """The config of this BrainLib intance"""
-    executions: List[Execution]
+
 
     def __init__(self, config: Optional[Config] = None):
         self._config = config or Config()
         self._server = brainlib.webserver.BrainLibServer(self)
-        self.executions = []
         if self._config.start_webserver:
             self.start_webserver(False)
             
