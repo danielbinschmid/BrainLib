@@ -34,7 +34,7 @@ class TupleType(DSLType):
 
 
 class ArrayType(DSLType):
-     """Represents a list of variable length."""
+    """Represents a list of variable length."""
     def __init__(self, dsl_type):
         self.dsl_type = dsl_type
 
@@ -54,12 +54,12 @@ class IntType(DSLType):
 
 
 class FloatType(DSLType):
-     """Represents a floating point number."""
+    """Represents a floating point number."""
     pass
 
 
 class BoolType(DSLType):
-     """Represents a boolean value."""
+    """Represents a boolean value."""
     pass
 
 

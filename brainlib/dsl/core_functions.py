@@ -2,6 +2,7 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
+from collections.abc import Callable
 from .dsl_function import DSLFunctionDef
 from .dsl_types import DSLType, TupleType
 
@@ -13,7 +14,7 @@ class ComposeTuple(DSLFunctionDef):
         Pipes the input into all subfunctions, creates a tuple of all results.
     """
 
-    *input_argument: DSLFunctionDef
+    input_argument: DSLFunctionDef
     """Variable length of DSLFunctionDef instances."""
 
     def __init__(self, *input_argument: DSLFunctionDef):
@@ -49,7 +50,7 @@ class ComposeArray(DSLFunctionDef):
     All functions must be compatible with the same input and have the same output.
     """
 
-    *input_argument: DSLFunctionDef
+    input_argument: DSLFunctionDef
     """Variable length of DSLFunctionDef instances."""
 
     def __init__(self, *input_argument: DSLFunctionDef):
@@ -153,10 +154,10 @@ class Foreach(DSLFunctionDef):
     input_argument: DSLFunctionDef
     """ArrayType is output in `active_io_configuration`."""
 
-    func: Function
+    func: Callable
     """Function that is applied for each element."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None, func: Function):
+    def __init__(self, input_argument: DSLFunctionDef = None):
         pass
 
 

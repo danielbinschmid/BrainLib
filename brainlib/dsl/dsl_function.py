@@ -1,8 +1,8 @@
+from __future__ import annotations
 import numpy
 import pytest
 from typing import List, Tuple
 import typing
-from __future__ import annotations
 from .dsl_types import DSLType, TupleType
 import brainlib.dsl.core_functions as core_functions
 
