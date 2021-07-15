@@ -1,8 +1,9 @@
-from typing import TypeVar, Generic, Optional
+from __future__ import annotations
+from typing import TypeVar, Generic, Optional, List
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vsa_base import VSABase
-from .vsa_config import VSAConfig
+import brainlib.vsa as vsa
 
 
 T = TypeVar("T")
@@ -20,13 +21,18 @@ class VSAImplementation(VSABase[T]):
         T: The vector type used
     """
 
-    config: VSAConfig
+    config: vsa.VSAConfig
+    """The config of the associated VSA"""
     supports_int: bool = False
+    """If True, ints can be used in DSL functions"""
     supports_float: bool = False
+    """If True, floats can be used in DSL functions"""
     supports_bool: bool = False
-    supported_profilers: list[Hashable]
+    """If True, bools can be used in DSL functions"""
+    supported_profilers: List[Hashable]
+    """A list of supported profilers that can be enabled"""
 
-    def __init__(self, config: VSAConfig):
+    def __init__(self, config: vsa.VSAConfig):
         """Create new VSAImplementation
 
         Creates a new VSAImplementation with a defined config
@@ -40,20 +46,75 @@ class VSAImplementation(VSABase[T]):
 
 
 class VSAImplementationDef:
+    """Definition for a VSAImplementation
+
+    Defines a VSAImplementation by defining the id of the implementation
+    and the list of supported VSAs.
+    Also defines a method to check if the VSAImplementation is supported
+    by the available hardware, if the config is supported.
+    If the config is supported, the efficency of the VSAImplementation for the
+    config can be calculated, to choose from different implementations.
+    Additionally, a method to create a new instance of the VSAImplementation
+    is provided.
+    """
+
     implementation_id: Hashable
+    """Id of the implementation"""
+    supported_vsa_ids: List[Hashable]
+    """Id of all VSAs that the implementation supports"""
 
     @abstractmethod
     def is_hardware_supported(self) -> bool:
+        """Checks if the implementation is supported by the hardware
+
+        Some VSAImplementations can require specific hardware, e.g.
+        graphic cards, ASICs etc.
+
+        Returns:
+            True if the VSAImplementation is supported by the available hardware
+        """
         pass
 
     @abstractmethod
-    def supports_config(self, vsa_config: VSAConfig) -> bool:
+    def supports_config(self, vsa_config: vsa.VSAConfig) -> bool:
+        """Checks if the VSAConfig is supported by the VSAImplementation
+
+        Args:
+            vsa_config: The VSAConfig to check if it is supported
+
+        Returns:
+            True if the VSAConfig is supported
+        """
         pass
 
     @abstractmethod
-    def calc_efficiency(self, vsa_config: VSAConfig) -> float:
+    def calc_efficiency(self, vsa_config: vsa.VSAConfig) -> float:
+        """Calculates the efficiency of a VSAConfig
+
+        Calculates a relative efficiency of the VSAImplementation
+        for the defined VSAConfig. The higher the value, the more
+        effective is the implementation. Can be used to automatically
+        choose a VSAImplementation
+
+        Args:
+            vsa_config: The VSAConfig to calculate the efficiency for
+
+        Returns:
+            A calculated relative efficiency. The higher the value,
+                the more effective is the implementation
+        """
         pass
 
     @abstractmethod
-    def create_implementation(self, vsa_config: VSAConfig) -> VSAImplementation:
+    def create_implementation(self, vsa_config: vsa.VSAConfig) -> VSAImplementation:
+        """Create a VSAImplementation
+
+        Creates a VSAImplementation based on the provided VSAConfig
+
+        Args:
+            vsa_config: The VSAConfig to create a VSAImplementation for
+
+        Returns:
+            A newly created VSAImplementation
+        """
         pass

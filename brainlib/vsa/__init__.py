@@ -1,7 +1,20 @@
 from .vector_ref import VectorRef
 from .vsa_base import VSABase
-from .vsa import VSA
+from .vsa import VSA, VSAConfig, VSAData
 from .vsa_implementation import VSAImplementation
+from .vsa_plugin_registry import VSAPluginRegistry
+from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
 
-# TODO
-__all__ = ["VectorRef", "VSABase", "VSA", "VSAImplementation"]
+
+__all__ = [
+    "VectorRef",
+    "VSABase",
+    "VSA",
+    "VSAConfig",
+    "VSAData",
+    "VSAImplementation",
+    "VSAPlugin",
+    "VSAPluginDef",
+    "VSAPluginConfig",
+    "VSAPluginData",
+]

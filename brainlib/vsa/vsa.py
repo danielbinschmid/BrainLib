@@ -1,10 +1,10 @@
+from __future__ import annotations
 from typing import TypeVar, NoReturn
+from dataclasses import dataclass
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
 from .vector_ref import VectorRef
-from .vsa_config import VSAConfig
-from .vsa_data import VSAData
-from .vsa_plugin_registry: VSAPluginRegistry
+from .vsa_plugin_registry import VSAPluginRegistry
 from ..dsl import DSLFunctionDef, DSLFunction
 
 
@@ -29,10 +29,18 @@ class VSA(VSABase[T]):
     """
 
     _registry: VSAPluginRegistry
+    """registry used to create plugins"""
     _implementation: VSAImplementation
+    """implementation used to execute DSL functions"""
     config: VSAConfig
+    """config of this VSA"""
 
-    def __init__(self, registry: VSAPluginRegistry, config: VSAConfig, data: Optional[VSAData]=None):
+    def __init__(
+        self,
+        registry: VSAPluginRegistry,
+        config: VSAConfig,
+        data: Optional[VSAData] = None,
+    ):
         """Create new VSA with defined implementation
 
         Creates a new VSA with a defined implementation, config and data
@@ -65,7 +73,39 @@ class VSA(VSABase[T]):
         self.implementation.delete_vector(dsl_function_def)
 
     def __setstate__(self, state: VSAData) -> NoReturn:
+        # TODO
         pass
 
     def __getstate__(self) -> VSAData:
+        # TODO
         pass
+
+
+@dataclass
+class VSAConfig:
+    """Config for a VSA
+
+    Configures a VSA by defining the id of the VSA
+    and the length of the vector. A specific VSAImplementation
+    can also be enforced.
+    Specific VSAs can add more configuration parameters by subclassing
+    this class
+    """
+
+    vsa_id: Hashable
+    """id of the VSA that should be used"""
+    vector_length: int
+    """length of hyperdimensional vectors"""
+    force_implementation: Optional[Hashable] = None
+    """If set, that implementation must be used"""
+
+
+class VSAData:
+    """Serializable data of a VSA
+
+    Contains the used config, and all vectors and stores.
+    Can be used to create a new VSA
+    """
+
+    config: VSAConfig
+    """accociated config which defines the VSA, vector length and other properties"""
