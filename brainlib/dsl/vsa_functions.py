@@ -32,6 +32,7 @@ class Bind(DSLFunctionDef):
          - Vector
          - Binds an array of unnormalized vectors, creates a new vector if new_vector
     """
+
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__(
             [
@@ -101,6 +102,7 @@ class Bundle(DSLFunctionDef):
          - UVector
          - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
+
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__(
             [
@@ -133,6 +135,7 @@ class Permutate(DSLFunctionDef):
          - UVector
          - Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
+
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__([(VectorType(), VectorType())])
         self.check_composition(input_argument)
@@ -165,6 +168,7 @@ class Unbind(DSLFunctionDef):
          - Vector
          - Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector
     """
+
     pass
 
 
@@ -226,6 +230,7 @@ class Unbundle(DSLFunctionDef):
          - UVector
          - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
     """
+
     pass
 
 
@@ -250,29 +255,35 @@ class Unpermutate(DSLFunctionDef):
          - UVector
          - Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
+
     pass
 
 
 class Normalize(DSLFunctionDef):
     """Normalizes a vector, creates a new vector if new_vector."""
+
     pass
 
 
 class CalcSimilarity(DSLFunctionDef):
     """Calculates the similarity between two vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse)."""
+
     pass
 
 
 class RandomVector(DSLFunctionDef):
     """Creates a new random normalized vector."""
+
     pass
 
 
 class SetVector(DSLFunctionDef):
     """Sets a vector to the value of another vector, returns both vectors."""
+
     pass
 
 
 class Copy(DSLFunctionDef):
     """Copies a vector, returns both the copy and original vector."""
+
     pass

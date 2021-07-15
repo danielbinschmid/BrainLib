@@ -49,7 +49,7 @@ def test_type_conversion(setup):
 
 
 def test_dsl_type_equality(setup):
-    """Tests for correctness of DSLType equality."""
+    """Tests correctness of DSLType equality."""
     assert not DSLType() == IntType()
     assert not IntType() == FloatType()
     assert not ArrayType(FloatType()) == ArrayType(IntType())
