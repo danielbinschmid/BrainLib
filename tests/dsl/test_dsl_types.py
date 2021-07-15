@@ -25,14 +25,26 @@ def test_type_conversion(setup):
     )
     assert (
         str(sample_type)
-        == "typing.Tuple[ForwardRef('"+numpy.intc.__name__+"'), typing.Tuple[ForwardRef('"+numpy.intc.__name__+"')], ForwardRef('"+numpy.single.__name__+"')]"
+        == "typing.Tuple[ForwardRef('"
+        + numpy.intc.__name__
+        + "'), typing.Tuple[ForwardRef('"
+        + numpy.intc.__name__
+        + "')], ForwardRef('"
+        + numpy.single.__name__
+        + "')]"
     )
     sample_type = mapi_numpy._match_type(
         TupleType(ArrayType(IntType()), TupleType(IntType()), FloatType())
     )
     assert (
         str(sample_type)
-        == "typing.Tuple[typing.List[ForwardRef('"+numpy.intc.__name__+"')], typing.Tuple[ForwardRef('"+numpy.intc.__name__+"')], ForwardRef('"+numpy.single.__name__+"')]"
+        == "typing.Tuple[typing.List[ForwardRef('"
+        + numpy.intc.__name__
+        + "')], typing.Tuple[ForwardRef('"
+        + numpy.intc.__name__
+        + "')], ForwardRef('"
+        + numpy.single.__name__
+        + "')]"
     )
 
 
