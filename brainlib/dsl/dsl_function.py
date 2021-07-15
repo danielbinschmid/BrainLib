@@ -2,7 +2,8 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
-from .dsl_types import DSLType
+from .dsl_types import DSLType, TupleType
+import brainlib.dsl.core_functions as core_functions
 
 
 class DSLFunctionDef:
@@ -10,6 +11,7 @@ class DSLFunctionDef:
 
     Works with a list of `io_configurations` to define input/output constraints.
     """
+
     def __init__(self, io_configurations: List[Tuple[DSLType, DSLType]]):
         """
         Args:
@@ -86,7 +88,7 @@ class DSLFunctionDef:
 
     def __getitem__(self, key):
         """Only applicable if output type is a TupleType.
-        
+
         Args:
             key: Tuple index that the output is mapped to.
 
@@ -112,13 +114,13 @@ class DSLFunctionDef:
                 raise Exception(
                     "No index needed for singular type. Can be removed in the DSLFunction description."
                 )
-            return self >> Ident()
+            return self >> core_functions.Ident()
         self._postpone_method(self.__getitem__, (key,))
         return self
 
     def _postpone_method(self, method, parameters: tuple):
         """Method execution can be postponed to ensure syntax tree parsing correctness.
-        
+
         Args:
             method: Pointer to the internal method.
             parameters: Method parameters wrapped in a tuple.
@@ -172,5 +174,6 @@ class DSLFunctionDef:
 
 class DSLFunction:
     """Executable that is returned after DSLFunctionDef compilation."""
+
     def __call__(input_argument):
         raise NotImplementedError

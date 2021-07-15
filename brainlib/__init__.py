@@ -1,4 +1,4 @@
-import brainlib.lowlevel
+import brainlib.vsa
+import brainlib.dsl
 
-# TODO
-__all__ = ["lowlevel"]
+__all__ = ["vsa", "dsl"]

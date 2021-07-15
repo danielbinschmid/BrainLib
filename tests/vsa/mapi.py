@@ -1,63 +1,26 @@
-from __future__ import annotations
 import numpy
-import pytest
 from typing import List, Tuple
-import typing
-
-
-class VectorRef:
-    pass
-
-
-class VSABase:
-    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
-        raise NotImplementedError
-
-    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        raise NotImplementedError
-
-    def import_vector(self, vector: VectorType) -> VectorRef:
-        raise NotImplementedError
-
-    def export_vector(self, ref: VectorRef) -> VectorType:
-        raise NotImplementedError
-
-    def delete_vector(self, ref: VectorRef):
-        raise NotImplementedError
-
-
-class VSAImplementation(VSABase):
-    def __init__(self, config=None):
-        self.config = config
-
-
-class VSA(VSABase):
-    def __init__(self, implementation: VSAImplementation, config=None, data=None):
-        self.implementation = implementation
-        self.config = config
-        self.data = data
-
-    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
-        return self.implementation.compile(dsl_function_def)
-
-    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        self.implementation.supports_function(dsl_function_def)
-
-    def import_vector(self, vector: VectorType) -> VectorRef:
-        self.implementation.import_vector(dsl_function_def)
-
-    def export_vector(self, ref: VectorRef) -> VectorType:
-        self.implementation.export_vector(dsl_function_def)
-
-    def delete_vector(self, ref: VectorRef):
-        self.implementation.delete_vector(dsl_function_def)
+from brainlib.vsa import VSA, VSAImplementation
+from brainlib.dsl import DSLFunctionDef, DSLFunction, DSLType
 
 
 class MAPI(VSA):
+    """VSA using Multiply add permutate with intergers
+
+    Bind is defined using elementwise multiplikation.
+    Bundle is defined by elementwise addition
+    Permutation is implemented as rotary shift
+    """
+
     pass
 
 
 class MAPINumpy(VSAImplementation):
+    """A demo implementation for MAPI using NumPy
+    Note:
+        only for test usage
+    """
+
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         self._check_postponed_method_consistency(dsl_function_def)
 
@@ -74,7 +37,9 @@ class MAPINumpy(VSAImplementation):
                 "Bind": lambda x: numpy.multiply(*x),
                 "Permutate": lambda x: numpy.roll(x, 1),
                 "Ident": lambda x: x,
-                "ComposeArray": lambda x: [x,],
+                "ComposeArray": lambda x: [
+                    x,
+                ],
                 "ComposeTuple": lambda x: (x,),
             }
             next_step = implementation[type(dsl_function_def).__name__]
