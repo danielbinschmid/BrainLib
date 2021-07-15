@@ -1,17 +1,109 @@
 from __future__ import annotations
+from collections.abc import Hashable
+from dataclasses import dataclass
+from abc import ABC, abstractmethod
+import brainlib.vsa as vsa
 
 
 class VSAPlugin:
-    pass
+    """Plugin for a VSA
+
+    VSAPlugins are typically used to extend the functionality of a
+    specific VSA, in a VSAImplementation independent way.
+    This is for example used to implement associative stores.
+    A VSAImplementation can provide a internal implementation for a
+    VSAPlugin, however external implementations are also possible.
+    """
 
 
-class VSAPluginDef:
-    pass
+class VSAPluginDef(ABC):
+    """Definition of a VSAPlugin
+
+    Defines a VSAPlugin by defining the id of the plugin and the id of this
+    specific implementation of the plugin.
+    The :attr:`plugin_id` defines the behavour of plugin, while the
+    :attr:`implementation_id` defines a specific implementation.
+    Multiple VSAPluginDefs may share the same :attr:`plugin_id`,
+    while :attr:`implementation_id` has to be unique.
+    Also defines a method to check if a VSAPlugin is supported by the available
+    hardware, and if the config is supported.
+    If the config is supported, the efficiency of the VSAPlugin for the
+    config can be calculated, to choose from different implementations
+    """
+
+    plugin_id: Hashable
+    """Id of the used plugin"""
+    implementation_id: Hashable
+    """Id of the implementation of the plugin. Differetn implementation should 
+    show the same behaviour"""
+
+    @abstractmethod
+    def is_hardware_supported(self) -> bool:
+        """Checks if the implementation is supported by the hardware
+
+        Some VSAPlugin implementations can require specific hardware,
+        e.g. graphic cards, ASICs, etc.
+
+        Returns:
+            True if the VSAPlugin is supported by the available hardware
+        """
+
+    @abstractmethod
+    def calc_efficiency(self, config: VSAPluginConfig, vsa: vsa.VSA) -> float:
+        """Calculates the efficiency of a VSAPlugin implementation
+
+        Calculates a relative efficiency of the VSAPlugin
+        for the defined VSAPluginConfig. The higher the value, the more
+        effective is the implementation. Can be used to automatically
+        choose a VSAPlugin
+
+        Args:
+            config: The VSAPluginConfig to calculate the efficiency for
+            vsa: The VSA that will use the VSAPlugin
+
+        Returns:
+            A calculated relative efficiency. The higher the value,
+                the more effective is the implementation
+        """
+        pass
+
+    @abstractmethod
+    def create_instance(self, config: VSAPluginConfig, vsa: vsa.VSA) -> VSAPlugin:
+        """Create a VSAPlugin
+
+        Creates a VSAPlugin based on the provided VSAPluginConfig
+
+        Args:
+            config: The VSAPluginConfig to create a VSAPlugin for
+            vsa: The VSA that will use the plugin
+
+        Returns:
+            A newly created VSAPlugin
+        """
+        pass
 
 
+@dataclass
 class VSAPluginConfig:
-    pass
+    """Config for a VSAPlugin
+
+    Configures a VSAPlugin by defining the id of the plugin.
+    A specific VSAPlugin can also be enforced.
+    Specific VSAPlugins can add more configuration by subclassing
+    this class
+    """
+
+    plugin_id: Hashable
+    """Id of the plugin that should be used"""
+    force_implementation: Optional[Hashable] = None
+    """If set, the specific implementation that mus be used"""
 
 
 class VSAPluginData:
-    pass
+    """Serializable data of a VSAPlugin
+
+    Contains the used config
+    """
+
+    config: VSAPluginConfig
+    """"Associated config which defines the plugin and other properties"""

@@ -45,13 +45,13 @@ class VSAImplementation(VSABase[T]):
         self.supported_profilers = []
 
 
-class VSAImplementationDef:
+class VSAImplementationDef(ABC):
     """Definition for a VSAImplementation
 
     Defines a VSAImplementation by defining the id of the implementation
     and the list of supported VSAs.
     Also defines a method to check if the VSAImplementation is supported
-    by the available hardware, if the config is supported.
+    by the available hardware, and if the config is supported.
     If the config is supported, the efficency of the VSAImplementation for the
     config can be calculated, to choose from different implementations.
     Additionally, a method to create a new instance of the VSAImplementation
@@ -68,10 +68,24 @@ class VSAImplementationDef:
         """Checks if the implementation is supported by the hardware
 
         Some VSAImplementations can require specific hardware, e.g.
-        graphic cards, ASICs etc.
+        graphic cards, ASICs, etc.
 
         Returns:
             True if the VSAImplementation is supported by the available hardware
+        """
+        pass
+
+    @abstractmethod
+    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
+        """Checks if a DSLFunctionDef is supported
+
+        Checks if the provided DSLFunctionDef is supported or can be mocked
+
+        Args:
+            dsl_function_def: The DSLFunctionDef that is checked for support
+
+        Returns:
+            True if dsl_function_def is supported, otherwise False
         """
         pass
 

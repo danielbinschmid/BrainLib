@@ -93,9 +93,9 @@ class VSAConfig:
     """
 
     vsa_id: Hashable
-    """id of the VSA that should be used"""
+    """Id of the VSA that should be used"""
     vector_length: int
-    """length of hyperdimensional vectors"""
+    """Length of hyperdimensional vectors"""
     force_implementation: Optional[Hashable] = None
     """If set, that implementation must be used"""
 
@@ -108,4 +108,4 @@ class VSAData:
     """
 
     config: VSAConfig
-    """accociated config which defines the VSA, vector length and other properties"""
+    """Associated config which defines the VSA, vector length and other properties"""

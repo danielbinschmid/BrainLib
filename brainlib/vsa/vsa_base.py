@@ -32,20 +32,6 @@ class VSABase(ABC, Generic[T]):
         pass
 
     @abstractmethod
-    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        """Checks if a DSLFunctionDef is supported
-
-        Checks if the provided DSLFunctionDef is supported or can be mocked
-
-        Args:
-            dsl_function_def: The DSLFunctionDef that is checked for support
-
-        Returns:
-            True if dsl_function_def is supported, otherwise False
-        """
-        pass
-
-    @abstractmethod
     def import_vector(self, vector: T) -> VectorRef:
         """Imports a vector
 
