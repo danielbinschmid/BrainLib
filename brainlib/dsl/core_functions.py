@@ -89,7 +89,23 @@ class PythonFunction(DSLFunctionDef):
         This should only be used if absolutely necessary, as it has a performance impact.
     """
 
-    pass
+    python_function: Callable
+    """Applied Python function."""
+
+    output_type: DSLType
+    """Expected output type of Python function."""
+
+    def __init__(
+        self,
+        input_argument: DSLFunctionDef,
+        python_function: Callable,
+        output_type: DSLType,
+    ):
+        super().__init__([(DSLType(), output_type)])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
+        self.python_function = python_function
+        self.output_type = output_type
 
 
 class Ident(DSLFunctionDef):
@@ -138,7 +154,14 @@ class Perm(DSLFunctionDef):
         For example, if the input type is (int, float), and the indices is [0, 1, 0], the output type is (int, float, int).
     """
 
-    pass
+    permutation: List[int]
+    """The permutation to apply on the input tuple."""
+
+    def __init__(self, permutation: List[int], input_argument: DSLFunctionDef = None):
+        super().__init__([(TupleType(DSLType()), DSLType())])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
+        self.permutation = permutation
 
 
 class Foreach(DSLFunctionDef):
@@ -154,11 +177,19 @@ class Foreach(DSLFunctionDef):
     input_argument: DSLFunctionDef
     """ArrayType is output in `active_io_configuration`."""
 
-    func: Callable
+    function: DSLFunctionDef
     """Function that is applied for each element."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
-        pass
+    def __init__(
+        self,
+        function: DSLFunctionDef,
+        input_argument: DSLFunctionDef = None,
+        parallel = False,
+    ):
+        super().__init__([(ArrayType(DSLType()), function.active_io_configuration[1])])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
+        self.function = function
 
 
 class If(DSLFunctionDef):
@@ -170,7 +201,7 @@ class If(DSLFunctionDef):
     """
 
     input_argument: DSLFunctionDef
-    """(TupleType(BoolType(), DSLType(), DSLType()), DSLType()) is output in `active_io_configuration`."""
+    """Tuple with BoolType at the first index."""
 
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__([(TupleType(BoolType(), DSLType(), DSLType()), DSLType())])
