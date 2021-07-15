@@ -6,14 +6,32 @@ from .dsl_function import DSLFunctionDef
 from .dsl_types import ArrayType, IntType, VectorType, TupleType
 
 
-class Add(DSLFunctionDef):
-    def __init__(self, input_argument: DSLFunctionDef = None):
-        super().__init__([(ArrayType(IntType()), IntType())])
-        self.check_composition(input_argument)
-        self.input_argument = input_argument
-
-
-class Bundle(DSLFunctionDef):
+class Bind(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+    
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - Vector
+         - Binds an array of vectors and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - Vector[]
+         - UVector
+         - Binds an array of vectors, createa a new vector if new_vector
+       * - normalize=true
+         - UVector[]
+         - Vector
+         - Binds an array of unnormalized vectors and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - UVector[]
+         - Vector
+         - Binds an array of unnormalized vectors, creates a new vector if new_vector
+    """
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__(
             [
@@ -25,7 +43,64 @@ class Bundle(DSLFunctionDef):
         self.input_argument = input_argument
 
 
-class Bind(DSLFunctionDef):
+class Bundle(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+    
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - Vector
+         - Bundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false
+         - Vector[]
+         - UVector
+         - Bundles an array of vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - UVector[]
+         - Vector
+         - Bundles an array of unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false
+         - UVector[]
+         - UVector
+         - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - (UVector[], Vector[])
+         - Vector
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false
+         - (UVector[], Vector[])
+         - UVector
+         - Bundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - (Vector, float)[]
+         - Vector
+         - Bundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - (Vector, float)[]
+         - UVector
+         - Bundles an array of vector-weighting-pairs, creates a new vector if new_vector
+       * - normalize=true
+         - (UVector, float)[]
+         - Vector
+         - Bundles an array of unnormalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - (UVector, float)[]
+         - UVector
+         - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
+       * - normalize=true
+         - ((UVector, float)[], (Vector, float)[])
+         - Vector
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - ((UVector, float)[], (Vector, float)[])
+         - UVector
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
+    """
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__(
             [
@@ -38,7 +113,166 @@ class Bind(DSLFunctionDef):
 
 
 class Permutate(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+    
+       * - Input
+         - Output
+         - Description
+       * - Vector
+         - Vector
+         - Permutates a vector with the specified permutation one time, creates a new vector if new_vector
+       * - UVector
+         - UVector
+         - Permutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector
+       * - (Vector, int)
+         - Vector
+         - Permutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector
+       * - (UVector, int)
+         - UVector
+         - Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
+    """
     def __init__(self, input_argument: DSLFunctionDef = None):
         super().__init__([(VectorType(), VectorType())])
         self.check_composition(input_argument)
         self.input_argument = input_argument
+
+
+class Unbind(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+    
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - Vector
+         - Unbinds all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - Vector[]
+         - UVector
+         - Unbinds all except the first vector from the first vector, createa a new vector if new_vector
+       * - normalize=true
+         - UVector[]
+         - Vector
+         - Unbinds all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - UVector[]
+         - Vector
+         - Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector
+    """
+    pass
+
+
+class Unbundle(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+    
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - Vector
+         - Unbundle all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false
+         - Vector[]
+         - UVector
+         - Unbundle all except the first vector from the first vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - UVector[]
+         - Vector
+         - Unbundle all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false
+         - UVector[]
+         - UVector
+         - Unbundle all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - (UVector[], Vector[])
+         - Vector
+         - Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false
+         - (UVector[], Vector[])
+         - UVector
+         - Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - (Vector, float)[]
+         - Vector
+         - Unbundle all except the first vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - (Vector, float)[]
+         - UVector
+         - Unbundle all except the first vector-weighting-pairs from the first one, creates a new vector if new_vector
+       * - normalize=true
+         - (UVector, float)[]
+         - Vector
+         - Unbundle all except the first unnormalized vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - (UVector, float)[]
+         - UVector
+         - Unbundle all except the first unnormalized vector-weighting-pairs from the first one, creates a new vector if new_vector
+       * - normalize=true
+         - ((UVector, float)[], (Vector, float)[])
+         - Vector
+         - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one and normalizes the result, creates a new vector if new_vector
+       * - normalize=false
+         - ((UVector, float)[], (Vector, float)[])
+         - UVector
+         - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
+    """
+    pass
+
+
+class Unpermutate(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+    
+       * - Input
+         - Output
+         - Description
+       * - Vector
+         - Vector
+         - Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector
+       * - UVector
+         - UVector
+         - Unpermutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector
+       * - (Vector, int)
+         - Vector
+         - Unpermutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector
+       * - (UVector, int)
+         - UVector
+         - Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
+    """
+    pass
+
+
+class Normalize(DSLFunctionDef):
+    """Normalizes a vector, creates a new vector if new_vector."""
+    pass
+
+
+class CalcSimilarity(DSLFunctionDef):
+    """Calculates the similarity between two vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse)."""
+    pass
+
+
+class RandomVector(DSLFunctionDef):
+    """Creates a new random normalized vector."""
+    pass
+
+
+class SetVector(DSLFunctionDef):
+    """Sets a vector to the value of another vector, returns both vectors."""
+    pass
+
+
+class Copy(DSLFunctionDef):
+    """Copies a vector, returns both the copy and original vector."""
+    pass

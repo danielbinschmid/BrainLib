@@ -8,7 +8,10 @@ from .dsl_types import BoolType, TupleType, IntType, FloatType, DSLType
 
 class Add(DSLFunctionDef):
     """Adds two numbers either of FloatType or IntType."""
-    pass
+    def __init__(self, input_argument: DSLFunctionDef = None):
+        super().__init__([(ArrayType(IntType()), IntType())])
+        self.check_composition(input_argument)
+        self.input_argument = input_argument
 
 
 class Sub(DSLFunctionDef):
