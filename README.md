@@ -6,7 +6,7 @@ The following steps are necessary:
 2. [Build webserver](#build-webserver)
 3. Start python live environment (execute `python`)
    ```python
-   from brainlib import BrainLib()
+   from brainlib import BrainLib
 
    instance = BrainLib()
    ```
@@ -49,7 +49,7 @@ npm run serve
 
 ## Usage
 ```python
-from brainlib import BrainLib()
+from brainlib import BrainLib
 
 instance = BrainLib()
 ```
