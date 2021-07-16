@@ -1,5 +1,16 @@
 # Brainlib web prototype
 
+## Quickstart
+The following steps are necessary:
+1. [Setup requiements](#setup-requirements)
+2. [Build webserver](#build-webserver)
+3. Start python live environment (execute `python`)
+   ```python
+   from brainlib import BrainLib()
+
+   instance = BrainLib()
+   ```
+
 ## Setup requirements
 - Python module
     ```sh
@@ -28,7 +39,8 @@ python -m build
 ```
 > Note: for distributing, see [Uploading the distribution archives](https://packaging.python.org/tutorials/packaging-projects/#uploading-the-distribution-archives)
 
-## Start development server
+## Optional: Start development server
+This is only recommended while developing the web frontend
 ```sh
 cd web
 npm run serve
