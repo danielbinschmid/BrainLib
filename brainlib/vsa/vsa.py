@@ -110,12 +110,35 @@ class VSA(VSABase[T]):
         return plugin
 
     def __setstate__(self, state: VSAData) -> NoReturn:
-        # TODO
-        pass
+        """Initializes the VSA from a predefined VSAData
+
+        Also imports the plugins
+
+        Args:
+            state: The serializable internal state of the VSA
+
+        Raises:
+            Exception: If this VSA has a different config than the provided state
+                or if this VSA already has plugins
+        """
+        if state.config != self.config:
+            raise Exception("config conflict")
+        if len(self.plugins) > 0:
+            raise Exception("already has plugins")
+        for plugin_data in state.plugins:
+            plugin = self._registry.create_plugin(plugin_data.config, self)
+            plugin.__setstate__(plugin_data)
 
     def __getstate__(self) -> VSAData:
-        # TODO
-        pass
+        """Gets the state of the VSA
+
+        Returns:
+            A VSAData which also includes the state of all plugins
+        """
+        return VSAData(
+            config=self.config,
+            plugins=[plugin.__getstate__() for plugin in self.plugins],
+        )
 
 
 @dataclass
@@ -137,6 +160,7 @@ class VSAConfig:
     """If set, that implementation must be used"""
 
 
+@dataclass
 class VSAData:
     """Serializable data of a VSA
 
@@ -146,3 +170,5 @@ class VSAData:
 
     config: VSAConfig
     """Associated config which defines the VSA, vector length and other properties"""
+    plugins: List[VSAPluginData]
+    """Data for plugins of the VSA"""

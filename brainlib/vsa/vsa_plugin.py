@@ -115,6 +115,7 @@ class VSAPluginConfig:
     """If set, the specific implementation that mus be used"""
 
 
+@dataclass
 class VSAPluginData:
     """Serializable data of a VSAPlugin
 
