@@ -5,6 +5,7 @@ Low Level Framework: Architecture
     :maxdepth: 1
  
     DSLSpecification
+    SequenceDiagrams
 
 
 Domain model
