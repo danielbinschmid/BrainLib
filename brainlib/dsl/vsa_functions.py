@@ -3,7 +3,7 @@ import pytest
 from typing import List, Tuple
 import typing
 from .dsl_function import DSLFunctionDef
-from .dsl_types import ArrayType, IntType, VectorType, TupleType
+from .dsl_types import ArrayType, IntType, VectorType, UVectorType, TupleType
 
 
 class Bind(DSLFunctionDef):
