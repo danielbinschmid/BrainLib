@@ -3,7 +3,7 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
-from .dsl_types import DSLType, TupleType
+from .dsl_types import DSLType, TupleType, ArrayType
 import brainlib.dsl.core_functions as core_functions
 
 

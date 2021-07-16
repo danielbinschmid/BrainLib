@@ -18,30 +18,34 @@ class ComposeTuple(DSLFunctionDef):
     """Variable length of DSLFunctionDef instances."""
 
     def __init__(self, *input_argument: DSLFunctionDef):
-        for i in input_argument:
-            if not isinstance(i, DSLFunctionDef):
-                raise Exception("DSLFunctionDef input is not a DSLFunctionDef")
         if not input_argument:
             super().__init__([(DSLType(), TupleType(DSLType()))])
             input_argument = None
         else:
-            input_argument_types = [
-                i.active_io_configuration[1] for i in input_argument
-            ]
+            print(input_argument)
+            input_argument_types = []
+            for i in input_argument:
+                if i.active_io_configuration != None:
+                    input_argument_types.append(i.active_io_configuration[1])
+                else:
+                    input_argument_types.append(DSLType())            
             super().__init__([(DSLType(), TupleType(*input_argument_types))])
-            self.active_io_configuration = (
-                input_argument_types[0],
-                TupleType(*input_argument_types),
-            )
+            self._check_composition(*input_argument)
+            print(input_argument)
             input_argument = input_argument[0]
         self.input_argument = input_argument
 
     def check_composition(self, *input_argument: DSLFunctionDef):
-        input_argument_types = [i.active_io_configuration[1] for i in input_argument]
-        self.active_io_configuration = (
-            input_argument_types[0],
-            TupleType(*input_argument_types),
-        )
+        input_argument_types = [
+            i.active_io_configuration for i in input_argument
+        ]
+        if not None in input_argument_types:
+            self.active_io_configuration = (
+                input_argument_types[0],
+                TupleType(*input_argument_types),
+            )
+        else:
+            self._postpone_method(self._check_composition, input_argument)
 
 
 class ComposeArray(DSLFunctionDef):
