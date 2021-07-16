@@ -1,0 +1,391 @@
+# Helpful links: - OpenAPI Specification Guide: https://swagger.io/docs/specification/basic-structure/
+#                - OpenAPI Specification Documentation: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md
+
+openapi: 3.0.0
+info:
+  title: BrainLib Frontend API
+  description: > 
+            The Frontend API is used to open our frontend mainly for setting up pipelines and dynamically exploring generated plots of the trained pipelines.
+            However, it is also possible to read a guide describing how to interact with the framework and frontend and to explore the documentation of the framework.
+  version: 16/07/2021
+
+
+servers:
+  - url: https://brainlib.de
+    description: Main server for starting the frontend on the application page.
+    variables:
+      port:
+        enum:
+          - '8080' #???
+        default: '8080' #???
+
+
+paths:
+  /application:
+    get:
+      summary: Returns the application page which enables the user to set up the pipeline and dynamically generate plots of the trained pipelines.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                type: String
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /application/{metaPipeline}:
+    get:
+      summary: Returns the application with the specified meta pipeline to generate plots of the specified pipeline.
+      operationId: getMetaPipelineByNameID
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Needed?
+  /application/{metaPipeline}/{plotType}:
+    get:
+      summary: Returns the application with the specified meta pipeline and plot type to be able to further specify the plot and to compute it afterwards.
+      operationId: getPlotTypeByName
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineParam'
+        - $ref: '#/components/parameters/plotTypeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/PlotType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+    # Needed?            
+    post:
+      summary: Computes a plot with the specified type and parameters (axis profiling metrics, metrics to compare, actions for other metrics).
+      operationId: computePlot
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineParam'
+        - $ref: '#/components/parameters/plotTypeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/PlotType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+    # Needed?
+    delete:
+      summary: Deletes a specified plot.
+      operationId: deletePlot
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineParam'
+        - $ref: '#/components/parameters/plotTypeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/PlotType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # application/editPlot/{plotID}: Needed?
+  
+  /guide:
+    get:
+      summary: Returns the guide page which describes how to interact with the framework and the frontend.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                type: String
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+      
+
+  /documentation:
+    get:
+      summary: Returns the documentation page which shows the documentation of the framework.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: #Placeholder
+              schema:
+                type: String
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+
+        default:
+          description: Unexpected error
+          content:
+            application/json: #Placeholder
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+components:
+
+  parameters:
+
+    metaPipelineParam:
+      in: path
+      name: metaPipeline
+      required: true
+      schema:
+        $ref: '#/components/schemas/MetaPipeline'
+      description: The meta pipeline parameter specifies the required pipeline to compute plots for.
+
+    plotTypeParam:
+      in: path
+      name: plotType
+      required: true
+      schema:
+        $ref: '#/components/schemas/PlotType'
+      description: The plot type parameter specifies the type of plot a user wants to compute.
+
+
+  schemas:
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: String
+        message:
+          type: String
+      required:
+        - code
+        - message
+    
+    MetaPipeline:
+      type: object
+      properties:
+        nameID:
+          type: String
+        metaNodes:
+          type: list
+          items:
+            type: MetaNode
+      required:
+        - nameID
+        - metaNodes
+
+    # TODO: Edit properties
+    PlotType:
+      type: object
+      properties:
+        name:
+          type: String
+        numberOfDimensions:
+          type: int
+      enum:
+        - LineChart
+        - BarChart
+        - BoxBarChart
+        - HeatMap
+        - ConfusionMatrix
+        - 3DLineChart
+        - ScatterPlot
+      required:
+        - name
+        - numberOfDimensions
+        
+
+
+  # examples:
+
+
+  # TODO: Which responses do we actually need?
+  responses:
+
+    BadRequest:
+      description: The required input is faulty.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized access to the required page.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+          
+    Forbidden:
+      description: User is forbidden to do this action.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: The required page was not found.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+        
+    InternalServerError:
+      description: Unexpected internal server error.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+        
+    NotImplemented:
+      description: Required method not implemented.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    BadGateway:
+      description: Bad gateway. Received invalid reply.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+        
+    ServiceUnavailable:
+      description: Server temporarily not available.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+        
+    GatewayTimeout:
+      description: Server time out.
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
+
+
+  # requestBodies:
