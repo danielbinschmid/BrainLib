@@ -34,7 +34,7 @@ class BrainLib:
         """Starts the Webserver
 
         Args:
-            blocking: if True, the webserver ist started blocking, otherwise it is started as daemon thread
+            blocking: if True, the webserver is started blocking, otherwise it is started as daemon thread
         """
 
         if blocking:
