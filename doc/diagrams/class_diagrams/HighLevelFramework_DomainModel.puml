@@ -111,7 +111,6 @@ package profiling {
 
   class Result {
     + metric: str
-    + var_type: Type
     + result: Any
     --
     + __init__(metric: str, var_type: Type, result: Any)
@@ -162,8 +161,7 @@ package pipeline {
     Connection -- "1 : output_property" OutputProperty
 
     interface NodeSchema {
-      + select_cases: set[string]
-      + __init__(input_variables: dict[str, str], output_variables: dict[str, str], select_cases: Optional[set[string]])
+      + __init__(input_variables: dict[str, str], output_variables: dict[str, Variable])
       + create_task(result_acceptor: ResultAcceptor) -> Task
     }
 
