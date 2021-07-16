@@ -56,25 +56,25 @@ class VSA(VSABase[T]):
 
         self._registry = registry
         self.config = config
-        self._implementation = registry.create_implementation(config, self)
+        self._implementation = registry.create_implementation(config)
         self.plugins = []
         if data is not None:
             self.__setstate__(data)
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
-        return self.implementation.compile(dsl_function_def)
+        return self._implementation.compile(dsl_function_def)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        return self.implementation.supports_function(dsl_function_def)
+        return self._implementation.supports_function(dsl_function_def)
 
     def import_vector(self, vector: T) -> VectorRef:
-        return self.implementation.import_vector(dsl_function_def)
+        return self._implementation.import_vector(dsl_function_def)
 
     def export_vector(self, ref: VectorRef) -> T:
-        return self.implementation.export_vector(dsl_function_def)
+        return self._implementation.export_vector(dsl_function_def)
 
     def delete_vector(self, ref: VectorRef) -> NoReturn:
-        self.implementation.delete_vector(dsl_function_def)
+        self._implementation.delete_vector(dsl_function_def)
 
     def create_plugin(
         self, config: VSAPluginConfig, data: Optional[VSAPluginData]

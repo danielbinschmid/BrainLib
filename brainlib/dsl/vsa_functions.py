@@ -10,7 +10,7 @@ class Bind(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
-    
+
        * - Params
          - Input
          - Output
@@ -50,7 +50,7 @@ class Bundle(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
-    
+
        * - Params
          - Input
          - Output
@@ -122,7 +122,7 @@ class Permutate(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
-    
+
        * - Input
          - Output
          - Description
@@ -150,7 +150,7 @@ class Unbind(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
-    
+
        * - Params
          - Input
          - Output
@@ -190,7 +190,7 @@ class Unbundle(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
-    
+
        * - Params
          - Input
          - Output
@@ -262,7 +262,7 @@ class Unpermutate(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
-    
+
        * - Input
          - Output
          - Description

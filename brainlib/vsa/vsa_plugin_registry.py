@@ -40,7 +40,7 @@ class VSAPluginRegistry:
         Args:
             implementation_deg: Definition for the VSAImplementation to register
         """
-        self.implementation_def[
+        self.implementation_defs[
             implementation_def.implementation_id
         ] = implementation_def
         self.implementation_defs_per_vsa[implementation_def.supported_vsa_id].append(
