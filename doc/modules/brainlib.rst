@@ -7,6 +7,8 @@ brainlib
    brainlib_vsa
    brainlib_dsl
 
+   brainlib_webserver
+
 .. automodule:: brainlib
    :members:
    :undoc-members:
