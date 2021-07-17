@@ -3,6 +3,8 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
+from ..dsl.dsl_function import DSLFunctionDef, DSLFunction
+from ..dsl.dsl_types import VectorType
 
 
 class VectorRef:

@@ -37,7 +37,9 @@ class MAPINumpy(VSAImplementation):
                 "Bind": lambda x: numpy.multiply(*x),
                 "Permutate": lambda x: numpy.roll(x, 1),
                 "Ident": lambda x: x,
-                "ComposeArray": lambda x: [x,],
+                "ComposeArray": lambda x: [
+                    x,
+                ],
                 "ComposeTuple": lambda x: (x,),
             }
             next_step = implementation[type(dsl_function_def).__name__]

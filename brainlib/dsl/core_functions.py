@@ -4,7 +4,7 @@ from typing import List, Tuple
 import typing
 from collections.abc import Callable
 from .dsl_function import DSLFunctionDef
-from .dsl_types import DSLType, TupleType
+from .dsl_types import DSLType, TupleType, ArrayType, BoolType
 
 
 class ComposeTuple(DSLFunctionDef):
@@ -58,8 +58,8 @@ class ComposeArray(DSLFunctionDef):
 
     def __init__(self, *input_argument: DSLFunctionDef):
         if not all(
-            isinstance(i, type(input_argument[0].output_type))
-            for i.output_type in input_argument
+            isinstance(i.output_type, type(input_argument[0].output_type))
+            for i in input_argument
         ):
             raise Exception("Array elements should to be of uniform type.")
         super().__init__([(None, ArrayType(input_argument[0]))])
