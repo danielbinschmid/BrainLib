@@ -15,6 +15,20 @@ class VSAPlugin(ABC):
     VSAPlugin, however external implementations are also possible.
     """
 
+    config: VSAPluginConfig
+    """The config associated with this VSAPlugin"""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new VSAPlugin
+
+        Creates a new VSAPlugin with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+
+        self.config = config
+
     @abstractmethod
     def __setstate__(self, state: VSAPluginData) -> NoReturn:
         """Initializes the plugin from a predefined VSAPluginData
@@ -53,6 +67,10 @@ class VSAPluginDef(ABC):
     """Id of the implementation of the plugin. Differetn implementation should 
     show the same behaviour"""
 
+    def __init__(self, plugin_id: Hashable, implementation_id: Hashable):
+        self.plugin_id = plugin_id
+        self.implementation_id = implementation_id
+
     @abstractmethod
     def is_hardware_supported(self) -> bool:
         """Checks if the implementation is supported by the hardware
@@ -63,6 +81,19 @@ class VSAPluginDef(ABC):
         Returns:
             True if the VSAPlugin is supported by the available hardware
         """
+        pass
+
+    @abstractmethod
+    def supports_config(self, config: VSAPluginConfig) -> bool:
+        """Checks if the VSAPluginConfig is supported by the VSAPlugin implementation
+
+        Args:
+            config: The VSAPluginConfig to check if it is supported
+
+        Returns:
+            True if the VSAPluginConfig is supported
+        """
+        pass
 
     @abstractmethod
     def calc_efficiency(self, config: VSAPluginConfig, vsa: vsa.VSA) -> float:

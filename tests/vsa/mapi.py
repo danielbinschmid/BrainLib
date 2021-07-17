@@ -148,7 +148,7 @@ class MAPINumpyDef(VSAImplementationDef):
 
     def __init__(self):
         self.implementation_id = "MAPINumpy"
-        self.supported_vsa_id = "MAPI"
+        self.vsa_id = "MAPI"
 
     def is_hardware_supported(self):
         return True

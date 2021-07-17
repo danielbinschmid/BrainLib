@@ -102,8 +102,18 @@ class VSAImplementationDef(ABC):
 
     implementation_id: Hashable
     """Id of the implementation"""
-    supported_vsa_id: Hashable
+    vsa_id: Hashable
     """Id of VSA that the implementation supports"""
+
+    def __init__(self, vsa_id: Hashable, implementation_id: Hashable):
+        """Initializes vsa_id and implementation_id
+
+        Args:
+            vsa_id: The id of the supported VSA
+            implementation_id: The id of the created VSAImplementation
+        """
+        self.vsa_id = vsa_id
+        self.implementation_id = implementation_id
 
     @abstractmethod
     def is_hardware_supported(self) -> bool:

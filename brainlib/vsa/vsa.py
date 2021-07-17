@@ -77,7 +77,7 @@ class VSA(VSABase[T]):
         self._implementation.delete_vector(dsl_function_def)
 
     def create_plugin(
-        self, config: VSAPluginConfig, data: Optional[VSAPluginData]
+        self, config: VSAPluginConfig, data: Optional[VSAPluginData] = None
     ) -> VSAPlugin:
         """Create a VSAPlugin
 
@@ -106,6 +106,8 @@ class VSA(VSABase[T]):
             plugin = self._implementation.create_plugin(config)
         else:
             plugin = self._registry.create_plugin(config, self)
+        if data is not None:
+            plugin.__setstate__(data)
         self.plugins.append(plugin)
         return plugin
 
@@ -128,6 +130,7 @@ class VSA(VSABase[T]):
         for plugin_data in state.plugins:
             plugin = self._registry.create_plugin(plugin_data.config, self)
             plugin.__setstate__(plugin_data)
+            self.plugins.append(plugin)
 
     def __getstate__(self) -> VSAData:
         """Gets the state of the VSA

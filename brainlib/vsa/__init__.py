@@ -18,4 +18,5 @@ __all__ = [
     "VSAPluginDef",
     "VSAPluginConfig",
     "VSAPluginData",
+    "VSAPluginRegistry",
 ]

@@ -40,10 +40,14 @@ class VSAPluginRegistry:
         Args:
             implementation_deg: Definition for the VSAImplementation to register
         """
+
+        if implementation_def.implementation_id in self.implementation_defs:
+            raise Exception("Implementation with the same id already exists")
+
         self.implementation_defs[
             implementation_def.implementation_id
         ] = implementation_def
-        self.implementation_defs_per_vsa[implementation_def.supported_vsa_id].append(
+        self.implementation_defs_per_vsa[implementation_def.vsa_id].append(
             implementation_def
         )
 
@@ -53,6 +57,10 @@ class VSAPluginRegistry:
         Args:
             plugin_def: Definition fo rthe VSAPlugin to register
         """
+
+        if plugin_def.implementation_id in self.plugin_defs:
+            raise Exception("Plugin with the same implementation_id already exists")
+
         self.plugin_defs[plugin_def.implementation_id] = plugin_def
         self.plugin_defs_per_plugin[plugin_def.plugin_id].append(plugin_def)
 
@@ -79,6 +87,10 @@ class VSAPluginRegistry:
             if config.force_implementation not in self.implementation_defs:
                 raise Exception("Forced implementation is not registered")
             implementation_def = self.implementation_defs[config.force_implementation]
+            if not implementation_def.is_hardware_supported():
+                raise Exception("Forced implementation is not hardware supported")
+            if not implementation_def.supports_config(config):
+                raise Exception("Forced implementation does not support config")
         else:
             supported_defs = [
                 implementation_def
@@ -121,7 +133,11 @@ class VSAPluginRegistry:
         if config.force_implementation is not None:
             if config.force_implementation not in self.plugin_defs:
                 raise Exception("Forced plugin implementation is not registered")
-            plugin_def = config.force_implementation
+            plugin_def = self.plugin_defs[config.force_implementation]
+            if not plugin_def.is_hardware_supported():
+                raise Exception("Forced plugin is not hardware supported")
+            if not plugin_def.supports_config(config):
+                raise Exception("Forced plugin does not support config")
         else:
             supported_defs = [
                 plugin_def
