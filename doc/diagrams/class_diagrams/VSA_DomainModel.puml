@@ -19,6 +19,7 @@ package vsa {
         }
 
         interface VSABase {
+            + compile(dsl_function_def: DSLFunctionDef) -> DSLFunction
             + import_vector(vector: VectorType) -> VectorRef
             + export_vector(ref: VectorRef) -> VectorType
             + delete_vector(ref: VectorRef) -> NoReturn
@@ -31,9 +32,6 @@ package vsa {
             --
             + __init__(registry: VSAPluginRegistry, config: VSAConfig, data: Optional[VSAData])
             ..
-            + static supports_config(config: VSAConfig) -> bool
-            ..
-            + compile_function(function: DSLFunctionDef, input_type: DSLType) -> DSLFunction
             + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]) -> VSAPlugin
             ..
             + __get_state__() -> VSAData
@@ -46,6 +44,7 @@ package vsa {
 
         class VSAImplementationDef implements Serializable {
             + implementation_id: Hashable
+            + vsa_id: Hashable
             + is_hardware_supported() -> bool
             + supports_config(vsa_config: VSAConfig) -> bool
             + calc_efficiency(vsa_config: VSAConfig) -> float
@@ -66,7 +65,6 @@ package vsa {
             + __init__(config: VSAConfig)
             ..
             + {abstract} supports_function(function: Type[DSLFunctionDef]) -> bool
-            + {abstract} compile_function(function: DSLFunctionDef) -> Callable
             + {abstract} supports_plugin(plugin_: VSAPluginDef) -> bool
             + {abstract} create_plugin(config: VSAPluginConfig) -> VSAPlugin
         }
@@ -83,6 +81,7 @@ package vsa {
             + plugin_id: Hashable
             + implementation_id: Hashable
             + is_hardware_supported() -> bool
+            + supports_config(config: VSAPluginConfig) -> bool
             + calc_efficiency(config: VSAPluginConfig, vsa: VSA) -> float
             + create_instance(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
         }

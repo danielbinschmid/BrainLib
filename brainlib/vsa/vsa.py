@@ -61,6 +61,10 @@ class VSA(VSABase[T]):
         if data is not None:
             self.__setstate__(data)
 
+    @property
+    def supported_profilers(self) -> List[Hashable]:
+        return self._implementation.supported_profilers
+
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         return self._implementation.compile(dsl_function_def)
 
