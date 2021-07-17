@@ -76,6 +76,12 @@ class VSA(VSABase[T]):
     def delete_vector(self, ref: VectorRef) -> NoReturn:
         self._implementation.delete_vector(dsl_function_def)
 
+    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+        self._implementation.start_profiling(*profilers)
+
+    def end_profiling() -> Dict[Hashable, Any]:
+        return self._implementation.end_profiling()
+
     def create_plugin(
         self, config: VSAPluginConfig, data: Optional[VSAPluginData] = None
     ) -> VSAPlugin:

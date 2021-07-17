@@ -1,7 +1,7 @@
 from __future__ import annotations
 from brainlib.vsa import *
 from brainlib.dsl import DSLFunctionDef, DSLFunction
-from typing import List, Optional, NoReturn
+from typing import List, Optional, NoReturn, Dict, Any
 from collections.abc import Hashable
 from dataclasses import dataclass
 
@@ -78,6 +78,12 @@ class MockVSAImplementation(VSAImplementation[List[int]]):
         raise NotImplementedError()
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
+        raise NotImplementedError()
+
+    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+        raise NotImplementedError()
+
+    def end_profiling() -> Dict[Hashable, Any]:
         raise NotImplementedError()
 
 

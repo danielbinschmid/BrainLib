@@ -1,6 +1,6 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, NoReturn
+from typing import Generic, TypeVar, NoReturn, Dict
 from ..dsl import DSLFunctionDef, DSLFunction
 from .vector_ref import VectorRef
 
@@ -76,5 +76,30 @@ class VSABase(ABC, Generic[T]):
         Note:
             ref is no legal VectorRef afterwards and therefore cannot
             be used any longer
+        """
+        pass
+
+    @abstractmethod
+    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+        """Starts profiling
+
+        Starts profiling of specified profilers.
+        Profiling continues until :func:`~brainlib.lowlevel.vsa.VSABase.end_profiling`
+        has been called
+
+        Args:
+            profilers: The id of the profilers to profile
+        """
+        pass
+
+    @abstractmethod
+    def end_profiling() -> Dict[Hashable, Any]:
+        """Ends all profiling
+
+        Ends all profiling and returns the collected results
+
+        Returns:
+            The results of all profilers that were previously
+            started by profiler
         """
         pass
