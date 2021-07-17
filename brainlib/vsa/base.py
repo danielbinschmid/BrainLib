@@ -21,10 +21,10 @@ class VSABase:
     def import_vector(self, vector: VectorType) -> VectorRef:
         raise NotImplementedError
 
-    def export_vector(self, ref: VectorRef) -> VectorType:
+    def export_vector(self, vector_ref: VectorRef) -> VectorType:
         raise NotImplementedError
 
-    def delete_vector(self, ref: VectorRef):
+    def delete_vector(self, vector_ref: VectorRef):
         raise NotImplementedError
 
 
@@ -46,10 +46,10 @@ class VSA(VSABase):
         self.implementation.supports_function(dsl_function_def)
 
     def import_vector(self, vector: VectorType) -> VectorRef:
-        self.implementation.import_vector(dsl_function_def)
+        self.implementation.import_vector(vector)
 
-    def export_vector(self, ref: VectorRef) -> VectorType:
-        self.implementation.export_vector(dsl_function_def)
+    def export_vector(self, vector_ref: VectorRef) -> VectorType:
+        self.implementation.export_vector(vector_ref)
 
-    def delete_vector(self, ref: VectorRef):
-        self.implementation.delete_vector(dsl_function_def)
+    def delete_vector(self, vector_ref: VectorRef):
+        self.implementation.delete_vector(vector_ref)
