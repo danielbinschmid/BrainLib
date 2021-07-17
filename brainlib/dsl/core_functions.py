@@ -19,7 +19,7 @@ class ComposeTuple(DSLFunctionDef):
 
     def __init__(self, *input_argument: DSLFunctionDef):
         multi_input_argument = None
-        if not input_argument:
+        if len(input_argument) == 0:
             super().__init__([(DSLType(), TupleType(DSLType()))])
             input_argument = None
         else:
