@@ -48,7 +48,7 @@ class VSABase(ABC, Generic[T]):
         pass
 
     @abstractmethod
-    def export_vector(self, ref: VectorRef) -> T:
+    def export_vector(self, vector_ref: VectorRef) -> T:
         """Exports a VectorRef
 
         Exports the vector associated with ref.
@@ -59,19 +59,19 @@ class VSABase(ABC, Generic[T]):
         not affect the exported vector.
 
         Args:
-            ref: The VectorRef to export the underlaying vector
+            vector_ref: The VectorRef to export the underlaying vector
         """
         pass
 
     @abstractmethod
-    def delete_vector(self, ref: VectorRef) -> NoReturn:
+    def delete_vector(self, vector_ref: VectorRef) -> NoReturn:
         """Deletes the vector represented by ref
 
         Deletes the internal vector associated with ref and
         frees all memory required.
 
         Args:
-            ref: The VectorRef to delete the associated vector
+            vector_ref: The VectorRef to delete the associated vector
 
         Note:
             ref is no legal VectorRef afterwards and therefore cannot

@@ -21,8 +21,8 @@ package vsa {
         interface VSABase {
             + compile(dsl_function_def: DSLFunctionDef) -> DSLFunction
             + import_vector(vector: VectorType) -> VectorRef
-            + export_vector(ref: VectorRef) -> VectorType
-            + delete_vector(ref: VectorRef) -> NoReturn
+            + export_vector(vector_ref: VectorRef) -> VectorType
+            + delete_vector(vector_ref: VectorRef) -> NoReturn
             + start_profiling(*profilers: List[Hashable]) -> NoReturn
             + end_profiling() -> Dict[Hashable, Any]
         }

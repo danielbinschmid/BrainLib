@@ -82,7 +82,7 @@ class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
 
         dsl_function_tmp = recurse(dsl_function_def)
         input_type = self._match_type(
-            dsl_function_def.traverse_to_inner().active_io_configuration[0]
+            dsl_function_def.traverse_to_inner()[0].active_io_configuration[0]
         )
         output_type = self._match_type(dsl_function_def.active_io_configuration[1])
 

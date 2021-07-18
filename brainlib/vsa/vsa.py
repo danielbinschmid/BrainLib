@@ -74,10 +74,10 @@ class VSA(VSABase[T]):
     def import_vector(self, vector: T) -> VectorRef:
         return self._implementation.import_vector(dsl_function_def)
 
-    def export_vector(self, ref: VectorRef) -> T:
+    def export_vector(self, vector_ref: VectorRef) -> T:
         return self._implementation.export_vector(dsl_function_def)
 
-    def delete_vector(self, ref: VectorRef) -> NoReturn:
+    def delete_vector(self, vector_ref: VectorRef) -> NoReturn:
         self._implementation.delete_vector(dsl_function_def)
 
     def start_profiling(*profilers: List[Hashable]) -> NoReturn:

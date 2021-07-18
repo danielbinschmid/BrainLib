@@ -3,7 +3,7 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
-from .dsl_types import DSLType, TupleType
+from .dsl_types import DSLType, TupleType, ArrayType
 import brainlib.dsl.core_functions as core_functions
 
 
@@ -69,11 +69,12 @@ class DSLFunctionDef:
         """Overload to act as composition operator.
 
         Behavior:
-            g(x) >> f(x) is equivalent to f(g(x)).
+            g(x) >> f() is equivalent to f(g(x)).
         """
         inner = other.traverse_to_inner()
-        inner.check_composition(self)
-        inner.input_argument = self
+        for dsl_function_def in inner:
+            dsl_function_def.check_composition(self)
+            dsl_function_def.input_argument = self
         composition = other.composition_to_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
@@ -145,12 +146,15 @@ class DSLFunctionDef:
     def traverse_to_inner(self):
         """
         Returns:
-            Most inner atomic `dsl_function_def`.
+            Tuple of most inner atomic `dsl_function_def`.
         """
         dsl_function_def = self
         while dsl_function_def.input_argument != None:
+            if hasattr(dsl_function_def, "multi_input_argument"):
+                if dsl_function_def.multi_input_argument != None:
+                    return dsl_function_def.multi_input_argument
             dsl_function_def = dsl_function_def.input_argument
-        return dsl_function_def
+        return (dsl_function_def,)
 
     def composition_to_list(self) -> list:
         """
@@ -161,7 +165,11 @@ class DSLFunctionDef:
         composition = []
         composition.append(dsl_function_def)
         while dsl_function_def.input_argument != None:
-            composition.append(dsl_function_def.input_argument)
+            if hasattr(dsl_function_def, "multi_input_argument"):
+                if dsl_function_def.multi_input_argument != None:
+                    composition.extend(dsl_function_def.multi_input_argument)
+            else:
+                composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
 
