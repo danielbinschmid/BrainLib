@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple
+from typing import List, Tuple, NoReturn, Any
 import typing
 from .dsl_types import DSLType, TupleType, ArrayType
 import brainlib.dsl.core_functions as core_functions
@@ -14,7 +14,18 @@ class DSLFunctionDef:
     """
 
     io_configurations: List[Tuple[DSLType, DSLType]]
-    """List of `io_configurations`."""
+    """List of `io_configurations`.
+
+    The possible input and output configurations that the specific atomic DSLFunction supports."""
+
+    active_io_configuration: Tuple[DSLType, DSLType]
+    """A specific input and output configuration that is set due to outer constraints."""
+
+    postponed_methods: List[Callable]
+    """Methods that need to be reinvoked later, due to missing information."""
+
+    key: int
+    """Tuple output of a DSLFunction can be mapped to a specific element using key as the index."""
 
     def __init__(self, io_configurations: List[Tuple[DSLType, DSLType]]):
         """
@@ -26,7 +37,7 @@ class DSLFunctionDef:
         self.postponed_methods = []
         self.key = None
 
-    def check_composition(self, input_argument: DSLFunctionDef):
+    def check_composition(self, input_argument: DSLFunctionDef) -> NoReturn:
         """Checks if the composed DSLFunctionDef is type safe.
 
         Behavior:
@@ -65,7 +76,7 @@ class DSLFunctionDef:
             )
         return self
 
-    def __rshift__(self, other):
+    def __rshift__(self, other: DSLFunctionDef) -> DSLFunctionDef:
         """Overload to act as composition operator.
 
         Behavior:
@@ -81,7 +92,7 @@ class DSLFunctionDef:
         other._continue_method(other.__getitem__)
         return other
 
-    def __getitem__(self, key: int):
+    def __getitem__(self, key: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
 
         Args:
@@ -113,7 +124,7 @@ class DSLFunctionDef:
         self._postpone_method(self.__getitem__, (key,))
         return self
 
-    def _postpone_method(self, method, parameters: tuple):
+    def _postpone_method(self, method, parameters: Tuple) -> NoReturn:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
 
         Args:
@@ -127,7 +138,7 @@ class DSLFunctionDef:
         else:
             self.postponed_methods.append((method, parameters))
 
-    def _continue_method(self, method):
+    def _continue_method(self, method) -> NoReturn:
         """Continues a postponed method execution.
 
         Args:
@@ -143,7 +154,7 @@ class DSLFunctionDef:
             self.postponed_methods.remove((method, parameters))
             method(*parameters)
 
-    def traverse_to_inner(self):
+    def traverse_to_inner(self) -> Tuple[DSLFunctionDef, ...]:
         """
         Returns:
             Tuple of most inner atomic `dsl_function_def`.
@@ -156,7 +167,7 @@ class DSLFunctionDef:
             dsl_function_def = dsl_function_def.input_argument
         return (dsl_function_def,)
 
-    def composition_to_list(self) -> list:
+    def composition_to_list(self) -> List[DSLFunctionDef]:
         """
         Returns:
             Composition of atomic `dsl_function_def`.
@@ -177,5 +188,5 @@ class DSLFunctionDef:
 class DSLFunction:
     """Executable that is returned after DSLFunctionDef compilation."""
 
-    def __call__(input_argument):
+    def __call__(input_argument) -> Any:
         raise NotImplementedError

@@ -20,13 +20,16 @@ class DSLType:
 class TupleType(DSLType):
     """Represents a tuple."""
 
-    def __init__(self, *dsl_types):
+    dsl_types: Tuple[DSLType, ...]
+    """The DSL types that a TupleType consists of."""
+
+    def __init__(self, *dsl_types: DSLType):
         self.dsl_types = dsl_types
 
     def __eq__(self, other):
         return super().__eq__(other) and self.dsl_types == other.dsl_types
 
-    def is_subtype_of(self, other):
+    def is_subtype_of(self, other) -> bool:
         if isinstance(other, type(self)):
             return all(
                 i.is_subtype_of(j) for i, j in zip(self.dsl_types, other.dsl_types)
@@ -38,13 +41,16 @@ class TupleType(DSLType):
 class ArrayType(DSLType):
     """Represents a list of variable length."""
 
-    def __init__(self, dsl_type):
+    dsl_type: DSLType
+    """DSLType of ArrayType elements."""
+
+    def __init__(self, dsl_type: DSLType):
         self.dsl_type = dsl_type
 
     def __eq__(self, other):
         return super().__eq__(other) and self.dsl_type == other.dsl_type
 
-    def is_subtype_of(self, other):
+    def is_subtype_of(self, other) -> bool:
         if isinstance(other, type(self)):
             return self.dsl_type.is_subtype_of(other.dsl_type)
         else:

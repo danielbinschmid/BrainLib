@@ -4,7 +4,6 @@ from .dsl_types import *
 from .math_functions import *
 from .vsa_functions import *
 
-# TODO
 __all__ = [
     "ComposeTuple",
     "ComposeArray",

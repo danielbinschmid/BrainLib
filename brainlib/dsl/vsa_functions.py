@@ -1,6 +1,6 @@
 import numpy
 import pytest
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 import typing
 from .dsl_function import DSLFunctionDef
 from .dsl_types import (
@@ -41,7 +41,7 @@ class Bind(DSLFunctionDef):
          - Binds an array of unnormalized vectors, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (ArrayType(VectorType()), VectorType()),
@@ -113,7 +113,7 @@ class Bundle(DSLFunctionDef):
          - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (ArrayType(VectorType()), VectorType()),
@@ -148,7 +148,7 @@ class Permutate(DSLFunctionDef):
          - Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(VectorType(), VectorType()), (UVectorType(), UVectorType())])
         self.check_composition(input_argument)
         self.input_argument = input_argument
@@ -181,7 +181,7 @@ class Unbind(DSLFunctionDef):
          - Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (ArrayType(VectorType()), VectorType()),
@@ -253,7 +253,7 @@ class Unbundle(DSLFunctionDef):
          - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (ArrayType(VectorType()), VectorType()),
@@ -288,7 +288,7 @@ class Unpermutate(DSLFunctionDef):
          - Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(VectorType(), VectorType()), (UVectorType(), UVectorType())])
         self.check_composition(input_argument)
         self.input_argument = input_argument
@@ -297,7 +297,7 @@ class Unpermutate(DSLFunctionDef):
 class Normalize(DSLFunctionDef):
     """Normalizes a vector, creates a new vector if new_vector."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(VectorType(), VectorType()), (UVectorType(), VectorType())])
         self.check_composition(input_argument)
         self.input_argument = input_argument
@@ -306,7 +306,7 @@ class Normalize(DSLFunctionDef):
 class CalcSimilarity(DSLFunctionDef):
     """Calculates the similarity between two vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse)."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (TupleType(VectorType(), VectorType()), FloatType()),
@@ -320,7 +320,7 @@ class CalcSimilarity(DSLFunctionDef):
 class RandomVector(DSLFunctionDef):
     """Creates a new random normalized vector."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(VoidType(), VectorType())])
         self.check_composition(input_argument)
         self.input_argument = input_argument
@@ -333,7 +333,7 @@ class RandomVector(DSLFunctionDef):
 class SetVector(DSLFunctionDef):
     """Sets a vector to the value of another vector, returns both vectors."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (
@@ -353,7 +353,7 @@ class SetVector(DSLFunctionDef):
 class Copy(DSLFunctionDef):
     """Copies a vector, returns both the copy and original vector."""
 
-    def __init__(self, input_argument: DSLFunctionDef = None):
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
                 (VectorType(), TupleType(VectorType(), VectorType())),
