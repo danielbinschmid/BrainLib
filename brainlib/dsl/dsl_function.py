@@ -189,5 +189,5 @@ class DSLFunctionDef:
 class DSLFunction:
     """Executable that is returned after DSLFunctionDef compilation."""
 
-    def __call__(input_argument) -> Any:
+    def __call__(input_argument):
         raise NotImplementedError
