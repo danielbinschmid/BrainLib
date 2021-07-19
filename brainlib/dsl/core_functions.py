@@ -207,7 +207,7 @@ class Foreach(DSLFunctionDef):
         input_argument: Optional[DSLFunctionDef] = None,
         parallel=False,
     ):
-        """`function` output type is used to set """
+        """`function` output type is used to set"""
         super().__init__([(ArrayType(DSLType()), function.active_io_configuration[1])])
         self.check_composition(input_argument)
         self.input_argument = input_argument

@@ -3,6 +3,7 @@ import numpy
 import pytest
 from typing import List, Tuple, NoReturn, Any
 import typing
+from collections.abc import Callable
 from .dsl_types import DSLType, TupleType, ArrayType
 import brainlib.dsl.core_functions as core_functions
 
