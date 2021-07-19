@@ -5,7 +5,7 @@ from typing import List, Tuple, NoReturn, Optional
 import typing
 from collections.abc import Callable
 from .dsl_function import DSLFunctionDef
-from .dsl_types import DSLType, TupleType, ArrayType, BoolType
+from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
 
 
 class ComposeTuple(DSLFunctionDef):
