@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple, NoReturn, Any
+from typing import List, Tuple
 import typing
 from collections.abc import Callable
 from .dsl_types import DSLType, TupleType, ArrayType
@@ -38,7 +38,7 @@ class DSLFunctionDef:
         self.postponed_methods = []
         self.key = None
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> NoReturn:
+    def check_composition(self, input_argument: DSLFunctionDef) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
 
         Behavior:
@@ -125,7 +125,7 @@ class DSLFunctionDef:
         self._postpone_method(self.__getitem__, (key,))
         return self
 
-    def _postpone_method(self, method, parameters: Tuple) -> NoReturn:
+    def _postpone_method(self, method, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
 
         Args:
@@ -139,7 +139,7 @@ class DSLFunctionDef:
         else:
             self.postponed_methods.append((method, parameters))
 
-    def _continue_method(self, method) -> NoReturn:
+    def _continue_method(self, method) -> None:
         """Continues a postponed method execution.
 
         Args:

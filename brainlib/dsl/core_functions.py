@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple, NoReturn, Optional
+from typing import List, Tuple, Optional
 import typing
 from collections.abc import Callable
 from .dsl_function import DSLFunctionDef
@@ -41,7 +41,7 @@ class ComposeTuple(DSLFunctionDef):
         self.input_argument = input_argument
         self.multi_input_argument = multi_input_argument
 
-    def check_composition(self, *input_argument: DSLFunctionDef) -> NoReturn:
+    def check_composition(self, *input_argument: DSLFunctionDef) -> None:
         input_argument_types = [i.active_io_configuration for i in input_argument]
         if not None in input_argument_types:
             self.active_io_configuration = (
@@ -147,7 +147,7 @@ class Ident(DSLFunctionDef):
             self.check_composition(input_argument)
         self.input_argument = input_argument
 
-    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> NoReturn:
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
         if input_argument.active_io_configuration != None:
             self.active_io_configuration = input_argument.active_io_configuration
         else:
@@ -207,7 +207,7 @@ class Foreach(DSLFunctionDef):
         input_argument: Optional[DSLFunctionDef] = None,
         parallel=False,
     ):
-        """`function` output type is used to set"""
+        """`function` output type is used to set."""
         super().__init__([(ArrayType(DSLType()), function.active_io_configuration[1])])
         self.check_composition(input_argument)
         self.input_argument = input_argument
@@ -266,7 +266,7 @@ class Seq(DSLFunctionDef):
         self.input_argument = input_argument
         self.multi_input_argument = multi_input_argument
 
-    def check_composition(self, *input_argument: DSLFunctionDef) -> NoReturn:
+    def check_composition(self, *input_argument: DSLFunctionDef) -> None:
         input_argument_types = [i.active_io_configuration for i in input_argument]
         if not None in input_argument_types:
             self.active_io_configuration = (
