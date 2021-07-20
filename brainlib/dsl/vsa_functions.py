@@ -37,7 +37,7 @@ class Bind(DSLFunctionDef):
          - Binds an array of unnormalized vectors and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - UVector[]
-         - Uector
+         - UVector
          - Binds an array of unnormalized vectors, creates a new vector if new_vector
     """
 
