@@ -3,256 +3,215 @@
 
 openapi: 3.0.0
 info:
-  title: BrainLib Frontend API
-  description: > 
-            The Frontend API is used to open our frontend mainly for setting up pipelines and dynamically exploring generated plots of the trained pipelines.
-            However, it is also possible to read a guide describing how to interact with the framework and frontend and to explore the documentation of the framework.
-  version: 16/07/2021
-
-
-servers:
-  - url: https://brainlib.de
-    description: Main server for starting the frontend on the application page.
-    variables:
-      port:
-        enum:
-          - '8080' #???
-        default: '8080' #???
+  title: BrainLib API
+  description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
+  version: 19/07/2021
 
 
 paths:
-  /application:
+
+  /api/meta_pipelines:
     get:
-      summary: Returns the application page which enables the user to set up the pipeline and dynamically generate plots of the trained pipelines.
+      operationId: get_pipelines
+      summary: Returns a list of meta pipelines.
       responses:
         '200':
-          description: OK
+          description: A JSON array of meta pipeline ID names.
           content:
-            application/json: #Placeholder
+            application/json:
               schema:
-                type: String
+                type: array
+                items:
+                  type: String
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-        
-        default:
-          description: Unexpected error
-          content:
-            application/json: #Placeholder
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /application/{metaPipeline}:
-    get:
-      summary: Returns the application with the specified meta pipeline to generate plots of the specified pipeline.
-      operationId: getMetaPipelineByNameID
-      parameters:
-        - $ref: '#/components/parameters/metaPipelineParam'
+        default: 
+          $ref: '#/components/responses/Default'
+    
+    put:
+      operationId: add_pipeline
+      summary: Adds a meta pipeline to the API.
       responses:
-        '200':
-          description: OK
+        '201':
+          description: Added a meta pipeline.
           content:
-            application/json: #Placeholder
+            application/json:
               schema:
                 $ref: '#/components/schemas/MetaPipeline'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-        
-        default:
-          description: Unexpected error
-          content:
-            application/json: #Placeholder
-              schema:
-                $ref: '#/components/schemas/Error'
+        default: 
+          $ref: '#/components/responses/Default'
 
-  # Needed?
-  /application/{metaPipeline}/{plotType}:
+  /api/meta_pipelines/{metaPipelineID}:
     get:
-      summary: Returns the application with the specified meta pipeline and plot type to be able to further specify the plot and to compute it afterwards.
-      operationId: getPlotTypeByName
+      operationId: get_pipeline
+      summary: Returns a meta pipeline by ID.
       parameters:
-        - $ref: '#/components/parameters/metaPipelineParam'
-        - $ref: '#/components/parameters/plotTypeParam'
+        - $ref: '#/components/parameters/metaPipelineID'
       responses:
         '200':
-          description: OK
+          description: A meta pipeline object.
           content:
-            application/json: #Placeholder
+            application/json:
               schema:
-                $ref: '#/components/schemas/PlotType'
+                $ref: '#/components/schemas/MetaPipeline'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-        
-        default:
-          description: Unexpected error
-          content:
-            application/json: #Placeholder
-              schema:
-                $ref: '#/components/schemas/Error'
-    # Needed?            
-    post:
-      summary: Computes a plot with the specified type and parameters (axis profiling metrics, metrics to compare, actions for other metrics).
-      operationId: computePlot
-      parameters:
-        - $ref: '#/components/parameters/metaPipelineParam'
-        - $ref: '#/components/parameters/plotTypeParam'
+        default: 
+          $ref: '#/components/responses/Default'
+
+    ######### Two POST methods possible for one path? #########
+    post.update:
+      operationId: update_pipeline
+      summary: Updates the specified meta pipeline.
       responses:
         '200':
-          description: OK
+          description: Updated the meta pipeline.
           content:
-            application/json: #Placeholder
+            application/json:
               schema:
-                $ref: '#/components/schemas/PlotType'
+                $ref: '#/components/schemas/MetaPipeline'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-        
-        default:
-          description: Unexpected error
+        default: 
+          $ref: '#/components/responses/Default'
+
+    post.validate:
+      operationId: validate_pipeline
+      summary: Validates the specified meta pipeline.
+      responses:
+        '200':
+          description: OK.
           content:
-            application/json: #Placeholder
+            application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-    # Needed?
+                $ref: '#/components/schemas/MetaPipeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default: 
+          $ref: '#/components/responses/Default'
+    ###########################################################
+
+    # Needed??
     delete:
-      summary: Deletes a specified plot.
-      operationId: deletePlot
+      operationId: delete_pipeline
+      summary: Deletes the specified meta pipeline from the API.
+      responses:
+        '200':
+          description: Deleted the meta pipeline.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default: 
+          $ref: '#/components/responses/Default'
+
+  /api/meta_pipelines/{metaPipelineID}/{metaPipelineConfigSet}:
+    post:
+      operationId: execute_pipeline
+      summary: Executes a meta pipeline.
       parameters:
-        - $ref: '#/components/parameters/metaPipelineParam'
-        - $ref: '#/components/parameters/plotTypeParam'
+        - $ref: '#/components/parameters/metaPipelineID'
+        - $ref: '#/components/parameters/metaPipelineConfigSet'
       responses:
         '200':
-          description: OK
+          description: OK.
           content:
-            application/json: #Placeholder
+            application/json:
               schema:
-                $ref: '#/components/schemas/PlotType'
+                $ref: '#/components/schemas/MetaPipeline' #???
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-        
-        default:
-          description: Unexpected error
-          content:
-            application/json: #Placeholder
-              schema:
-                $ref: '#/components/schemas/Error'
+        default: 
+          $ref: '#/components/responses/Default'
 
-  # application/editPlot/{plotID}: Needed?
+  /api/meta_pipelines/{metaPipelineID}/{metaPipelineConfigSet}/execution_status/:
+    get:
+      operationId: get_execution_status
+      summary: Returns the meta pipeline execution status.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+        - $ref: '#/components/parameters/metaPipelineConfigSet'
+      responses:
+        '200':
+          description: A String.
+          content:
+            application/json:
+              schema:
+                type: String
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default: 
+          $ref: '#/components/responses/Default'
+
+  /api/meta_pipelines/{metaPipelineID}/{metaPipelineConfigSet}/execution_result/:
+    get:
+      operationId: get_execution_result
+      summary: Returns the meta pipeline execution result.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+        - $ref: '#/components/parameters/metaPipelineConfigSet'
+      responses:
+        '200':
+          description: The meta pipeline execution result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipelineResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default: 
+          $ref: '#/components/responses/Default'
+
+  /api/nodeSchemas:
+    get:
+      operationId: get_node_schemas
+      summary: Returns all existing node schemas.
+      responses:
+        '200':
+          description: The node schemas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeSchema'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default: 
+          $ref: '#/components/responses/Default'
   
-  /guide:
-    get:
-      summary: Returns the guide page which describes how to interact with the framework and the frontend.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json: #Placeholder
-              schema:
-                type: String
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-        
-        default:
-          description: Unexpected error
-          content:
-            application/json: #Placeholder
-              schema:
-                $ref: '#/components/schemas/Error'
-      
+  /api/metaNodeConfigSchemas: # Needed?
 
-  /documentation:
-    get:
-      summary: Returns the documentation page which shows the documentation of the framework.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json: #Placeholder
-              schema:
-                type: String
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '501':
-          $ref: '#/components/responses/NotImplemented'
-        '502':
-          $ref: '#/components/responses/BadGateway'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '504':
-          $ref: '#/components/responses/GatewayTimeout'
-
-        default:
-          description: Unexpected error
-          content:
-            application/json: #Placeholder
-              schema:
-                $ref: '#/components/schemas/Error'
+  /api/metaPipelineConfigSchemas: # Needed?
 
 
 components:
 
   parameters:
 
+    # Needed??
     metaPipelineParam:
       in: path
       name: metaPipeline
@@ -261,13 +220,21 @@ components:
         $ref: '#/components/schemas/MetaPipeline'
       description: The meta pipeline parameter specifies the required pipeline to compute plots for.
 
-    plotTypeParam:
+    metaPipelineID:
       in: path
-      name: plotType
+      name: metaPipelineID
       required: true
       schema:
-        $ref: '#/components/schemas/PlotType'
-      description: The plot type parameter specifies the type of plot a user wants to compute.
+        type: String
+      description: The meta pipeline ID parameter denotes the ID of a meta pipeline.
+
+    metaPipelineConfigSet:
+      in: path
+      name: metaPipelineConfigSet
+      required: true
+      schema:
+        $ref: '#/components/schemas/MetaPipelineConfigSet'
+      description: The meta pipeline configuration set parameter specifies a meta pipeline configuration set.
 
 
   schemas:
@@ -282,7 +249,7 @@ components:
       required:
         - code
         - message
-    
+
     MetaPipeline:
       type: object
       properties:
@@ -296,33 +263,103 @@ components:
         - nameID
         - metaNodes
 
-    # TODO: Edit properties
-    PlotType:
+    # TODO: Edit
+    MetaNode:
       type: object
       properties:
         name:
           type: String
-        numberOfDimensions:
-          type: int
-      enum:
-        - LineChart
-        - BarChart
-        - BoxBarChart
-        - HeatMap
-        - ConfusionMatrix
-        - 3DLineChart
-        - ScatterPlot
+        metaPipeline:
+          type: MetaPipeline
+        beginNode:
+          type: Node
+        endNode:
+          type: Node
+        configOutputAdapter:
+          type: OutputAdapter # Maybe rather just Adapter?
+        schema:
+          type: String
+        inputAdapter:
+          type: Adapter
+        outputAdapter:
+          type: Adapter
       required:
         - name
-        - numberOfDimensions
-        
+        - metaPipeline
+        - beginNode
+        - endNode
+        - configOutputAdapter
+
+    # TODO: Edit
+    Node:
+      type: object
+      properties:
+        id:
+          type: String
+        position:
+          type: Tuple # ??
+          items: 
+            type: int
+        schema:
+          type: NodeSchema
+      required:
+        - schema
+
+    # TODO: Edit
+    NodeSchema:
+      type: object
+      properties:
+        inputVariables:
+          type: dict
+          items:
+            type: String
+        outputVariables:
+          type: dict
+          items:
+            type: String, variable #??
+
+    Variable: # Needed?
+
+    Adapter: # Needed?
+
+    # TODO: Specify further    
+    MetaPipelineConfigSet:
+      type: object
+      properties:
+
+      required:
+    
+    # TODO: Maybe needs to be improved as I am not sure about the metrics part
+    MetaPipelineResults:
+      type: object
+      properties:
+        pipeline:
+          type: MetaPipeline
+        results:
+          type: set
+          items:
+            type: KeyResultMapping
+        metrics:
+          type: dict
+          items:
+            type: String
+        required:
+          - pipeline
+          - results
+          - metrics
 
 
   # examples:
 
 
-  # TODO: Which responses do we actually need?
   responses:
+
+    Default:
+      description: Unexpected error
+      content:
+        application/json: #Placeholder
+          schema:
+            $ref: '#/components/schemas/Error'
 
     BadRequest:
       description: The required input is faulty.
@@ -331,57 +368,8 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
 
-    Unauthorized:
-      description: Unauthorized access to the required page.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-          
-    Forbidden:
-      description: User is forbidden to do this action.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-
     NotFound:
       description: The required page was not found.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-        
-    InternalServerError:
-      description: Unexpected internal server error.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-        
-    NotImplemented:
-      description: Required method not implemented.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-
-    BadGateway:
-      description: Bad gateway. Received invalid reply.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-        
-    ServiceUnavailable:
-      description: Server temporarily not available.
-      content:
-        application/json: #Placeholder
-          schema:
-            $ref: '#/components/schemas/Error'
-        
-    GatewayTimeout:
-      description: Server time out.
       content:
         application/json: #Placeholder
           schema:
