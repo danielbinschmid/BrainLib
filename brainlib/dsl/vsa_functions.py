@@ -37,17 +37,23 @@ class Bind(DSLFunctionDef):
          - Binds an array of unnormalized vectors and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - UVector[]
-         - Vector
+         - Uector
          - Binds an array of unnormalized vectors, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+    ):
+        if normalize:
+            output_type = VectorType()
+        else:
+            output_type = UVectorType()
         super().__init__(
             [
-                (ArrayType(VectorType()), VectorType()),
-                (TupleType(VectorType(), VectorType()), VectorType()),
-                (ArrayType(UVectorType()), UVectorType()),
-                (TupleType(UVectorType(), UVectorType()), UVectorType()),
+                (ArrayType(VectorType()), output_type),
+                (TupleType(VectorType(), VectorType()), output_type),
+                (ArrayType(UVectorType()), output_type),
+                (TupleType(UVectorType(), UVectorType()), output_type),
             ]
         )
         self.check_composition(input_argument)
@@ -113,13 +119,29 @@ class Bundle(DSLFunctionDef):
          - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+    ):
+        if normalize:
+            output_type = VectorType()
+        else:
+            output_type = UVectorType()
         super().__init__(
             [
-                (ArrayType(VectorType()), VectorType()),
-                (TupleType(VectorType(), VectorType()), VectorType()),
-                (ArrayType(UVectorType()), UVectorType()),
-                (TupleType(UVectorType(), UVectorType()), UVectorType()),
+                (ArrayType(VectorType()), output_type),
+                (TupleType(VectorType(), VectorType()), output_type),
+                (ArrayType(UVectorType()), output_type),
+                (TupleType(UVectorType(), UVectorType()), output_type),
+                (TupleType(UVectorType(), VectorType()), output_type),
+                (TupleType(VectorType(), FloatType()), output_type),
+                (TupleType(UVectorType(), FloatType()), output_type),
+                (
+                    TupleType(
+                        ArrayType(TupleType(UVectorType(), FloatType())),
+                        ArrayType(TupleType(VectorType(), FloatType())),
+                    ),
+                    output_type,
+                ),
             ]
         )
         self.check_composition(input_argument)
@@ -149,7 +171,14 @@ class Permutate(DSLFunctionDef):
     """
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(VectorType(), VectorType()), (UVectorType(), UVectorType())])
+        super().__init__(
+            [
+                (VectorType(), VectorType()),
+                (UVectorType(), UVectorType()),
+                (TupleType(VectorType(), IntType()), VectorType()),
+                (TupleType(UVectorType(), IntType()), UVectorType()),
+            ]
+        )
         self.check_composition(input_argument)
         self.input_argument = input_argument
 
@@ -177,17 +206,23 @@ class Unbind(DSLFunctionDef):
          - Unbinds all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - UVector[]
-         - Vector
+         - UVector
          - Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+    ):
+        if normalize:
+            output_type = VectorType()
+        else:
+            output_type = UVectorType()
         super().__init__(
             [
-                (ArrayType(VectorType()), VectorType()),
-                (TupleType(VectorType(), VectorType()), VectorType()),
-                (ArrayType(UVectorType()), UVectorType()),
-                (TupleType(UVectorType(), UVectorType()), UVectorType()),
+                (ArrayType(VectorType()), output_type),
+                (TupleType(VectorType(), VectorType()), output_type),
+                (ArrayType(UVectorType()), output_type),
+                (TupleType(UVectorType(), UVectorType()), output_type),
             ]
         )
         self.check_composition(input_argument)
@@ -253,13 +288,29 @@ class Unbundle(DSLFunctionDef):
          - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+    ):
+        if normalize:
+            output_type = VectorType()
+        else:
+            output_type = UVectorType()
         super().__init__(
             [
-                (ArrayType(VectorType()), VectorType()),
-                (TupleType(VectorType(), VectorType()), VectorType()),
-                (ArrayType(UVectorType()), UVectorType()),
-                (TupleType(UVectorType(), UVectorType()), UVectorType()),
+                (ArrayType(VectorType()), output_type),
+                (TupleType(VectorType(), VectorType()), output_type),
+                (ArrayType(UVectorType()), output_type),
+                (TupleType(UVectorType(), UVectorType()), output_type),
+                (TupleType(UVectorType(), VectorType()), output_type),
+                (TupleType(VectorType(), FloatType()), output_type),
+                (TupleType(UVectorType(), FloatType()), output_type),
+                (
+                    TupleType(
+                        ArrayType(TupleType(UVectorType(), FloatType())),
+                        ArrayType(TupleType(VectorType(), FloatType())),
+                    ),
+                    output_type,
+                ),
             ]
         )
         self.check_composition(input_argument)
@@ -289,7 +340,14 @@ class Unpermutate(DSLFunctionDef):
     """
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(VectorType(), VectorType()), (UVectorType(), UVectorType())])
+        super().__init__(
+            [
+                (VectorType(), VectorType()),
+                (UVectorType(), UVectorType()),
+                (TupleType(VectorType(), IntType()), VectorType()),
+                (TupleType(UVectorType(), IntType()), UVectorType()),
+            ]
+        )
         self.check_composition(input_argument)
         self.input_argument = input_argument
 
