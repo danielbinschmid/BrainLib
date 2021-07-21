@@ -55,7 +55,7 @@ class Bind(DSLFunctionDef):
                 (ArrayType(UVectorType()), output_type),
                 (TupleType(UVectorType(), UVectorType()), output_type),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -143,7 +143,7 @@ class Bundle(DSLFunctionDef):
                     output_type,
                 ),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -178,7 +178,7 @@ class Permutate(DSLFunctionDef):
                 (TupleType(VectorType(), IntType()), VectorType()),
                 (TupleType(UVectorType(), IntType()), UVectorType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -224,7 +224,7 @@ class Unbind(DSLFunctionDef):
                 (ArrayType(UVectorType()), output_type),
                 (TupleType(UVectorType(), UVectorType()), output_type),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -312,7 +312,7 @@ class Unbundle(DSLFunctionDef):
                     output_type,
                 ),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -347,7 +347,7 @@ class Unpermutate(DSLFunctionDef):
                 (TupleType(VectorType(), IntType()), VectorType()),
                 (TupleType(UVectorType(), IntType()), UVectorType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -356,7 +356,10 @@ class Normalize(DSLFunctionDef):
     """Normalizes a vector, creates a new vector if new_vector."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(VectorType(), VectorType()), (UVectorType(), VectorType())], input_argument)
+        super().__init__(
+            [(VectorType(), VectorType()), (UVectorType(), VectorType())],
+            input_argument,
+        )
         self.check_composition(input_argument)
 
 
@@ -369,7 +372,7 @@ class CalcSimilarity(DSLFunctionDef):
                 (TupleType(VectorType(), VectorType()), FloatType()),
                 (TupleType(UVectorType(), UVectorType()), FloatType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -401,7 +404,7 @@ class SetVector(DSLFunctionDef):
                     TupleType(UVectorType(), UVectorType()),
                 ),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -415,6 +418,6 @@ class Copy(DSLFunctionDef):
                 (VectorType(), TupleType(VectorType(), VectorType())),
                 (UVectorType(), TupleType(UVectorType(), UVectorType())),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)

@@ -32,8 +32,10 @@ class ComposeTuple(DSLFunctionDef):
                 if i.active_io_configuration != None:
                     input_argument_types.append(i.active_io_configuration[1])
                 else:
-                    input_argument_types.append(DSLType())       
-            super().__init__([(DSLType(), TupleType(*input_argument_types))], input_argument[0])
+                    input_argument_types.append(DSLType())
+            super().__init__(
+                [(DSLType(), TupleType(*input_argument_types))], input_argument[0]
+            )
             self.check_composition(*input_argument)
             multi_input_argument = input_argument
         self.multi_input_argument = multi_input_argument
@@ -201,7 +203,10 @@ class Foreach(DSLFunctionDef):
         parallel=False,
     ):
         """`function` output type is used to set."""
-        super().__init__([(ArrayType(DSLType()), function.active_io_configuration[1])], input_argument)
+        super().__init__(
+            [(ArrayType(DSLType()), function.active_io_configuration[1])],
+            input_argument,
+        )
         self.check_composition(input_argument)
         self.function = function
 
@@ -218,7 +223,9 @@ class If(DSLFunctionDef):
     """Tuple with BoolType at the first index."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(TupleType(BoolType(), DSLType(), DSLType()), DSLType())], input_argument)
+        super().__init__(
+            [(TupleType(BoolType(), DSLType(), DSLType()), DSLType())], input_argument
+        )
         self.check_composition(input_argument)
 
 

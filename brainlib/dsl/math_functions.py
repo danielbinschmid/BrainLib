@@ -11,7 +11,11 @@ class Add(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(ArrayType(FloatType()), FloatType()), (ArrayType(IntType()), IntType()), input_argument]
+            [
+                (ArrayType(FloatType()), FloatType()),
+                (ArrayType(IntType()), IntType()),
+                input_argument,
+            ]
         )
         self.check_composition(input_argument)
 
@@ -21,7 +25,11 @@ class Sub(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(ArrayType(FloatType()), FloatType()), (ArrayType(IntType()), IntType()), input_argument]
+            [
+                (ArrayType(FloatType()), FloatType()),
+                (ArrayType(IntType()), IntType()),
+                input_argument,
+            ]
         )
         self.check_composition(input_argument)
 
@@ -31,7 +39,11 @@ class Mul(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(ArrayType(FloatType()), FloatType()), (ArrayType(IntType()), IntType()), input_argument]
+            [
+                (ArrayType(FloatType()), FloatType()),
+                (ArrayType(IntType()), IntType()),
+                input_argument,
+            ]
         )
         self.check_composition(input_argument)
 
@@ -41,7 +53,11 @@ class TrueDiv(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(ArrayType(FloatType()), FloatType()), (ArrayType(IntType()), FloatType()), input_argument]
+            [
+                (ArrayType(FloatType()), FloatType()),
+                (ArrayType(IntType()), FloatType()),
+                input_argument,
+            ]
         )
         self.check_composition(input_argument)
 
@@ -51,7 +67,11 @@ class FloorDiv(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(ArrayType(FloatType()), FloatType()), (ArrayType(IntType()), IntType()), input_argument]
+            [
+                (ArrayType(FloatType()), FloatType()),
+                (ArrayType(IntType()), IntType()),
+                input_argument,
+            ]
         )
         self.check_composition(input_argument)
 
@@ -60,7 +80,9 @@ class And(DSLFunctionDef):
     """Logial AND of two BoolType instances."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(TupleType(BoolType(), BoolType()), BoolType())], input_argument)
+        super().__init__(
+            [(TupleType(BoolType(), BoolType()), BoolType())], input_argument
+        )
         self.check_composition(input_argument)
 
 
@@ -68,7 +90,9 @@ class Or(DSLFunctionDef):
     """Logial OR of two BoolType instances."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(TupleType(BoolType(), BoolType()), BoolType())], input_argument)
+        super().__init__(
+            [(TupleType(BoolType(), BoolType()), BoolType())], input_argument
+        )
         self.check_composition(input_argument)
 
 
@@ -76,7 +100,9 @@ class Xor(DSLFunctionDef):
     """Logial XOR of two BoolType instances."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(TupleType(IntType(), IntType()), BoolType())], input_argument)
+        super().__init__(
+            [(TupleType(IntType(), IntType()), BoolType())], input_argument
+        )
         self.check_composition(input_argument)
 
 
@@ -97,7 +123,7 @@ class LesserThan(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), BoolType()),
                 (TupleType(FloatType(), FloatType()), BoolType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -111,7 +137,7 @@ class LesserEquals(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), BoolType()),
                 (TupleType(FloatType(), FloatType()), BoolType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -125,7 +151,7 @@ class GreaterThan(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), BoolType()),
                 (TupleType(FloatType(), FloatType()), BoolType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -139,7 +165,7 @@ class GreaterEquals(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), BoolType()),
                 (TupleType(FloatType(), FloatType()), BoolType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -152,7 +178,9 @@ class Equals(DSLFunctionDef):
     """
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__([(TupleType(DSLType(), DSLType()), BoolType())], input_argument)
+        super().__init__(
+            [(TupleType(DSLType(), DSLType()), BoolType())], input_argument
+        )
         self.check_composition(input_argument)
 
 
@@ -169,7 +197,7 @@ class NotEquals(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), BoolType()),
                 (TupleType(FloatType(), FloatType()), BoolType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -183,7 +211,7 @@ class Min(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), IntType()),
                 (TupleType(FloatType(), FloatType()), FloatType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -197,7 +225,7 @@ class Max(DSLFunctionDef):
                 (TupleType(IntType(), IntType()), IntType()),
                 (TupleType(FloatType(), FloatType()), FloatType()),
             ],
-            input_argument
+            input_argument,
         )
         self.check_composition(input_argument)
 

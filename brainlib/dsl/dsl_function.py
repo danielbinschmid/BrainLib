@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple
+from typing import List, Tuple, Any
 import typing
 from collections.abc import Callable
 from .dsl_types import DSLType, TupleType, ArrayType
@@ -31,7 +31,11 @@ class DSLFunctionDef:
     key: int
     """Tuple output of a DSLFunction can be mapped to a specific element using key as the index."""
 
-    def __init__(self, io_configurations: List[Tuple[DSLType, DSLType]], input_argument: DSLFunctionDef):
+    def __init__(
+        self,
+        io_configurations: List[Tuple[DSLType, DSLType]],
+        input_argument: DSLFunctionDef,
+    ):
         """
         Behavior:
             TODO: Checks if `io_configurations` do not contain any splits.
@@ -194,5 +198,5 @@ class DSLFunctionDef:
 class DSLFunction:
     """Executable that is returned after DSLFunctionDef compilation."""
 
-    def __call__(input_argument):
+    def __call__(input_argument) -> Any:
         raise NotImplementedError
