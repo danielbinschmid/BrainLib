@@ -11,7 +11,7 @@ class DSLType:
     This is important for type correctness in DSL functions.
     """
 
-    def __eq__(self, other: DSLType) -> bool:
+    def __eq__(self, other: Any) -> bool:
         return type(self) == type(other)
 
     def is_subtype_of(self, other: DSLType) -> bool:
@@ -31,7 +31,7 @@ class TupleType(DSLType):
     def __init__(self, *dsl_types: DSLType):
         self.dsl_types = dsl_types
 
-    def __eq__(self, other: DSLType) -> bool:
+    def __eq__(self, other: Any) -> bool:
         return super().__eq__(other) and self.dsl_types == other.dsl_types
 
     def is_subtype_of(self, other: DSLType) -> bool:
@@ -52,7 +52,7 @@ class ArrayType(DSLType):
     def __init__(self, dsl_type: DSLType):
         self.dsl_type = dsl_type
 
-    def __eq__(self, other: DSLType) -> bool:
+    def __eq__(self, other: Any) -> bool:
         return super().__eq__(other) and self.dsl_type == other.dsl_type
 
     def is_subtype_of(self, other: DSLType) -> bool:
