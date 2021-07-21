@@ -74,7 +74,7 @@ package profiling {
 
   class MetaPipelineResults{
     + pipeline: MetaPipeline
-    + results: set[KeyToResult]
+    + results: set[KeyResultMapping]
     + metrics: dict[str, str]
     --
     + __init__(pipeline: MetaPipeline)
@@ -113,7 +113,7 @@ package profiling {
     + metric: str
     + result: Any
     --
-    + __init__(metric: str, var_type: Type, result: Any)
+    + __init__(metric: str, result: Any)
   }
   
    class ResultAcceptor {
