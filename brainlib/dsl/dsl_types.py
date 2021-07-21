@@ -14,6 +14,10 @@ class DSLType:
         return type(self) == type(other)
 
     def is_subtype_of(self, other):
+        """Checks if a certain DSLType is a subtype of another DSLType.
+
+        Used for compability checks and cases where DSL types are not specified completely.
+        """
         return isinstance(self, type(other))
 
 
