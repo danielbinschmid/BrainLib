@@ -6,6 +6,8 @@ brainlib
    
    brainlib_dsl
 
+   brainlib_pipeline
+
    brainlib_webserver
 
 .. automodule:: brainlib

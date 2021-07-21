@@ -1,0 +1,25 @@
+@startuml
+
+skinparam Monochrome true
+
+:PipelineExecutor init(start_node, start_input);
+repeat
+    if (merge?) then (no)
+        :ray.get(input);
+    else (yes)
+        :ray.get([subpipelines]);
+    endif
+    :task.run(input);
+
+    if (split?) then (no)
+        :next node;
+    else (yes)
+        :create new PipelineExecutors 
+        with following nodes;
+        :store PipelineExecutors in array;
+        :jump to next corresponding merge;
+    endif
+
+repeat while (not end node)
+
+@enduml
