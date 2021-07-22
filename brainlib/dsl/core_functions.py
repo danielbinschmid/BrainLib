@@ -9,7 +9,7 @@ from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
 
 # TODO: Add VectorRef to this Union.
 PythonDSLType = Union[
-    int, float, bool, List["PythonDSLType"], Tuple["PythonDSLType", ...]
+    None, int, float, bool, List["PythonDSLType"], Tuple["PythonDSLType", ...]
 ]
 
 
@@ -51,7 +51,7 @@ class ComposeTuple(DSLFunctionDef):
             input_argument_element.active_io_configuration
             for input_argument_element in input_argument
         ]
-        if not None in input_argument_types:
+        if None not in input_argument_types:
             self.active_io_configuration = (
                 input_argument_types[0][0],
                 TupleType(
@@ -102,10 +102,10 @@ class Const(DSLFunctionDef):
         Takes no input and returns the specified constant value.
     """
 
-    value: PythonDSLType
+    value: Optional[PythonDSLType]
     """The constant value that is inserted using the Const function."""
 
-    def __init__(self, value: PythonDSLType):
+    def __init__(self, value: Optional[PythonDSLType] = None):
         # TODO: Set the second tuple parameter using `value`.
         super().__init__([(VoidType(), DSLType())])
         self.value = value

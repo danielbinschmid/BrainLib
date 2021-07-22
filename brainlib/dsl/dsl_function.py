@@ -6,6 +6,7 @@ import typing
 from collections.abc import Callable
 from .dsl_types import DSLType, TupleType, ArrayType
 import brainlib.dsl.core_functions as core_functions
+import brainlib.dsl.core_functions as dsl_core_functions
 
 
 class DSLFunctionDef:
@@ -22,7 +23,7 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
-    multi_input_argument: Tuple[DSLFunctionDef, ...]
+    multi_input_argument: Optional[Tuple[DSLFunctionDef, ...]]
     """Complete set of input arguments, given by constructor."""
 
     active_io_configuration: Tuple[DSLType, DSLType]
@@ -58,14 +59,14 @@ class DSLFunctionDef:
             input_argument: DSLFunctionDef that is checked type safety upon.
 
         Behavior:
-            If `input_argument == None`, then the composition is correct so far and this method passes.
+            If `input_argument is None`, then the composition is correct so far and this method passes.
             If `input_argument` has no `active_io_configuration`, then this method has to be postponed.
 
         Raises:
             ValueError: Composition is not valid. Input function output type is not compatible with function input type.
         """
-        if input_argument != None:
-            if input_argument.active_io_configuration != None:
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
                 io_configuration = next(
                     (
                         io_configuration
@@ -76,7 +77,7 @@ class DSLFunctionDef:
                     ),
                     None,
                 )
-                if io_configuration != None:
+                if io_configuration is not None:
                     self.active_io_configuration = io_configuration
                 else:
                     raise ValueError(
@@ -132,7 +133,7 @@ class DSLFunctionDef:
         other._continue_method(other.__getitem__)
         return other
 
-    def __getitem__(self, key: int) -> DSLFunctionDef:
+    def __getitem__(self, *key: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
 
         Args:
@@ -145,27 +146,33 @@ class DSLFunctionDef:
             Sets the key parameter and adapts the output type.
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
-        if self.active_io_configuration != None:
-            if isinstance(self.active_io_configuration[1], TupleType):
-                if key < 0 or key >= len(self.active_io_configuration[1].dsl_types):
-                    raise IndexError("Index out of bounds.")
-                io_configuration = (
-                    self.active_io_configuration[0],
-                    self.active_io_configuration[1].dsl_types[key],
-                )
-                self.active_io_configuration = io_configuration
-                self.key = key
-            elif isinstance(self.active_io_configuration[1], ArrayType):
-                raise Exception(
-                    "Arrays are not supported. Please use 'TupleType' for indexing."
-                )
-            else:
-                raise Exception(
-                    "No index needed for singular type. Can be removed in the DSLFunction description."
-                )
-            return self >> core_functions.Ident()
-        self._postpone_method(self.__getitem__, (key,))
-        return self
+        if len(key) == 0:
+            return dsl_core_functions.Const()
+        elif len(key) == 1:
+            key = key[0]
+            if self.active_io_configuration != None:
+                if isinstance(self.active_io_configuration[1], TupleType):
+                    if key < 0 or key >= len(self.active_io_configuration[1].dsl_types):
+                        raise IndexError("Index out of bounds.")
+                    io_configuration = (
+                        self.active_io_configuration[0],
+                        self.active_io_configuration[1].dsl_types[key],
+                    )
+                    self.active_io_configuration = io_configuration
+                    self.key = key
+                elif isinstance(self.active_io_configuration[1], ArrayType):
+                    raise Exception(
+                        "Arrays are not supported. Please use 'TupleType' for indexing."
+                    )
+                else:
+                    raise Exception(
+                        "No index needed for singular type. Can be removed in the DSLFunction description."
+                    )
+                return self >> core_functions.Ident()
+            self._postpone_method(self.__getitem__, (key,))
+            return self
+        else:
+            return dsl_core_functions.Perm(key, self)
 
     def _postpone_method(self, method: Callable[Any], parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
@@ -208,8 +215,8 @@ class DSLFunctionDef:
             Tuple of most inner atomic `dsl_function_def`.
         """
         dsl_function_def = self
-        while dsl_function_def.input_argument != None:
-            if dsl_function_def.multi_input_argument != None:
+        while dsl_function_def.input_argument is not None:
+            if dsl_function_def.multi_input_argument is not None:
                 return dsl_function_def.multi_input_argument
             dsl_function_def = dsl_function_def.input_argument
         return (dsl_function_def,)
@@ -222,8 +229,8 @@ class DSLFunctionDef:
         dsl_function_def = self
         composition = []
         composition.append(dsl_function_def)
-        while dsl_function_def.input_argument != None:
-            if dsl_function_def.multi_input_argument != None:
+        while dsl_function_def.input_argument is not None:
+            if dsl_function_def.multi_input_argument is not None:
                 composition.extend(dsl_function_def.multi_input_argument)
             else:
                 composition.append(dsl_function_def.input_argument)
