@@ -385,6 +385,10 @@ class RandomVector(DSLFunctionDef):
         self.check_composition(input_argument)
 
     def check_composition(input_argument):
+        """
+        Raises:
+            Exception: Input needs to be specified for RandomVector.
+        """
         if input_argument != None:
             raise Exception("Random vector can not be created using any input.")
 

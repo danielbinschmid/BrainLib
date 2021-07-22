@@ -19,8 +19,11 @@ class DSLFunctionDef:
 
     The possible input and output configurations that the specific atomic DSLFunction supports."""
 
-    input_argument: Any
+    input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
+
+    multi_input_argument: Tuple[DSLFunctionDef, ...]
+    """Complete set of input arguments, given by constructor."""
 
     active_io_configuration: Tuple[DSLType, DSLType]
     """A specific input and output configuration that is set due to outer constraints."""
@@ -28,13 +31,14 @@ class DSLFunctionDef:
     postponed_methods: List[Callable]
     """Methods that need to be reinvoked later, due to missing information."""
 
-    key: int
+    key: Optional[int]
     """Tuple output of a DSLFunction can be mapped to a specific element using key as the index."""
 
     def __init__(
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
-        input_argument: DSLFunctionDef,
+        input_argument: Optional[DSLFunctionDef] = None,
+        multi_input_argument: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
         """
         Behavior:
@@ -42,6 +46,7 @@ class DSLFunctionDef:
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument
+        self.multi_input_argument = multi_input_argument
         self.active_io_configuration = None
         self.postponed_methods = []
         self.key = None
@@ -49,33 +54,46 @@ class DSLFunctionDef:
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
 
+        Args:
+            input_argument: DSLFunctionDef that is checked type safety upon.
+
         Behavior:
             If `input_argument == None`, then the composition is correct so far and this method passes.
             If `input_argument` has no `active_io_configuration`, then this method has to be postponed.
+        
+        Raises:
+            ValueError: Composition is not valid. Input function output type is not compatible with function input type.
         """
         if input_argument != None:
             if input_argument.active_io_configuration != None:
                 io_configuration = next(
                     (
-                        i
-                        for i in self.io_configurations
-                        if i[0].is_subtype_of(input_argument.active_io_configuration[1])
+                        io_configuration
+                        for io_configuration in self.io_configurations
+                        if io_configuration[0].is_subtype_of(input_argument.active_io_configuration[1])
                     ),
                     None,
                 )
                 if io_configuration != None:
                     self.active_io_configuration = io_configuration
                 else:
-                    raise Exception(
+                    raise ValueError(
                         "Input function output type is not matching up function input type."
                     )
             else:
                 self._postpone_method(self.check_composition, (input_argument,))
 
     def with_input(self, input_type: DSLType) -> DSLFunctionDef:
-        """Used as header for DSLFunctionDef, to define which input type should be checked during construction."""
+        """Used as header for DSLFunctionDef, to define which input type should be checked during construction.
+        
+        Args:
+            input_type: Specific input type that is used as the header DSLType.
+
+        Returns:
+            self
+        """
         io_configuration = next(
-            (i for i in self.io_configurations if input_type.is_subtype_of(i[0])), None
+            (io_configuration for io_configuration in self.io_configurations if input_type.is_subtype_of(io_configuration[0])), None
         )
         if io_configuration != None:
             self.active_io_configuration = io_configuration
@@ -87,6 +105,12 @@ class DSLFunctionDef:
 
     def __rshift__(self, other: DSLFunctionDef) -> DSLFunctionDef:
         """Overload to act as composition operator.
+
+        Args:
+            other: The outer DSLFunctionDef.
+
+        Returns:
+            other: The outer DSLFunctionDef.
 
         Behavior:
             g(x) >> f() is equivalent to f(g(x)).
@@ -106,6 +130,9 @@ class DSLFunctionDef:
 
         Args:
             key: Tuple index that the output is mapped to.
+
+        Returns:
+            self
 
         Behavior:
             Sets the key parameter and adapts the output type.
@@ -133,7 +160,7 @@ class DSLFunctionDef:
         self._postpone_method(self.__getitem__, (key,))
         return self
 
-    def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
+    def _postpone_method(self, method: Callable[Any], parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
 
         Args:
@@ -147,7 +174,7 @@ class DSLFunctionDef:
         else:
             self.postponed_methods.append((method, parameters))
 
-    def _continue_method(self, method: Callable) -> None:
+    def _continue_method(self, method: Callable[Any]) -> None:
         """Continues a postponed method execution.
 
         Args:
@@ -157,7 +184,7 @@ class DSLFunctionDef:
             Acts like `pass` if the input parameter `method` is not part of `self.postponed_methods`.
         """
         method, parameters = next(
-            (i for i in self.postponed_methods if i[0] == method), (None, None)
+            (postponed_method for postponed_method in self.postponed_methods if postponed_method[0] == method), (None, None)
         )
         if method != None:
             self.postponed_methods.remove((method, parameters))
@@ -170,10 +197,8 @@ class DSLFunctionDef:
         """
         dsl_function_def = self
         while dsl_function_def.input_argument != None:
-            if hasattr(dsl_function_def, "multi_input_argument"):
-                if dsl_function_def.multi_input_argument != None:
-                    print(dsl_function_def.multi_input_argument)
-                    return dsl_function_def.multi_input_argument
+            if dsl_function_def.multi_input_argument != None:
+                return dsl_function_def.multi_input_argument
             dsl_function_def = dsl_function_def.input_argument
         return (dsl_function_def,)
 
@@ -186,9 +211,8 @@ class DSLFunctionDef:
         composition = []
         composition.append(dsl_function_def)
         while dsl_function_def.input_argument != None:
-            if hasattr(dsl_function_def, "multi_input_argument"):
-                if dsl_function_def.multi_input_argument != None:
-                    composition.extend(dsl_function_def.multi_input_argument)
+            if dsl_function_def.multi_input_argument != None:
+                composition.extend(dsl_function_def.multi_input_argument)
             else:
                 composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument

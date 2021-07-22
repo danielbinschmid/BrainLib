@@ -1,12 +1,13 @@
 from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Union
 import typing
 from collections.abc import Callable
 from .dsl_function import DSLFunctionDef
 from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
 
+PythonDSLType = Union[int, float, bool, "VectorRef", List["PythonDSLType"], Tuple["PythonDSLType", ...]]
 
 class ComposeTuple(DSLFunctionDef):
     """Constructed with a list of functions, all functions must be compatible with the same input.
@@ -23,29 +24,26 @@ class ComposeTuple(DSLFunctionDef):
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
         """
-        multi_input_argument = None
         if len(input_argument) == 0:
-            super().__init__([(DSLType(), TupleType(DSLType()))], None)
+            super().__init__([(DSLType(), TupleType(DSLType()))])
         else:
             input_argument_types = []
-            for i in input_argument:
-                if i.active_io_configuration != None:
-                    input_argument_types.append(i.active_io_configuration[1])
+            for input_argument_element in input_argument:
+                if input_argument_element.active_io_configuration is not None:
+                    input_argument_types.append(input_argument_element.active_io_configuration[1])
                 else:
                     input_argument_types.append(DSLType())
             super().__init__(
-                [(DSLType(), TupleType(*input_argument_types))], input_argument[0]
+                [(DSLType(), TupleType(*input_argument_types))], input_argument[0], input_argument
             )
             self.check_composition(*input_argument)
-            multi_input_argument = input_argument
-        self.multi_input_argument = multi_input_argument
 
     def check_composition(self, *input_argument: DSLFunctionDef) -> None:
-        input_argument_types = [i.active_io_configuration for i in input_argument]
+        input_argument_types = [input_argument_element.active_io_configuration for input_argument_element in input_argument]
         if not None in input_argument_types:
             self.active_io_configuration = (
                 input_argument_types[0][0],
-                TupleType(*[i[1] for i in input_argument_types]),
+                TupleType(*[input_argument_element[1] for input_argument_element in input_argument_types]),
             )
         else:
             self._postpone_method(self.check_composition, input_argument)
@@ -64,20 +62,20 @@ class ComposeArray(DSLFunctionDef):
 
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
+
+        Raises:
+            ValueError: ArrayType can only feature one DSLType as its element type. Indicates that multiple DSL types are given.
         """
         if not all(
-            isinstance(i.output_type, type(input_argument[0].output_type))
-            for i in input_argument
+            isinstance(input_argument_element.output_type, type(input_argument[0].output_type))
+            for input_argument_element in input_argument
         ):
-            raise Exception("Array elements should to be of uniform type.")
+            raise ValueError("Array elements should to be of uniform DSLType.")
         super().__init__([(None, ArrayType(input_argument[0]))], input_argument)
 
 
 class Const(DSLFunctionDef):
     """Takes a constant value as input.
-
-    Args:
-        value: The constant value that is inserted using the Const function.
 
     Returns:
         Depends on the constant value, might be bool, float or int.
@@ -86,9 +84,12 @@ class Const(DSLFunctionDef):
         Takes no input and returns the specified constant value.
     """
 
-    def __init__(self, value):
+    value: PythonDSLType
+    """The constant value that is inserted using the Const function."""
+
+    def __init__(self, value: PythonDSLType):
         # TODO: Set the second tuple parameter using `value`.
-        super().__init__([(VoidType(), DSLType())], None)
+        super().__init__([(VoidType(), DSLType())])
         self.value = value
 
 
@@ -105,7 +106,7 @@ class PythonFunction(DSLFunctionDef):
         This should only be used if absolutely necessary, as it has a performance impact.
     """
 
-    python_function: Callable
+    python_function: Callable[PythonDSLType]
     """Applied Python function."""
 
     output_type: DSLType
@@ -114,7 +115,7 @@ class PythonFunction(DSLFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef],
-        python_function: Callable,
+        python_function: Callable[PythonDSLType],
         output_type: DSLType,
     ):
         super().__init__([(DSLType(), output_type)], input_argument)
@@ -137,8 +138,8 @@ class Ident(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         """The `active_io_configuration` of `input_argument` is inherited if existent."""
-        if input_argument == None:
-            super().__init__([(DSLType(), DSLType())], input_argument)
+        if input_argument is None:
+            super().__init__([(DSLType(), DSLType())])
         else:
             super().__init__(input_argument.io_configurations, input_argument)
             self.check_composition(input_argument)
@@ -151,7 +152,7 @@ class Ident(DSLFunctionDef):
 
     def with_input(self, input_type: DSLType) -> Ident:
         io_configuration = next(
-            (i for i in self.io_configurations if input_type.is_subtype_of(i[0])), None
+            (io_configuration for io_configuration in self.io_configurations if input_type.is_subtype_of(io_configuration[0])), None
         )
         if io_configuration != None:
             self.active_io_configuration = (input_type, input_type)
@@ -190,17 +191,17 @@ class Foreach(DSLFunctionDef):
         VoidType if function output type is not given.
     """
 
-    input_argument: Optional[DSLFunctionDef]
-    """ArrayType is output in `active_io_configuration`."""
-
     function: DSLFunctionDef
     """Function that is applied for each element."""
+
+    parallel: bool
+    """Defines if functions can be iterated in parallel."""
 
     def __init__(
         self,
         function: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,
-        parallel=False,
+        parallel: bool = False,
     ):
         """`function` output type is used to set."""
         super().__init__(
@@ -209,6 +210,7 @@ class Foreach(DSLFunctionDef):
         )
         self.check_composition(input_argument)
         self.function = function
+        self.parallel = parallel
 
 
 class If(DSLFunctionDef):
@@ -218,9 +220,6 @@ class If(DSLFunctionDef):
     Output type of if_function and else_function have to be compatible.
     Default value vor else_function is Ident().
     """
-
-    input_argument: Optional[DSLFunctionDef]
-    """Tuple with BoolType at the first index."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
@@ -238,34 +237,26 @@ class Seq(DSLFunctionDef):
         Calls all functions in order on the input value, retuns the result of the last function.
     """
 
-    input_argument: Tuple[DSLFunctionDef]
-    """Is used as input for all subfunctions."""
-
     def __init__(self, *input_argument: DSLFunctionDef):
         """Sets the first DSLFunctionDef in input_argument as self.input_argument and all input arguments as multi_input_argument if existent.
 
         Initializes known io_configurations.
         """
-        multi_input_argument = None
         if len(input_argument) == 0:
-            super().__init__([(DSLType(), DSLType())], input_argument)
-            input_argument = None
+            super().__init__([(DSLType(), DSLType())])
         else:
             input_argument_types = []
-            for i in input_argument:
-                if i.active_io_configuration != None:
-                    input_argument_types.append(i.active_io_configuration[1])
+            for input_argument_element in input_argument:
+                if input_argument_element.active_io_configuration is not None:
+                    input_argument_types.append(input_argument_element.active_io_configuration[1])
                 else:
                     input_argument_types.append(DSLType())
-            super().__init__([(DSLType(), input_argument_types[-1])], input_argument)
+            super().__init__([(DSLType(), input_argument_types[-1])], input_argument[0], input_argument)
             self.check_composition(*input_argument)
-            multi_input_argument = input_argument
-            input_argument = input_argument[0]
-        self.multi_input_argument = multi_input_argument
 
     def check_composition(self, *input_argument: DSLFunctionDef) -> None:
-        input_argument_types = [i.active_io_configuration for i in input_argument]
-        if not None in input_argument_types:
+        input_argument_types = [input_argument_element.active_io_configuration for input_argument_element in input_argument]
+        if None not in input_argument_types:
             self.active_io_configuration = (
                 input_argument_types[0][0],
                 input_argument_types[-1][1],
