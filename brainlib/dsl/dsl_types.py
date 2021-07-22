@@ -37,7 +37,8 @@ class TupleType(DSLType):
     def is_subtype_of(self, other: DSLType) -> bool:
         if isinstance(other, type(self)):
             return all(
-                dsl_type.is_subtype_of(dsl_subtype) for dsl_type, dsl_subtype in zip(self.dsl_types, other.dsl_types)
+                dsl_type.is_subtype_of(dsl_subtype)
+                for dsl_type, dsl_subtype in zip(self.dsl_types, other.dsl_types)
             )
         else:
             return super().is_subtype_of(other)

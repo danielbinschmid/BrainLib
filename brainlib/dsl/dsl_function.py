@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple, Any
+from typing import List, Tuple, Optional, Any
 import typing
 from collections.abc import Callable
 from .dsl_types import DSLType, TupleType, ArrayType
@@ -60,7 +60,7 @@ class DSLFunctionDef:
         Behavior:
             If `input_argument == None`, then the composition is correct so far and this method passes.
             If `input_argument` has no `active_io_configuration`, then this method has to be postponed.
-        
+
         Raises:
             ValueError: Composition is not valid. Input function output type is not compatible with function input type.
         """
@@ -70,7 +70,9 @@ class DSLFunctionDef:
                     (
                         io_configuration
                         for io_configuration in self.io_configurations
-                        if io_configuration[0].is_subtype_of(input_argument.active_io_configuration[1])
+                        if io_configuration[0].is_subtype_of(
+                            input_argument.active_io_configuration[1]
+                        )
                     ),
                     None,
                 )
@@ -85,7 +87,7 @@ class DSLFunctionDef:
 
     def with_input(self, input_type: DSLType) -> DSLFunctionDef:
         """Used as header for DSLFunctionDef, to define which input type should be checked during construction.
-        
+
         Args:
             input_type: Specific input type that is used as the header DSLType.
 
@@ -93,7 +95,12 @@ class DSLFunctionDef:
             self
         """
         io_configuration = next(
-            (io_configuration for io_configuration in self.io_configurations if input_type.is_subtype_of(io_configuration[0])), None
+            (
+                io_configuration
+                for io_configuration in self.io_configurations
+                if input_type.is_subtype_of(io_configuration[0])
+            ),
+            None,
         )
         if io_configuration != None:
             self.active_io_configuration = io_configuration
@@ -184,7 +191,12 @@ class DSLFunctionDef:
             Acts like `pass` if the input parameter `method` is not part of `self.postponed_methods`.
         """
         method, parameters = next(
-            (postponed_method for postponed_method in self.postponed_methods if postponed_method[0] == method), (None, None)
+            (
+                postponed_method
+                for postponed_method in self.postponed_methods
+                if postponed_method[0] == method
+            ),
+            (None, None),
         )
         if method != None:
             self.postponed_methods.remove((method, parameters))
