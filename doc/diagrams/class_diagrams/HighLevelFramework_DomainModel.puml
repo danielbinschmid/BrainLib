@@ -142,7 +142,7 @@ package pipeline {
         --
         + __init__(properties: list[PropertyType])
     }
-
+    Adapter "1" --> "0..*: connections" Connection
     class InputAdapter implements Adapter {
     }
 
@@ -158,7 +158,7 @@ package pipeline {
 
     Connection --> "1 : input_property" InputProperty
 
-    Connection -- "1 : output_property" OutputProperty
+    Connection --> "1 : output_property" OutputProperty
 
     interface NodeSchema {
       + __init__(input_variables: dict[str, str], output_variables: dict[str, Variable])
@@ -175,8 +175,8 @@ package pipeline {
   
     Node "0..*" --> "1 - schema" NodeSchema
     Node "1" <--x "0..*" Task
-    Node "1" <--> "0..* - output_adapters" OutputAdapter
-    Node "1" <--> "0..* - input_adapters" InputAdapter
+    Node "1: node" <--> "0..* - output_adapters" OutputAdapter
+    Node "1: node" <--> "0..* - input_adapters" InputAdapter
     
     
     class MetaPipeline {
