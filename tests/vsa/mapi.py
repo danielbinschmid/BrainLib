@@ -1,6 +1,6 @@
 import numpy
 import numpy.typing
-from typing import List, Tuple, NoReturn, Optional, Dict, Any
+from typing import List, Tuple, Optional, Dict, Any
 from collections.abc import Hashable
 from brainlib.vsa import (
     VSA,
@@ -140,10 +140,10 @@ class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
     def import_vector(self, vector: numpy.typing.NDArray[numpy.intc]) -> VectorRef:
         raise NotImplementedError()
 
-    def delete_vector(self, ref: VectorRef) -> NoReturn:
+    def delete_vector(self, ref: VectorRef) -> None:
         raise NotImplementedError()
 
-    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+    def start_profiling(*profilers: List[Hashable]) -> None:
         raise NotImplementedError()
 
     def end_profiling() -> Dict[Hashable, Any]:

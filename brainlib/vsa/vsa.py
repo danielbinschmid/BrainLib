@@ -1,6 +1,7 @@
 from __future__ import annotations
-from typing import TypeVar, NoReturn, List, Optional
+from typing import TypeVar, List, Optional, Dict, Any
 from dataclasses import dataclass
+from collections.abc import Hashable
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
 from .vector_ref import VectorRef
@@ -72,18 +73,18 @@ class VSA(VSABase[T]):
         return self._implementation.supports_function(dsl_function_def)
 
     def import_vector(self, vector: T) -> VectorRef:
-        return self._implementation.import_vector(dsl_function_def)
+        return self._implementation.import_vector(vector)
 
     def export_vector(self, vector_ref: VectorRef) -> T:
-        return self._implementation.export_vector(dsl_function_def)
+        return self._implementation.export_vector(vector_ref)
 
-    def delete_vector(self, vector_ref: VectorRef) -> NoReturn:
-        self._implementation.delete_vector(dsl_function_def)
+    def delete_vector(self, vector_ref: VectorRef) -> None:
+        self._implementation.delete_vector(vector_ref)
 
-    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+    def start_profiling(self, *profilers: List[Hashable]) -> None:
         self._implementation.start_profiling(*profilers)
 
-    def end_profiling() -> Dict[Hashable, Any]:
+    def end_profiling(self) -> Dict[Hashable, Any]:
         return self._implementation.end_profiling()
 
     def create_plugin(
@@ -121,7 +122,7 @@ class VSA(VSABase[T]):
         self.plugins.append(plugin)
         return plugin
 
-    def __setstate__(self, state: VSAData) -> NoReturn:
+    def __setstate__(self, state: VSAData) -> None:
         """Initializes the VSA from a predefined VSAData
 
         Also imports the plugins

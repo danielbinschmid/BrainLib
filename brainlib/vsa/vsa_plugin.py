@@ -2,6 +2,7 @@ from __future__ import annotations
 from collections.abc import Hashable
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
+from typing import Optional
 import brainlib.vsa as vsa
 
 
@@ -30,7 +31,7 @@ class VSAPlugin(ABC):
         self.config = config
 
     @abstractmethod
-    def __setstate__(self, state: VSAPluginData) -> NoReturn:
+    def __setstate__(self, state: VSAPluginData) -> None:
         """Initializes the plugin from a predefined VSAPluginData
 
         Args:

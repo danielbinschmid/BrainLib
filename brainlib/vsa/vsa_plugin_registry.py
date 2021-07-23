@@ -2,8 +2,9 @@ from __future__ import annotations
 from typing import Dict, List
 from collections import defaultdict
 from collections.abc import Hashable
-from .vsa_implementation import VSAImplementationDef
+from .vsa_implementation import VSAImplementationDef, VSAImplementation
 from .vsa_plugin import VSAPluginDef, VSAPluginConfig, VSAPlugin
+import brainlib.vsa as vsa
 
 
 class VSAPluginRegistry:
@@ -32,7 +33,7 @@ class VSAPluginRegistry:
 
     def register_implementation(
         self, implementation_def: VSAImplementationDef
-    ) -> NoReturn:
+    ) -> None:
         """Register a VSAImplementation
 
         Registers a VSAImplementation for all supported VSAs
@@ -51,7 +52,7 @@ class VSAPluginRegistry:
             implementation_def
         )
 
-    def register_plugin(self, plugin_def: VSAPluginDef) -> NoReturn:
+    def register_plugin(self, plugin_def: VSAPluginDef) -> None:
         """Registers a VSAPlugin
 
         Args:
@@ -64,7 +65,7 @@ class VSAPluginRegistry:
         self.plugin_defs[plugin_def.implementation_id] = plugin_def
         self.plugin_defs_per_plugin[plugin_def.plugin_id].append(plugin_def)
 
-    def create_implementation(self, config: VSAConfig) -> VSAImplementation:
+    def create_implementation(self, config: vsa.VSAConfig) -> VSAImplementation:
         """Creates a new VSAImplementation
 
         If a specific implementation is forced, creates the enforced
@@ -110,7 +111,7 @@ class VSAPluginRegistry:
             implementation_def = supported_defs[-1]
         return implementation_def.create_implementation(config)
 
-    def create_plugin(self, config: VSAPluginConfig, vsa: VSA) -> VSAPlugin:
+    def create_plugin(self, config: VSAPluginConfig, vsa: vsa.VSA) -> VSAPlugin:
         """Creates a new VSAPlugin
 
         If a specific implementation is forced, creates the enforced

@@ -50,7 +50,7 @@ class SelectMarker {
 }
 
 class SelectMarkerSet {
-    + add_marker(marker: SelectMarker) -> NoReturn
+    + add_marker(marker: SelectMarker) -> None
     + has_overlap(other: SelectMarkerSet) -> bool
     + is_subset_eq(other: SelectMarkerSet) -> bool
     + intersect(other: SelectMarkerSet) -> Optional[SelectMarkerSet]
@@ -61,7 +61,7 @@ class SelectMarkerSet {
 SelectMarkerSet --> "0..* : markers" SelectMarker
 
 class SelectMarkerSetCollection {
-    + add_marker_set(marker_set: SelectMarkerSet, ignore_markers: Optional[SelectMarkerSetCollection]) -> NoReturn
+    + add_marker_set(marker_set: SelectMarkerSet, ignore_markers: Optional[SelectMarkerSetCollection]) -> None
     + has_overlap(other: SelectMarkerSetCollection) -> bool
     + has_overlapping_marker_set(marker_set: SelectMarkerSet) -> bool
     + contains_superset(marker_set: SelectMarkerSet) -> bool

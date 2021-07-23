@@ -1,6 +1,7 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, NoReturn, Dict
+from typing import Generic, TypeVar, Dict, List, Any
+from collections.abc import Hashable
 from ..dsl import DSLFunctionDef, DSLFunction
 from .vector_ref import VectorRef
 
@@ -64,7 +65,7 @@ class VSABase(ABC, Generic[T]):
         pass
 
     @abstractmethod
-    def delete_vector(self, vector_ref: VectorRef) -> NoReturn:
+    def delete_vector(self, vector_ref: VectorRef) -> None:
         """Deletes the vector represented by ref
 
         Deletes the internal vector associated with ref and
@@ -80,7 +81,7 @@ class VSABase(ABC, Generic[T]):
         pass
 
     @abstractmethod
-    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+    def start_profiling(*profilers: List[Hashable]) -> None:
         """Starts profiling
 
         Starts profiling of specified profilers.

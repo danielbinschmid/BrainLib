@@ -80,7 +80,7 @@ package profiling {
     + __init__(pipeline: MetaPipeline)
     ..
     + to_data_frame() -> DataFrame
-    + add_key_to_result(key_to_result: KeyToResult) -> NoReturn 
+    + add_key_to_result(key_to_result: KeyToResult) -> None 
   }
   
   MetaPipelineResults "1" --> "0..*: results" KeyResultMapping
@@ -119,7 +119,7 @@ package profiling {
    class ResultAcceptor {
     + __init__(config_instance: InstanceMetaPipelineConfig, meta_node: MetaNode)
     ..
-    + create_result(keys: list[Key], result: Result) -> NoReturn
+    + create_result(keys: list[Key], result: Result) -> None
   }
   
   ResultAcceptor "0..*" x--> "1" InstanceMetaPipelineConfig
@@ -252,7 +252,7 @@ package instance {
     + pipelines: dict[str, MetaPipeline]
     + pipeline_executions: dict[str, PipelineExecution]
 
-    + register_pipeline(pipeline: MetaPipeline) -> NoReturn
+    + register_pipeline(pipeline: MetaPipeline) -> None
     --
     + __init__()
   }

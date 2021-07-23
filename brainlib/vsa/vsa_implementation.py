@@ -3,8 +3,9 @@ from typing import TypeVar, Generic, Optional, List
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vsa_base import VSABase
-from .vsa_plugin import VSAPlugin, VSAPluginConfig
+from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginDef
 import brainlib.vsa as vsa
+from brainlib.dsl import DSLFunctionDef
 
 
 T = TypeVar("T")

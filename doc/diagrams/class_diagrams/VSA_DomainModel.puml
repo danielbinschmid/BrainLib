@@ -22,8 +22,8 @@ package vsa {
             + compile(dsl_function_def: DSLFunctionDef) -> DSLFunction
             + import_vector(vector: VectorType) -> VectorRef
             + export_vector(vector_ref: VectorRef) -> VectorType
-            + delete_vector(vector_ref: VectorRef) -> NoReturn
-            + start_profiling(*profilers: List[Hashable]) -> NoReturn
+            + delete_vector(vector_ref: VectorRef) -> None
+            + start_profiling(*profilers: List[Hashable]) -> None
             + end_profiling() -> Dict[Hashable, Any]
         }
 
@@ -35,7 +35,7 @@ package vsa {
             + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]) -> VSAPlugin
             ..
             + __get_state__() -> VSAData
-            + __set_state__(data: VSAData) -> NoReturn
+            + __set_state__(data: VSAData) -> None
         }
 
         VSA "1 : vsa" <--> "1 : _implementation" VSAImplementation 
@@ -93,7 +93,7 @@ package vsa {
 
         abstract class VSAPlugin {
             + {abstract} __get_state__() -> VSAPluginData
-            + {abstract} __set_state__(data: VSAPluginData) -> NoReturn
+            + {abstract} __set_state__(data: VSAPluginData) -> None
         }
 
         VSAPlugin "0..* : plugins" <--> "1 : vsa" VSA 
@@ -160,8 +160,8 @@ package vsa {
         + implementation_defs_per_vsa : Dict[Hashable, List[VSAImplementationDef]]
         + plugin_defs : Dict[Hashable, VSAPluginDef]
         + plugin_defs_per_plugin : Dict[Hashable, List[VSAPluginDef]]
-        + register_implementation(implementation_def: VSAImplementationDef) -> NoReturn
-        + register_plugin(plugin_def: VSAPluginDef) -> NoReturn
+        + register_implementation(implementation_def: VSAImplementationDef) -> None
+        + register_plugin(plugin_def: VSAPluginDef) -> None
         + create_implementation(config: VSAConfig, vsa: VSA) -> VSAImplementation
         + create_plugin(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
     }

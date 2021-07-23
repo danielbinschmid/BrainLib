@@ -1,7 +1,7 @@
 from __future__ import annotations
 from brainlib.vsa import *
 from brainlib.dsl import DSLFunctionDef, DSLFunction
-from typing import List, Optional, NoReturn, Dict, Any
+from typing import List, Optional, Dict, Any
 from collections.abc import Hashable
 from dataclasses import dataclass
 
@@ -37,7 +37,7 @@ class MockVSA(VSA[List[int]]):
     ):
         super().__init__(registry, config, data)
 
-    def __setstate__(self, state: VSAData) -> NoReturn:
+    def __setstate__(self, state: VSAData) -> None:
         super().__setstate__(state)
         self.value = state.value
 
@@ -74,13 +74,13 @@ class MockVSAImplementation(VSAImplementation[List[int]]):
     def import_vector(self, vector: List[int]) -> VectorRef:
         raise NotImplementedError()
 
-    def delete_vector(self, ref: VectorRef) -> NoReturn:
+    def delete_vector(self, ref: VectorRef) -> None:
         raise NotImplementedError()
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         raise NotImplementedError()
 
-    def start_profiling(*profilers: List[Hashable]) -> NoReturn:
+    def start_profiling(*profilers: List[Hashable]) -> None:
         raise NotImplementedError()
 
     def end_profiling() -> Dict[Hashable, Any]:
@@ -147,7 +147,7 @@ class MockVSAPlugin(VSAPlugin):
         super().__init__(config)
         self.plugin_def = plugin_def
 
-    def __setstate__(self, state: MockVSAPluginData) -> NoReturn:
+    def __setstate__(self, state: MockVSAPluginData) -> None:
         self.value = state.value
 
     def __getstate__(self) -> MockVSAPluginData:
