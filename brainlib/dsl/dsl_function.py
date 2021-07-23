@@ -140,15 +140,15 @@ class DSLFunctionDef:
             key: Tuple index that the output is mapped to.
 
         Returns:
-            self
+            self: Altered to apply `key`.
 
         Behavior:
             Sets the key parameter and adapts the output type.
+            A permutation is created for tuple inputs `len(key) != 1`.
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
-        if len(key) == 0:
-            return dsl_core_functions.Const()
-        elif len(key) == 1:
+        if len(key) == 1:
+            # TODO: Evaluate possibilies to represent this case as a permutation as well.
             key = key[0]
             if self.active_io_configuration != None:
                 if isinstance(self.active_io_configuration[1], TupleType):
@@ -171,8 +171,26 @@ class DSLFunctionDef:
                 return self >> core_functions.Ident()
             self._postpone_method(self.__getitem__, (key,))
             return self
-        else:
-            return dsl_core_functions.Perm(key, self)
+        return dsl_core_functions.Perm(key, self)
+
+    def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
+        """Only applicable if output type is a TupleType.
+
+        Args:
+            lower_bound: Lower bound of the slice.
+            upper_bound. Upper bound of the slice.
+
+        Returns:
+            self: Wrapped in a permutation to apply `lower_bound` and `upper_bound`.
+
+        Behavior:
+            Creates a permutation according to the bounds.
+            This operation will be postponed if `self.active_io_configuration` is not set.
+        """
+        if self.active_io_configuration != None:
+            return dsl_core_functions.Perm(range(lower_bound, upper_bound), self)
+        self._postpone_method(self.__getitem__, (key,))
+        return self
 
     def _postpone_method(self, method: Callable[Any], parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
