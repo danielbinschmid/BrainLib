@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import Type
 import abc
 from .variable import Variable
+import brainlib.pipeline.adapter as brainlib_adapter
 
 
 class Property(metaclass=abc.ABCMeta):
@@ -37,6 +38,9 @@ class InputProperty(Property):
     Can be connected to a output property via Connection.
     """
 
+    adapter: brainlib_adapter.InputAdapter
+    """The adapter to which this property belongs to."""
+
     def __init__(self, variable: Variable):
         """Creates a new InputProperty instance.
 
@@ -47,14 +51,18 @@ class InputProperty(Property):
 
 class OutputProperty(Property):
     """
-    Implements Property for OutputAdapter and thus represents a variable element of a output adapter.
+    Implements Property for OutputAdapter and thus represents a variable element of an output adapter.
 
     Can be connected to a input property via Connection.
     """
+
+    adapter: brainlib_adapter.OutputAdapter
+    """The adapter to which this property belongs to."""
 
     def __init__(self, variable: Variable):
         """Creates a new OutputProperty instance.
 
         Args:
-            variable: The associated variable."""
+            variable: The associated variable.
+            adapter: The output adapter to which this output property belongs to."""
         self.variable = variable

@@ -13,14 +13,16 @@ class Node:
     from NodeSchema. Task creation is done thru the related NodeSchema.
     """
 
+    name: str
+    """Name of the Node."""
     schema: NodeSchema
-    """Related NodeSchema"""
+    """Related NodeSchema."""
     input_adapter: List[InputAdapter]
-    """List of input adapter appended to the Node"""
+    """List of input adapter appended to the Node."""
     output_adapter: Dict[str, OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
 
-    def __init__(self, schema: NodeSchema):
+    def __init__(self, name: str, schema: NodeSchema):
         """Creates a new Node instance.
 
         Output adapters are instantly generated from the node scheme. An empty list of input adapter is generated.
@@ -28,7 +30,9 @@ class Node:
         Args:
             schema: The node schema of the node from which the properties of the output and input adapters are
                 generated.
+            name: The name of the node.
         """
+        self.name = name
         self.schema = schema
         self.input_adapter = []
 
@@ -39,11 +43,16 @@ class Node:
                 OutputProperty(var)
                 for var in schema.output_variables[output_variable_entry]
             ]
-            self.output_adapter[output_variable_entry] = OutputAdapter(
-                output_properties, output_variable_entry
-            )
+            new_adapter = OutputAdapter(output_properties, output_variable_entry)
+            new_adapter.node = self
+            self.output_adapter[output_variable_entry] = new_adapter
 
-    def create_input_adapter(self):
+    @property
+    def cases(self) -> List[str]:
+        """Returns the select cases of the Node."""
+        return List[self.schema.output_variables.keys()]
+
+    def create_input_adapter(self) -> InputAdapter:
         """
         Since by instantiation only OutputAdapter are generated, this method
         implements creation of an input adapter. It calls the input variable scheme provided by
@@ -59,4 +68,7 @@ class Node:
             # if NodeSchema has no input_variables, raise Exception
             raise ValueError("Can not create input adapter without input variables.")
         # create InputAdapter
-        self.input_adapter.append(InputAdapter(properties=input_properties))
+        new_adapter = InputAdapter(properties=input_properties)
+        new_adapter.node = self
+        self.input_adapter.append(new_adapter)
+        return new_adapter
