@@ -268,7 +268,7 @@ float|float|rounds a floating point number to the next integer (round to nearest
 - Behaviour: pipes the input into all subfunctions, creates a tuple of all results
 
 ### 3.2 ComposeArray
-- Similar to Tuple, however returns an array instead of a tuple, all functions must be compatible with the same input and have the same output
+- Similar to ComposeTuple, however returns an array instead of a tuple, all functions must be compatible with the same input and have the same output
 - Input type: same as for all subfunctions
 - Output type: array of the type of all subfunctions
 - Behaviour: pipes the input into all subfunctions, creates an array of all results
@@ -288,9 +288,9 @@ float|float|rounds a floating point number to the next integer (round to nearest
 
 ### 3.5 Ident
 - Identity function
-- Input type = output type
+- `Input type == output type`
 - Behaviour: returns the input value
-- Note: most likely used in combination with Perm
+- Note: most likely used in combination with Permutate
 
 ### 3.6 Perm
 - Permutates the input

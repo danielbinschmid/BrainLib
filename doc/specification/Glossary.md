@@ -8,25 +8,28 @@ When queried, returns the entry most [similar](#similar-vector) to the query vec
 An [Associative store](#associative-store), where the address vector and the data vector are identical.
 
 ## Bind
-[HDC](#hdc)-Operation, which takes two vectors as input, and creates a vector which is [dissimilar](#dissimilar-vector) to both input vectors. This operation can be extended to more than two input vectors by nesting bind operations. A typical implementation of this operation is elementwise multiplication.
+[HDC](#hdc)-Operation, which takes two vectors as input, and creates a vector which is [dissimilar](#dissimilar-vector) to both input vectors. This operation can be extended to more than two input vectors by nesting bind operations. A typical implementation of this operation is element wise multiplication.
 
 ## Bundle
-[HDC](#hdc)-Operation, which takes a list of vectors as input, and creates a vector which is [similar](#similar-vector) to all its input vectors. A typical implementation of this operation is elementwise addition
+[HDC](#hdc)-Operation, which takes a list of vectors as input, and creates a vector which is [similar](#similar-vector) to all its input vectors. A typical implementation of this operation is element wise addition
 
 ## Configuration
 A configuration is a set of configuration properties, which define how a [Pipeline](#meta-pipeline) is executed. A configuration can have sub-configurations.
 
 ## Connection
-A connection between a [Property](#property) of an [Input-Adapter](#input-adapter) and an [Output-Adapter](#output-adapter). If the ouput is of the type list, a [Dynamic split connection](#dynamic-split-connection) can be used. If the output property is on a node which was split, a [Dynamic merge connection](#dynamic-merge-connection) can be used
+A connection between a [Property](#property) of an [Input-Adapter](#input-adapter) and an [Output-Adapter](#output-adapter). If the output is of the type list, a [Dynamic split connection](#dynamic-split-connection) can be used. If the output property is on a node which was split, a [Dynamic merge connection](#dynamic-merge-connection) can be used
 
 ## Detailed-pipeline
 A pipeline consisting of [nodes](#node), which performs [HDC](#hdc)-Computing. [Pipeline-constraints](#pipeline-constraints) guarantee that the pipeline is valid. During execution, the detailed pipeline handles parallelization on a machine or a cluster of machines.
 
 ## Dissimilar vector
-Two hyperdimensional vectors are dissimilar, if the angle between them is approximatly 90° degrees.
+Two hyperdimensional vectors are dissimilar, if the angle between them is approximately 90° degrees.
 
 ## DSL
-A domain specific language used to perform HDC computing using a [VSA](#vsa). The VSA checks the DSL function for integrety, and then passes all supported parts to the [VSA-Implementation](#vsa-implementation) to execute the function efficiently. DSL function include [HDC](#hdc)-specific functions like [Bundle](#bundle), [Bind](#bind), and [Permutate](#permutate), but also general functional programming concepts like output piping and loops. Supported data types are hyperdimensional vectors (both normalized and unnormalized), ints, floats, booleans, arrays of any supported type and tuples of any supported types. For details, please have a look at the DSL-specification (TODO link)
+A domain specific language used to perform HDC computing using a [VSA](#vsa). The VSA checks the DSL function for integrity, and then passes all supported parts to the [VSA-Implementation](#vsa-implementation) to execute the function efficiently. DSL function include [HDC](#hdc)-specific functions like [Bundle](#bundle), [Bind](#bind), and [Permutate](#permutate), but also general functional programming concepts like output piping and loops. Supported data types are hyperdimensional vectors (both normalized and unnormalized), ints, floats, booleans, arrays of any supported type and tuples of any supported types. For details, please have a look at the DSL-specification (TODO link)
+
+## DSL header
+Type that the specifically created DSL function specifies as an input type. Correctness is checked using this type.
 
 ## Dynamic merge connection
 A special kind of [Connection](#connection). If the [Node](#node) providing the Output [Property](#property) is represented during runtime by multiple [Tasks](#task), a dynamic merge connection can be used to merge the outputs together. The Input Property therefore must be of the type list of the type of the Output Property.
@@ -68,7 +71,7 @@ The adapter of a [node](#node) which defines the output of the node. It has a li
 See [Meta-Pipeline](#meta-pipeline)
 
 ## Pipeline-constraints
-A set of rules, which guarantee that a guarantee that a [Detailed-Pipeline](#detailed-pipeline) is valid. They guarantee, that a single input- and output-node exist, the output is available in all cases, all input for a node is provided, and that foreach [Property](#property) only one input is provided in all possible cases. For more details see the Pipeline-constraints document (TODO link)
+A set of rules, which guarantee that a guarantee that a [Detailed-Pipeline](#detailed-pipeline) is valid. They guarantee, that a single input- and output-node exist, the output is available in all cases, all input for a node is provided, and that for each [Property](#property) only one input is provided in all possible cases. For more details see the Pipeline-constraints document (TODO link)
 
 ## Primary Input-Adapter
 A special kind of [Input-Adapter](#input-adapter). It is the first Input-Adapter encountered when analyzing the pipeline. It cannot be used for cycles in the pipeline.
@@ -101,7 +104,7 @@ The Vector Symbolic Architecture defines the vector datatype and the [HDC](#hdc)
 The internal implementation of a [VSA](#vsa). Must implement the basic VSA operations like [Bundle](#bundle), [Bind](#bind), and [Permutate](#permutate). Also defines how vectors are stored internally, and handles memory management for vectors. The implementation can define which [DSL-functions](#dsl) it supports. Typically uses a low-level programming language like C++, frameworks which are written in low-level programming language, or specialized Hardware like Graphics cards to improve performance. 
 
 ## VSA-Plugin
-A plugin for a [VSA](#vsa). This should be used, to provide DSL functions, which are state-dependant (for exmple writing a vector from a [Store](#store), which depends on the store itself). The user can provide multiple implementations via a registry, and force the usage of a specific implementation. Additionally, the [VSA-Implementation](#vsa-implementation) can provide a default implementation which integrates better into the low-level implementation and therefore results in improved efficiency.
+A plugin for a [VSA](#vsa). This should be used, to provide DSL functions, which are state-dependent (for example writing a vector from a [Store](#store), which depends on the store itself). The user can provide multiple implementations via a registry, and force the usage of a specific implementation. Additionally, the [VSA-Implementation](#vsa-implementation) can provide a default implementation which integrates better into the low-level implementation and therefore results in improved efficiency.
 
 ## Web Frontend
 See [Frontend](#frontend)
