@@ -189,7 +189,7 @@ class DSLFunctionDef:
         """
         if self.active_io_configuration != None:
             return dsl_core_functions.Perm(range(lower_bound, upper_bound), self)
-        self._postpone_method(self.__getitem__, (lower_bound, upper_bound))
+        self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
     def _postpone_method(self, method: Callable[Any], parameters: Tuple) -> None:
