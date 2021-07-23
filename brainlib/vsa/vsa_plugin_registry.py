@@ -31,9 +31,7 @@ class VSAPluginRegistry:
         self.plugin_defs = {}
         self.plugin_defs_per_plugin = defaultdict(list)
 
-    def register_implementation(
-        self, implementation_def: VSAImplementationDef
-    ) -> None:
+    def register_implementation(self, implementation_def: VSAImplementationDef) -> None:
         """Register a VSAImplementation
 
         Registers a VSAImplementation for all supported VSAs
