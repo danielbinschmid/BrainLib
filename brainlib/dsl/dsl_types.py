@@ -1,6 +1,7 @@
+from __future__ import annotations
 import numpy
 import pytest
-from typing import List, Tuple
+from typing import List, Tuple, Any
 import typing
 
 
@@ -10,26 +11,34 @@ class DSLType:
     This is important for type correctness in DSL functions.
     """
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         return type(self) == type(other)
 
-    def is_subtype_of(self, other):
+    def is_subtype_of(self, other: DSLType) -> bool:
+        """Checks if a certain DSLType is a subtype of another DSLType.
+
+        Used for compability checks and cases where DSL types are not specified completely.
+        """
         return isinstance(self, type(other))
 
 
 class TupleType(DSLType):
     """Represents a tuple."""
 
-    def __init__(self, *dsl_types):
+    dsl_types: Tuple[DSLType, ...]
+    """The DSL types that a TupleType consists of."""
+
+    def __init__(self, *dsl_types: DSLType):
         self.dsl_types = dsl_types
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         return super().__eq__(other) and self.dsl_types == other.dsl_types
 
-    def is_subtype_of(self, other):
+    def is_subtype_of(self, other: DSLType) -> bool:
         if isinstance(other, type(self)):
             return all(
-                i.is_subtype_of(j) for i, j in zip(self.dsl_types, other.dsl_types)
+                dsl_type.is_subtype_of(dsl_subtype)
+                for dsl_type, dsl_subtype in zip(self.dsl_types, other.dsl_types)
             )
         else:
             return super().is_subtype_of(other)
@@ -38,13 +47,16 @@ class TupleType(DSLType):
 class ArrayType(DSLType):
     """Represents a list of variable length."""
 
-    def __init__(self, dsl_type):
+    dsl_type: DSLType
+    """DSLType of ArrayType elements."""
+
+    def __init__(self, dsl_type: DSLType):
         self.dsl_type = dsl_type
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         return super().__eq__(other) and self.dsl_type == other.dsl_type
 
-    def is_subtype_of(self, other):
+    def is_subtype_of(self, other: DSLType) -> bool:
         if isinstance(other, type(self)):
             return self.dsl_type.is_subtype_of(other.dsl_type)
         else:

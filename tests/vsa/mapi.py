@@ -111,6 +111,7 @@ class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
             "IntType": lambda: numpy.intc.__name__,
             "FloatType": lambda: numpy.single.__name__,
             "VectorType": lambda: numpy.ndarray.__name__,
+            "UVectorType": lambda: numpy.ndarray.__name__,
             "ArrayType": lambda: List[self._match_type(dsl_type.dsl_type)],
             "TupleType": compose_tuple,
         }
