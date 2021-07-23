@@ -105,6 +105,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#detailed-pipeline">Detailed-pipeline</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dissimilar-vector">Dissimilar vector</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dsl">DSL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dsl-header">DSL header</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dynamic-merge-connection">Dynamic merge connection</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dynamic-split-connection">Dynamic split connection</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#frontend">Frontend</a></li>
@@ -221,11 +222,11 @@ When queried, returns the entry most <a class="reference external" href="#simila
 </div>
 <div class="section" id="bind">
 <h2>Bind<a class="headerlink" href="#bind" title="Permalink to this headline">¶</a></h2>
-<p><a class="reference external" href="#hdc">HDC</a>-Operation, which takes two vectors as input, and creates a vector which is <a class="reference external" href="#dissimilar-vector">dissimilar</a> to both input vectors. This operation can be extended to more than two input vectors by nesting bind operations. A typical implementation of this operation is elementwise multiplication.</p>
+<p><a class="reference external" href="#hdc">HDC</a>-Operation, which takes two vectors as input, and creates a vector which is <a class="reference external" href="#dissimilar-vector">dissimilar</a> to both input vectors. This operation can be extended to more than two input vectors by nesting bind operations. A typical implementation of this operation is element wise multiplication.</p>
 </div>
 <div class="section" id="bundle">
 <h2>Bundle<a class="headerlink" href="#bundle" title="Permalink to this headline">¶</a></h2>
-<p><a class="reference external" href="#hdc">HDC</a>-Operation, which takes a list of vectors as input, and creates a vector which is <a class="reference external" href="#similar-vector">similar</a> to all its input vectors. A typical implementation of this operation is elementwise addition</p>
+<p><a class="reference external" href="#hdc">HDC</a>-Operation, which takes a list of vectors as input, and creates a vector which is <a class="reference external" href="#similar-vector">similar</a> to all its input vectors. A typical implementation of this operation is element wise addition</p>
 </div>
 <div class="section" id="configuration">
 <h2>Configuration<a class="headerlink" href="#configuration" title="Permalink to this headline">¶</a></h2>
@@ -233,7 +234,7 @@ When queried, returns the entry most <a class="reference external" href="#simila
 </div>
 <div class="section" id="connection">
 <h2>Connection<a class="headerlink" href="#connection" title="Permalink to this headline">¶</a></h2>
-<p>A connection between a <a class="reference external" href="#property">Property</a> of an <a class="reference external" href="#input-adapter">Input-Adapter</a> and an <a class="reference external" href="#output-adapter">Output-Adapter</a>. If the ouput is of the type list, a <a class="reference external" href="#dynamic-split-connection">Dynamic split connection</a> can be used. If the output property is on a node which was split, a <a class="reference external" href="#dynamic-merge-connection">Dynamic merge connection</a> can be used</p>
+<p>A connection between a <a class="reference external" href="#property">Property</a> of an <a class="reference external" href="#input-adapter">Input-Adapter</a> and an <a class="reference external" href="#output-adapter">Output-Adapter</a>. If the output is of the type list, a <a class="reference external" href="#dynamic-split-connection">Dynamic split connection</a> can be used. If the output property is on a node which was split, a <a class="reference external" href="#dynamic-merge-connection">Dynamic merge connection</a> can be used</p>
 </div>
 <div class="section" id="detailed-pipeline">
 <h2>Detailed-pipeline<a class="headerlink" href="#detailed-pipeline" title="Permalink to this headline">¶</a></h2>
@@ -241,11 +242,15 @@ When queried, returns the entry most <a class="reference external" href="#simila
 </div>
 <div class="section" id="dissimilar-vector">
 <h2>Dissimilar vector<a class="headerlink" href="#dissimilar-vector" title="Permalink to this headline">¶</a></h2>
-<p>Two hyperdimensional vectors are dissimilar, if the angle between them is approximatly 90° degrees.</p>
+<p>Two hyperdimensional vectors are dissimilar, if the angle between them is approximately 90° degrees.</p>
 </div>
 <div class="section" id="dsl">
 <h2>DSL<a class="headerlink" href="#dsl" title="Permalink to this headline">¶</a></h2>
-<p>A domain specific language used to perform HDC computing using a <a class="reference external" href="#vsa">VSA</a>. The VSA checks the DSL function for integrety, and then passes all supported parts to the <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> to execute the function efficiently. DSL function include <a class="reference external" href="#hdc">HDC</a>-specific functions like <a class="reference external" href="#bundle">Bundle</a>, <a class="reference external" href="#bind">Bind</a>, and <a class="reference external" href="#permutate">Permutate</a>, but also general functional programming concepts like output piping and loops. Supported data types are hyperdimensional vectors (both normalized and unnormalized), ints, floats, booleans, arrays of any supported type and tuples of any supported types. For details, please have a look at the DSL-specification (TODO link)</p>
+<p>A domain specific language used to perform HDC computing using a <a class="reference external" href="#vsa">VSA</a>. The VSA checks the DSL function for integrity, and then passes all supported parts to the <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> to execute the function efficiently. DSL function include <a class="reference external" href="#hdc">HDC</a>-specific functions like <a class="reference external" href="#bundle">Bundle</a>, <a class="reference external" href="#bind">Bind</a>, and <a class="reference external" href="#permutate">Permutate</a>, but also general functional programming concepts like output piping and loops. Supported data types are hyperdimensional vectors (both normalized and unnormalized), ints, floats, booleans, arrays of any supported type and tuples of any supported types. For details, please have a look at the DSL-specification (TODO link)</p>
+</div>
+<div class="section" id="dsl-header">
+<h2>DSL header<a class="headerlink" href="#dsl-header" title="Permalink to this headline">¶</a></h2>
+<p>Type that the specifically created DSL function specifies as an input type. Correctness is checked using this type.</p>
 </div>
 <div class="section" id="dynamic-merge-connection">
 <h2>Dynamic merge connection<a class="headerlink" href="#dynamic-merge-connection" title="Permalink to this headline">¶</a></h2>
@@ -301,7 +306,7 @@ When queried, returns the entry most <a class="reference external" href="#simila
 </div>
 <div class="section" id="pipeline-constraints">
 <h2>Pipeline-constraints<a class="headerlink" href="#pipeline-constraints" title="Permalink to this headline">¶</a></h2>
-<p>A set of rules, which guarantee that a guarantee that a <a class="reference external" href="#detailed-pipeline">Detailed-Pipeline</a> is valid. They guarantee, that a single input- and output-node exist, the output is available in all cases, all input for a node is provided, and that foreach <a class="reference external" href="#property">Property</a> only one input is provided in all possible cases. For more details see the Pipeline-constraints document (TODO link)</p>
+<p>A set of rules, which guarantee that a guarantee that a <a class="reference external" href="#detailed-pipeline">Detailed-Pipeline</a> is valid. They guarantee, that a single input- and output-node exist, the output is available in all cases, all input for a node is provided, and that for each <a class="reference external" href="#property">Property</a> only one input is provided in all possible cases. For more details see the Pipeline-constraints document (TODO link)</p>
 </div>
 <div class="section" id="primary-input-adapter">
 <h2>Primary Input-Adapter<a class="headerlink" href="#primary-input-adapter" title="Permalink to this headline">¶</a></h2>
@@ -345,7 +350,7 @@ When queried, returns the entry most <a class="reference external" href="#simila
 </div>
 <div class="section" id="vsa-plugin">
 <h2>VSA-Plugin<a class="headerlink" href="#vsa-plugin" title="Permalink to this headline">¶</a></h2>
-<p>A plugin for a <a class="reference external" href="#vsa">VSA</a>. This should be used, to provide DSL functions, which are state-dependant (for exmple writing a vector from a <a class="reference external" href="#store">Store</a>, which depends on the store itself). The user can provide multiple implementations via a registry, and force the usage of a specific implementation. Additionally, the <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> can provide a default implementation which integrates better into the low-level implementation and therefore results in improved efficiency.</p>
+<p>A plugin for a <a class="reference external" href="#vsa">VSA</a>. This should be used, to provide DSL functions, which are state-dependent (for example writing a vector from a <a class="reference external" href="#store">Store</a>, which depends on the store itself). The user can provide multiple implementations via a registry, and force the usage of a specific implementation. Additionally, the <a class="reference external" href="#vsa-implementation">VSA-Implementation</a> can provide a default implementation which integrates better into the low-level implementation and therefore results in improved efficiency.</p>
 </div>
 <div class="section" id="web-frontend">
 <h2>Web Frontend<a class="headerlink" href="#web-frontend" title="Permalink to this headline">¶</a></h2>
