@@ -48,7 +48,6 @@ class Node:
             )
             new_adapter.node = self
             self.output_adapter[output_variable_entry] = new_adapter
-        print(self.output_adapter)
 
     @property
     def cases(self) -> List[Optional[str]]:
