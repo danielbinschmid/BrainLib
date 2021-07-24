@@ -12,6 +12,7 @@ setup(
         "brainlib.pipeline.configuration",
         "brainlib.pipelie.constraints",
         "brainlib.pipeline.profiling",
+        "brainlib.pipline.execution"
     ],
     package_data={
         "brainlib.webserver": [
@@ -21,7 +22,7 @@ setup(
             "static/js/*",
         ]
     },
-    install_requires=["flask", "gevent"],
+    install_requires=["flask", "gevent", "ray[default]"],
     classifiers=[
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
