@@ -1,7 +1,7 @@
 from .adapter import Adapter, InputAdapter, OutputAdapter
 from .configuration.config_param import ConfigParam
 from .configuration.config_param_values import ConfigParamValues
-from .connection import Connection
+from .connection import Connection, ConnectionType
 from .configuration.instance_meta_node_config import InstanceMetaNodeConfig
 from .configuration.instance_meta_pipeline_config import InstanceMetaPipelineConfig
 from .profiling.key import Key
@@ -29,6 +29,7 @@ __all__ = [
     "ConfigParam",
     "ConfigParamValues",
     "Connection",
+    "ConnectionType",
     "InstanceMetaNodeConfig",
     "InstanceMetaPipelineConfig",
     "Key",

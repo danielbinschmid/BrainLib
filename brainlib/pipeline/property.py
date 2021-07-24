@@ -1,11 +1,10 @@
 from __future__ import annotations
 from typing import Type
-import abc
 from .variable import Variable
 import brainlib.pipeline.adapter as brainlib_adapter
 
 
-class Property(metaclass=abc.ABCMeta):
+class Property:
     """
     Element of a Adapter which represents a single variable.
 
@@ -15,10 +14,8 @@ class Property(metaclass=abc.ABCMeta):
     variable: Variable
     """The Variable of the property."""
 
-    @classmethod
-    def __subclasshook__(cls, subclass):
-        # TODO: check that subclass.variable is Variable instance
-        return hasattr(subclass, "variable")
+    def __init__(self, variable: Variable):
+        self.variable = variable
 
     @property
     def identifier(self) -> str:
@@ -46,7 +43,7 @@ class InputProperty(Property):
 
         Args:
             variable: The associated variable."""
-        self.variable = variable
+        super().__init__(variable)
 
 
 class OutputProperty(Property):
@@ -64,5 +61,5 @@ class OutputProperty(Property):
 
         Args:
             variable: The associated variable.
-            adapter: The output adapter to which this output property belongs to."""
-        self.variable = variable
+        """
+        super().__init__(variable)

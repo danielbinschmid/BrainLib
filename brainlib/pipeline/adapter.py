@@ -1,8 +1,8 @@
 from __future__ import annotations
-import abc
 from typing import Optional, List, Dict
-from .property import InputProperty, OutputProperty, Property
+from .property import InputProperty, OutputProperty
 from .connection import Connection
+from .node import Node
 from typing import TypeVar, Generic
 
 T = TypeVar("T", InputProperty, OutputProperty)
@@ -20,17 +20,16 @@ class Adapter(Generic[T]):
     """All the Connection instances which are interconnected with the Adapter."""
     node: Node
     """The corresponding Node."""
-    properties: List[T]
+    properties: Dict[str, T]
     """Defines the properties of the adapter."""
 
     def __init__(self, properties: List[T]):
         """Creates a new Adapter instance.
 
         Args:
-            node: Corresponding node.
             properties: Properties of which the Adapter consists of."""
         self.connections = []
-        self.properties = properties
+        self.properties = {prop.identifier: prop for prop in properties}
 
 
 class InputAdapter(Adapter[InputProperty]):
@@ -50,8 +49,8 @@ class InputAdapter(Adapter[InputProperty]):
             raise ValueError(
                 "Can not instantiate InputAdapter without input properties"
             )
-        for property in properties:
-            property.adapter = self
+        for prop in properties:
+            prop.adapter = self
         super().__init__(properties)
 
 
@@ -77,8 +76,8 @@ class OutputAdapter(Adapter[OutputProperty]):
             raise ValueError(
                 "Can not instantiate InputAdapter without input properties"
             )
-        for property in properties:
-            property.adapter = self
+        for prop in properties:
+            prop.adapter = self
         super().__init__(properties)
 
         self.case = case

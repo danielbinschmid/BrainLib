@@ -1,8 +1,8 @@
 from __future__ import annotations
-from typing import List, Dict
+from typing import List, Dict, Optional
 from .node_schema import NodeSchema
 from .property import OutputProperty, InputProperty
-from .adapter import InputAdapter, OutputAdapter
+import brainlib.pipeline.adapter as pipeline_adapter
 
 
 class Node:
@@ -17,9 +17,9 @@ class Node:
     """Name of the Node."""
     schema: NodeSchema
     """Related NodeSchema."""
-    input_adapter: List[InputAdapter]
+    input_adapter: List[pipeline_adapter.InputAdapter]
     """List of input adapter appended to the Node."""
-    output_adapter: Dict[str, OutputAdapter]
+    output_adapter: Dict[Optional[str], pipeline_adapter.OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
 
     def __init__(self, name: str, schema: NodeSchema):
@@ -43,16 +43,19 @@ class Node:
                 OutputProperty(var)
                 for var in schema.output_variables[output_variable_entry]
             ]
-            new_adapter = OutputAdapter(output_properties, output_variable_entry)
+            new_adapter = pipeline_adapter.OutputAdapter(
+                output_properties, output_variable_entry
+            )
             new_adapter.node = self
             self.output_adapter[output_variable_entry] = new_adapter
+        print(self.output_adapter)
 
     @property
-    def cases(self) -> List[str]:
+    def cases(self) -> List[Optional[str]]:
         """Returns the select cases of the Node."""
-        return List[self.schema.output_variables.keys()]
+        return self.schema.cases
 
-    def create_input_adapter(self) -> InputAdapter:
+    def create_input_adapter(self) -> pipeline_adapter.InputAdapter:
         """
         Since by instantiation only OutputAdapter are generated, this method
         implements creation of an input adapter. It calls the input variable scheme provided by
@@ -68,7 +71,7 @@ class Node:
             # if NodeSchema has no input_variables, raise Exception
             raise ValueError("Can not create input adapter without input variables.")
         # create InputAdapter
-        new_adapter = InputAdapter(properties=input_properties)
+        new_adapter = pipeline_adapter.InputAdapter(properties=input_properties)
         new_adapter.node = self
         self.input_adapter.append(new_adapter)
         return new_adapter
