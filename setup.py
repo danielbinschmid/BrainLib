@@ -5,7 +5,14 @@ setup(
     description="The BrainLib framework for Hyperdimensional Computing",
     author="BrainLib Team",
     version="0.0.1",
-    packages=["brainlib", "brainlib.webserver", "brainlib.demo"],
+    packages=[
+        "brainlib",
+        "brainlib.webserver",
+        "brainlib.pipeline",
+        "brainlib.pipeline.configuration",
+        "brainlib.pipelie.constraints",
+        "brainlib.pipeline.profiling",
+    ],
     package_data={
         "brainlib.webserver": [
             "static/*",
