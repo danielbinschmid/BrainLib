@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 19/07/2021
+  version: 24/07/2021
 
 
 paths:
@@ -250,77 +250,117 @@ components:
         - code
         - message
 
-    MetaPipeline:
+    MetaPipeline: #Connection needed?
       type: object
       properties:
         nameID:
           type: String
         metaNodes:
-          type: list
+          type: array
           items:
-            type: MetaNode
+            $ref: '#/components/schemas/MetaNode'
       required:
         - nameID
         - metaNodes
 
-    # TODO: Edit
     MetaNode:
       type: object
       properties:
         name:
           type: String
+        index:
+          type: int
         metaPipeline:
-          type: MetaPipeline
+          $ref: '#/components/schemas/MetaPipeline'
         beginNode:
-          type: Node
+          $ref: '#/components/schemas/Node'
         endNode:
-          type: Node
+          $ref: '#/components/schemas/Node'
         configOutputAdapter:
-          type: OutputAdapter # Maybe rather just Adapter?
+          $ref: '#/components/schemas/OutputAdapter'
         schema:
           type: String
         inputAdapter:
-          type: Adapter
+          $ref: '#/components/schemas/InputAdapter'
         outputAdapter:
-          type: Adapter
+          $ref: '#/components/schemas/OutputAdapter'
       required:
         - name
+        - index
         - metaPipeline
         - beginNode
         - endNode
         - configOutputAdapter
+        - schema
+        - inputAdapter
+        - outputAdapter
 
-    # TODO: Edit
     Node:
       type: object
       properties:
         id:
           type: String
         position:
-          type: Tuple # ??
+          type: array
           items: 
             type: int
+          minItems: 2
+          maxItems: 2
         schema:
-          type: NodeSchema
+          $ref: '#/components/schemas/NodeSchema'
       required:
+        - id
+        - position
         - schema
 
-    # TODO: Edit
     NodeSchema:
       type: object
       properties:
-        inputVariables:
-          type: dict
-          items:
+        name:
+          type: String
+        inputVariables: # Dictionary (string to string)
+          type: object
+          additionalProperties:
             type: String
-        outputVariables:
-          type: dict
-          items:
-            type: String, variable #??
+        outputVariables: # Dictionary (string to object)
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Variable'
+      required:
+        - name
+        - inputVariables
+        - outputVariables
 
-    Variable: # Needed?
+    Variable:
+      type: object
+      properties:
+        identifier:
+          type: String
+        type:
+          $ref: '#/components/schemas/AnyType'
+      required:
+        - identifier
+        - type
 
-    Adapter: # Needed?
+    AnyType:
+      nullable: true # Means that value can also be null (NEEDED??)
+      description: Can be any value such as string, number, integer, boolean, array or object.
+
+    # TODO: Specify further??
+    OutputAdapter:
+      type: object
+      properties:
+        id:
+          type: String
+        case:
+          type: String # ??
+
+    # TODO: Specify further??
+    InputAdapter:
+      type: object
+      properties:
+        id:
+          type: String
 
     # TODO: Specify further    
     MetaPipelineConfigSet:
@@ -329,24 +369,59 @@ components:
 
       required:
     
-    # TODO: Maybe needs to be improved as I am not sure about the metrics part
     MetaPipelineResults:
       type: object
       properties:
         pipeline:
-          type: MetaPipeline
-        results:
-          type: set
+          $ref: '#/components/schemas/MetaPipeline'
+        results: # Set
+          type: array
+          uniqueItems: true
           items:
-            type: KeyResultMapping
-        metrics:
-          type: dict
-          items:
+            $ref: '#/components/schemas/KeyResultMapping'
+        metrics: # Dictionary (string to string)
+          type: object
+          additionalProperties:
             type: String
         required:
           - pipeline
           - results
           - metrics
+
+    KeyResultMapping:
+      type: object
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: '#/components/schemas/Key'
+        result:
+          $ref: '#/components/schemas/Result'
+      required:
+        - keys
+        - result
+
+    Key:
+      type: object
+      properties:
+        identifier:
+          type: String
+        value:
+          type: String
+      required:
+        - identifier
+        - value
+
+    Result:
+      type: object
+      properties:
+        metric:
+          type: String
+        result:
+        $ref: '#/components/schemas/AnyType'
+      required:
+        - metric
+        - result
 
 
   # examples:
