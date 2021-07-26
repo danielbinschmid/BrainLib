@@ -12,7 +12,7 @@ setup(
         "brainlib.pipeline.configuration",
         "brainlib.pipelie.constraints",
         "brainlib.pipeline.profiling",
-        "brainlib.pipline.execution",
+        "brainlib.pipeline.execution",
     ],
     package_data={
         "brainlib.webserver": [
