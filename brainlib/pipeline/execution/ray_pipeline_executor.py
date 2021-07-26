@@ -238,6 +238,13 @@ class PipelineExecution:
         execution_node: ExecutionNode,
         result: Tuple[Dict[str, Any], Optional[str]],
     ) -> Dict[Any, ExecutionNode]:
+        """Evaluates, which Tasks can be executed next based on obtained results from an execution node.
+
+        Args:
+            execution_node: The execution node from which the results comes from.
+            result: The obtained result with an optional select case.
+        Returns:
+            Dictionary with ExecutionNodes as keys which can be executed next."""
         results, case = result
         execution_node.output = results
         node = execution_node.node
