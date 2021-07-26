@@ -244,7 +244,7 @@ class PipelineExecution:
             execution_node: The execution node from which the results comes from.
             result: The obtained result with an optional select case.
         Returns:
-            Dictionary with ExecutionNodes as keys which can be executed next."""
+            Dictionary with ExecutionNodes as values which can be executed next."""
         results, case = result
         execution_node.output = results
         node = execution_node.node
