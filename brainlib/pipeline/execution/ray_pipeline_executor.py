@@ -1,6 +1,9 @@
 from __future__ import annotations
 from typing import Any, List, Dict, Optional, Tuple, Set
 import ray
+from .merge_state import MergeState
+from .execution_input import ExecutionInput
+from .brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,
@@ -31,34 +34,60 @@ class RayPipelineExecutor(PipelineExecutor):
 
 
 class RayExecutor:
+    """Executes a pipeline with Ray assistance."""
+
     tasks: Dict[Any, ExecutionNode]
+    # the tasks to be executed
     pipeline: ParsedPipeline
+    # pipeline after parsing
 
     def __init__(self, pipeline: ParsedPipeline):
+        """Creates RayExecutor with a given parsed pipeline. By initialization, the dictionary of tasks to be executed
+        defaults to an empty Dict."""
         self.tasks = {}
         self.pipeline = pipeline
 
     def execute(self) -> None:
+        """Executes the given parsed pipeline."""
+        # Instantiate PipelineExecution with a default DynamicSplitMarkerStack and the pipeline
+        # See class PipelineExecution
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None
         )
+        # For each start node of the pipeline start an execution point
         for start_node in self.pipeline.start_nodes:
+            # Get execution node of start node
             execution_node = execution.nodes[start_node.node]
+            # ray remote task of start node
             task = execution_node.execute_if_possible(None)
+            # maps ray.remote task of the start nodes to its execution node instance
             self.tasks[task] = execution_node
+        # Up to this point, the start tasks got initialized and can be found as keys of the tasks Dict
         while len(self.tasks) > 0:
             finished, _ = ray.wait(list(self.tasks.keys()), num_returns=1)
+            # TODO: (Question, Daniel) What is num_returns?
+            # Remove finished task from tasks Dict, node is corresponding execution node
             node = self.tasks.pop(finished[0])
+            # Result from finished task
             result = ray.get(finished[0])
-            self.tasks = {**self.tasks, **node.pipeline_execution.update_with_result(node, result)}
+            self.tasks = {
+                **self.tasks,
+                **node.pipeline_execution.update_with_result(node, result),
+            }
+            # TODO: (Question, Daniel) What is this line exactly doing?
 
 
 class ExecutionNode:
+    """Is used to handle the execution of a specific node."""
+
     node: Node
+    """The according Node."""
     pipeline_execution: PipelineExecution
     output: Optional[Dict[str, Any]] = None
+    """Output of the execution"""
     finished: bool = False
     inputs: Dict[InputAdapter, ExecutionInput]
+    """Execution input for (the) input adapter of the Node."""
 
     def __init__(
         self,
@@ -66,6 +95,12 @@ class ExecutionNode:
         pipeline_execution: PipelineExecution,
         inputs: Optional[Dict[InputAdapter, ExecutionInput]] = None,
     ):
+        """Creates a new Execution Node instance
+
+        Args:
+            node: The Node for which the execution is handled.
+            pipeline_execution:
+            inputs: The input"""
         self.inputs = inputs or {
             adapter: ExecutionInput({}, {}) for adapter in node.input_adapter
         }
@@ -79,24 +114,41 @@ class ExecutionNode:
         input_count: Optional[int] = None,
         index: Optional[int] = None,
     ) -> None:
+        """Add an input value for a specific input property of an input adapter of the according node.
+
+        Args:
+            value: The input value to add
+            prop: The input property in which the input value is inserted
+            input_count: If multiple values for the input property are required, then input_counts represents
+                the required number of input values.
+            index: If multiple values for the input property are required, then index represents the index"""
+        # Get the current input values of an input adapter
         execution_input = self.inputs[prop.adapter]
         if index is not None:
+            # Initialize value list for the input property
             if prop.identifier not in execution_input.merge_states:
                 execution_input.inputs[prop.identifier] = [None] * input_count
                 execution_input.merge_states[prop.identifier] = MergeState(input_count)
+            # insert the value
             execution_input.inputs[prop.identifier][index] = value
             execution_input.merge_states[prop.identifier].existing_inputs += 1
         else:
+            # In this case, there is no list of values for the input property but only one value.
             execution_input.inputs[prop.identifier] = value
 
     def execute_if_possible(self, adapter: Optional[InputAdapter]) -> Optional[Any]:
+        """If no input adapter is specified, execute_if_possible returns the @ray.remote run method of the Node."""
         if adapter is not None:
+            # Get ExecutionInput instance of adapter
             execution_input = self.inputs[adapter]
+            # If for an input property not all required values are collected, return None
             if any(
                 state.existing_inputs != state.required_inputs
                 for state in execution_input.merge_states.values()
             ):
                 return None
+            # TODO (critique, Daniel): It is not sufficient to only check the length, it should be checked that each
+            #  input property has exactly one corresponding input value (prevent multiple inputs for each property)
             elif len(execution_input.inputs) != len(self.node.schema.input_variables):
                 return None
             else:
@@ -182,7 +234,9 @@ class PipelineExecution:
                         )
 
     def update_with_result(
-        self, execution_node: ExecutionNode, result: Tuple[Dict[str, Any], Optional[str]]
+        self,
+        execution_node: ExecutionNode,
+        result: Tuple[Dict[str, Any], Optional[str]],
     ) -> Dict[Any, ExecutionNode]:
         results, case = result
         execution_node.output = results
@@ -208,7 +262,9 @@ class PipelineExecution:
                         if task is not None:
                             tasks[task] = foreign_execution_node
                     if len(foreign_execution_nodes) == 0:
-                        sub_execution_nodes = self.find_sub_nodes_recursive(foreign_node)
+                        sub_execution_nodes = self.find_sub_nodes_recursive(
+                            foreign_node
+                        )
                         for sub_execution_node in sub_execution_nodes:
                             sub_execution_node.update_with_input(
                                 results[connection.output_property.identifier],
@@ -217,7 +273,9 @@ class PipelineExecution:
                 elif connection.connection_type == ConnectionType.MERGE:
                     foreign_node = connection.input_property.adapter.node
                     foreign_execution_nodes = (
-                        self.super_execution.find_execution_nodes_recursive(foreign_node)
+                        self.super_execution.find_execution_nodes_recursive(
+                            foreign_node
+                        )
                     )
                     for foreign_execution_node in foreign_execution_nodes:
                         foreign_execution_node.update_with_input(
@@ -232,8 +290,8 @@ class PipelineExecution:
                         if task is not None:
                             tasks[task] = foreign_execution_node
                     if len(foreign_execution_nodes) == 0:
-                        sub_execution_nodes = self.super_execution.find_sub_nodes_recursive(
-                            foreign_node
+                        sub_execution_nodes = (
+                            self.super_execution.find_sub_nodes_recursive(foreign_node)
                         )
                         for sub_execution_node in sub_execution_nodes:
                             sub_execution_node.update_with_input(
@@ -242,7 +300,9 @@ class PipelineExecution:
                             )
                 else:
                     foreign_node = connection.input_property.adapter.node
-                    iterable_value = list(results[connection.output_property.identifier])
+                    iterable_value = list(
+                        results[connection.output_property.identifier]
+                    )
                     if connection.output_property.identifier not in new_sub_executions:
                         new_dsms = copy.copy(self.dsms)
                         new_dsms.markers.append(
@@ -257,7 +317,9 @@ class PipelineExecution:
                         self.sub_executions[node] += new_sub_executions[
                             connection.output_property.identifier
                         ]
-                    executions = new_sub_executions[connection.output_property.identifier]
+                    executions = new_sub_executions[
+                        connection.output_property.identifier
+                    ]
                     for i in range(len(executions)):
                         foreign_execution_node = executions[i].nodes[foreign_node]
                         foreign_execution_node.update_with_input(
@@ -340,7 +402,9 @@ class PipelineExecution:
                                 input_property.adapter.node
                             ].inputs[input_property.adapter]
                             execution_input.inputs.pop(input_property.identifier, None)
-                            execution_input.merge_states.pop(input_property.identifier, None)
+                            execution_input.merge_states.pop(
+                                input_property.identifier, None
+                            )
 
     def find_split_end_properties(
         self, output_property: OutputProperty
@@ -358,20 +422,10 @@ class PipelineExecution:
         return properties
 
 
-@dataclass
-class MergeState:
-    required_inputs: int
-    existing_inputs: int = 0
-
-
-@dataclass
-class ExecutionInput:
-    inputs: Dict[str, Any]
-    merge_states: Dict[str, MergeState]
-
-
 @ray.remote
-def execute_node(node: Node, inputs: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
+def execute_node(
+    node: Node, inputs: Dict[str, Any]
+) -> Tuple[Dict[str, Any], Optional[str]]:
     # TODO: any support for result acceptor
     task = node.schema.create_task(node, None)
     # TODO defensive check output

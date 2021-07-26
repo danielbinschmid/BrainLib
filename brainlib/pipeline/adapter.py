@@ -64,7 +64,7 @@ class OutputAdapter(Adapter[OutputProperty]):
     case: Optional[str]
     """The case of the output adapter."""
 
-    def __init__(self, properties: List[OutputProperty], case: Optional[str]):
+    def __init__(self, properties: List[OutputProperty], case: Optional[str] = None):
         """Creates a new OutputAdapter instance.
 
         Args:

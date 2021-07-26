@@ -79,9 +79,11 @@ class Instantiation(unittest.TestCase):
 
     def test_connection(self):
         """Connection instantiation."""
-        c = Connection(
-            InputProperty(Variable("a", int)), OutputProperty(Variable("v", int))
-        )
+        input_prop = InputProperty(Variable("a", int))
+        output_prop = OutputProperty(Variable("v", int))
+        input_adapter = InputAdapter(properties=[input_prop])
+        output_adapter = OutputAdapter(properties=[output_prop])
+        c = Connection(input_prop, output_prop, ConnectionType.NO_SPLIT)
         self.assertTrue(isinstance(c, Connection))
 
     def test_config_param(self):
