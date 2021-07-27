@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import List
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .meta_pipeline_config import MetaPipelineConfig
-
+from .instance_meta_pipeline_config import InstanceMetaPipelineConfig
 
 class MetaPipelineConfigSet:
     """
@@ -24,3 +24,16 @@ class MetaPipelineConfigSet:
             configs: The set of extended configurations."""
         self.pipeline = pipeline
         self.configs = configs
+
+    def create_instances(self) -> List[InstanceMetaPipelineConfig]:
+        """Creates pipeline configuration instances from the given pipeline configurations.
+
+        Returns: List of InstanceMetaPipelineConfig for the according meta pipeline, which can be used to execute
+        the pipeline."""
+        instances_total = []
+        for pipeline_config in self.configs:
+            instances_local = pipeline_config.create_instances()
+            for instance in instances_local:
+                instances_total.append(instance)
+        return instances_total
+
