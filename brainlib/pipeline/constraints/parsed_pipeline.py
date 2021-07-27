@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple, Optional, Set
 from .dynamic_split_marker import *
 from .select_marker import *
 from .parse_error import *
@@ -62,21 +62,9 @@ class ParsedPipeline:
                 )
             ]
 
-        start_node_errors: List[PipelineParseError] = []
-        for start_node in start_nodes:
-            if len(start_node.input_adapter) > 0:
-                start_node_errors.append(
-                    PipelineParseError(
-                        PipelineParseErrorType.START_NODE_WITH_INPUT_ADAPTER,
-                        "Start node has at least one input adapter",
-                        PipelinePart(nodes=[start_node]),
-                    )
-                )
-            start_node_errors += self._find_all_nodes(start_node)
-
+        start_node_errors: List[PipelineParseError] = self._find_all_nodes(start_nodes)
         if len(start_node_errors) > 0:
             return start_node_errors
-
         self.start_nodes = [self.nodes[start_node] for start_node in start_nodes]
         check_no_missing_nodes_errors = self._check_no_missing_nodes()
         if len(check_no_missing_nodes_errors) > 0:
@@ -98,69 +86,85 @@ class ParsedPipeline:
 
         return []
 
-    def _find_all_nodes(self, start_node: Node) -> List[PipelineParseError]:
+    def _find_all_nodes(self, start_nodes: List[Node]) -> List[PipelineParseError]:
         """Finds all nodes in the subgraph starting with start_node
 
         Requires that the start_node has no input_adapters
         Creates a ParsedNode foreach node found and adds it to the nodes Dict
 
         Args:
-            start_node: The start node of the
+            start_nodes: The List of start nodes
         Returns:
             A list with all errors encoding will traversing the graph
         """
 
         errors: List[PipelineParseError] = []
-        parsed_start_node = ParsedNode(start_node, None)
-        node_stack: deque[ParsedNode] = deque([parsed_start_node])
-        self.nodes[start_node] = parsed_start_node
-        errors += self._find_nodes_recursive(node_stack)
+        for start_node in start_nodes:
+            if len(start_node.input_adapter) > 0:
+                errors.append(
+                    PipelineParseError(
+                        PipelineParseErrorType.START_NODE_WITH_INPUT_ADAPTER,
+                        "Start node has at least one input adapter",
+                        PipelinePart(nodes=[start_node]),
+                    )
+                )
+            parsed_start_node = ParsedNode(start_node, None)
+            self.nodes[start_node] = parsed_start_node
+
+        if len(errors) > 0:
+            return errors
+
+        errors += self._find_all_nodes_internal(start_nodes)
+
         if self.end_node is None:
             errors.append(
                 PipelineParseError(
                     PipelineParseErrorType.NO_END_NODE,
                     "No end node found from start node. This may indicate that the pipeline is not a connected graph",
-                    PipelinePart(nodes=[start_node]),
+                    PipelinePart(nodes=start_nodes),
                 )
             )
         return errors
 
-    def _find_nodes_recursive(
-        self, node_stack: deque[ParsedNode]
+    def _find_all_nodes_internal(
+        self, start_nodes: List[Node]
     ) -> List[PipelineParseError]:
         """Finds all nodes in the graph recursively
 
         Args:
-            node_stack: The current path in the graph which was already traversed
+            start_nodes: a list with all start nodes
+
         Returns:
             A list with all encountered errors
         """
 
         errors = []
-        current_node: ParsedNode = node_stack[-1]
-        if not self._has_output_connections(current_node.node):
-            if self.end_node is not None and self.end_node != current_node:
-                errors.append(
-                    PipelineParseError(
-                        PipelineParseErrorType.MULTIPLE_END_NODES,
-                        "Two or more end nodes found",
-                        PipelinePart(nodes=[current_node.node]),
+        nodes_to_check: deque[Node] = deque(start_nodes)
+        while len(nodes_to_check) > 0:
+            current_node = self.nodes[nodes_to_check.pop()]
+            if not self._has_output_connections(current_node.node):
+                if self.end_node is not None and self.end_node != current_node:
+                    errors.append(
+                        PipelineParseError(
+                            PipelineParseErrorType.MULTIPLE_END_NODES,
+                            "Two or more end nodes found",
+                            PipelinePart(nodes=[current_node.node]),
+                        )
                     )
-                )
-            else:
-                self.end_node = current_node
+                else:
+                    self.end_node = current_node
 
-        for output_adapter in current_node.node.output_adapter.values():
-            for connection in output_adapter.connections:
-                foreign_input_adapter: InputAdapter = connection.input_property.adapter
-                if foreign_input_adapter.node not in self.nodes:
-                    new_node = ParsedNode(
-                        foreign_input_adapter.node, foreign_input_adapter
+            for output_adapter in current_node.node.output_adapter.values():
+                for connection in output_adapter.connections:
+                    foreign_input_adapter: InputAdapter = (
+                        connection.input_property.adapter
                     )
-                    self.nodes[foreign_input_adapter.node] = new_node
-                    node_stack.append(new_node)
-                    errors += self._find_nodes_recursive(node_stack)
-                    node_stack.pop()
+                    if foreign_input_adapter.node not in self.nodes:
+                        new_node = ParsedNode(
+                            foreign_input_adapter.node, foreign_input_adapter
+                        )
+                        self.nodes[foreign_input_adapter.node] = new_node
+                        nodes_to_check.append(new_node.node)
 
         return errors
 
@@ -175,7 +179,7 @@ class ParsedPipeline:
         """
 
         errors: List[PipelineParseError] = []
-        found_nodes: set[Node] = set()
+        found_nodes: Set[Node] = set()
         nodes_to_check: deque[Node] = deque(
             [parsed_node.node for parsed_node in self.start_nodes]
         )
@@ -262,7 +266,7 @@ class ParsedPipeline:
 
         errors: List[PipelineParseError] = []
         for node in self.nodes.values():
-            properties: Optional[set[InputProperty]] = None
+            properties: Optional[Set[InputProperty]] = None
             for input_adapter in node.node.input_adapter:
                 adapter_properties = {
                     prop for prop in input_adapter.properties.values()
@@ -307,6 +311,7 @@ class ParsedPipeline:
         """
 
         errors: List[PipelineParseError] = []
+        ignore_markers = SelectMarkerSetCollection()
         has_updates: bool = True
         select_split_state_backup = {
             node.node: copy.copy(node.select_split_state)
@@ -316,16 +321,21 @@ class ParsedPipeline:
         while has_updates:
             counter += 1
             self._clear_select_markers()
-            errors = self._update_select_markers()
-            self._reset_ignore_markers()
-            errors += self._update_cyclic_select_markers()
-
+            errors = self._update_select_markers(ignore_markers)
+            cyclic_errors, new_ignore_markers = self._update_cyclic_select_markers(
+                ignore_markers
+            )
+            errors += cyclic_errors
             new_select_split_state_backup = {
                 node.node: copy.copy(node.select_split_state)
                 for node in self.nodes.values()
             }
-            has_updates = select_split_state_backup != new_select_split_state_backup
+            has_updates = (
+                select_split_state_backup != new_select_split_state_backup
+                or ignore_markers != new_ignore_markers
+            )
             select_split_state_backup = new_select_split_state_backup
+            ignore_markers = new_ignore_markers
 
         return errors
 
@@ -334,24 +344,16 @@ class ParsedPipeline:
 
         Removes all select markers and therefore resets
         that part of the pipeline evaluation
+        also removes ignored InputAdapters
         """
 
         for node in self.nodes.values():
             node.select_split_state.select_marker_set_collection = None
+            node.select_split_state.ignored_adapters = set()
 
-    def _reset_ignore_markers(self) -> None:
-        """Removes all ignore markers
-
-        Removes all ignore markers and therefore
-        resets that part of the pipeline evaluation
-        """
-
-        for node in self.nodes.values():
-            node.select_split_state.ignore_marker_set_collection = (
-                SelectMarkerSetCollection()
-            )
-
-    def _update_select_markers(self) -> List[PipelineParseError]:
+    def _update_select_markers(
+        self, ignore_markers: SelectMarkerSetCollection
+    ) -> List[PipelineParseError]:
         """Updates the non-cyclic select markers
 
 
@@ -369,16 +371,14 @@ class ParsedPipeline:
             has_updates = False
             errors = []
             for node in self.nodes.values():
-                result = self._update_node_select_markers(node)
+                result = self._update_node_select_markers(node, ignore_markers)
                 errors += result.errors
                 has_updates |= result.has_updates
 
         return errors
 
     def _calc_input_adapter_selection_marker_set_collection(
-        self,
-        input_adapter: InputAdapter,
-        ignore_markers: Optional[SelectMarkerSetCollection],
+        self, input_adapter: InputAdapter, ignore_markers: SelectMarkerSetCollection
     ) -> Tuple[Optional[SelectMarkerSetCollection], List[PipelineParseError]]:
         """Calculates the SelectionMarkerSetCollection of an InputAdapter
 
@@ -387,7 +387,6 @@ class ParsedPipeline:
 
         Args:
             input_adapter: The InputAdapter to calculate the SelectionMarkerSetCollection for
-            ignore_markers: SelectMarkers which are ignored because they are resolved due to a loop
 
         Returns:
             The calculated SelectMarkerSetCollection for the adapter and a list of errors
@@ -400,7 +399,13 @@ class ParsedPipeline:
                 ].select_split_state.select_marker_set_collection
                 is None
             ):
-                return None, []
+                return None, [
+                    PipelineParseError(
+                        PipelineParseErrorType.LOOP_WITHOUT_SECONDARY_INPUT_ADAPTER,
+                        "A loop which uses no secondary input adapter was found.",
+                        PipelinePart(connections=[connection]),
+                    )
+                ]
 
         property_smscs: Dict[InputProperty, SelectMarkerSetCollection] = {}
         for input_property in input_adapter.properties.values():
@@ -451,7 +456,9 @@ class ParsedPipeline:
             ]
         return result_smsc, []
 
-    def _update_node_select_markers(self, node: ParsedNode) -> _UpdateResult:
+    def _update_node_select_markers(
+        self, node: ParsedNode, ignore_markers: SelectMarkerSetCollection
+    ) -> _UpdateResult:
         """Updates the selection markers of a node based on the connections to its primary input adapter
 
         Args:
@@ -469,8 +476,7 @@ class ParsedPipeline:
                 node_smsc,
                 errors,
             ) = self._calc_input_adapter_selection_marker_set_collection(
-                node.primary_input_adapter,
-                node.select_split_state.ignore_marker_set_collection,
+                node.primary_input_adapter, ignore_markers
             )
             if node_smsc is not None:
                 node.select_split_state.select_marker_set_collection = node_smsc
@@ -482,38 +488,54 @@ class ParsedPipeline:
                 SelectMarkerSetCollection()
             )
             node.select_split_state.select_marker_set_collection.add_marker_set(
-                SelectMarkerSet(), None
+                SelectMarkerSet(), ignore_markers
             )
 
         return _UpdateResult(has_updates=True)
 
-    def _update_cyclic_select_markers(self) -> List[PipelineParseError]:
+    def _update_cyclic_select_markers(
+        self, ignore_markers: SelectMarkerSetCollection
+    ) -> Tuple[List[PipelineParseError], SelectMarkerSetCollection]:
         """Updates the select markers based on loops
 
         Searches for recursive select markers and updates all
         nodes based on the results, including ignore markers
 
         Returns:
-            A list with all found errors
+            A list with all found errors, and the new ignore_
         """
 
         errors: List[PipelineParseError] = []
+        has_updates = True
+        new_ignore_markers = None
+        while has_updates:
+            has_updates = False
+            new_ignore_markers = SelectMarkerSetCollection()
 
-        for node in self.nodes.values():
-            errors += self._update_node_cyclic_select_markers(node)
+            for node in self.nodes.values():
+                (
+                    update_result,
+                    node_ignore_markers,
+                ) = self._update_node_cyclic_select_markers(node, ignore_markers)
+                has_updates |= update_result.has_updates
+                errors += update_result.errors
+                if node_ignore_markers is not None:
+                    for marker_set in node_ignore_markers.marker_sets:
+                        new_ignore_markers.add_marker_set(marker_set, ignore_markers)
 
-        return errors
+        return errors, new_ignore_markers
 
     def _update_node_cyclic_select_markers(
-        self, node: ParsedNode
-    ) -> List[PipelineParseError]:
+        self, node: ParsedNode, ignore_markers: SelectMarkerSetCollection
+    ) -> Tuple[_UpdateResult, Optional[SelectMarkerSetCollection]]:
         """Updates the select markers and ignore markers of a cyclic node
 
         Args:
             node: Updates the cyclic SelectMarkers for a specific node
 
         Returns:
-            A list with all found errors
+            A list with all found errors, and the combined SelectMarkerSetCollection
+            of all secondary input adapters
         """
 
         secondary_input_adapters = [
@@ -522,25 +544,33 @@ class ParsedPipeline:
             if input_adapter != node.primary_input_adapter
         ]
         if len(secondary_input_adapters) == 0:
-            return []
+            return _UpdateResult(), None
         adapter_smscs: Dict[InputAdapter, SelectMarkerSetCollection] = {}
         for input_adapter in secondary_input_adapters:
             (
                 adapter_marker_collection,
                 errors,
             ) = self._calc_input_adapter_selection_marker_set_collection(
-                input_adapter, None
+                input_adapter, ignore_markers
             )
             if adapter_marker_collection is None:
-                return errors
+                return _UpdateResult(False, errors), None
             adapter_smscs[input_adapter] = adapter_marker_collection
 
-        combined_smsc = SelectMarkerSetCollection()
-        for adapter_smsc in adapter_smscs.values():
-            for marker_set in adapter_smsc.marker_sets:
-                combined_smsc.add_marker_set(marker_set, None)
-
         errors: List[PipelineParseError] = []
+        has_updates = False
+        combined_smsc = SelectMarkerSetCollection()
+        for adapter, adapter_smsc in adapter_smscs.items():
+            adapter_errors = []
+            for marker_set in adapter_smsc.marker_sets:
+                combined_smsc.add_marker_set(marker_set, ignore_markers)
+                adapter_errors += self._check_no_leak(adapter, marker_set)
+            if len(adapter_errors) == 0:
+                if adapter not in node.select_split_state.ignored_adapters:
+                    node.select_split_state.ignored_adapters.add(adapter)
+                    has_updates = True
+            else:
+                errors += adapter_errors
 
         for marker_set in combined_smsc.marker_sets:
             if (
@@ -568,168 +598,54 @@ class ParsedPipeline:
                                 PipelinePart(input_adapters=[adapter_1, adapter_2]),
                             )
                         )
-
-        for constraint_sms in combined_smsc.marker_sets:
-            node_constraints, loop_constraints = self._get_loop_constraints(
-                node, constraint_sms
-            )
-            (
-                _,
-                ignore_constraints_errors,
-            ) = self._update_ignore_constraints_and_check_no_leak(
-                node, node_constraints, loop_constraints, set(), node.node
-            )
-            errors += ignore_constraints_errors
-
-        return errors
-
-    def _update_ignore_constraints_and_check_no_leak(
-        self,
-        start_node: ParsedNode,
-        current_ignore_sms: SelectMarkerSet,
-        remaining_loop_constraints: SelectMarkerSet,
-        already_visited: set[Node],
-        target_node: Node,
-    ) -> Tuple[set[Node], List[PipelineParseError]]:
-        """
-        Traverses the pipeline and updates the ignore_select_marker_set_collections
-        current_ignore_sms is the SelectMarkerSet with should be added to all found nodes
-        if any node important for remaining_loop_constraints is found, a recursive call with an updated
-        current_ignore_sms should be made
-        returned are all nodes, which are already updated, to reduce the unnecessary complexity of the function
-
-        Args:
-            start_node: The node from which on ignore constraints are set
-            current_ignore_sms: The ignore constraints which are applied to the current node
-            remaining_loop_constraints: Splits which are to be found in the pipeline
-            target_node: The node causing the loop which should be found
-
-        Returns:
-            A set with found nodes and a list with errors
-        """
-
-        constrain_by_nodes: Dict[Node, SelectMarker] = {
-            marker.adapter.node: marker for marker in remaining_loop_constraints.markers
-        }
-        found_nodes: set[Node] = already_visited
-        nodes_to_check: deque[ParsedNode] = deque([start_node])
-        while len(nodes_to_check) > 0:
-            node_to_update = nodes_to_check.pop()
-            if node_to_update.node not in found_nodes:
-                if node_to_update.node in constrain_by_nodes:
-                    new_constraint = constrain_by_nodes[node_to_update.node]
-                    copy_current_ignore_sms = copy.copy(current_ignore_sms)
-                    copy_current_ignore_sms.add_marker(new_constraint)
-                    copy_remaining_loop_constraints = copy.copy(
-                        remaining_loop_constraints
-                    )
-                    copy_remaining_loop_constraints.markers.remove(new_constraint)
-                    (
-                        already_found_nodes,
-                        errors,
-                    ) = self._update_ignore_constraints_and_check_no_leak(
-                        node_to_update,
-                        copy_current_ignore_sms,
-                        copy_remaining_loop_constraints,
-                        found_nodes.copy(),
-                        target_node,
-                    )
-                    found_nodes = found_nodes.union(already_found_nodes)
-                    if len(errors) > 0:
-                        return set(), errors
-                    if len(copy_remaining_loop_constraints.markers) == 0:
-                        errors = self._check_no_leak(
-                            new_constraint.adapter, target_node
-                        )
-                        if len(errors) > 0:
-                            return set(), errors
-                else:
-                    found_nodes.add(node_to_update.node)
-                    if len(current_ignore_sms.markers) > 0:
-                        node_to_update.select_split_state.ignore_marker_set_collection.add_marker_set(
-                            current_ignore_sms, None
-                        )
-                    for output_adapter in node_to_update.node.output_adapter.values():
-                        if output_adapter is not None:
-                            for connection in output_adapter.connections:
-                                nodes_to_check.append(
-                                    self.nodes[connection.input_property.adapter.node]
-                                )
-        return found_nodes, []
+        return _UpdateResult(has_updates, errors), combined_smsc
 
     def _check_no_leak(
-        self, start_adapter: OutputAdapter, target_node: Node
+        self, target_adapter: InputAdapter, constraints: SelectMarkerSet
     ) -> List[PipelineParseError]:
-        """Checks that a loop does not leak
-
-        Checks that only one loop occurs, aka that only the secondary input adapter of the target node is reached
-        it is ok if a secondary input adapter is reached, if the primary input adapter was found before
-
-        Args:
-            start_adapter: The OutputAdapter from which to to start on leak checking
-            target_node: The node which resolves the loop
-
-        Returns:
-            A list with all found errors
-        """
-        found_nodes: set[Node] = {target_node}
-        nodes_to_check: deque[Node] = deque(
-            [
-                connection.input_property.adapter.node
-                for connection in start_adapter.connections
-            ]
-        )
-
+        """ """
+        errors: List[PipelineParseError] = []
+        found_nodes: Set[Node] = set()
+        nodes_to_check: deque[Node] = deque([target_adapter.node])
         while len(nodes_to_check) > 0:
-            node_to_check = nodes_to_check.pop()
-            if node_to_check not in found_nodes:
-                for output_adapter in node_to_check.output_adapter.values():
-                    for connection in output_adapter.connections:
-                        connected_adapter = connection.input_property.adapter
-                        connected_node = connected_adapter.node
-                        if connected_node not in found_nodes:
-                            if (
-                                self.nodes[connected_node].primary_input_adapter
-                                != connected_adapter
-                            ):
-                                return [
-                                    PipelineParseError(
-                                        PipelineParseErrorType.MULTIPLE_LOOPS,
-                                        "Found multiple secondary input adapter in loop",
-                                        PipelinePart(
-                                            input_adapters=[connected_adapter],
-                                            nodes=[target_node],
-                                        ),
-                                    )
-                                ]
-                            else:
-                                nodes_to_check.append(connected_node)
-        return []
+            node = nodes_to_check.pop()
+            if node not in found_nodes:
+                found_nodes.add(node)
+                parsed_node = self.nodes[node]
+                if parsed_node.select_split_state.select_marker_set_collection.has_overlapping_selection_marker_set(
+                    constraints
+                ):
+                    for output_adapter in node.output_adapter.values():
+                        for connection in output_adapter.connections:
+                            foreign_node = connection.input_property.adapter.node
+                            foreign_parsed_node = self.nodes[foreign_node]
+                            connection_marker_set = SelectMarkerSet()
+                            connection_marker_set.add_marker(
+                                SelectMarker(connection.output_property)
+                            )
+                            if not constraints.has_conflict(connection_marker_set):
+                                if (
+                                    connection.input_property.adapter
+                                    != foreign_parsed_node.primary_input_adapter
+                                    and connection.input_property.adapter
+                                    != target_adapter
+                                ):
+                                    if (
+                                        connection.input_property.adapter
+                                        not in foreign_parsed_node.select_split_state.ignored_adapters
+                                    ):
+                                        errors.append(
+                                            PipelineParseError(
+                                                PipelineParseErrorType.MULTIPLE_LOOPS,
+                                                "Loop leaks into other loop, a single "
+                                                + "execution path cannot be maintained",
+                                                PipelinePart(connections=[connection]),
+                                            )
+                                        )
+                                else:
+                                    nodes_to_check.append(foreign_node)
 
-    @staticmethod
-    def _get_loop_constraints(
-        node: ParsedNode, adapter_sms: SelectMarkerSet
-    ) -> Tuple[SelectMarkerSet, SelectMarkerSet]:
-        """Gets the loop constraints for a node
-
-        Gets the loop constraints based on a node and an input SelectMarkerSet
-        Returns the node SelectMarkerSet and a new SelectMarkerSet with the loop constraints
-
-        Args:
-            node: The node for which to get the loop constraints
-
-        Returns:
-            Returns the loop constraints for a specific node
-        """
-        node_smsc = node.select_split_state.select_marker_set_collection
-        for node_sms in node_smsc.marker_sets:
-            if adapter_sms.is_subset_eq(node_sms):
-                adapter_copy_sms = copy.copy(adapter_sms)
-                for marker in node_sms.markers:
-                    if marker in adapter_copy_sms.markers:
-                        adapter_copy_sms.markers.remove(marker)
-                return node_sms, adapter_copy_sms
-        raise Exception("Could not find necessary node SelectMarkerSet")
+        return errors
 
     def _check_split_markers(self) -> List[PipelineParseError]:
         """Checks that all split markers are valid

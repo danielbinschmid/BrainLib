@@ -1,7 +1,8 @@
 from __future__ import annotations
-from typing import Optional
+from typing import Optional, Set
 from .select_marker import *
 from .dynamic_split_marker import *
+from brainlib.pipeline import InputAdapter
 
 
 class SelectSplitState:
@@ -11,13 +12,13 @@ class SelectSplitState:
     """
 
     select_marker_set_collection: Optional[SelectMarkerSetCollection]
-    ignore_marker_set_collection: SelectMarkerSetCollection
     dynamic_split_marker_stack: Optional[DynamicSplitMarkerStack]
+    ignored_adapters: Set[InputAdapter]
 
     def __init__(self):
         self.select_marker_set_collection = None
         self.dynamic_split_marker_stack = None
-        self.ignore_marker_set_collection = SelectMarkerSetCollection()
+        self.ignored_adapters = set()
 
     def __copy__(self) -> SelectSplitState:
         copied = SelectSplitState()
@@ -25,6 +26,7 @@ class SelectSplitState:
             self.select_marker_set_collection
         )
         copied.dynamic_split_marker_stack = copy.copy(self.dynamic_split_marker_stack)
+        copied.ignored_adapters = copy.copy(self.ignored_adapters)
         return copied
 
     def __eq__(self, other: Any):
@@ -33,16 +35,14 @@ class SelectSplitState:
         else:
             return (
                 self.select_marker_set_collection == other.select_marker_set_collection
-                and self.ignore_marker_set_collection
-                == other.ignore_marker_set_collection
                 and self.dynamic_split_marker_stack == other.dynamic_split_marker_stack
+                and self.ignored_adapters == other.ignored_adapters
             )
 
     def __str__(self):
         return str(
             (
                 str(self.select_marker_set_collection),
-                str(self.ignore_marker_set_collection),
                 str(self.dynamic_split_marker_stack),
             )
         )
