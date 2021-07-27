@@ -70,7 +70,6 @@ class RayExecutor:
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None
         )
-        # TODO: distribute configuration values from configuration nodes
         for start_node in self.pipeline.start_nodes:
             execution_node = execution.nodes[start_node.node]
             task = execution_node.execute_if_possible(None)
