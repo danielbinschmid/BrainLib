@@ -3,7 +3,7 @@ from typing import Any, List, Dict, Optional, Tuple, Set
 import ray
 from .merge_state import MergeState
 from .execution_input import ExecutionInput
-from .brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
+from brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,

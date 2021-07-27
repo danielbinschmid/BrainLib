@@ -1,4 +1,6 @@
 from .merge_state import MergeState
+from typing import Dict, Any
+from dataclasses import dataclass
 
 
 @dataclass
