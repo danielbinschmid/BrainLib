@@ -59,7 +59,7 @@ def test_setstate_wrong_config():
     registry.register_implementation(MockVSAImplementationDef())
     vsa = MockVSA(registry, MockVSAConfig())
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         vsa.__setstate__(
             MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="")
         )

@@ -150,4 +150,4 @@ class VSAPluginRegistry:
                 key=lambda plugin_def: plugin_def.calc_efficiency(config, vsa)
             )
             plugin_def = supported_defs[-1]
-        return plugin_def.create_instance(config, vsa)
+        return plugin_def.create_plugin(config, vsa)

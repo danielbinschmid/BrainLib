@@ -83,7 +83,7 @@ package vsa {
             + is_hardware_supported() -> bool
             + supports_config(config: VSAPluginConfig) -> bool
             + calc_efficiency(config: VSAPluginConfig, vsa: VSA) -> float
-            + create_instance(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
+            + create_plugin(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
         }
 
         class VSAPluginConfig implements Serializable {

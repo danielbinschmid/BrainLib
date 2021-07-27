@@ -95,7 +95,7 @@ class VSAImplementationDef(ABC):
     and the list of supported VSAs.
     Also defines a method to check if the VSAImplementation is supported
     by the available hardware, and if the config is supported.
-    If the config is supported, the efficency of the VSAImplementation for the
+    If the config is supported, the efficiency of the VSAImplementation for the
     config can be calculated, to choose from different implementations.
     Additionally, a method to create a new instance of the VSAImplementation
     is provided.

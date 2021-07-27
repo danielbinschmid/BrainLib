@@ -24,7 +24,7 @@ class VSA(VSABase[T]):
     until the vector is deleted using :func:`~brainlib.lowlevel.vsa.VSABase.delete_vector`.
     HDC methods are executed by first compiling a DSLFunction using
     :func:`~brainlib.lowlevel.vsa.VSABase.compile`, and then calling the returned function.
-    All HDC functionality is implemented by the provieded VSAImplementation
+    All HDC functionality is implemented by the provided VSAImplementation
 
     Inputs:
         T: The vector type used
@@ -81,7 +81,7 @@ class VSA(VSABase[T]):
     def delete_vector(self, vector_ref: VectorRef) -> None:
         self._implementation.delete_vector(vector_ref)
 
-    def start_profiling(self, *profilers: List[Hashable]) -> None:
+    def start_profiling(self, *profilers: Hashable) -> None:
         self._implementation.start_profiling(*profilers)
 
     def end_profiling(self) -> Dict[Hashable, Any]:
@@ -96,7 +96,7 @@ class VSA(VSABase[T]):
         If data is provided, the newly created plugin is initalized, too.
         The returned plugin is registered internally.
         If the config does not enforce a specific implementation,
-        it is first check if the implementation provides an implementation.
+        it is first check if self._implementation provides an implementation.
         Otherwise, the VSAPluginRegistry is used to create a new plugin
 
         Args:
@@ -135,9 +135,10 @@ class VSA(VSABase[T]):
                 or if this VSA already has plugins
         """
         if state.config != self.config:
-            raise Exception("config conflict")
+            raise ValueError("The config associated with the provided state does not match "
+            + "the config of this VSA. Please Provide a VSAData with the correct config.")
         if len(self.plugins) > 0:
-            raise Exception("already has plugins")
+            raise Exception("Optional data argument cannot be applied due to already existent plugins.")
         for plugin_data in state.plugins:
             plugin = self._registry.create_plugin(plugin_data.config, self)
             plugin.__setstate__(plugin_data)

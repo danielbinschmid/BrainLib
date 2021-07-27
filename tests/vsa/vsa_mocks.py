@@ -179,5 +179,5 @@ class MockVSAPluginDef(VSAPluginDef):
     def calc_efficiency(self, config: VSAPluginConfig, vsa: VSA) -> float:
         return self._efficiency
 
-    def create_instance(self, config: VSAPluginConfig, vsa: VSA) -> VSAPlugin:
+    def create_plugin(self, config: VSAPluginConfig, vsa: VSA) -> VSAPlugin:
         return MockVSAPlugin(config, self)

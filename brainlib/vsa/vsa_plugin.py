@@ -52,7 +52,7 @@ class VSAPluginDef(ABC):
 
     Defines a VSAPlugin by defining the id of the plugin and the id of this
     specific implementation of the plugin.
-    The :attr:`plugin_id` defines the behavour of plugin, while the
+    The :attr:`plugin_id` defines the behaviour of plugin, while the
     :attr:`implementation_id` defines a specific implementation.
     Multiple VSAPluginDefs may share the same :attr:`plugin_id`,
     while :attr:`implementation_id` has to be unique.
@@ -65,7 +65,7 @@ class VSAPluginDef(ABC):
     plugin_id: Hashable
     """Id of the used plugin"""
     implementation_id: Hashable
-    """Id of the implementation of the plugin. Differetn implementation should 
+    """Id of the implementation of the plugin. Different implementation should 
     show the same behaviour"""
 
     def __init__(self, plugin_id: Hashable, implementation_id: Hashable):
@@ -116,7 +116,7 @@ class VSAPluginDef(ABC):
         pass
 
     @abstractmethod
-    def create_instance(self, config: VSAPluginConfig, vsa: vsa.VSA) -> VSAPlugin:
+    def create_plugin(self, config: VSAPluginConfig, vsa: vsa.VSA) -> VSAPlugin:
         """Create a VSAPlugin
 
         Creates a VSAPlugin based on the provided VSAPluginConfig
@@ -144,7 +144,7 @@ class VSAPluginConfig:
     plugin_id: Hashable
     """Id of the plugin that should be used"""
     force_implementation: Optional[Hashable] = None
-    """If set, the specific implementation that mus be used"""
+    """If set, the specific implementation that must be used"""
 
 
 @dataclass
