@@ -4,7 +4,13 @@ import ray
 from .merge_state import MergeState
 from .execution_input import ExecutionInput
 from brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
-from brainlib.pipeline.configuration.instance_meta_pipeline_config import InstanceMetaPipelineConfig
+from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
+    InstanceMetaPipelineConfig,
+)
+from brainlib.pipeline.configuration.instance_meta_node_config import (
+    InstanceMetaNodeConfig,
+)
+from brainlib.pipeline.task import ConfigTask
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,
@@ -28,7 +34,9 @@ class RayPipelineExecutor(PipelineExecutor):
     def __init__(self):
         ray.init()
 
-    def execute_pipeline(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig) -> Any:
+    def execute_pipeline(
+        self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig
+    ) -> Any:
         executor = RayExecutor(pipeline, config)
         executor.execute()
         return
@@ -43,6 +51,8 @@ class RayExecutor:
     """Pipeline after parsing"""
     config: InstanceMetaPipelineConfig
     """The configuration of the pipeline."""
+    config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
+    """Maps each configuration node to its configuration values."""
 
     def __init__(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig):
         """Creates RayExecutor with a given parsed pipeline. By initialization, the dictionary of tasks to be executed
@@ -50,12 +60,17 @@ class RayExecutor:
         self.tasks = {}
         self.pipeline = pipeline
         self.config = config
+        self.config_node_lookup = {
+            instance_meta_node_config.meta_node.config_node: instance_meta_node_config
+            for instance_meta_node_config in config.node_configs
+        }
 
     def execute(self) -> None:
         """Executes the given parsed pipeline."""
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None
         )
+        # TODO: distribute configuration values from configuration nodes
         for start_node in self.pipeline.start_nodes:
             execution_node = execution.nodes[start_node.node]
             task = execution_node.execute_if_possible(None)
@@ -425,8 +440,16 @@ class PipelineExecution:
 
 @ray.remote
 def execute_node(
-    node: Node, inputs: Dict[str, Any], config: InstanceMetaPipelineConfig
+    node: Node,
+    inputs: Dict[str, Any],
+    config: InstanceMetaPipelineConfig,
+    config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
 ) -> Tuple[Dict[str, Any], Optional[str]]:
+    if node.meta_node is None:
+        raise Exception("Failed to execute node. No meta node assigned to node.")
     task = node.schema.create_task(node, ResultAcceptor(config, node.meta_node))
+    if node in config_node_lookup:
+        assert isinstance(task, ConfigTask)
+        task.config = config_node_lookup[node]
     # TODO defensive check output
     return task.run(inputs)

@@ -37,7 +37,7 @@ class Interfaces(unittest.TestCase):
     def test_schema(self):
         self.assertTrue(issubclass(CustomSchema, NodeSchema))
         schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         self.assertTrue(isinstance(schema, NodeSchema))
@@ -56,9 +56,10 @@ class Instantiation(unittest.TestCase):
     def test_node(self):
         """Instantiation of a single node."""
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
+        # TODO: create meta node
         node = Node("x", node_schema)
         self.assertTrue(isinstance(node, Node))
 
@@ -157,7 +158,7 @@ class Instantiation(unittest.TestCase):
         MetaPipelineConfigSet and the ResultAcceptor is tested.
         """
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         config_schema = MetaNodeConfigSchema(

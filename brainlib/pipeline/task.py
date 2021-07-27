@@ -1,8 +1,11 @@
 from __future__ import annotations
 from typing import List, Any
 import abc
-from .node import Node
+import brainlib.pipeline.node as brainlib_node
 from .profiling.result_acceptor import ResultAcceptor
+from brainlib.pipeline.configuration.instance_meta_node_config import (
+    InstanceMetaNodeConfig,
+)
 
 
 class Task(metaclass=abc.ABCMeta):
@@ -13,12 +16,12 @@ class Task(metaclass=abc.ABCMeta):
     Node. If the task returns a profiling result, it should be passed to its ResultAcceptor.
     """
 
-    node: Node
+    node: brainlib_node.Node
     """The associated Node and therefore the location of the task within the pipeline."""
     result_acceptor: ResultAcceptor
     """Represents the class where profiling results should be passed to."""
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
+    def __init__(self, node: brainlib_node.Node, result_acceptor: ResultAcceptor):
         """Creates a new Task instance.
 
         Args:
@@ -35,3 +38,14 @@ class Task(metaclass=abc.ABCMeta):
     def run(self, input_properties: List[Any]):
         """Method to execute the task."""
         raise NotImplementedError()
+
+
+class ConfigTask(Task):
+    config: InstanceMetaNodeConfig = None
+
+    def __init__(self, node: brainlib_node.Node, result_acceptor: ResultAcceptor):
+        super().__init__(node, result_acceptor)
+
+    def run(self, input_properties: List[Any]):
+        assert isinstance(config, InstanceMetaNodeConfig)
+        return config.values

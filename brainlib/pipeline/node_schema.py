@@ -5,6 +5,7 @@ import brainlib.pipeline.node as brainlib_node
 from typing import Optional
 from .variable import Variable
 from .profiling.result_acceptor import ResultAcceptor
+import brainlib.pipeline.task as brainlib_task
 
 
 class NodeSchema(abc.ABC):
@@ -46,7 +47,9 @@ class NodeSchema(abc.ABC):
         return list(self.output_variables.keys())
 
     @abc.abstractmethod
-    def create_task(self, node: brainlib_node.Node, result_acceptor: ResultAcceptor):
+    def create_task(
+        self, node: brainlib_node.Node, result_acceptor: ResultAcceptor
+    ) -> brainlib_task.Task:
         """
         Task creation method.
         A result acceptor is handed over to the Task, which intercepts profiling results from the Task.
@@ -55,4 +58,34 @@ class NodeSchema(abc.ABC):
             node: The node from which the task is created.
             result_acceptor: The result acceptor which intercepts profiling results from the Task.
         """
-        pass
+
+
+class ConfigNodeSchema(NodeSchema):
+    """NodeSchema for configuration nodes.
+
+    Instantiates a ConfigTask instead of a normal task."""
+
+    def __init__(
+        self,
+        output_variables: Optional[Dict[Optional[str], List[Variable]]] = None,
+        input_variables: Optional[List[Variable]] = None,
+    ):
+        """Creates a new ConfigNodeSchema instance.
+
+        Args:
+            output_variables:
+            input_variables:"""
+        super(ConfigNodeSchema, self).__init__(output_variables, input_variables)
+
+    def create_task(
+        self, node: brainlib_node.Node, result_acceptor: ResultAcceptor
+    ) -> brainlib_task.ConfigTask:
+        """Creates a config task.
+
+        Args:
+            node:
+            result_acceptor:
+
+        Returns:
+        """
+        return ConfigTask(node, result_acceptor)

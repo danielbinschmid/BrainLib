@@ -5,6 +5,7 @@ from .property import OutputProperty
 import brainlib.pipeline.node as pipeline_node
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 import brainlib.pipeline.adapter as pipeline_adapter
+import brainlib.pipeline.node_schema as pipeline_node_schema
 
 
 class MetaNode:
@@ -23,9 +24,9 @@ class MetaNode:
     config_schema: MetaNodeConfigSchema
     """The configuration schema of the MetaNode.
             Corresponds to the according configuration output adapter."""
-    config_adapter: pipeline_adapter.OutputAdapter
-    """The configuration adapter, which distributes the configuration variables to the
-            underlying nodes."""
+    config_node: pipeline_node.Node
+    """The configuration node, which distributes the configuration variables to the
+                underlying nodes."""
     name: Optional[str]
     """Name of the MetaNode"""
     pipeline: Optional[pipeline_meta_pipeline.MetaPipeline]
@@ -51,11 +52,14 @@ class MetaNode:
         self.end_node = end_node
         self.name = name
         self.config_schema = config_schema
-        # TODO: create node
-        self.config_adapter = pipeline_adapter.OutputAdapter(
-            properties=[
-                OutputProperty(config_schema.config_params[config_param_key].variable)
-                for config_param_key in config_schema.config_params
-            ],
-            case=None,
+        self.config_node = pipeline_node.Node(
+            name="config node for " + self.name,
+            schema=pipeline_node_schema.ConfigNodeSchema(
+                [
+                    config_schema.config_params[config_param_key].variable
+                    for config_param_key in config_schema.config_params
+                ]
+            ),
+            meta_node=self,
         )
+        # TODO: somehow include else case in ConfigNodeSchema

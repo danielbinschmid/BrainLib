@@ -20,6 +20,8 @@ class ParsedPipeline:
     """All ParsedNodes by the original Node"""
     start_nodes: List[ParsedNode]
     """All start nodes provided in the constructor"""
+    config_nodes: List[ParsedNode]
+    """All configuration nodes from the meta nodes, provided in the constructor."""
     end_node: Optional[ParsedNode] = None
     """The end node of the pipeline. A end node is defined as node without OutputAdapters"""
     constraint_errors: List[PipelineParseError]
