@@ -265,10 +265,15 @@ package instance {
     + __init__(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
     ..
     + get_pipelines() -> JSON 
+    + add_pipeline(pipeline: MetaPipeline) -> JSON    
     + get_pipeline(id: str) -> JSON
+    + post_update_pipeline(id: str, pipeline: MetaPipeline) -> JSON
+    + post_validate_pipeline(pipeline: MetaPipeline) -> JSON
+    + delete_pipeline(id: str) -> JSON
     + post_execute_pipeline(id: str, meta_config_set: MetaPipelineConfigSet) -> JSON
     + get_execution_status(id: str) -> JSON
     + get_execution_result(id: str) -> JSON
+    + get_node_schemas() -> JSON
   }
   
   
