@@ -21,8 +21,10 @@ class Node:
     """List of input adapter appended to the Node."""
     output_adapter: Dict[Optional[str], pipeline_adapter.OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
+    meta_node: MetaNode
+    """The meta descriptor of the node."""
 
-    def __init__(self, name: str, schema: NodeSchema):
+    def __init__(self, name: str, schema: NodeSchema, meta_node: MetaNode):
         """Creates a new Node instance.
 
         Output adapters are instantly generated from the node scheme. An empty list of input adapter is generated.
@@ -32,6 +34,7 @@ class Node:
                 generated.
             name: The name of the node.
         """
+        self.meta_node = MetaNode
         self.name = name
         self.schema = schema
         self.input_adapter = []

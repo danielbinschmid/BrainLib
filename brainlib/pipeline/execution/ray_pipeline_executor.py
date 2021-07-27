@@ -4,6 +4,7 @@ import ray
 from .merge_state import MergeState
 from .execution_input import ExecutionInput
 from brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
+from brainlib.pipeline.configuration.instance_meta_pipeline_config import InstanceMetaPipelineConfig
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,
@@ -27,8 +28,8 @@ class RayPipelineExecutor(PipelineExecutor):
     def __init__(self):
         ray.init()
 
-    def execute_pipeline(self, pipeline: ParsedPipeline) -> Any:
-        executor = RayExecutor(pipeline)
+    def execute_pipeline(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig) -> Any:
+        executor = RayExecutor(pipeline, config)
         executor.execute()
         return
 
@@ -37,44 +38,37 @@ class RayExecutor:
     """Executes a pipeline with Ray assistance."""
 
     tasks: Dict[Any, ExecutionNode]
-    # the tasks to be executed
+    """The tasks to be executed"""
     pipeline: ParsedPipeline
-    # pipeline after parsing
+    """Pipeline after parsing"""
+    config: InstanceMetaPipelineConfig
+    """The configuration of the pipeline."""
 
-    def __init__(self, pipeline: ParsedPipeline):
+    def __init__(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig):
         """Creates RayExecutor with a given parsed pipeline. By initialization, the dictionary of tasks to be executed
         defaults to an empty Dict."""
         self.tasks = {}
         self.pipeline = pipeline
+        self.config = config
 
     def execute(self) -> None:
         """Executes the given parsed pipeline."""
-        # Instantiate PipelineExecution with a default DynamicSplitMarkerStack and the pipeline
-        # See class PipelineExecution
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None
         )
-        # For each start node of the pipeline start an execution point
         for start_node in self.pipeline.start_nodes:
-            # Get execution node of start node
             execution_node = execution.nodes[start_node.node]
-            # ray remote task of start node
             task = execution_node.execute_if_possible(None)
-            # maps ray.remote task of the start nodes to its execution node instance
             self.tasks[task] = execution_node
-        # Up to this point, the start tasks got initialized and can be found as keys of the tasks Dict
         while len(self.tasks) > 0:
             finished, _ = ray.wait(list(self.tasks.keys()), num_returns=1)
             # TODO: (Question, Daniel) What is num_returns?
-            # Remove finished task from tasks Dict, node is corresponding execution node
             node = self.tasks.pop(finished[0])
-            # Result from finished task
             result = ray.get(finished[0])
             self.tasks = {
                 **self.tasks,
                 **node.pipeline_execution.update_with_result(node, result),
             }
-            # TODO: (Question, Daniel) What is this line exactly doing?
 
 
 class ExecutionNode:
@@ -431,9 +425,8 @@ class PipelineExecution:
 
 @ray.remote
 def execute_node(
-    node: Node, inputs: Dict[str, Any]
+    node: Node, inputs: Dict[str, Any], config: InstanceMetaPipelineConfig
 ) -> Tuple[Dict[str, Any], Optional[str]]:
-    # TODO: any support for result acceptor
-    task = node.schema.create_task(node, None)
+    task = node.schema.create_task(node, ResultAcceptor(config, node.meta_node))
     # TODO defensive check output
     return task.run(inputs)
