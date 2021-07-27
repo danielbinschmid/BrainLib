@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Optional, Any
 import copy
-from brainlib.pipeline import OutputProperty, OutputAdapter
+from brainlib.pipeline import OutputProperty, OutputAdapter, Node
 
 
 class SelectMarkerSetCollection:
@@ -138,7 +138,7 @@ class SelectMarkerSetCollection:
             True if it has overlap, otherwise false
         """
         for self_marker_set in self.marker_sets:
-            if self_marker_set.has_overlap(marker_set):
+            if not self_marker_set.has_conflict(marker_set):
                 return True
         return False
 
@@ -201,13 +201,6 @@ class SelectMarkerSet:
         if len(marker.adapter.cases) > 1:
             self.markers.append(marker)
 
-    def has_overlap(self, other: SelectMarkerSet) -> bool:
-        """
-        returns true if the two SelectMarkerSets have any overlap
-        overlap is defined that one of the two implies the other
-        """
-        return self.is_subset_eq(other) or other.is_subset_eq(self)
-
     def is_subset_eq(self, other: SelectMarkerSet) -> bool:
         for marker in other.markers:
             if marker not in self.markers:
@@ -219,18 +212,35 @@ class SelectMarkerSet:
         Intersects two SelectMarkerSets
         returns None if an intersection does not exist
         """
-        property_markers: dict[OutputAdapter, SelectMarker] = {}
+
+        node_markers: dict[Node, SelectMarker] = {}
         for marker in self.markers:
-            property_markers[marker.adapter] = marker
+            node_markers[marker.adapter.node] = marker
         for marker in other.markers:
-            if marker.adapter in property_markers:
-                return None
+            if marker.adapter.node in node_markers:
+                if node_markers[marker.adapter.node] != marker:
+                    return None
             else:
-                property_markers[marker.adapter] = marker
+                node_markers[marker.adapter.node] = marker
         sms = SelectMarkerSet()
-        for marker in property_markers.values():
+        for marker in node_markers.values():
             sms.add_marker(marker)
         return sms
+
+    def has_conflict(self, other: SelectMarkerSet) -> bool:
+        """Checks if the two SelectMarkerSets have a conflict
+
+        A conflict occurs, if there are SelectMarkers of the same Node
+        but different OutputAdapters in the two sets
+
+        Args:
+             other: The SelectMarkerSet to compare with
+
+        Returns:
+            True if there is a conflict, otherwise False
+        """
+
+        return self.intersect(other) is None
 
     def __copy__(self) -> SelectMarkerSet:
         copied = SelectMarkerSet()
@@ -261,18 +271,21 @@ class SelectMarker:
     """
 
     adapter: OutputAdapter
-    case: Optional[str]
 
     def __init__(self, prop: OutputProperty):
         self.adapter = prop.adapter
-        self.case = prop.adapter.case
         if len(prop.adapter.cases) == 0:
             raise Exception("Adapter has no cases, SelectMarker cannot be created")
+
+    @property
+    def case(self) -> Optional[str]:
+        """The case of the SelectMarker"""
+        return self.adapter.case
 
     def __eq__(self, other: Any):
         if type(other) != type(self):
             return False
-        return self.adapter == other.adapter and self.case == other.case
+        return self.adapter == other.adapter
 
     def __str__(self):
         return str(self.case)

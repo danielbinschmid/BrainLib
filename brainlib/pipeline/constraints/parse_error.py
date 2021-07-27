@@ -1,5 +1,5 @@
 from __future__ import annotations
-from enum import Enum
+from enum import Enum, auto
 from typing import Optional
 from brainlib.pipeline import (
     InputProperty,
@@ -14,46 +14,48 @@ from brainlib.pipeline import (
 class PipelineParseErrorType(Enum):
     """Different type of errors that can occur while checking the pipeline"""
 
-    START_NODE_WITH_INPUT_ADAPTER = 1
+    START_NODE_WITH_INPUT_ADAPTER = auto()
     """A provided start node has at least one input adapter"""
-    MULTIPLE_END_NODES = 2
+    MULTIPLE_END_NODES = auto()
     """More than one end node was found"""
-    TOO_MANY_SPLIT_MARKERS = 3
+    TOO_MANY_SPLIT_MARKERS = auto()
     """Multiple ingoing connections have split markers"""
-    CONFLICTING_SPLIT_MARKERS = 4
+    CONFLICTING_SPLIT_MARKERS = auto()
     """An invalid DynamicSplitMarker was found"""
-    UNREACHABLE_NODE_FROM_START_NODES = 5
+    UNREACHABLE_NODE_FROM_START_NODES = auto()
     """Found node that cannot be reached from any start node"""
-    CONFLICTING_SELECT_MARKERS = 6
+    CONFLICTING_SELECT_MARKERS = auto()
     """"Multiple inputs for same input properties may be available simultaneously"""
-    NO_END_NODE = 7
+    NO_END_NODE = auto()
     """The pipeline has no end node"""
-    MISSING_INGOING_CONNECTIONS = 8
+    MISSING_INGOING_CONNECTIONS = auto()
     """A InputProperty has no ingoing connections"""
-    INCOMPATIBLE_INPUT_PROPERTIES = 9
+    INCOMPATIBLE_INPUT_PROPERTIES = auto()
     """Multiple input adapters have different input properties"""
-    INVALID_END_NODE = 10
+    INVALID_END_NODE = auto()
     """An end node is invalid because it has split or select markers"""
-    MISSING_CYCLE_CONDITION = 11
+    MISSING_CYCLE_CONDITION = auto()
     """A loop is missing a condition"""
-    UNREACHABLE_NODE = 12
+    UNREACHABLE_NODE = auto()
     """A node is not reachable"""
-    SECONDARY_INPUT_ADAPTER_CONFLICT = 13
-    """A secondary input adapter has a differnt split state than 
+    SECONDARY_INPUT_ADAPTER_CONFLICT = auto()
+    """A secondary input adapter has a different split state than 
     the primary input adapter"""
-    NO_START_NODES_PROVIDED = 14
+    NO_START_NODES_PROVIDED = auto()
     """The provided start nodes list was empty"""
-    MERGE_MARKER_SELECT_CONFLICT = 15
+    MERGE_MARKER_SELECT_CONFLICT = auto()
     """The select markers at the merge SplitMarker are not identical
     with the select markers at the associated split SplitMarker"""
-    CONNECTION_TYPE_CONFLICT = 16
+    CONNECTION_TYPE_CONFLICT = auto()
     """The output type of a connection is not a subtype of the input type"""
-    SPLIT_CONNECTION_TYPE_CONFLICT = 17
+    SPLIT_CONNECTION_TYPE_CONFLICT = auto()
     """The output type of a split connection is not an Iterable[InputType]"""
-    MERGE_CONNECTION_TYPE_CONFLICT = 18
+    MERGE_CONNECTION_TYPE_CONFLICT = auto()
     """The input of a merge connection is not a subtype of List[OutputType]"""
-    MULTIPLE_LOOPS = 19
+    MULTIPLE_LOOPS = auto()
     """Multiple loops happen at once, can cause multiple active executions concurrently"""
+    LOOP_WITHOUT_SECONDARY_INPUT_ADAPTER = auto()
+    """A loop was found, which uses no secondary input adapter"""
 
 
 class PipelineParseError:
