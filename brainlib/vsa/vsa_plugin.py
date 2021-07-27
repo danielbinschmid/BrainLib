@@ -53,9 +53,9 @@ class VSAPluginDef(ABC):
     Defines a VSAPlugin by defining the id of the plugin and the id of this
     specific implementation of the plugin.
     The :attr:`plugin_id` defines the behaviour of plugin, while the
-    :attr:`implementation_id` defines a specific implementation.
+    :attr:`plugin_implementation_id` defines a specific implementation.
     Multiple VSAPluginDefs may share the same :attr:`plugin_id`,
-    while :attr:`implementation_id` has to be unique.
+    while :attr:`plugin_implementation_id` has to be unique.
     Also defines a method to check if a VSAPlugin is supported by the available
     hardware, and if the config is supported.
     If the config is supported, the efficiency of the VSAPlugin for the
@@ -64,13 +64,13 @@ class VSAPluginDef(ABC):
 
     plugin_id: Hashable
     """Id of the used plugin"""
-    implementation_id: Hashable
+    plugin_implementation_id: Hashable
     """Id of the implementation of the plugin. Different implementation should 
     show the same behaviour"""
 
-    def __init__(self, plugin_id: Hashable, implementation_id: Hashable):
+    def __init__(self, plugin_id: Hashable, plugin_implementation_id: Hashable):
         self.plugin_id = plugin_id
-        self.implementation_id = implementation_id
+        self.plugin_implementation_id = plugin_implementation_id
 
     @abstractmethod
     def is_hardware_supported(self) -> bool:

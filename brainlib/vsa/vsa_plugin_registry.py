@@ -57,10 +57,12 @@ class VSAPluginRegistry:
             plugin_def: Definition fo rthe VSAPlugin to register
         """
 
-        if plugin_def.implementation_id in self.plugin_defs:
-            raise Exception("Plugin with the same implementation_id already exists")
+        if plugin_def.plugin_implementation_id in self.plugin_defs:
+            raise Exception(
+                "Plugin with the same plugin_implementation_id already exists"
+            )
 
-        self.plugin_defs[plugin_def.implementation_id] = plugin_def
+        self.plugin_defs[plugin_def.plugin_implementation_id] = plugin_def
         self.plugin_defs_per_plugin[plugin_def.plugin_id].append(plugin_def)
 
     def create_implementation(self, config: vsa.VSAConfig) -> VSAImplementation:

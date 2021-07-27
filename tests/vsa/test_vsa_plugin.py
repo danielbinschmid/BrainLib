@@ -16,17 +16,17 @@ def test_use_most_efficient_implementation(setup):
 
     registry, vsa = setup
     registry.register_plugin(
-        MockVSAPluginDef(implementation_id="Implementation1", efficiency=1)
+        MockVSAPluginDef(plugin_implementation_id="Implementation1", efficiency=1)
     )
     registry.register_plugin(
-        MockVSAPluginDef(implementation_id="Implementation2", efficiency=5)
+        MockVSAPluginDef(plugin_implementation_id="Implementation2", efficiency=5)
     )
     registry.register_plugin(
-        MockVSAPluginDef(implementation_id="Implementation3", efficiency=2)
+        MockVSAPluginDef(plugin_implementation_id="Implementation3", efficiency=2)
     )
 
     plugin = vsa.create_plugin(MockVSAPluginConfig())
-    assert plugin.plugin_def.implementation_id == "Implementation2"
+    assert plugin.plugin_def.plugin_implementation_id == "Implementation2"
 
 
 def test_no_hardware_supported_plugin(setup):
@@ -64,16 +64,16 @@ def test_force_implementation(setup):
 
     registry, vsa = setup
     registry.register_plugin(
-        MockVSAPluginDef(implementation_id="Implementation1", efficiency=1)
+        MockVSAPluginDef(plugin_implementation_id="Implementation1", efficiency=1)
     )
     registry.register_plugin(
-        MockVSAPluginDef(implementation_id="Implementation2", efficiency=5)
+        MockVSAPluginDef(plugin_implementation_id="Implementation2", efficiency=5)
     )
 
     plugin = vsa.create_plugin(
         MockVSAPluginConfig(force_implementation="Implementation1")
     )
-    assert plugin.plugin_def.implementation_id == "Implementation1"
+    assert plugin.plugin_def.plugin_implementation_id == "Implementation1"
 
 
 def test_forced_plugin_is_not_hardware_supported(setup):
@@ -82,10 +82,12 @@ def test_forced_plugin_is_not_hardware_supported(setup):
     registry, vsa = setup
     registry.register_plugin(
         MockVSAPluginDef(
-            implementation_id="Implementation1", is_hardware_supported=False
+            plugin_implementation_id="Implementation1", is_hardware_supported=False
         )
     )
-    registry.register_plugin(MockVSAPluginDef(implementation_id="Implementation2"))
+    registry.register_plugin(
+        MockVSAPluginDef(plugin_implementation_id="Implementation2")
+    )
     with pytest.raises(Exception):
         plugin = vsa.create_plugin(
             MockVSAPluginConfig(force_implementation="Implementation1")
@@ -97,9 +99,13 @@ def test_forced_plugin_does_not_support_config(setup):
 
     registry, vsa = setup
     registry.register_plugin(
-        MockVSAPluginDef(implementation_id="Implementation1", supports_config=False)
+        MockVSAPluginDef(
+            plugin_implementation_id="Implementation1", supports_config=False
+        )
     )
-    registry.register_plugin(MockVSAPluginDef(implementation_id="Implementation2"))
+    registry.register_plugin(
+        MockVSAPluginDef(plugin_implementation_id="Implementation2")
+    )
     with pytest.raises(Exception):
         plugin = vsa.create_plugin(
             MockVSAPluginConfig(force_implementation="Implementation1")
@@ -107,7 +113,7 @@ def test_forced_plugin_does_not_support_config(setup):
 
 
 def test_cannot_register_plugin_twice():
-    """Tests that two plugins with the same implementation_id cannot be both registered"""
+    """Tests that two plugins with the same plugin_implementation_id cannot be both registered"""
 
     registry = VSAPluginRegistry()
     registry.register_plugin(MockVSAPluginDef())

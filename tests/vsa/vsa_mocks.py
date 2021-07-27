@@ -160,12 +160,12 @@ class MockVSAPluginDef(VSAPluginDef):
     def __init__(
         self,
         plugin_id: Hashable = "MockVSAPlugin",
-        implementation_id: Hashable = "MockPluginImplementation",
+        plugin_implementation_id: Hashable = "MockPluginImplementation",
         is_hardware_supported: bool = True,
         supports_config: bool = True,
         efficiency: int = 1,
     ):
-        super().__init__(plugin_id, implementation_id)
+        super().__init__(plugin_id, plugin_implementation_id)
         self._is_hardware_supported = is_hardware_supported
         self._supports_config = supports_config
         self._efficiency = efficiency
