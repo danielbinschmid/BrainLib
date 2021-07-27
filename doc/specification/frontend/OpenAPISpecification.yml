@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 24/07/2021
+  version: 27/07/2021
 
 
 paths:
@@ -270,16 +270,12 @@ components:
           type: String
         index:
           type: int
-        metaPipeline:
-          $ref: '#/components/schemas/MetaPipeline'
         beginNode:
           $ref: '#/components/schemas/Node'
         endNode:
           $ref: '#/components/schemas/Node'
         configOutputAdapter:
           $ref: '#/components/schemas/OutputAdapter'
-        schema:
-          type: String
         inputAdapter:
           $ref: '#/components/schemas/InputAdapter'
         outputAdapter:
@@ -287,11 +283,9 @@ components:
       required:
         - name
         - index
-        - metaPipeline
         - beginNode
         - endNode
         - configOutputAdapter
-        - schema
         - inputAdapter
         - outputAdapter
 
@@ -346,21 +340,23 @@ components:
       nullable: true # Means that value can also be null (NEEDED??)
       description: Can be any value such as string, number, integer, boolean, array or object.
 
-    # TODO: Specify further??
     OutputAdapter:
       type: object
       properties:
         id:
           type: String
         case:
-          type: String # ??
+          type: String
+      required:
+        - id
 
-    # TODO: Specify further??
     InputAdapter:
       type: object
       properties:
         id:
           type: String
+      required:
+        - id
 
     # TODO: Specify further    
     MetaPipelineConfigSet:
@@ -383,10 +379,10 @@ components:
           type: object
           additionalProperties:
             type: String
-        required:
-          - pipeline
-          - results
-          - metrics
+      required:
+        - pipeline
+        - results
+        - metrics
 
     KeyResultMapping:
       type: object
