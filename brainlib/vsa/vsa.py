@@ -135,10 +135,14 @@ class VSA(VSABase[T]):
                 or if this VSA already has plugins
         """
         if state.config != self.config:
-            raise ValueError("The config associated with the provided state does not match "
-            + "the config of this VSA. Please Provide a VSAData with the correct config.")
+            raise ValueError(
+                "The config associated with the provided state does not match "
+                + "the config of this VSA. Please Provide a VSAData with the correct config."
+            )
         if len(self.plugins) > 0:
-            raise Exception("Optional data argument cannot be applied due to already existent plugins.")
+            raise Exception(
+                "Optional data argument cannot be applied due to already existent plugins."
+            )
         for plugin_data in state.plugins:
             plugin = self._registry.create_plugin(plugin_data.config, self)
             plugin.__setstate__(plugin_data)
