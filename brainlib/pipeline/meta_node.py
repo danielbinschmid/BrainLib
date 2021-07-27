@@ -55,11 +55,12 @@ class MetaNode:
         self.config_node = pipeline_node.Node(
             name="config node for " + self.name,
             schema=pipeline_node_schema.ConfigNodeSchema(
-                [
-                    config_schema.config_params[config_param_key].variable
-                    for config_param_key in config_schema.config_params
-                ]
+                {
+                    None: [
+                        config_schema.config_params[config_param_key].variable
+                        for config_param_key in config_schema.config_params
+                    ]
+                }
             ),
             meta_node=self,
         )
-        # TODO: somehow include else case in ConfigNodeSchema

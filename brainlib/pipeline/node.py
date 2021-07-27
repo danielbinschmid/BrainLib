@@ -24,7 +24,9 @@ class Node:
     meta_node: Optional[MetaNode]
     """The meta descriptor of the node."""
 
-    def __init__(self, name: str, schema: NodeSchema, meta_node: Optional[MetaNode] = None):
+    def __init__(
+        self, name: str, schema: NodeSchema, meta_node: Optional[MetaNode] = None
+    ):
         """Creates a new Node instance.
 
         Output adapters are instantly generated from the node scheme. An empty list of input adapter is generated.
