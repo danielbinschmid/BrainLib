@@ -79,14 +79,47 @@ class Configuration(unittest.TestCase):
             self.assertTrue(a_instances[i].values["A_1"] == i)
 
         # test create instances for extended config for MetaNode b
-        # b_instances = b_extended.create_instances()
+        b_instances = b_extended.create_instances()
+        self.assertTrue(len(b_instances) == len(b_1_extended.values) * len(b_2_extended.values))
+        self.assertTrue(len(b_instances) == 6)
+        self.assertTrue(any(instance.values == {"B_1": 1, "B_2": "bsc", "B_3": 0.56}
+                            for instance in b_instances))
+        self.assertTrue(any(instance.values == {"B_1": 1, "B_2": "bsdc", "B_3": 0.56}
+                            for instance in b_instances))
+        self.assertTrue(any(instance.values == {"B_1": 1, "B_2": "vtb", "B_3": 0.56}
+                            for instance in b_instances))
+        self.assertTrue(any(instance.values == {"B_1": 2, "B_2": "bsc", "B_3": 0.56}
+                            for instance in b_instances))
+        self.assertTrue(any(instance.values == {"B_1": 2, "B_2": "bsdc", "B_3": 0.56}
+                            for instance in b_instances))
+        self.assertTrue(any(instance.values == {"B_1": 2, "B_2": "vtb", "B_3": 0.56}
+                            for instance in b_instances))
 
-        # create_instances from MetaNodeConfig and test on correctness
-        # configure two extended meta pipelines via MetaPipelineConfig
-        # create_instances from MetaPipelineConfig and test on correctness
-        # Add both MetaPipelineConfig to a MetaPipelineConfigSet
-        # create_instances from MetaPipelineConfigSet and test on correctness
-        # self.assertTrue(False)
+        # meta pipeline config
+        pipeline_config_x_1 = MetaPipelineConfig(pipeline, [a_extended])
+        pipeline_config_x_2 = MetaPipelineConfig(pipeline, [b_extended])
+
+        pipeline_config_y = MetaPipelineConfig(pipeline, [a_extended, b_extended])
+
+        # create instances
+        x_1_instances = pipeline_config_x_1.create_instances()
+        x_2_instances = pipeline_config_x_2.create_instances()
+        y_instances = pipeline_config_y.create_instances()
+
+        # test on correctness
+        self.assertTrue(len(x_1_instances) == len(a_instances))
+        self.assertTrue(len(x_2_instances) == len(b_instances))
+        self.assertTrue(len(y_instances) == len(a_instances) * len(b_instances))
+        # TODO: deep correctness
+
+        # meta pipeline configuration set
+        config_set = MetaPipelineConfigSet(pipeline, [pipeline_config_x_1, pipeline_config_x_2])
+        config_set_instances = config_set.create_instances()
+
+        # test on correctness
+        self.assertTrue(len(config_set_instances) == len(x_1_instances) + len(x_2_instances))
+        # TODO: deep correctness: each InstanceMetaPipelineConfig in x_1_instances and x_2_instances exist in
+        #  config_set_instances
 
 
 if __name__ == "__main__":

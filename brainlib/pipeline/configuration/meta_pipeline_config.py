@@ -80,4 +80,4 @@ class MetaPipelineConfig:
                     instance_pipeline.append(instance_node_config)
                     instances_pipeline_new.append(instance_pipeline)
                 instances_pipeline = instances_pipeline_new
-            return instances_pipeline
+        return instances_pipeline

@@ -1,9 +1,5 @@
 import unittest
 from brainlib.pipeline import *
-from brainlib.pipeline.configuration.meta_pipeline_config import MetaPipelineConfig
-from brainlib.pipeline.configuration.meta_pipeline_config_set import (
-    MetaPipelineConfigSet,
-)
 from typing import List, Dict
 from .custom_classes import CustomTask, CustomSchema
 
