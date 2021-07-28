@@ -4,6 +4,7 @@ from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .meta_pipeline_config import MetaPipelineConfig
 from .instance_meta_pipeline_config import InstanceMetaPipelineConfig
 
+
 class MetaPipelineConfigSet:
     """
     Set of extended configurations of a meta pipeline.
@@ -30,10 +31,10 @@ class MetaPipelineConfigSet:
 
         Returns: List of InstanceMetaPipelineConfig for the according meta pipeline, which can be used to execute
         the pipeline."""
+        # TODO: add unit test
         instances_total = []
         for pipeline_config in self.configs:
             instances_local = pipeline_config.create_instances()
             for instance in instances_local:
                 instances_total.append(instance)
         return instances_total
-
