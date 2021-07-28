@@ -35,7 +35,7 @@ class Task(metaclass=abc.ABCMeta):
         return hasattr(subclass, "run") and callable(subclass.run)
 
     @abc.abstractmethod
-    def run(self, input_properties: List[Any]):
+    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
         """Method to execute the task."""
         raise NotImplementedError()
 
@@ -46,6 +46,6 @@ class ConfigTask(Task):
     def __init__(self, node: brainlib_node.Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
-    def run(self, input_properties: List[Any]):
+    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
         assert isinstance(config, InstanceMetaNodeConfig)
-        return config.values
+        return config.values, None
