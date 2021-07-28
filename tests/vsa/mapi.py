@@ -54,15 +54,15 @@ class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
         def recurse(
             dsl_function_def: DSLFunctionDef, dsl_function=lambda x: x
         ) -> DSLFunction:
-            if dsl_function_def.key != None:
+            if dsl_function_def.key is not None:
                 dsl_function_tmp = dsl_function
                 key = dsl_function_def.key
-                dsl_function = lambda x: dsl_function_tmp(x)[key]
+                dsl_function = dsl_function_tmp(x)[key]
                 return recursion_footer(dsl_function_def, dsl_function)
             implementation = {
-                "Bundle": lambda x: sum(x),
-                "Bind": lambda x: numpy.multiply(*x),
-                "Permutate": lambda x: numpy.roll(x, 1),
+                "Bundle": sum(x),
+                "Bind": numpy.multiply(*x),
+                "Permutate": numpy.roll(x, 1),
                 "Ident": lambda x: x,
                 "ComposeArray": lambda x: [
                     x,
@@ -71,11 +71,11 @@ class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
             }
             next_step = implementation[type(dsl_function_def).__name__]
             dsl_function_tmp = dsl_function
-            dsl_function = lambda x: dsl_function_tmp(next_step(x))
+            dsl_function = dsl_function_tmp(next_step(x))
             return recursion_footer(dsl_function_def, dsl_function)
 
         def recursion_footer(dsl_function_def, dsl_function):
-            if dsl_function_def.input_argument != None:
+            if dsl_function_def.input_argument is not None:
                 return recurse(dsl_function_def.input_argument, dsl_function)
             else:
                 return dsl_function
@@ -96,7 +96,7 @@ class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
             raise Exception(
                 "At least one postponed method was not continued during DSLFunctionDef construction."
             )
-        while dsl_function_def.input_argument != None:
+        while dsl_function_def.input_argument is not None:
             dsl_function_def = dsl_function_def.input_argument
 
     def _match_type(self, dsl_type: DSLType):
