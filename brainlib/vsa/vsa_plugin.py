@@ -82,7 +82,6 @@ class VSAPluginDef(ABC):
         Returns:
             True if the VSAPlugin is supported by the available hardware
         """
-        pass
 
     @abstractmethod
     def supports_config(self, config: VSAPluginConfig) -> bool:
@@ -94,7 +93,6 @@ class VSAPluginDef(ABC):
         Returns:
             True if the VSAPluginConfig is supported
         """
-        pass
 
     @abstractmethod
     def calc_efficiency(self, config: VSAPluginConfig, vsa: vsa.VSA) -> float:
@@ -113,7 +111,6 @@ class VSAPluginDef(ABC):
             A calculated relative efficiency. The higher the value,
             the more effective is the implementation
         """
-        pass
 
     @abstractmethod
     def create_plugin(self, config: VSAPluginConfig, vsa: vsa.VSA) -> VSAPlugin:
@@ -128,7 +125,6 @@ class VSAPluginDef(ABC):
         Returns:
             A newly created VSAPlugin
         """
-        pass
 
 
 @dataclass

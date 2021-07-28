@@ -178,5 +178,3 @@ def test_compose_tuple_out_of_ident(setup):
 
 def test_python_function(setup):
     """Tests if a Python function can be called using the DSL."""
-
-    pass

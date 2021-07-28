@@ -126,7 +126,6 @@ class VSAImplementationDef(ABC):
         Returns:
             True if the VSAImplementation is supported by the available hardware
         """
-        pass
 
     @abstractmethod
     def supports_config(self, vsa_config: vsa.VSAConfig) -> bool:
@@ -138,7 +137,6 @@ class VSAImplementationDef(ABC):
         Returns:
             True if the VSAConfig is supported
         """
-        pass
 
     @abstractmethod
     def calc_efficiency(self, vsa_config: vsa.VSAConfig) -> float:
@@ -156,7 +154,6 @@ class VSAImplementationDef(ABC):
             A calculated relative efficiency. The higher the value,
                 the more effective is the implementation
         """
-        pass
 
     @abstractmethod
     def create_implementation(self, vsa_config: vsa.VSAConfig) -> VSAImplementation:
@@ -170,4 +167,3 @@ class VSAImplementationDef(ABC):
         Returns:
             A newly created VSAImplementation
         """
-        pass
