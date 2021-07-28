@@ -6,7 +6,7 @@ from .custom_classes import CustomTask, CustomSchema
 class Configuration(unittest.TestCase):
     def test_create_instances(self):
         """Configuration test involving three meta nodes."""
-
+        print_all_pipeline_configuration_instances = False
         # node schema for begin and end nodes
         node_schema = CustomSchema(
             output_variables={None: [Variable("random_input", int)]},
@@ -136,7 +136,22 @@ class Configuration(unittest.TestCase):
         self.assertTrue(len(x_1_instances) == len(a_instances))
         self.assertTrue(len(x_2_instances) == len(b_instances))
         self.assertTrue(len(y_instances) == len(a_instances) * len(b_instances))
-        # TODO: deep correctness
+        all_instances = x_1_instances + x_2_instances + y_instances
+        for instance in all_instances:
+            self.assertTrue(len(instance) == len(pipeline.meta_nodes))
+        if print_all_pipeline_configuration_instances:
+            print("x_1_instances:")
+            for instance in x_1_instances:
+                for node_config in instance:
+                    print(node_config.values)
+            print("x_2_instances:")
+            for instance in x_2_instances:
+                for node_config in instance:
+                    print(node_config.values)
+            print("y_instances:")
+            for instance in y_instances:
+                for node_config in instance:
+                    print(node_config.values)
 
         # meta pipeline configuration set
         config_set = MetaPipelineConfigSet(
@@ -144,12 +159,15 @@ class Configuration(unittest.TestCase):
         )
         config_set_instances = config_set.create_instances()
 
-        # test on correctness
         self.assertTrue(
             len(config_set_instances) == len(x_1_instances) + len(x_2_instances)
         )
-        # TODO: deep correctness: each InstanceMetaPipelineConfig in x_1_instances and x_2_instances exist in
-        #  config_set_instances
+        if print_all_pipeline_configuration_instances:
+            print("MetaPipelineConfigSet:")
+            for instance in config_set_instances:
+                for node_config in instance:
+                    print(node_config.values)
+            self.assertTrue(False)
 
 
 if __name__ == "__main__":
