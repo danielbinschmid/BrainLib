@@ -6,11 +6,17 @@ import typing
 from collections.abc import Callable
 from .dsl_function import DSLFunctionDef, IncompatibleFunctionInputError
 from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
-import brainlib.vsa.vector_ref
+from ..vsa import VectorRef
 
 # TODO: Add VectorRef to this Union.
 PythonDSLType = Union[
-    None, int, float, bool, VectorRef, List["PythonDSLType"], Tuple["PythonDSLType", ...]
+    None,
+    int,
+    float,
+    bool,
+    VectorRef,
+    List["PythonDSLType"],
+    Tuple["PythonDSLType", ...],
 ]
 
 
@@ -168,7 +174,7 @@ class Ident(DSLFunctionDef):
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
-        if input_argument.active_io_configuration != None:
+        if input_argument.active_io_configuration is not None:
             self.active_io_configuration = input_argument.active_io_configuration
         else:
             self._postpone_method(self.check_composition, (input_argument,))
@@ -182,10 +188,10 @@ class Ident(DSLFunctionDef):
             ),
             None,
         )
-        if io_configuration != None:
+        if io_configuration is not None:
             self.active_io_configuration = (input_type, input_type)
         else:
-            raise IncompatibleFunctionInputException()
+            raise IncompatibleFunctionInputError()
         return self
 
 

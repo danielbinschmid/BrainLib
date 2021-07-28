@@ -389,7 +389,7 @@ class RandomVector(DSLFunctionDef):
         Raises:
             Exception: Input needs to be specified for RandomVector.
         """
-        if input_argument != None:
+        if input_argument is not None:
             raise ValueError("Random vector can not be created using any input.")
 
 

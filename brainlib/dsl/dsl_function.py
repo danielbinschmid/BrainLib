@@ -164,7 +164,9 @@ class DSLFunctionDef:
                     self.active_io_configuration = io_configuration
                     self.key = key
                 elif isinstance(self.active_io_configuration[1], ArrayType):
-                    raise ValueError("Arrays are not supported. Please use 'TupleType' for indexing.")
+                    raise ValueError(
+                        "Arrays are not supported. Please use 'TupleType' for indexing."
+                    )
                 else:
                     raise SingularTypeIndexingError()
                 return self >> core_functions.Ident()

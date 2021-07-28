@@ -19,11 +19,11 @@ def test_dsl_composition_check():
     """Tests if incompatible DSLType headers raise an exception as expected."""
     Permutate(Permutate().with_input(VectorType()))
     Permutate(Bundle().with_input(ArrayType(VectorType())))
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         Bundle().with_input(ArrayType(IntType()))
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         Bind().with_input(ArrayType(IntType()))
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         Permutate().with_input(ArrayType(IntType()))
 
 
@@ -36,9 +36,9 @@ def test_multi_io_configuration():
 
 def test_dsl_function_def_type_safety(setup):
     """Tests if composed DSL function definitions are type safe."""
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         ComposeTuple(VectorType())
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         ComposeArray(VectorType())
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         Bundle(TupleType(VectorType(), VectorType()))
