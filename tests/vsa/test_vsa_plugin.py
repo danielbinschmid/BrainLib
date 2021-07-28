@@ -1,5 +1,11 @@
 from .vsa_mocks import *
-from brainlib.vsa import VSAPluginRegistry
+from brainlib.vsa import (
+    VSAPluginRegistry,
+    NoSupportedPluginImplementationException,
+    NoSupportedPluginImplementationException,
+    ConfigNotForcedPluginImplementationSupportedException,
+    PluginImplementationExistsException,
+)
 import pytest
 
 
@@ -34,7 +40,7 @@ def test_no_hardware_supported_plugin(setup):
 
     registry, vsa = setup
     registry.register_plugin(MockVSAPluginDef(is_hardware_supported=False))
-    with pytest.raises(Exception):
+    with pytest.raises(NoSupportedPluginImplementationException):
         plugin = vsa.create_plugin(MockVSAPluginConfig())
 
 
@@ -43,7 +49,7 @@ def test_no_config_supported_plugin(setup):
 
     registry, vsa = setup
     registry.register_plugin(MockVSAPluginDef(supports_config=False))
-    with pytest.raises(Exception):
+    with pytest.raises(NoSupportedPluginImplementationException):
         plugin = vsa.create_plugin(MockVSAPluginConfig())
 
 
@@ -88,7 +94,7 @@ def test_forced_plugin_is_not_hardware_supported(setup):
     registry.register_plugin(
         MockVSAPluginDef(plugin_implementation_id="Implementation2")
     )
-    with pytest.raises(Exception):
+    with pytest.raises(ForcedPluginImplementationNotHardwareSupportedException):
         plugin = vsa.create_plugin(
             MockVSAPluginConfig(force_implementation="Implementation1")
         )
@@ -106,7 +112,7 @@ def test_forced_plugin_does_not_support_config(setup):
     registry.register_plugin(
         MockVSAPluginDef(plugin_implementation_id="Implementation2")
     )
-    with pytest.raises(Exception):
+    with pytest.raises(ConfigNotForcedPluginImplementationSupportedException):
         plugin = vsa.create_plugin(
             MockVSAPluginConfig(force_implementation="Implementation1")
         )
@@ -117,5 +123,5 @@ def test_cannot_register_plugin_twice():
 
     registry = VSAPluginRegistry()
     registry.register_plugin(MockVSAPluginDef())
-    with pytest.raises(Exception):
+    with pytest.raises(PluginImplementationExistsException):
         registry.register_plugin(MockVSAPluginDef())

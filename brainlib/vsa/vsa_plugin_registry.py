@@ -38,10 +38,16 @@ class VSAPluginRegistry:
 
         Args:
             implementation_deg: Definition for the VSAImplementation to register
+
+        Raises:
+            ImplementationExistsException: If an implementation with the same id
+                was alredy registered
         """
 
         if implementation_def.implementation_id in self.implementation_defs:
-            raise Exception("Implementation with the same id already exists")
+            raise ImplementationExistsException(
+                "Implementation with the same id already exists"
+            )
 
         self.implementation_defs[
             implementation_def.implementation_id
@@ -55,10 +61,14 @@ class VSAPluginRegistry:
 
         Args:
             plugin_def: Definition fo rthe VSAPlugin to register
+
+        Raises:
+            PluginImplementationExistsException: If a plugin with the same
+                plugin_implementation_id already exists
         """
 
         if plugin_def.plugin_implementation_id in self.plugin_defs:
-            raise Exception(
+            raise PluginImplementationExistsException(
                 "Plugin with the same plugin_implementation_id already exists"
             )
 
@@ -80,18 +90,30 @@ class VSAPluginRegistry:
             The newly created VSAImplementation
 
         Raises:
-            Exception: If the enforced implementation is not registered or no
-                suitable implementation was found
+            ForcedImplementationNotRegisteredException: If the forced implementation was
+                not found
+            ForcedImplementationNotHardwareSupportedException: If the forced implementation
+                is not supported by the hardware
+            ConfigNotForcedImplementationSupportedException: If the forced implementation
+                does not support config
+            NoSupportedImplementationException: If no implementation was found which is both
+                supported by the hardware and supports the config
         """
 
         if config.force_implementation is not None:
             if config.force_implementation not in self.implementation_defs:
-                raise Exception("Forced implementation is not registered")
+                raise ForcedImplementationNotRegisteredException(
+                    "Forced implementation is not registered"
+                )
             implementation_def = self.implementation_defs[config.force_implementation]
             if not implementation_def.is_hardware_supported():
-                raise Exception("Forced implementation is not hardware supported")
+                raise ForcedImplementationNotHardwareSupportedException(
+                    "Forced implementation is not hardware supported"
+                )
             if not implementation_def.supports_config(config):
-                raise Exception("Forced implementation does not support config")
+                raise ConfigNotForcedImplementationSupportedException(
+                    "Forced implementation does not support config"
+                )
         else:
             supported_defs = [
                 implementation_def
@@ -102,7 +124,9 @@ class VSAPluginRegistry:
                 and implementation_def.supports_config(config)
             ]
             if len(supported_defs) == 0:
-                raise Exception("No supported VSAImplementation")
+                raise NoSupportedImplementationException(
+                    "No supported VSAImplementation"
+                )
             supported_defs.sort(
                 key=lambda implementation_def: implementation_def.calc_efficiency(
                     config
@@ -127,18 +151,30 @@ class VSAPluginRegistry:
             The newly created VSAPlugin
 
         Raises:
-            Exception: If the enforced implementation is not registered or no
-                suitable implementation was found
+            ForcedPluginImplementationNotRegisteredException: If the forced plugin
+                implementation was not found
+            ForcedPluginImplementationNotHardwareSupportedException: If the forced
+                plugin implementation is not supported by the hardware
+            ConfigNotForcedPluginImplementationSupportedException: If the forced
+                plugin implementation does not support config
+            NoSupportedPluginImplementationException: If no plugin implementation was
+                found which is both supported by the hardware and supports the config
         """
 
         if config.force_implementation is not None:
             if config.force_implementation not in self.plugin_defs:
-                raise Exception("Forced plugin implementation is not registered")
+                raise ForcedPluginImplementationNotRegisteredException(
+                    "Forced plugin implementation is not registered"
+                )
             plugin_def = self.plugin_defs[config.force_implementation]
             if not plugin_def.is_hardware_supported():
-                raise Exception("Forced plugin is not hardware supported")
+                raise ForcedPluginImplementationNotHardwareSupportedException(
+                    "Forced plugin is not hardware supported"
+                )
             if not plugin_def.supports_config(config):
-                raise Exception("Forced plugin does not support config")
+                raise ConfigNotForcedPluginImplementationSupportedException(
+                    "Forced plugin does not support config"
+                )
         else:
             supported_defs = [
                 plugin_def
@@ -147,9 +183,51 @@ class VSAPluginRegistry:
                 and plugin_def.supports_config(config)
             ]
             if len(supported_defs) == 0:
-                raise Exception("No supported VSAPlugin implementations")
+                raise NoSupportedPluginImplementationException(
+                    "No supported VSAPlugin implementations"
+                )
             supported_defs.sort(
                 key=lambda plugin_def: plugin_def.calc_efficiency(config, vsa)
             )
             plugin_def = supported_defs[-1]
         return plugin_def.create_plugin(config, vsa)
+
+
+class ImplementationExistsException(Exception):
+    """Thrown to indicate that a VSAImplementation with the same id is alredy registered"""
+
+
+class ForcedImplementationNotRegisteredException(Exception):
+    """Thrown to indicate that the forced VSAImplementation is not registered"""
+
+
+class ForcedImplementationNotHardwareSupportedException(Exception):
+    """Thrown to indicate that the forced VSAImplementation is not supported by the hardware"""
+
+
+class ConfigNotForcedImplementationSupportedException(Exception):
+    """Thrown to indicate that the forced VSAImplementation does not support the VSAConfig"""
+
+
+class NoSupportedImplementationException(Exception):
+    """Thrown to indicate that no supported VSAImplementation is available"""
+
+
+class PluginImplementationExistsException(Exception):
+    """Thrown to indicate that a VSAPluginImplementation with the same id is alredy registered"""
+
+
+class ForcedPluginImplementationNotRegisteredException(Exception):
+    """Thrown to indicate that the forced VSAPluginImplementation is not registered"""
+
+
+class ForcedPluginImplementationNotHardwareSupportedException(Exception):
+    """Thrown to indicate that the forced VSAPluginImplementation is not supported by the hardware"""
+
+
+class ConfigNotForcedPluginImplementationSupportedException(Exception):
+    """Thrown to indicate that the forced VSAPluginImplementation does not support the VSAConfig"""
+
+
+class NoSupportedPluginImplementationException(Exception):
+    """Thrown to indicate that no supported VSAPluginImplementation is available"""

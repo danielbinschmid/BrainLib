@@ -1,5 +1,11 @@
 from .vsa_mocks import *
-from brainlib.vsa import VSAPluginRegistry
+from brainlib.vsa import (
+    VSAPluginRegistry,
+    NoSupportedImplementationException,
+    ForcedImplementationNotHardwareSupportedException,
+    ConfigNotForcedImplementationSupportedException,
+    ImplementationExistsException,
+)
 import pytest
 
 
@@ -28,7 +34,7 @@ def test_no_hardware_supported_implementation():
     registry.register_implementation(
         MockVSAImplementationDef(is_hardware_supported=False)
     )
-    with pytest.raises(Exception):
+    with pytest.raises(NoSupportedImplementationException):
         MockVSA(registry, MockVSAConfig())
 
 
@@ -37,7 +43,7 @@ def test_no_config_supported_implementation():
 
     registry = VSAPluginRegistry()
     registry.register_implementation(MockVSAImplementationDef(supports_config=False))
-    with pytest.raises(Exception):
+    with pytest.raises(NoSupportedImplementationException):
         MockVSA(registry, MockVSAConfig())
 
 
@@ -69,7 +75,7 @@ def test_forced_implementation_is_not_hardware_supported():
         MockVSAImplementationDef(implementation_id="Implementation2")
     )
 
-    with pytest.raises(Exception):
+    with pytest.raises(ForcedImplementationNotHardwareSupportedException):
         MockVSA(registry, MockVSAConfig(force_implementation="Implementation1"))
 
 
@@ -86,7 +92,7 @@ def test_forced_implementation_does_not_support_config():
         MockVSAImplementationDef(implementation_id="Implementation2")
     )
 
-    with pytest.raises(Exception):
+    with pytest.raises(ConfigNotForcedImplementationSupportedException):
         MockVSA(registry, MockVSAConfig(force_implementation="Implementation1"))
 
 
@@ -95,5 +101,5 @@ def test_cannot_register_implementation_twice():
 
     registry = VSAPluginRegistry()
     registry.register_implementation(MockVSAImplementationDef())
-    with pytest.raises(Exception):
+    with pytest.raises(ImplementationExistsException):
         registry.register_implementation(MockVSAImplementationDef())

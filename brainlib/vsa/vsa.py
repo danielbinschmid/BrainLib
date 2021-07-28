@@ -131,16 +131,16 @@ class VSA(VSABase[T]):
             state: The serializable internal state of the VSA
 
         Raises:
-            Exception: If this VSA has a different config than the provided state
-                or if this VSA already has plugins
+            ConfigConflictException: If this VSA has a different config than the provided state
+            HasPluginsException: If this VSA already has plugins
         """
         if state.config != self.config:
-            raise ValueError(
+            raise ConfigConflictException(
                 "The config associated with the provided state does not match "
                 + "the config of this VSA. Please Provide a VSAData with the correct config."
             )
         if len(self.plugins) > 0:
-            raise Exception(
+            raise HasPluginsException(
                 "Optional data argument cannot be applied due to already existent plugins."
             )
         for plugin_data in state.plugins:
@@ -158,6 +158,14 @@ class VSA(VSABase[T]):
             config=self.config,
             plugins=[plugin.__getstate__() for plugin in self.plugins],
         )
+
+
+class ConfigConflictException(Exception):
+    """Thrown to indicate that the config of the provided state does not match the config of the VSA"""
+
+
+class HasPluginsException(Exception):
+    """Thrown to indicate that __setstate__ cannot be called due to existing plugins"""
 
 
 @dataclass

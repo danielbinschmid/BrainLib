@@ -1,5 +1,5 @@
 from .vsa_mocks import *
-from brainlib.vsa import VSAPluginRegistry
+from brainlib.vsa import VSAPluginRegistry, HasPluginsException, ConfigConflictException
 import pytest
 
 
@@ -48,8 +48,8 @@ def test_setstate_has_plugins():
     vsa = MockVSA(registry, MockVSAConfig())
     plugin = vsa.create_plugin(MockVSAPluginConfig())
 
-    with pytest.raises(Exception):
-        vsa.__setstate__(MockVSAData(vsa.__getstate__()))
+    with pytest.raises(HasPluginsException):
+        vsa.__setstate__(vsa.__getstate__())
 
 
 def test_setstate_wrong_config():
@@ -59,7 +59,7 @@ def test_setstate_wrong_config():
     registry.register_implementation(MockVSAImplementationDef())
     vsa = MockVSA(registry, MockVSAConfig())
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ConfigConflictException):
         vsa.__setstate__(
             MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="")
         )
