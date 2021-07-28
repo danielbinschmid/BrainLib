@@ -55,6 +55,7 @@ class MetaNodeConfig:
             list of InstanceMetaNodeConfig, thus a list of configuration compositions for which a meta node can be
                 executed."""
         # TODO: add unit test
+        # TODO: type checking
         # test if extended params is correct
         if len(self.extended_params) != len(self.meta_node.config_schema.config_params):
             raise Exception(
@@ -62,10 +63,18 @@ class MetaNodeConfig:
                 "number of config_params"
             )
         extended_param_lookup = {}
+
         for extended_param in self.extended_params:
-            for config_param in meta_node.config_schema.config_params:
-                if extended_param.identifier == config_param.identifier:
-                    extended_param_lookup[config_param] = extended_param
+            for config_param_id in self.meta_node.config_schema.config_params:
+                if (
+                    extended_param.identifier
+                    == self.meta_node.config_schema.config_params[
+                        config_param_id
+                    ].identifier
+                ):
+                    extended_param_lookup[
+                        self.meta_node.config_schema.config_params[config_param_id]
+                    ] = extended_param
         if len(extended_param_lookup) != len(self.extended_params):
             raise Exception(
                 "The requirement, that each extended_param corresponds to exactly one config param "
@@ -77,10 +86,11 @@ class MetaNodeConfig:
             new_values_dict_for_each_instance = []
             for values_dict in values_dict_for_each_instance:
                 for value in extended_param_lookup[config_param].values:
-                    new_values_dict = values_dict
+                    new_values_dict = values_dict.copy()
                     new_values_dict[config_param.identifier] = value
                     new_values_dict_for_each_instance.append(new_values_dict)
-
+            values_dict_for_each_instance = new_values_dict_for_each_instance.copy()
         instances = []
         for values_dict in values_dict_for_each_instance:
             instances.append(InstanceMetaNodeConfig(self.meta_node, values_dict))
+        return instances

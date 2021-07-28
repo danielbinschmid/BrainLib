@@ -57,10 +57,10 @@ class MetaPipelineConfig:
                             for (
                                 instance_node_config
                             ) in extended_config.create_instances():
-                                new_instance_pipeline = instance_pipeline
+                                new_instance_pipeline = instance_pipeline.copy()
                                 new_instance_pipeline.append(instance_node_config)
                                 instances_pipeline_new.append(new_instance_pipeline)
-                        instances_pipeline = instances_pipeline_new
+                        instances_pipeline = instances_pipeline_new.copy()
                         # TODO: create new instance pipeline for each node_instance
                         # TODO: somehow assign instance_pipeline back to instances_pipeline
             else:
