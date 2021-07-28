@@ -48,4 +48,3 @@ class NodeSchema(abc.ABC):
             node: The node from which the task is created.
             result_acceptor: The result acceptor which intercepts profiling results from the Task.
         """
-        pass

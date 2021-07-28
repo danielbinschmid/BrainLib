@@ -44,6 +44,11 @@ templates_path = ["_templates"]
 # This pattern also affects html_static_path and html_extra_path.
 exclude_patterns = []
 
+# Do not add module name to generate better readable documentation
+add_module_names = False
+autodoc_typehints = "description"
+python_use_unqualified_type_names = True
+
 
 # -- Options for HTML output -------------------------------------------------
 

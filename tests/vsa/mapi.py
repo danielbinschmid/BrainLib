@@ -1,10 +1,36 @@
 import numpy
-from typing import List, Tuple
-from brainlib.vsa import VSA, VSAImplementation
+import numpy.typing
+from typing import List, Tuple, Optional, Dict, Any
+from collections.abc import Hashable
+from brainlib.vsa import (
+    VSA,
+    VSAImplementation,
+    VSAPluginDef,
+    VSAPluginConfig,
+    VSAPlugin,
+    VectorRef,
+    VSAConfig,
+    VSAPluginRegistry,
+    VSAImplementationDef,
+)
 from brainlib.dsl import DSLFunctionDef, DSLFunction, DSLType
 
 
-class MAPI(VSA):
+class MAPIConfig(VSAConfig):
+    """Simple config for MAPI
+
+    Sets vector length to 10000 by default
+    """
+
+    def __init__(
+        self,
+        vector_length: int = 10000,
+        force_implementation: Optional[Hashable] = None,
+    ):
+        super().__init__("MAPI", vector_length, force_implementation)
+
+
+class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
     """VSA using Multiply add permutate with intergers
 
     Bind is defined using elementwise multiplication.
@@ -12,10 +38,11 @@ class MAPI(VSA):
     Permutation is implemented as rotary shift.
     """
 
-    pass
+    def __init__(self, registry: VSAPluginRegistry):
+        super().__init__(registry, MAPIConfig())
 
 
-class MAPINumpy(VSAImplementation):
+class MAPINumpy(VSAImplementation[numpy.typing.NDArray[numpy.intc]]):
     """A demo implementation for MAPI using NumPy.
     Note:
         Only for test usage.
@@ -90,3 +117,54 @@ class MAPINumpy(VSAImplementation):
         }
         type_function = dsl_types[type(dsl_type).__name__]
         return type_function()
+
+    def supports_function(self, function_def: DSLFunctionDef) -> bool:
+        return type(function_def).__name__ in [
+            "Bundle",
+            "Bind",
+            "Permutate",
+            "Ident",
+            "ComposeArray",
+            "ComposeTuple",
+        ]
+
+    def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:
+        return False
+
+    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+        raise NotImplementedError()
+
+    def export_vector(self, ref: VectorRef) -> numpy.typing.NDArray[numpy.intc]:
+        raise NotImplementedError()
+
+    def import_vector(self, vector: numpy.typing.NDArray[numpy.intc]) -> VectorRef:
+        raise NotImplementedError()
+
+    def delete_vector(self, ref: VectorRef) -> None:
+        raise NotImplementedError()
+
+    def start_profiling(*profilers: List[Hashable]) -> None:
+        raise NotImplementedError()
+
+    def end_profiling() -> Dict[Hashable, Any]:
+        raise NotImplementedError()
+
+
+class MAPINumpyDef(VSAImplementationDef):
+    """Definition for MAPINumpy"""
+
+    def __init__(self):
+        self.implementation_id = "MAPINumpy"
+        self.vsa_id = "MAPI"
+
+    def is_hardware_supported(self):
+        return True
+
+    def supports_config(self, vsa_config: VSAConfig) -> bool:
+        return True
+
+    def calc_efficiency(self, vsa_config: VSAConfig) -> float:
+        return 1
+
+    def create_implementation(self, vsa_config: VSAConfig) -> VSAImplementation:
+        return MAPINumpy(vsa_config)

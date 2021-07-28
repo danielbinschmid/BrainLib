@@ -2,15 +2,17 @@ import numpy
 import pytest
 from typing import List, Tuple
 import typing
-from ..vsa.mapi import MAPI, MAPINumpy
+from ..vsa.mapi import MAPI, MAPINumpyDef
 from brainlib.dsl import *
+from brainlib.vsa import VSAPluginRegistry
 
 
 @pytest.fixture
 def setup():
-    mapi_numpy = MAPINumpy()
-    mapi = MAPI(mapi_numpy)
-    return [mapi_numpy, mapi]
+    registry = VSAPluginRegistry()
+    registry.register_implementation(MAPINumpyDef())
+    mapi = MAPI(registry)
+    return [mapi._implementation, mapi]
 
 
 def test_ident_function(setup):
@@ -176,5 +178,3 @@ def test_compose_tuple_out_of_ident(setup):
 
 def test_python_function(setup):
     """Tests if a Python function can be called using the DSL."""
-
-    pass
