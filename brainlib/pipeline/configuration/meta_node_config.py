@@ -54,7 +54,6 @@ class MetaNodeConfig:
         Returns:
             list of InstanceMetaNodeConfig, thus a list of configuration compositions for which a meta node can be
                 executed."""
-        # TODO: add unit test
         # TODO: type checking
         # test if extended params is correct
         if len(self.extended_params) != len(self.meta_node.config_schema.config_params):

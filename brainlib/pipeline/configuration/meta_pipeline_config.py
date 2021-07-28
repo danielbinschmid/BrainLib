@@ -38,7 +38,6 @@ class MetaPipelineConfig:
         Returns:
             list of InstanceMetaNodePipeline, thus a list of configuration compositions for which a meta pipeline can be
             executed."""
-        # TODO: add unit test
         instances_pipeline = [[]]
         # iterate through meta nodes, do instance creation iteratively
         for meta_node in self.pipeline.meta_nodes:
@@ -61,8 +60,6 @@ class MetaPipelineConfig:
                                 new_instance_pipeline.append(instance_node_config)
                                 instances_pipeline_new.append(new_instance_pipeline)
                         instances_pipeline = instances_pipeline_new.copy()
-                        # TODO: create new instance pipeline for each node_instance
-                        # TODO: somehow assign instance_pipeline back to instances_pipeline
             else:
                 # else just append default values to each instance pipeline configuration
                 instances_pipeline_new = []

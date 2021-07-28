@@ -31,7 +31,6 @@ class MetaPipelineConfigSet:
 
         Returns: List of InstanceMetaPipelineConfig for the according meta pipeline, which can be used to execute
         the pipeline."""
-        # TODO: add unit test
         instances_total = []
         for pipeline_config in self.configs:
             instances_local = pipeline_config.create_instances()
