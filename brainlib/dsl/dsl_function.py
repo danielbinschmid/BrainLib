@@ -31,9 +31,6 @@ class DSLFunctionDef:
     postponed_methods: List[Callable]
     """Methods that need to be reinvoked later, due to missing information."""
 
-    key: Optional[int]
-    """Tuple output of a DSLFunction can be mapped to a specific element using key as the index."""
-
     def __init__(
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
@@ -49,7 +46,6 @@ class DSLFunctionDef:
         self.multi_input_argument = multi_input_argument
         self.active_io_configuration = None
         self.postponed_methods = []
-        self.key = None
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
@@ -150,28 +146,7 @@ class DSLFunctionDef:
             SingularTypeIndexingErrors: It is not possible to apply an index to other outputs than TupleType,
             in this cases types with no multiplicity.
         """
-        if len(key) == 1:
-            # TODO: Evaluate possibilies to represent this case as a permutation as well.
-            key = key[0]
-            if self.active_io_configuration is not None:
-                if isinstance(self.active_io_configuration[1], TupleType):
-                    if key < 0 or key >= len(self.active_io_configuration[1].dsl_types):
-                        raise IndexError("Index out of bounds.")
-                    io_configuration = (
-                        self.active_io_configuration[0],
-                        self.active_io_configuration[1].dsl_types[key],
-                    )
-                    self.active_io_configuration = io_configuration
-                    self.key = key
-                elif isinstance(self.active_io_configuration[1], ArrayType):
-                    raise ValueError(
-                        "Arrays are not supported. Please use 'TupleType' for indexing."
-                    )
-                else:
-                    raise SingularTypeIndexingError()
-                return self >> core_functions.Ident()
-            self._postpone_method(self.__getitem__, (key,))
-            return self
+        # TODO: Adapt documentation.
         return core_functions.Perm(key, self)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
@@ -264,10 +239,6 @@ class IncompatibleFunctionInputError(ValueError):
 
 class IncompatibleCompositionError(ValueError):
     """Input function output type is not matching up function input type."""
-
-
-class SingularTypeIndexingError(ValueError):
-    """No index needed for singular type. Can be removed in the DSLFunction description."""
 
 
 class AlreadyPostponedMethodError(PermissionError):

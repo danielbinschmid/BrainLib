@@ -46,13 +46,17 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         return {
             "ComposeTuple": self.dsl_function_compose_tuple,
             "ComposeArray": self.dsl_function_compose_array,
-            "Ident": self.dsl_function_compose_ident,
-            "Seq": self.dsl_function_seq,
+            "Const": self.dsl_function_const,
+            "PythonFunction": self.dsl_function_python_function,
+            "Ident": self.dsl_function_ident,
+            "Perm": self.dsl_function_perm,
+            "Foreach": self.dsl_function_foreach,
             "If": self.dsl_function_if,
+            "Seq": self.dsl_function_seq,
             "Xor": self.dsl_function_xor,
             "Not": self.dsl_function_not,
             "LesserThan": self.dsl_function_lesser_than,
-            "LesserEquals": self.dsl_function_equals,
+            "LesserEquals": self.dsl_function_lesser_equals,
             "GreaterThan": self.dsl_function_greater_than,
             "GreaterEquals": self.dsl_function_greater_equals,
             "Equals": self.dsl_function_equals,
@@ -73,15 +77,9 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         dsl_function = lambda x: x
         while dsl_function_def.input_argument is not None:
             dsl_function_def = dsl_function_def.input_argument
-            # TODO: Maybe streamline this as a wrapper permutation.
-            if dsl_function_def.key is not None:
-                dsl_function_tmp = dsl_function
-                key = dsl_function_def.key
-                dsl_function = lambda x: dsl_function_tmp(x)[key]
-                continue
-            implementation = self.implementation[type(dsl_function_def).__name__]
+            implementation = self._implementation()[type(dsl_function_def).__name__]
             next_step = implementation(dsl_function_def)
-            dsl_function, dsl_function_def = next_step(dsl_function, dsl_function_def)
+            dsl_function = next_step(dsl_function, dsl_function_def)
 
         input_type = self._match_type(
             dsl_function_def.traverse_to_inner()[0].active_io_configuration[0]
@@ -120,22 +118,6 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         type_function = dsl_types[type(dsl_type).__name__]
         return type_function()
 
-    def supports_function(self, function_def: DSLFunctionDef) -> bool:
-        return type(function_def).__name__ in [
-            "Bundle",
-            "Bind",
-            "Permutate",
-            "Ident",
-            "ComposeArray",
-            "ComposeTuple",
-        ]
-
-    def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:
-        return False
-
-    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
-        raise NotImplementedError()
-
     def export_vector(self, ref: VectorRef) -> numpy.typing.NDArray[numpy.intc]:
         raise NotImplementedError()
 
@@ -152,85 +134,129 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         raise NotImplementedError()
 
     @abstractmethod
-    def dsl_function_compose_tuple(dsl_function_def: DSLFunctionDef):
+    def dsl_function_compose_tuple(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_compose_array(dsl_function_def: DSLFunctionDef):
+    def dsl_function_compose_array(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_compose_ident(dsl_function_def: DSLFunctionDef):
+    def dsl_function_const(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_seq(dsl_function_def: DSLFunctionDef):
+    def dsl_function_python_function(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_if(dsl_function_def: DSLFunctionDef):
+    def dsl_function_ident(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_xor(dsl_function_def: DSLFunctionDef):
+    def dsl_function_perm(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
+        # TODO: More useful logic.
+        if dsl_function_def.key is not None:
+            dsl_function_tmp = dsl_function
+            key = dsl_function_def.key
+            dsl_function = lambda x: dsl_function_tmp(x)[key]
+
+    @abstractmethod
+    def dsl_function_foreach(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_not(dsl_function_def: DSLFunctionDef):
+    def dsl_function_if(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_lesser_than(dsl_function_def: DSLFunctionDef):
+    def dsl_function_seq(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_equals(dsl_function_def: DSLFunctionDef):
+    def dsl_function_xor(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_greater_than(dsl_function_def: DSLFunctionDef):
+    def dsl_function_not(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_greater_equals(dsl_function_def: DSLFunctionDef):
+    def dsl_function_lesser_than(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_equals(dsl_function_def: DSLFunctionDef):
+    def dsl_function_lesser_equals(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_not_equals(dsl_function_def: DSLFunctionDef):
+    def dsl_function_greater_than(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_min(dsl_function_def: DSLFunctionDef):
+    def dsl_function_greater_equals(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_max(dsl_function_def: DSLFunctionDef):
+    def dsl_function_equals(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_and(dsl_function_def: DSLFunctionDef):
+    def dsl_function_not_equals(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
 
     @abstractmethod
-    def dsl_function_or(dsl_function_def: DSLFunctionDef):
+    def dsl_function_min(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_add(dsl_function_def: DSLFunctionDef):
+    def dsl_function_max(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_bundle(dsl_function_def: DSLFunctionDef):
+    def dsl_function_and(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_bind(dsl_function_def: DSLFunctionDef):
+    def dsl_function_or(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
         pass
 
     @abstractmethod
-    def dsl_function_permutate(dsl_function_def: DSLFunctionDef):
+    def dsl_function_add(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
+        pass
+
+    @abstractmethod
+    def dsl_function_bundle(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
+        pass
+
+    @abstractmethod
+    def dsl_function_bind(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef):
+        pass
+
+    @abstractmethod
+    def dsl_function_permutate(
+        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ):
         pass
