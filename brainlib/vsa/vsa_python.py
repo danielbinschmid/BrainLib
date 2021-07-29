@@ -1,11 +1,15 @@
 from __future__ import annotations
+from typing import TypeVar
 from .vsa_implementation import VSAImplementation
 from .vsa_plugin import VSAPluginDef, VSAPlugin, VSAPluginConfig
 from .vsa_plugin_registry import NoSupportedPluginImplementationException
 from brainlib.dsl import DSLFunctionDef
 
 
-class VSAPythonImplementation(VSAImplementation):
+T = TypeVar("T")
+
+
+class VSAPythonImplementation(VSAImplementation[T]):
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Every Python implementation needs to have a method named `dsl_function_` with `dsl_function_def`s name as a suffix,
         to support the specific DSLFunctionDef.

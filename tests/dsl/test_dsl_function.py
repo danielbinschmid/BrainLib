@@ -3,7 +3,7 @@ import pytest
 from typing import List, Tuple
 import typing
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPINumpy
+from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPINumpy, MAPI
 
 
 @pytest.fixture

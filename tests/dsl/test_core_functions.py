@@ -3,7 +3,7 @@ import pytest
 from typing import List, Tuple
 import typing
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPINumpy
+from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPINumpy, MAPI
 
 
 @pytest.fixture
@@ -165,13 +165,10 @@ def test_compose_tuple_out_of_ident(setup):
     example_dsl_operation2 = Ident().with_input(
         TupleType(VectorType())
     ) >> ComposeTuple(Ident()[0])
-    print(example_dsl_operation.composition_to_list())
-    print(example_dsl_operation2.composition_to_list())
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
-    print(result)
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
-    # TODO: solve by compilation
+    # TODO: Complete test.
     # assert not (numpy.array([1, 2, 3]) - result[1]).any()
 
 

@@ -1,5 +1,6 @@
 import numpy
 import numpy.typing
+import inspect
 from typing import List, Tuple, Optional, Dict, Any
 from collections.abc import Hashable
 from abc import abstractmethod
@@ -63,19 +64,23 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         self._check_postponed_method_consistency(dsl_function_def)
 
         dsl_function = lambda x: x
-        while dsl_function_def.input_argument is not None:
-            dsl_function_def = dsl_function_def.input_argument
-            implementation = self._implementation()[type(dsl_function_def).__name__]
-            next_step = implementation(dsl_function_def)
-            dsl_function = next_step(dsl_function, dsl_function_def)
+        while True:
+            print(dsl_function_def)
+            implementation = self._implementation[type(dsl_function_def).__name__]
+            dsl_function = implementation(dsl_function, dsl_function_def)
+            if dsl_function_def.input_argument is not None:
+                dsl_function_def = dsl_function_def.input_argument
+            else:
+                break
 
         input_type = self._match_type(
             dsl_function_def.traverse_to_inner()[0].active_io_configuration[0]
         )
         output_type = self._match_type(dsl_function_def.active_io_configuration[1])
+        dsl_function_tmp = dsl_function
 
         def dsl_function(input_argument: input_type) -> output_type:
-            return dsl_function_def(input_argument)
+            return dsl_function_tmp(input_argument)
 
         return dsl_function
 
@@ -123,150 +128,150 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
 
     @abstractmethod
     def dsl_function_compose_tuple(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_compose_array(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_const(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_python_function(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_ident(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_perm(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_foreach(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_if(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_seq(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_xor(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_not(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_lesser_than(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_lesser_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_greater_than(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_greater_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_not_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_min(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_max(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_and(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_or(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_add(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_bundle(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_bind(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
     def dsl_function_permutate(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass

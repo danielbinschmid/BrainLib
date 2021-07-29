@@ -22,12 +22,12 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
 class MAPINumpy(MAPIPython):
     # TODO: Put independent implementations in superclass.
     def dsl_function_compose_tuple(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function((x,))
 
     def dsl_function_compose_array(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function(
             [
@@ -36,117 +36,117 @@ class MAPINumpy(MAPIPython):
         )
 
     def dsl_function_const(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_python_function(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_ident(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function(x)
 
     def dsl_function_perm(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_foreach(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_if(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_seq(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_xor(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_not(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_lesser_than(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_lesser_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_greater_than(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_greater_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_not_equals(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_min(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_max(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_and(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_or(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_add(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
 
     def dsl_function_bundle(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function(sum(x))
 
     def dsl_function_bind(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function(numpy.multiply(*x))
 
     def dsl_function_permutate(
-        dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function(numpy.roll(x, 1))
 
