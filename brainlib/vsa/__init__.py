@@ -16,6 +16,7 @@ from .vsa_plugin_registry import (
     NoSupportedPluginImplementationException,
 )
 from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
+from .mapi_numpy import MAPINumpyDef, MAPINumpy
 
 
 __all__ = [
@@ -33,6 +34,8 @@ __all__ = [
     "VSAPluginConfig",
     "VSAPluginData",
     "VSAPluginRegistry",
+    "MAPINumpyDef",
+    "MAPINumpy",
     "ImplementationExistsException",
     "ForcedImplementationNotRegisteredException",
     "ForcedImplementationNotHardwareSupportedException",
