@@ -37,7 +37,7 @@ class Interfaces(unittest.TestCase):
     def test_schema(self):
         self.assertTrue(issubclass(CustomSchema, NodeSchema))
         schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         self.assertTrue(isinstance(schema, NodeSchema))
@@ -56,7 +56,7 @@ class Instantiation(unittest.TestCase):
     def test_node(self):
         """Instantiation of a single node."""
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         node = Node("x", node_schema)
@@ -79,9 +79,18 @@ class Instantiation(unittest.TestCase):
 
     def test_connection(self):
         """Connection instantiation."""
-        c = Connection(
-            InputProperty(Variable("a", int)), OutputProperty(Variable("v", int))
+        input_adapter = InputAdapter(
+            [InputProperty(Variable("a", int)), InputProperty(Variable("b", float))]
         )
+        output_adapter = OutputAdapter(
+            [OutputProperty(Variable("a", int)), OutputProperty(Variable("b", float))],
+            case=None,
+        )
+        input_property = InputProperty(Variable("a", int))
+        input_property.adapter = input_adapter
+        output_property = OutputProperty(Variable("v", int))
+        output_property.adapter = output_adapter
+        c = Connection(input_property, output_property)
         self.assertTrue(isinstance(c, Connection))
 
     def test_config_param(self):
@@ -155,7 +164,7 @@ class Instantiation(unittest.TestCase):
         MetaPipelineConfigSet and the ResultAcceptor is tested.
         """
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         config_schema = MetaNodeConfigSchema(
