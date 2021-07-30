@@ -51,6 +51,16 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             "And": self.dsl_function_and,
             "Or": self.dsl_function_or,
             "Add": self.dsl_function_add,
+            "Sub": self.dsl_function_sub,
+            "Mul": self.dsl_function_mul,
+            "TrueDiv": self.dsl_function_true_div,
+            "FloorDiv": self.dsl_function_floor_div,
+            "Sqrt": self.dsl_function_sqrt,
+            "Sin": self.dsl_function_sin,
+            "Cos": self.dsl_function_cos,
+            "Floor": self.dsl_function_floor,
+            "Ceil": self.dsl_function_ceil,
+            "Round": self.dsl_function_round,
             "Bundle": self.dsl_function_bundle,
             "Bind": self.dsl_function_bind,
             "Permutate": self.dsl_function_permutate,
@@ -249,6 +259,60 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
 
     @abstractmethod
     def dsl_function_add(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_sub(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_true_div(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_floor_div(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_sqrt(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_sin(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_cos(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_floor(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_ceil(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_round(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
