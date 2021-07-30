@@ -1,8 +1,5 @@
 from __future__ import annotations
-import numpy
-import pytest
 from typing import List, Tuple, Optional, Union
-import typing
 from collections.abc import Callable
 from .dsl_function import DSLFunctionDef, IncompatibleFunctionInputError
 from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType

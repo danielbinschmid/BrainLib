@@ -1,9 +1,7 @@
 import numpy
 import pytest
-from typing import List, Tuple
-import typing
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPINumpy, MAPI
+from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
 
 
 @pytest.fixture
@@ -32,7 +30,6 @@ def test_bundle(setup):
     example_dsl_operation = Bundle().with_input(ArrayType(VectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
-    print(result)
     assert not (numpy.array([2, 4, 6]) - result).any()
 
 

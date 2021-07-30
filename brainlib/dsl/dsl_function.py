@@ -1,10 +1,7 @@
 from __future__ import annotations
-import numpy
-import pytest
 from typing import List, Tuple, Optional, Any
-import typing
 from collections.abc import Callable
-from .dsl_types import DSLType, TupleType, ArrayType
+from .dsl_types import DSLType
 import brainlib.dsl.core_functions as core_functions
 
 

@@ -4,7 +4,7 @@ from .vsa import VSA, VSAConfig
 from .vsa_implementation import VSAImplementationDef, VSAImplementation
 from .vsa_plugin_registry import VSAPluginRegistry
 from .mapi_python import MAPIConfig, MAPIPython
-from ..dsl import DSLFunctionDef, DSLFunction, DSLType
+from ..dsl import DSLFunctionDef, DSLFunction
 
 
 class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):

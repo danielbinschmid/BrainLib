@@ -1,9 +1,6 @@
-import numpy
 import pytest
-from typing import List, Tuple
-import typing
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPINumpy, MAPI
+from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
 
 
 @pytest.fixture
