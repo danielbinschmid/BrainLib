@@ -216,18 +216,25 @@ class Perm(DSLFunctionDef):
                         raise IndexError("Index out of bounds.")
                 if len(permutation) == 0:
                     output_type = VoidType()
+                elif len(permutation) == 1:
+                    output_type = input_argument.active_io_configuration[1].dsl_types[
+                        key
+                    ]
                 else:
-                    output_type = (
+                    output_type = TupleType(
                         input_argument.active_io_configuration[1].dsl_types[key]
                         for key in permutation
                     )
-            if isinstance(input_argument.active_io_configuration[1], ArrayType):
+            elif isinstance(input_argument.active_io_configuration[1], ArrayType):
                 raise ValueError(
                     "Arrays are not supported. Please use 'TupleType' for indexing."
                 )
             else:
                 raise SingularTypeIndexingError()
-            super().__init__([(TupleType(DSLType()), DSLType())], output_type)
+            super().__init__(
+                [(input_argument.active_io_configuration[1], output_type)],
+                input_argument,
+            )
         self.check_composition(input_argument)
         self.permutation = permutation
 

@@ -61,7 +61,6 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
 
         dsl_function = lambda x: x
         while True:
-            print(dsl_function_def)
             implementation = self._implementation[type(dsl_function_def).__name__]
             dsl_function = implementation(dsl_function, dsl_function_def)
             if dsl_function_def.input_argument is not None:

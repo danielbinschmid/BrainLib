@@ -1,5 +1,6 @@
 import numpy
 import numpy.typing
+from typing import Any
 from .vsa import VSA, VSAConfig
 from .vsa_implementation import VSAImplementationDef, VSAImplementation
 from .vsa_plugin_registry import VSAPluginRegistry
@@ -53,7 +54,14 @@ class MAPINumpy(MAPIPython):
     def dsl_function_perm(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        if len(dsl_function_def.permutation) == 0:
+            return lambda x: None
+        elif len(dsl_function_def.permutation) == 1:
+            return lambda x: dsl_function(x[dsl_function_def.permutation[0]])
+        else:
+            return lambda x: dsl_function(
+                (x[key] for key in dsl_function_def.permutation)
+            )
 
     def dsl_function_foreach(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
