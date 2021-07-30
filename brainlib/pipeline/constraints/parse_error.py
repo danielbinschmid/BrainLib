@@ -78,6 +78,13 @@ class PipelineParseError:
         message: str,
         affected_pipeline_part: PipelinePart,
     ):
+        """Creates a new PipelineParseError
+
+        Args:
+            error_type: The type of the error
+            message: A human readable message which describes the error
+            affected_pipeline_part: The part of the pipeline which caused the error
+        """
         self.type = error_type
         self.message = message
         self.affected_pipeline_part = affected_pipeline_part

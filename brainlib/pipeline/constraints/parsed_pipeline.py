@@ -131,6 +131,8 @@ class ParsedPipeline:
     ) -> List[PipelineParseError]:
         """Finds all nodes in the graph recursively
 
+        Checks that there is only one end node, aka a node without OutputAdapter(s)
+
         Args:
             start_nodes: a list with all start nodes
 
@@ -387,6 +389,8 @@ class ParsedPipeline:
 
         Args:
             input_adapter: The InputAdapter to calculate the SelectionMarkerSetCollection for
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
 
         Returns:
             The calculated SelectMarkerSetCollection for the adapter and a list of errors
@@ -463,6 +467,8 @@ class ParsedPipeline:
 
         Args:
             node: The node for which to update the SelectMarkers
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
 
         Returns:
             An UpdateResult containing both if updates occurred and a list of errors
@@ -501,8 +507,13 @@ class ParsedPipeline:
         Searches for recursive select markers and updates all
         nodes based on the results, including ignore markers
 
+        Args:
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
+
         Returns:
-            A list with all found errors, and the new ignore_
+            A list with all found errors, and the new ignore_markers which are based on
+            found resolved cycles
         """
 
         errors: List[PipelineParseError] = []
@@ -532,10 +543,12 @@ class ParsedPipeline:
 
         Args:
             node: Updates the cyclic SelectMarkers for a specific node
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
 
         Returns:
             A list with all found errors, and the combined SelectMarkerSetCollection
-            of all secondary input adapters
+            of all secondary input adapters, used as ignore markers
         """
 
         secondary_input_adapters = [
@@ -603,7 +616,21 @@ class ParsedPipeline:
     def _check_no_leak(
         self, target_adapter: InputAdapter, constraints: SelectMarkerSet
     ) -> List[PipelineParseError]:
-        """ """
+        """Checks that a loop does not leak into other loops, or is not resolved
+
+        Checks that a loop does not leak into other secondary InputAdapters.
+        Nested loops are supported because secondary InputAdapters which are already
+        known to be self-contained are ignored
+
+        Args:
+            target_adapter: The InputAdapter which caused the loop, and therefore must
+                be reached again
+            constraints: One of the possible SelectMarkerSets which leads to the loop
+
+        Returns:
+            A list with errors
+        """
+
         errors: List[PipelineParseError] = []
         found_nodes: Set[Node] = set()
         nodes_to_check: deque[Node] = deque([target_adapter.node])
@@ -1007,6 +1034,9 @@ class ParsedPipeline:
 
 
 class _UpdateResult:
+    """The result of a update process
+
+    Has a list of errors, and a bool to check if any updates happened"""
 
     has_updates: bool
     """True if updates occurred"""
@@ -1018,6 +1048,13 @@ class _UpdateResult:
         has_updates: bool = False,
         errors: Optional[List[PipelineParseError]] = None,
     ):
+        """Creates a new _UpdateResult
+
+        Args:
+            has_updates: True if updates happend, defaults to False
+            errors: List of errors which occured, defaults to []
+
+        """
         self.has_updates = has_updates
         self.errors = errors or []
 

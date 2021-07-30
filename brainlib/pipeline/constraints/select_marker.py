@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Optional, Any
+from typing import Optional, Any, List
 import copy
 from brainlib.pipeline import OutputProperty, OutputAdapter, Node
 
@@ -10,7 +10,7 @@ class SelectMarkerSetCollection:
     Defines the select state of a Property, Adapter or Node
     """
 
-    marker_sets: list[SelectMarkerSet]
+    marker_sets: List[SelectMarkerSet]
     """SelectMarkerSets foreach select case. Must be non-overlapping
     Order is not important"""
 
@@ -143,8 +143,13 @@ class SelectMarkerSetCollection:
         return False
 
     def contains_superset(self, marker_set: SelectMarkerSet) -> bool:
-        """
-        returns true if this contains a superset of marker_set
+        """Checks if this collections contains a superset of the provided SelectMarkerSet
+
+        Args:
+            marker_set: The other SelectMarkerSet to check
+
+        Returns:
+            True if this contains a superset of marker_set, otherwise False
         """
         for self_marker_set in self.marker_sets:
             if self_marker_set.is_subset_eq(marker_set):
@@ -152,15 +157,25 @@ class SelectMarkerSetCollection:
         return False
 
     def intersect(self, other: SelectMarkerSetCollection) -> SelectMarkerSetCollection:
-        """
-        Intersects two SelectMarkerSetCollections by intersecting its SelectMarkerSets
+        """Intersects two SelectMarkerSetCollections
+
+        Creates the intersection of two SelectMarkerSetCollections by creating a new
+        SelectMarkerSetCollection which contains the intersection of each SelectMarkerSet
+        in this collection with each SelectMarkerSet in the other collection.
+
+        Args:
+            other: The other SelectMarkerSetCollection to intersect with
+
+        Returns:
+            A new SelectMarkerSetCollection with the intersection of this
+            and the provided other SelectMarkerSetCollection
         """
         new = SelectMarkerSetCollection()
         for self_marker_set in self.marker_sets:
             for other_marker_set in other.marker_sets:
                 result_marker_set = self_marker_set.intersect(other_marker_set)
                 if result_marker_set is not None:
-                    new.add_marker_set(result_marker_set, None)  # TODO check constraint
+                    new.add_marker_set(result_marker_set, None)
         return new
 
     def __copy__(self) -> SelectMarkerSetCollection:
@@ -189,28 +204,59 @@ class SelectMarkerSet:
     Each type of marker may be added only once
     """
 
-    markers: list[SelectMarker]
+    markers: List[SelectMarker]
+    """List of SelectMarkers in this SelectMarkerSet, order has no meaning"""
 
     def __init__(self):
+        """Creates a new SelectMarkerSet with an empty marker list"""
+
         self.markers = []
 
     def add_marker(self, marker: SelectMarker) -> None:
+        """Adds a marker to the internal marker list
+
+        Asserts that the Adapter of the marker is not known to this SelectMarkerSet
+
+        Args:
+            marker: The SelectMarker to add
+        """
+
         for existing_marker in self.markers:
-            if marker.adapter == existing_marker.adapter:
-                raise Exception("Impossible selection marker")
+            assert (
+                marker.adapter != existing_marker.adapter
+            ), "Impossible selection marker"
         if len(marker.adapter.cases) > 1:
             self.markers.append(marker)
 
     def is_subset_eq(self, other: SelectMarkerSet) -> bool:
+        """Checks if the other SelectMarkerSet is a subset of this SelectMarkerSet
+
+        The other set is a subset if each marker in the other set is also in this SelectMarkerSet
+
+        Args:
+            other: The other SelectMarkerSet to compare with
+
+        Returns:
+            True if other is a subset, otherwise False
+        """
         for marker in other.markers:
             if marker not in self.markers:
                 return False
         return True
 
     def intersect(self, other: SelectMarkerSet) -> Optional[SelectMarkerSet]:
-        """
-        Intersects two SelectMarkerSets
-        returns None if an intersection does not exist
+        """Intersects two SelectMarkerSets
+
+        Intersects thw two SelectMarkerSets by adding all markers from both
+        SelectMarkerSets to a new SelectMarkerSet. If an intersection is not possible,
+        because both SelectMarkerSets contain different markers from the same node, None
+        is returned as the intersection is not possible
+
+        Args:
+            other: The other SelectMarkerSet to intersect with
+
+        Returns:
+            A new SelectMarkerSet if the intersection is possible, otherwise None
         """
 
         node_markers: dict[Node, SelectMarker] = {}
@@ -266,20 +312,26 @@ class SelectMarkerSet:
 
 
 class SelectMarker:
-    """
-    Specific condition of a Select based split
-    """
+    """Marker for a Select case"""
 
     adapter: OutputAdapter
+    """The OutputAdapter representing the case"""
 
     def __init__(self, prop: OutputProperty):
+        """Creates a new SelectCase
+
+        Args:
+            prop: The property used to create the SelectMarker
+        """
         self.adapter = prop.adapter
-        if len(prop.adapter.cases) == 0:
-            raise Exception("Adapter has no cases, SelectMarker cannot be created")
+        assert (
+            len(prop.adapter.cases) > 0
+        ), "Adapter has no cases, SelectMarker cannot be created"
 
     @property
     def case(self) -> Optional[str]:
         """The case of the SelectMarker"""
+
         return self.adapter.case
 
     def __eq__(self, other: Any):

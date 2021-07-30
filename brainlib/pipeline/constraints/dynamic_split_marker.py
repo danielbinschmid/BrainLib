@@ -72,6 +72,11 @@ class DynamicSplitMarker:
     """The property which defines the dynamic split. Must not be changed"""
 
     def __init__(self, prop: OutputProperty):
+        """Creates a new DynamicSplitMarker
+
+        Args:
+            prop: The OutputProperty which is split and therefore defines the dynamic split
+        """
         self.prop = prop
 
     @property
