@@ -66,34 +66,22 @@ class ArrayType(DSLType):
 class IntType(DSLType):
     """Represents an integer."""
 
-    pass
-
 
 class FloatType(DSLType):
     """Represents a floating point number."""
-
-    pass
 
 
 class BoolType(DSLType):
     """Represents a boolean value."""
 
-    pass
-
 
 class VoidType(DSLType):
     """Represents a None type."""
-
-    pass
 
 
 class VectorType(DSLType):
     """Represents a vector with elements of for example IntType, FloatType or BoolType."""
 
-    pass
-
 
 class UVectorType(DSLType):
     """Represents an unnormalized vector with elements of for example IntType, FloatType or BoolType."""
-
-    pass
