@@ -75,6 +75,8 @@ def test_repeated_index_operator(setup):
 def test_index_operator_after_pipe_operator(setup):
     """Tests if the header DSLType is propagated correctly."""
     mapi_numpy, mapi = setup
+    test = Ident()[0][0]
+    print(test.input_argument)
     example_dsl_operation = (
         Ident().with_input(TupleType(VectorType(), VectorType())) >> Ident()[0]
     )

@@ -1,6 +1,5 @@
 import numpy
 import numpy.typing
-from typing import Any
 from .vsa import VSA, VSAConfig
 from .vsa_implementation import VSAImplementationDef, VSAImplementation
 from .vsa_plugin_registry import VSAPluginRegistry

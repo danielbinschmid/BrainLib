@@ -205,25 +205,28 @@ class Perm(DSLFunctionDef):
     def __init__(
         self, permutation: List[int], input_argument: Optional[DSLFunctionDef] = None
     ):
-        if input_argument is None:
-            super().__init__([(TupleType(DSLType()), DSLType())])
-        else:
+        super().__init__([(DSLType(), DSLType())], input_argument)
+        self.permutation = permutation
+        self.check_composition(input_argument)
+
+    def check_composition(self, input_argument: DSLFunctionDef) -> None:
+        if input_argument.active_io_configuration is not None:
             if isinstance(input_argument.active_io_configuration[1], TupleType):
-                for key in permutation:
+                for key in self.permutation:
                     if key < 0 or key >= len(
                         input_argument.active_io_configuration[1].dsl_types
                     ):
                         raise IndexError("Index out of bounds.")
-                if len(permutation) == 0:
+                if len(self.permutation) == 0:
                     output_type = VoidType()
-                elif len(permutation) == 1:
+                elif len(self.permutation) == 1:
                     output_type = input_argument.active_io_configuration[1].dsl_types[
                         key
                     ]
                 else:
                     output_type = TupleType(
                         input_argument.active_io_configuration[1].dsl_types[key]
-                        for key in permutation
+                        for key in self.permutation
                     )
             elif isinstance(input_argument.active_io_configuration[1], ArrayType):
                 raise ValueError(
@@ -231,12 +234,12 @@ class Perm(DSLFunctionDef):
                 )
             else:
                 raise SingularTypeIndexingError()
-            super().__init__(
-                [(input_argument.active_io_configuration[1], output_type)],
-                input_argument,
+            self.active_io_configuration = (
+                input_argument.active_io_configuration[1],
+                output_type,
             )
-        self.check_composition(input_argument)
-        self.permutation = permutation
+        else:
+            self._postpone_method(self.check_composition, (input_argument,))
 
 
 class SingularTypeIndexingError(ValueError):
