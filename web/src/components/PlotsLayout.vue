@@ -51,41 +51,56 @@
     <v-container fluid>
       <v-row>
         <v-col v-for="plot in plots" :key="plot.id" :cols="plot.columnSize">
-          <v-card class="pa-md-4 mx-auto">
-            <v-card-title class="text-h5 blue white--text">
-              {{plot.name}}
-            </v-card-title>
-
-            <simple-line-chart />
-  
-            <v-dialog v-model="dialog" width="500">
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn color="blue white--text" v-bind="attrs" v-on="on" @click="activatePlot(plot.id)">
-                  Edit
-                </v-btn>
-              </template>
-            </v-dialog>
-          </v-card>
+          <v-dialog v-model="dialog">
+            <template v-slot:activator="{ on, attrs }">
+              <v-card
+                class="pa-md-4 mx-auto"
+                v-bind="attrs"
+                v-on="on"
+                @click="activatePlot(plot.id)"
+              >
+                <v-card-title>
+                  <span>{{ plot.name }}</span>
+                  <v-spacer></v-spacer>
+                </v-card-title>
+                <simple-line-chart />
+              </v-card>
+            </template>
+          </v-dialog>
         </v-col>
       </v-row>
 
-      <v-dialog v-model="dialog" width="1250">
-        <v-card>
-          <v-card-title class="text-h5 blue white--text">
-            {{activePlotName}}
-          </v-card-title>
+      <v-dialog v-model="dialog" fullscreen transition="slide-x-transition">
+        <v-row>
+          <v-col cols="2">
+            <v-card :height="windowHeight">
+              <v-card-title>
+                <span>{{ activePlotName }}</span>
+                <v-spacer></v-spacer>
+              </v-card-title>
 
-          <simple-line-chart />
+              <v-divider></v-divider>
+            </v-card>
+          </v-col>
 
-          <v-divider></v-divider>
+          <v-col cols="1"> </v-col>
 
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="blue white--text" text @click="deactivatePlot">
-              I accept
-            </v-btn>
-          </v-card-actions>
-        </v-card>
+          <v-col cols="8" align-self="center">
+            <v-card>
+              <v-card-title class="text-h5 blue white--text">
+                <span>{{ activePlotName }}</span>
+                <v-spacer></v-spacer>
+                <v-btn icon @click="deactivatePlot" color="white">
+                  <v-icon>mdi-close-outline</v-icon>
+                </v-btn>
+              </v-card-title>
+
+              <simple-line-chart />
+            </v-card>
+          </v-col>
+
+          <v-col cols="1"> </v-col>
+        </v-row>
       </v-dialog>
     </v-container>
   </div>
@@ -96,13 +111,20 @@ import Vue from "vue";
 import Component from "vue-class-component";
 import SimpleLineChart from "../components/SimpleLineChart.vue";
 
+/**
+ * Interface with data, current status and column size of the plots.
+ */
 interface Plot {
   id: number;
   name: string;
   isActivated: boolean;
   columnSize: number;
+  //data:...
 }
 
+/**
+ * Main component of the plots' layout for the Web UI.
+ */
 @Component({
   name: "PlotsLayout",
   components: {
@@ -111,34 +133,63 @@ interface Plot {
 })
 export default class PlotsLayout extends Vue {
   private plotsData: Plot[] = [];
-  private dialog: any = false;
-  
+
+  private value = null;
+  private dialog = false;
+  private windowHeight = window.innerHeight;
+
+  /**
+   * *******************
+   * Methods for the plot form.
+   * *******************
+   */
+
+  /**
+   * Getter for the available types of plots.
+   */
   get plotTypes(): string[] {
     return ["Line Chart", "Bar-Chart", "Scatter", "Pie"];
   }
 
-  get value(): null {
-    return null;
-  }
-
+  /**
+   * Getter for the available data for the x-axis.
+   */
   get xAxisMetrics(): string[] {
     return ["Dimension", "Training Size", "n"];
   }
 
+  /**
+   * Getter for the available data for the y-axis.
+   */
   get yAxisMetrics(): string[] {
     return ["Accuracy", "Similarity", "Probability (%)"];
   }
 
+  /**
+   * *******************
+   * Methods for editing the generated plots.
+   * *******************
+   */
+
+  /**
+   * Getter for the plots' data.
+   */
   get plots(): Plot[] {
     return this.plotsData;
   }
 
-  get isPlotsDataEmpty():boolean {
-    return (this.plotsData != null && this.plotsData.length != 0) ? false : true;
+  /**
+   * Returns true if there is no plots' data available.
+   */
+  get isPlotsDataEmpty(): boolean {
+    return this.plotsData != null && this.plotsData.length != 0 ? false : true;
   }
 
+  /**
+   * Returns true if there are no plots active at the moment.
+   */
   get noActivePlots(): boolean {
-    if(!this.isPlotsDataEmpty){
+    if (!this.isPlotsDataEmpty) {
       for (let pl of this.plotsData) {
         if (pl.isActivated == true) {
           return false;
@@ -148,8 +199,11 @@ export default class PlotsLayout extends Vue {
     return true;
   }
 
+  /**
+   * Returns the current active plot.
+   */
   get activePlot(): any {
-    if(!this.isPlotsDataEmpty){
+    if (!this.isPlotsDataEmpty) {
       for (let pl of this.plotsData) {
         if (pl.isActivated == true) {
           return pl;
@@ -159,14 +213,20 @@ export default class PlotsLayout extends Vue {
     return null;
   }
 
-  get activePlotName(): string{
-    return (this.activePlot != null) ? this.activePlot.name : "No Plot Name";
+  /**
+   * Returns the name of the current active plot.
+   */
+  get activePlotName(): string {
+    return this.activePlot != null ? this.activePlot.name : "No Plot Name";
   }
 
-  indexOfPlot(id:number): any{
-    if(!this.isPlotsDataEmpty){
-      for(let pl of this.plotsData){
-        if(pl.id == id){
+  /**
+   * Returns the index of the plot.
+   */
+  indexOfPlot(id: number): any {
+    if (!this.isPlotsDataEmpty) {
+      for (let pl of this.plotsData) {
+        if (pl.id == id) {
           return this.plotsData.indexOf(pl);
         }
       }
@@ -175,15 +235,18 @@ export default class PlotsLayout extends Vue {
     return null;
   }
 
-  activatePlot(id:number): void {
-    if(this.noActivePlots){
-      if(this.indexOfPlot(id) != null){
+  /**
+   * Deactivates the previous activated plots and set the selected to the current active plot.
+   */
+  activatePlot(id: number): void {
+    if (this.noActivePlots) {
+      if (this.indexOfPlot(id) != null) {
         this.plotsData[this.indexOfPlot(id)].isActivated = true;
       }
     } else {
-      if(this.indexOfPlot(id) != null){
-        if(this.plotsData[this.indexOfPlot(id)].isActivated != true) {
-          for(let pl of this.plotsData){
+      if (this.indexOfPlot(id) != null) {
+        if (this.plotsData[this.indexOfPlot(id)].isActivated != true) {
+          for (let pl of this.plotsData) {
             pl.isActivated = false;
           }
 
@@ -193,13 +256,19 @@ export default class PlotsLayout extends Vue {
     }
   }
 
-  deactivatePlot(): void{
+  /**
+   * Change the status of a plot from active to not active and ends the dialog.
+   */
+  deactivatePlot(): void {
     this.dialog = false;
-    if(this.activePlot != null){
+    if (this.activePlot != null) {
       this.activePlot.isActivated = false;
     }
   }
 
+  /**
+   * Add example data to the plots array.
+   */
   addPlotsExampleData(): void {
     this.plotsData.push({
       id: 0,
@@ -245,6 +314,10 @@ export default class PlotsLayout extends Vue {
     });
   }
 
+  /**
+   * Vue: Run code after an instance is created.
+   * (Lodaing the example data into the array before rendering the page.)
+   */
   created(): void {
     this.addPlotsExampleData();
   }
