@@ -15,12 +15,20 @@
       </div>
 
       <v-spacer></v-spacer>
-
+      
       <template v-slot:extension>
         <v-tabs centered color="blue">
           <v-tab>Application</v-tab>
           <v-tab>Documentation</v-tab>
           <v-tab>Other</v-tab>
+          <v-tab-item> 
+              <v-tabs centered color="blue">
+                <v-tab>Build</v-tab>
+                <v-tab>Configure</v-tab>
+                <v-tab>Loading</v-tab>
+                <v-tab>Plots</v-tab>
+              </v-tabs>
+          </v-tab-item>
         </v-tabs>
       </template>
 
@@ -45,6 +53,7 @@
     name: "App"
   })
   export default class App extends Vue {
+  
     /**
      * Getter for the BrainLib logo
      */

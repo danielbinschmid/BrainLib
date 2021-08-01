@@ -41,7 +41,7 @@
           </v-row>
           <v-row>
             <v-col>
-              <v-btn color="blue white--text">Compute</v-btn>
+              <v-btn color="blue white--text" @click="addMoreExamplePlots">Compute</v-btn>
             </v-col>
           </v-row>
         </v-card>
@@ -49,15 +49,20 @@
     </v-form>
 
     <v-container fluid>
-      <v-row>
-        <v-col v-for="plot in plots" :key="plot.id" :cols="plot.columnSize">
-          <v-dialog v-model="dialog">
-            <template v-slot:activator="{ on, attrs }">
+      <v-dialog v-model="dialog">
+        <template v-slot:activator="{ on, attrs }">
+          <v-row>
+            <v-col
+              v-for="(plot, index) in plots"
+              :key="plot.id"
+              :cols="plot.columnSize"
+            >
               <v-card
                 class="pa-md-4 mx-auto"
                 v-bind="attrs"
                 v-on="on"
                 @click="activatePlot(plot.id)"
+                v-if="index < numberOfPlots"
               >
                 <v-card-title>
                   <span>{{ plot.name }}</span>
@@ -65,10 +70,26 @@
                 </v-card-title>
                 <simple-line-chart />
               </v-card>
-            </template>
-          </v-dialog>
-        </v-col>
-      </v-row>
+            </v-col>
+          </v-row>
+          <v-row align-content="center">
+            <v-col cols="4"></v-col>
+            <v-col cols="2">
+              <v-card class="d-flex justify-center mb-6" flat>
+                <v-btn color="blue white--text" @click="displayMorePlots"
+                  >Display More Plots</v-btn
+                >
+              </v-card>
+            </v-col>
+            <v-col cols="2">
+              <v-card class="d-flex justify-center mb-6" flat>
+                <v-btn color="blue white--text" @click="displayLessPlots">Display Less Plots</v-btn>
+              </v-card>
+            </v-col>
+            <v-col cols="4"></v-col>
+          </v-row>
+        </template>
+      </v-dialog>
 
       <v-dialog v-model="dialog" fullscreen transition="slide-x-transition">
         <v-row>
@@ -133,6 +154,8 @@ interface Plot {
 })
 export default class PlotsLayout extends Vue {
   private plotsData: Plot[] = [];
+  private numberOfDisplayedPlots = 6;
+  private defaultNumberOfPlots = 6;
 
   private value = null;
   private dialog = false;
@@ -221,6 +244,13 @@ export default class PlotsLayout extends Vue {
   }
 
   /**
+   * Getter of the number of plots, which should be displayed on the Web UI.
+   */
+  get numberOfPlots(): number {
+    return this.numberOfDisplayedPlots;
+  }
+
+  /**
    * Returns the index of the plot.
    */
   indexOfPlot(id: number): any {
@@ -264,6 +294,41 @@ export default class PlotsLayout extends Vue {
     if (this.activePlot != null) {
       this.activePlot.isActivated = false;
     }
+  }
+
+  /**
+   * Increase the number of shown plots on the Web UI.
+   */
+  displayMorePlots(): void {
+    this.numberOfDisplayedPlots += this.defaultNumberOfPlots;
+
+    if (this.numberOfPlots > this.plots.length) {
+      this.numberOfDisplayedPlots = this.plots.length;
+    }
+  }
+
+/**
+ * Decrease the number of shown plots on the Web UI.
+ */
+  displayLessPlots(): void {
+    this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
+
+    if(this.numberOfPlots < this.defaultNumberOfPlots){
+      this.numberOfDisplayedPlots = this.defaultNumberOfPlots;
+    }
+  }
+
+  /**
+   * Add more examples of plots to the Web UI.
+   */
+  addMoreExamplePlots(): void{
+    this.plotsData.push({
+      id: this.plotsData.length,
+      name: "Test: " + this.plotsData.length,
+      isActivated: false,
+      columnSize: 4,
+    });
+    this.numberOfDisplayedPlots++;
   }
 
   /**
