@@ -48,9 +48,7 @@ class VSAImplementation(VSABase[T]):
 
     @abstractmethod
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        """Checks if a DSLFunctionDef is supported
-
-        Checks if the provided DSLFunctionDef is supported
+        """Checks if the provided DSLFunctionDef is supported
 
         Args:
             dsl_function_def: The DSLFunctionDef that is checked for support
