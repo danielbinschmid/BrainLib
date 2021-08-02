@@ -68,6 +68,25 @@ paths:
           $ref: '#/components/responses/NotFound'
         default: 
           $ref: '#/components/responses/Default'
+    
+    put:
+      operationId: update_pipeline
+      summary: Updates the specified meta pipeline.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: Updated the meta pipeline.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default: 
+          $ref: '#/components/responses/Default'
 
     delete:
       operationId: delete_pipeline
@@ -100,19 +119,21 @@ paths:
         default: 
           $ref: '#/components/responses/Default'
 
-  /api/meta_pipelines/{metaPipelineID}/update:
-    put:
-      operationId: update_pipeline
-      summary: Updates the specified meta pipeline.
+  /api/meta_pipelines/{metaPipelineID}/executions:
+    get:
+      operationId: get_pipeline_executions
+      summary: Returns a list of executions of a specified meta pipeline.
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
       responses:
         '200':
-          description: Updated the meta pipeline.
+          description: A JSON array of executionIDs of a specific meta pipeline.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MetaPipeline'
+                type: array
+                items:
+                  type: string
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -120,16 +141,19 @@ paths:
         default: 
           $ref: '#/components/responses/Default'
 
-  /api/meta_pipelines/{metaPipelineID}/{metaPipelineConfigSet}:
+  /api/meta_pipelines/{metaPipelineID}/execution:
     post:
       operationId: execute_pipeline
       summary: Executes a meta pipeline.
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
-        - $ref: '#/components/parameters/metaPipelineConfigSet'
       responses:
-        '204':
-          description: The meta pipeline was executed successfully.
+        '200':
+          description: The meta pipeline was executed successfully. The executionID is {executionID}.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/parameters/executionID'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -137,47 +161,33 @@ paths:
         default: 
           $ref: '#/components/responses/Default'
 
-  /api/meta_pipelines/{metaPipelineID}/{metaPipelineConfigSet}/execution_status/:
+  /api/meta_pipelines/{metaPipelineID}/execution/{executionID}/execution_status:
     get:
-      operationId: get_execution_status
-      summary: Returns the meta pipeline execution status.
+      operationId: get_execution_status # get_execution_status and get_execution_result in one operation
+      summary: Returns the meta pipeline execution status and an optional meta pipeline result.
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
-        - $ref: '#/components/parameters/metaPipelineConfigSet'
+        - $ref: '#/components/parameters/executionID'
       responses:
         '200':
           description: A string.
           content:
             application/json:
               schema:
-                type: string
-                enum:
-                  - PENDING
-                  - RUNNING
-                  - PAUSED
-                  - FAILED
-                  - SUCCESS
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
-
-  /api/meta_pipelines/{metaPipelineID}/{metaPipelineConfigSet}/execution_result/:
-    get:
-      operationId: get_execution_result
-      summary: Returns the meta pipeline execution result.
-      parameters:
-        - $ref: '#/components/parameters/metaPipelineID'
-        - $ref: '#/components/parameters/metaPipelineConfigSet'
-      responses:
-        '200':
-          description: The meta pipeline execution result.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MetaPipelineResults'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - PENDING
+                      - RUNNING
+                      - PAUSED
+                      - FAILED
+                      - SUCCESS
+                  results:
+                    $ref: '#/components/schemas/DataFrame' # Or rather dataFrameID parameter returned?
+                required:
+                  - status
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -258,6 +268,7 @@ components:
         type: string
       description: The meta pipeline ID parameter denotes the ID of a meta pipeline.
 
+    # Needed?
     metaPipelineConfigSet:
       in: path
       name: metaPipelineConfigSet
@@ -265,6 +276,14 @@ components:
       schema:
         $ref: '#/components/schemas/MetaPipelineConfigSet'
       description: The meta pipeline configuration set parameter specifies a meta pipeline configuration set.
+
+    executionID:
+      in: path
+      name: executionID
+      required: true
+      schema:
+        type: string
+      description: The execution ID parameter denotes the ID of a specific execution process.
 
     dataFrameID:
       in: path
@@ -288,7 +307,6 @@ components:
         - code
         - message
 
-    # DataFrameID as property? (How does one know which dataFrameID belongs to which pipeline?)
     MetaPipeline: #Connection needed?
       type: object
       properties:
@@ -446,7 +464,7 @@ components:
                   - type: string
                   - type: number
                   - type: boolean
-        defaultValue: # Inferred?
+        defaultValue: # Inferred
           oneOf:
             - type: string
             - type: number
@@ -461,6 +479,7 @@ components:
         - name
         - type
   
+    ############### Needed? #############################
     MetaPipelineConfigSet:
       type: object
       properties:
@@ -579,6 +598,7 @@ components:
       required:
         - metric
         - result
+    ###########################################################
 
     DataFrame:
       type: object
