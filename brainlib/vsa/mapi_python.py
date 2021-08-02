@@ -106,12 +106,14 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             return Tuple[identity(*tuple_types)]
 
         dsl_types = {
+            "BoolType": lambda: numpy.bool_.__name__,
             "IntType": lambda: numpy.intc.__name__,
             "FloatType": lambda: numpy.single.__name__,
             "VectorType": lambda: numpy.ndarray.__name__,
             "UVectorType": lambda: numpy.ndarray.__name__,
             "ArrayType": lambda: List[self._match_type(dsl_type.dsl_type)],
             "TupleType": compose_tuple,
+            "DSLType": lambda: Any,
         }
         type_function = dsl_types[type(dsl_type).__name__]
         return type_function()
@@ -265,6 +267,12 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
 
     @abstractmethod
     def dsl_function_sub(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_mul(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass

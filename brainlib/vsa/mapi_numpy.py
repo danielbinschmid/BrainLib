@@ -70,6 +70,7 @@ class MAPINumpy(MAPIPython):
         def dsl_function_tmp(input_argument: Iterable) -> Any:
             for element in input_argument:
                 dsl_function(element)
+
         return dsl_function_tmp
 
     def dsl_function_if(
@@ -80,6 +81,7 @@ class MAPINumpy(MAPIPython):
                 dsl_function(input_argument[1])
             else:
                 dsl_function(input_argument[2])
+
         return dsl_function_tmp
 
     def dsl_function_seq(
@@ -89,6 +91,7 @@ class MAPINumpy(MAPIPython):
             for dsl_function_element in dsl_function_def.multi_input_argument[:-1]:
                 dsl_function_element(input_argument)
             return dsl_function_def.multi_input_argument[-1](input_argument)
+
         return dsl_function_tmp
 
     def dsl_function_xor(
@@ -161,6 +164,11 @@ class MAPINumpy(MAPIPython):
     ) -> DSLFunction:
         return lambda x: dsl_function(x[0] - sum(x[1:]))
 
+    def dsl_function_mul(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] * x[1])
+
     def dsl_function_true_div(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
@@ -174,7 +182,7 @@ class MAPINumpy(MAPIPython):
     def dsl_function_sqrt(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function(sqrt(x)) 
+        return lambda x: dsl_function(sqrt(x))
 
     def dsl_function_sin(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
