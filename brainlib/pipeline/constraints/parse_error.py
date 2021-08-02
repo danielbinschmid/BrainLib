@@ -16,8 +16,6 @@ class PipelineParseErrorType(Enum):
 
     START_NODE_WITH_INPUT_ADAPTER = auto()
     """A provided start node has at least one input adapter"""
-    MULTIPLE_END_NODES = auto()
-    """More than one end node was found"""
     TOO_MANY_SPLIT_MARKERS = auto()
     """Multiple ingoing connections have split markers"""
     CONFLICTING_SPLIT_MARKERS = auto()
@@ -29,11 +27,7 @@ class PipelineParseErrorType(Enum):
     NO_END_NODE = auto()
     """The pipeline has no end node"""
     MISSING_INGOING_CONNECTIONS = auto()
-    """A InputProperty has no ingoing connections"""
-    INCOMPATIBLE_INPUT_PROPERTIES = auto()
-    """Multiple input adapters have different input properties"""
-    INVALID_END_NODE = auto()
-    """An end node is invalid because it has split or select markers"""
+    """An InputProperty has no ingoing connections"""
     MISSING_CYCLE_CONDITION = auto()
     """A loop is missing a condition"""
     UNREACHABLE_NODE = auto()
@@ -59,7 +53,7 @@ class PipelineParseErrorType(Enum):
 
 
 class PipelineParseError:
-    """A error that occurred while parsing the pipeline
+    """An error that occurred while parsing the pipeline
 
     Can be an error caused by constraints, but also an error caused
     by typing.

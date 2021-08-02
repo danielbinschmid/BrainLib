@@ -18,7 +18,7 @@ class NodeSchema(abc.ABC):
 
     output_variables: Dict[Optional[str], List[Variable]]
     """The resulting variables after executing the Task corresponding to
-            this this NodeSchema. Since a Task can have different outputs depending on the actual execution, output 
+            this NodeSchema. Since a Task can have different outputs depending on the actual execution, output 
             variables are modelled via a dictionary where the keys are the select cases."""
     input_variables: List[Variable]
     """The needed input variables before executing the Task corresponding

@@ -247,7 +247,7 @@ class SelectMarkerSet:
     def intersect(self, other: SelectMarkerSet) -> Optional[SelectMarkerSet]:
         """Intersects two SelectMarkerSets
 
-        Intersects thw two SelectMarkerSets by adding all markers from both
+        Intersects the two SelectMarkerSets by adding all markers from both
         SelectMarkerSets to a new SelectMarkerSet. If an intersection is not possible,
         because both SelectMarkerSets contain different markers from the same node, None
         is returned as the intersection is not possible
