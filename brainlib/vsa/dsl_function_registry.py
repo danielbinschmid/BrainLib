@@ -1,8 +1,25 @@
 import numpy
 import numpy.typing
-from typing import List, Tuple, Callable, Any
+from typing import List, Tuple, Callable, Any, Optional, Hashable
+from enum import Enum, auto
 from dataclasses import dataclass
+from .vsa_plugin_registry import NoSupportedImplementationException
 from ..dsl import DSLFunctionDef, DSLFunction
+
+
+class ImplementationFlag(Enum):
+    """Defines implementation priority selection during compilation.
+    TODO: Maybe add `PERFORMANCE` for priority queue efficiency.
+    """
+
+    COMPATIBILITY: auto()
+    """Find any suitable implementation."""
+
+    OPTIMIZE_FOR: auto()
+    """Prefer specific implementation before other implementations."""
+
+    FORCE: auto()
+    """Force the use of a specific implementation."""
 
 
 @dataclass
@@ -12,11 +29,11 @@ class ImplementationStack:
     TODO: Maybe use priority queue for efficiency.
     """
 
-    """Function to check support."""
     supports_dsl_function_def: Callable[Any, bool]
+    """Function to check support."""
 
-    """Invokable function for implementation."""
     dsl_function: DSLFunction
+    """Invokable function for implementation."""
 
 
 class DSLCoreFunctionRegistry:
@@ -47,10 +64,10 @@ class DSLCoreFunctionRegistry:
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         """Compiles a DSLFunctionDef
 
-        The provided DSLFunctionDef is transformed into an executable DSLFunction
+        The provided DSLFunctionDef is transformed into an executable DSLFunction.
 
         Args:
-            dsl_function_def: The DSLFunctionDef that is transformed into an executable function
+            dsl_function_def: The DSLFunctionDef that is transformed into an executable function.
 
         Returns:
             The executable DSLFunction
@@ -65,6 +82,26 @@ class DSLCoreFunctionRegistry:
         Returns:
             True if dsl_function_def is supported, otherwise False
         """
+        composition = dsl_function_def.composition_to_list()
+        if not all(
+            [
+                atomic_dsl_function_def.__name__ in self.registered_dsl_functions
+                for atomic_dsl_function_def in composition
+            ]
+        ):
+            return False
+        for atomic_dsl_function_def in composition:
+            if not any(
+                [
+                    # TODO: Specify input of supports_dsl_function_def.
+                    implementation.supports_dsl_function_def(dsl_function_def)
+                    for implementation in self.registered_dsl_functions[
+                        atomic_dsl_function_def.__name__
+                    ]
+                ]
+            ):
+                return False
+        return True
 
 
 class DSLFunctionRegistry(DSLCoreFunctionRegistry):
@@ -73,8 +110,8 @@ class DSLFunctionRegistry(DSLCoreFunctionRegistry):
     Passes core function implementations to given DSLCoreFunctionRegistry.
     """
 
-    """The associated core function registry."""
     dsl_core_function_registry: DSLCoreFunctionRegistry
+    """The associated core function registry."""
 
     def __init__(dsl_core_function_registry: DSLCoreFunctionRegistry):
         self.dsl_core_function_registry = dsl_core_function_registry
@@ -94,17 +131,36 @@ class DSLFunctionRegistry(DSLCoreFunctionRegistry):
                 supports_dsl_function_def, dsl_function
             )
 
-    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
-        pass
+    def compile(
+        self,
+        dsl_function_def: DSLFunctionDef,
+        implementation_flag: Optional[ImplementationFlag] = ImplementationFlag(0),
+    ) -> DSLFunction:
+        """
+        Args:
+            implementation_flag: Assined compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
+        """
+        if implementation_flag is ImplementationFlag(0):
+            if self.hierarchy_supports_function(dsl_function_def):
+                """While supported go in inner, if not cut and find next supported implementation.
+                Repeat until no input argument is found.
+                Compile and compose DSLFunction implementations.
+                """
+            else:
+                raise NoSupportedImplementationException()
+        else:
+            raise NotImplementedError()
 
-    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        pass
+    def hierarchy_supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
+        return self.dsl_core_function_registry.supports_function(
+            dsl_function_def
+        ) or super().supports_function(dsl_function_def)
 
     def _is_core_function(self, dsl_function_def_name: str) -> bool:
         """Checks if the DSLFunction is already a core function by name.
 
         Args:
-
+            dsl_function_def_name: Unique atomic DSLFunction identifier.
 
         Returns:
             True if DSLFunction is registered as a core function.

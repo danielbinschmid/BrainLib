@@ -7,6 +7,7 @@ from .vsa_implementation import VSAImplementation
 from .vector_ref import VectorRef
 from .vsa_plugin_registry import VSAPluginRegistry
 from .vsa_plugin import VSAPluginConfig, VSAPlugin, VSAPluginData
+from .dsl_function_registry import DSLFunctionRegistry
 from ..dsl import DSLFunctionDef, DSLFunction
 
 
@@ -30,7 +31,7 @@ class VSA(VSABase[T]):
         T: The vector type used
     """
 
-    _registry: VSAPluginRegistry
+    _vsa_plugin_registry: VSAPluginRegistry
     """Registry used to create plugins"""
     _implementation: VSAImplementation
     """Implementation used to execute DSL functions"""
@@ -38,11 +39,14 @@ class VSA(VSABase[T]):
     """Config of this VSA"""
     plugins: List[VSAPlugin]
     """Plugins known to this VSA"""
+    _dsl_function_registry: DSLFunctionRegistry
+    """The associated function registry for fallback implementations"""
 
     def __init__(
         self,
-        registry: VSAPluginRegistry,
+        vsa_plugin_registry: VSAPluginRegistry,
         config: VSAConfig,
+        dsl_function_registry: DSLFunctionRegistry = None,
         data: Optional[VSAData] = None,
     ):
         """Create new VSA with defined implementation
@@ -53,12 +57,14 @@ class VSA(VSABase[T]):
             implementation: The VSAImplementation used to perform Hyperdimensional Computing
             config: Defines vector length and other HDC properties
             data: Serialized data of a VSA, including vectors and HDC stores
+            dsl_function_registry: The associated function registry for fallback implementations
         """
 
-        self._registry = registry
+        self._vsa_plugin_registry = vsa_plugin_registry
         self.config = config
-        self._implementation = registry.create_implementation(config)
+        self._implementation = vsa_plugin_registry.create_implementation(config)
         self.plugins = []
+        self._dsl_function_registry = dsl_function_registry
         if data is not None:
             self.__setstate__(data)
 
@@ -67,10 +73,10 @@ class VSA(VSABase[T]):
         return self._implementation.supported_profilers
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
-        return self._implementation.compile(dsl_function_def)
+        return self._dsl_function_registry.compile(dsl_function_def)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        return self._implementation.supports_function(dsl_function_def)
+        return self._dsl_function_registry.supports_function(dsl_function_def)
 
     def import_vector(self, vector: T) -> VectorRef:
         return self._implementation.import_vector(vector)
@@ -116,7 +122,7 @@ class VSA(VSABase[T]):
         ):
             plugin = self._implementation.create_plugin(config)
         else:
-            plugin = self._registry.create_plugin(config, self)
+            plugin = self._vsa_plugin_registry.create_plugin(config, self)
         if data is not None:
             plugin.__setstate__(data)
         self.plugins.append(plugin)
@@ -144,7 +150,7 @@ class VSA(VSABase[T]):
                 "Optional data argument cannot be applied due to already existent plugins."
             )
         for plugin_data in state.plugins:
-            plugin = self._registry.create_plugin(plugin_data.config, self)
+            plugin = self._vsa_plugin_registry.create_plugin(plugin_data.config, self)
             plugin.__setstate__(plugin_data)
             self.plugins.append(plugin)
 
