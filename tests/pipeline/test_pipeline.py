@@ -1,34 +1,7 @@
 import unittest
 from brainlib.pipeline import *
-from brainlib.pipeline.configuration.meta_pipeline_config import MetaPipelineConfig
-from brainlib.pipeline.configuration.meta_pipeline_config_set import (
-    MetaPipelineConfigSet,
-)
 from typing import List, Dict
-
-
-class CustomTask(Task):
-    """Custom task implementation for test purposes."""
-
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
-
-    def run(self, input_properties: List[int]):
-        print(input_properties)
-
-
-class CustomSchema(NodeSchema):
-    """Custom node schema implementation for test purposes."""
-
-    def __init__(
-        self,
-        output_variables: Dict[str, List[Variable]],
-        input_variables: List[Variable],
-    ):
-        super().__init__(output_variables, input_variables)
-
-    def create_task(self, node: Node, result_acceptor: ResultAcceptor):
-        return CustomTask(node, result_acceptor)
+from .custom_classes import CustomTask, CustomSchema
 
 
 class Interfaces(unittest.TestCase):
@@ -37,7 +10,7 @@ class Interfaces(unittest.TestCase):
     def test_schema(self):
         self.assertTrue(issubclass(CustomSchema, NodeSchema))
         schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         self.assertTrue(isinstance(schema, NodeSchema))
@@ -56,10 +29,11 @@ class Instantiation(unittest.TestCase):
     def test_node(self):
         """Instantiation of a single node."""
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
-        node = Node(node_schema)
+        # TODO: create meta node
+        node = Node("x", node_schema)
         self.assertTrue(isinstance(node, Node))
 
     def test_input_adapter(self):
@@ -77,6 +51,15 @@ class Instantiation(unittest.TestCase):
         )
         self.assertTrue(isinstance(o, OutputAdapter))
 
+    def test_connection(self):
+        """Connection instantiation."""
+        input_prop = InputProperty(Variable("a", int))
+        output_prop = OutputProperty(Variable("v", int))
+        input_adapter = InputAdapter(properties=[input_prop])
+        output_adapter = OutputAdapter(properties=[output_prop])
+        c = Connection(input_prop, output_prop, ConnectionType.NO_SPLIT)
+        self.assertTrue(isinstance(c, Connection))
+
     def test_config_param(self):
         """Instantiation of a configuration parameter."""
         c_p = ConfigParam(Variable("a", int), default_value=4)
@@ -86,13 +69,6 @@ class Instantiation(unittest.TestCase):
         """Instantiation of ConfigParamValues"""
         c_p_v = ConfigParamValues("a", values={4, 5, 6})
         self.assertTrue(isinstance(c_p_v, ConfigParamValues))
-
-    def test_connection(self):
-        """Connection instantiation."""
-        c = Connection(
-            InputProperty(Variable("a", int)), OutputProperty(Variable("v", int))
-        )
-        self.assertTrue(isinstance(c, Connection))
 
     def test_key(self):
         """Instantiation of Key."""
@@ -155,13 +131,15 @@ class Instantiation(unittest.TestCase):
         MetaPipelineConfigSet and the ResultAcceptor is tested.
         """
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         config_schema = MetaNodeConfigSchema(
             {"d": ConfigParam(Variable("d", int), default_value=100)}
         )
-        meta_node = MetaNode(Node(node_schema), Node(node_schema), config_schema)
+        meta_node = MetaNode(
+            Node("x", node_schema), Node("y", node_schema), config_schema
+        )
         self.assertTrue(isinstance(meta_node, MetaNode))
 
         # meta node configuration instance

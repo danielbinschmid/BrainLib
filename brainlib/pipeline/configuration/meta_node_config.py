@@ -48,8 +48,48 @@ class MetaNodeConfig:
     def create_instances(self) -> List[InstanceMetaNodeConfig]:
         """Creates unambiguous configuration tuples with which the associated meta node can be executed.
 
+        It is required, that for each ConfigParam a ConfigParamValues is specified in self.extended_params (The order
+        does not matter).
+
         Returns:
             list of InstanceMetaNodeConfig, thus a list of configuration compositions for which a meta node can be
                 executed."""
-        # TODO implement method
-        raise NotImplementedError()
+        # TODO: type checking
+        # test if extended params is correct
+        if len(self.extended_params) != len(self.meta_node.config_schema.config_params):
+            raise Exception(
+                "Field self.extended_params has not same number of elements as the required"
+                "number of config_params"
+            )
+        extended_param_lookup = {}
+
+        for extended_param in self.extended_params:
+            for config_param_id in self.meta_node.config_schema.config_params:
+                if (
+                    extended_param.identifier
+                    == self.meta_node.config_schema.config_params[
+                        config_param_id
+                    ].identifier
+                ):
+                    extended_param_lookup[
+                        self.meta_node.config_schema.config_params[config_param_id]
+                    ] = extended_param
+        if len(extended_param_lookup) != len(self.extended_params):
+            raise Exception(
+                "The requirement, that each extended_param corresponds to exactly one config param "
+                "does not hold for every extended param in self.extended_params."
+            )
+
+        values_dict_for_each_instance = [{}]
+        for config_param in extended_param_lookup:
+            new_values_dict_for_each_instance = []
+            for values_dict in values_dict_for_each_instance:
+                for value in extended_param_lookup[config_param].values:
+                    new_values_dict = values_dict.copy()
+                    new_values_dict[config_param.identifier] = value
+                    new_values_dict_for_each_instance.append(new_values_dict)
+            values_dict_for_each_instance = new_values_dict_for_each_instance.copy()
+        instances = []
+        for values_dict in values_dict_for_each_instance:
+            instances.append(InstanceMetaNodeConfig(self.meta_node, values_dict))
+        return instances

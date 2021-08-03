@@ -1,8 +1,8 @@
 from __future__ import annotations
-from typing import List, Dict
+from typing import List, Dict, Optional
 from .node_schema import NodeSchema
 from .property import OutputProperty, InputProperty
-from .adapter import InputAdapter, OutputAdapter
+import brainlib.pipeline.adapter as pipeline_adapter
 
 
 class Node:
@@ -13,14 +13,20 @@ class Node:
     from NodeSchema. Task creation is done thru the related NodeSchema.
     """
 
+    name: str
+    """Name of the Node."""
     schema: NodeSchema
-    """Related NodeSchema"""
-    input_adapter: List[InputAdapter]
-    """List of input adapter appended to the Node"""
-    output_adapter: Dict[str, OutputAdapter]
+    """Related NodeSchema."""
+    input_adapter: List[pipeline_adapter.InputAdapter]
+    """List of input adapter appended to the Node."""
+    output_adapter: Dict[Optional[str], pipeline_adapter.OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
+    meta_node: Optional[MetaNode]
+    """The meta descriptor of the node."""
 
-    def __init__(self, schema: NodeSchema):
+    def __init__(
+        self, name: str, schema: NodeSchema, meta_node: Optional[MetaNode] = None
+    ):
         """Creates a new Node instance.
 
         Output adapters are instantly generated from the node scheme. An empty list of input adapter is generated.
@@ -28,7 +34,10 @@ class Node:
         Args:
             schema: The node schema of the node from which the properties of the output and input adapters are
                 generated.
+            name: The name of the node.
         """
+        self.meta_node = meta_node
+        self.name = name
         self.schema = schema
         self.input_adapter = []
 
@@ -39,11 +48,18 @@ class Node:
                 OutputProperty(var)
                 for var in schema.output_variables[output_variable_entry]
             ]
-            self.output_adapter[output_variable_entry] = OutputAdapter(
+            new_adapter = pipeline_adapter.OutputAdapter(
                 output_properties, output_variable_entry
             )
+            new_adapter.node = self
+            self.output_adapter[output_variable_entry] = new_adapter
 
-    def create_input_adapter(self):
+    @property
+    def cases(self) -> List[Optional[str]]:
+        """Returns the select cases of the Node."""
+        return self.schema.cases
+
+    def create_input_adapter(self) -> pipeline_adapter.InputAdapter:
         """
         Since by instantiation only OutputAdapter are generated, this method
         implements creation of an input adapter. It calls the input variable scheme provided by
@@ -59,4 +75,7 @@ class Node:
             # if NodeSchema has no input_variables, raise Exception
             raise ValueError("Can not create input adapter without input variables.")
         # create InputAdapter
-        self.input_adapter.append(InputAdapter(properties=input_properties))
+        new_adapter = pipeline_adapter.InputAdapter(properties=input_properties)
+        new_adapter.node = self
+        self.input_adapter.append(new_adapter)
+        return new_adapter

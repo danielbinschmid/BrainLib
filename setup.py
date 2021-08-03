@@ -5,7 +5,15 @@ setup(
     description="The BrainLib framework for Hyperdimensional Computing",
     author="BrainLib Team",
     version="0.0.1",
-    packages=["brainlib", "brainlib.webserver", "brainlib.vsa", "brainlib.dsl"],
+    packages=[
+        "brainlib",
+        "brainlib.webserver",
+        "brainlib.pipeline",
+        "brainlib.pipeline.configuration",
+        "brainlib.pipelie.constraints",
+        "brainlib.pipeline.profiling",
+        "brainlib.pipeline.execution",
+    ],
     package_data={
         "brainlib.webserver": [
             "static/*",
@@ -14,7 +22,7 @@ setup(
             "static/js/*",
         ]
     },
-    install_requires=["numpy>=1.21", "flask", "gevent"],
+    install_requires=["flask", "gevent", "ray[default]"],
     classifiers=[
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
