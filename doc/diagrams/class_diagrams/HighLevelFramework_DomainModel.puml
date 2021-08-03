@@ -74,13 +74,13 @@ package profiling {
 
   class MetaPipelineResults{
     + pipeline: MetaPipeline
-    + results: set[KeyToResult]
+    + results: set[KeyResultMapping]
     + metrics: dict[str, str]
     --
     + __init__(pipeline: MetaPipeline)
     ..
     + to_data_frame() -> DataFrame
-    + add_key_to_result(key_to_result: KeyToResult) -> NoReturn 
+    + add_key_to_result(key_to_result: KeyToResult) -> None 
   }
   
   MetaPipelineResults "1" --> "0..*: results" KeyResultMapping
@@ -111,16 +111,15 @@ package profiling {
 
   class Result {
     + metric: str
-    + var_type: Type
     + result: Any
     --
-    + __init__(metric: str, var_type: Type, result: Any)
+    + __init__(metric: str, result: Any)
   }
   
    class ResultAcceptor {
     + __init__(config_instance: InstanceMetaPipelineConfig, meta_node: MetaNode)
     ..
-    + create_result(keys: list[Key], result: Result) -> NoReturn
+    + create_result(keys: list[Key], result: Result) -> None
   }
   
   ResultAcceptor "0..*" x--> "1" InstanceMetaPipelineConfig
@@ -162,8 +161,7 @@ package pipeline {
     Connection -- "1 : output_property" OutputProperty
 
     interface NodeSchema {
-      + select_cases: set[string]
-      + __init__(input_variables: dict[str, str], output_variables: dict[str, str], select_cases: Optional[set[string]])
+      + __init__(input_variables: dict[str, str], output_variables: dict[str, Variable])
       + create_task(result_acceptor: ResultAcceptor) -> Task
     }
 
@@ -254,7 +252,7 @@ package instance {
     + pipelines: dict[str, MetaPipeline]
     + pipeline_executions: dict[str, PipelineExecution]
 
-    + register_pipeline(pipeline: MetaPipeline) -> NoReturn
+    + register_pipeline(pipeline: MetaPipeline) -> None
     --
     + __init__()
   }
@@ -267,10 +265,15 @@ package instance {
     + __init__(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
     ..
     + get_pipelines() -> JSON 
+    + add_pipeline(pipeline: MetaPipeline) -> JSON    
     + get_pipeline(id: str) -> JSON
+    + post_update_pipeline(id: str, pipeline: MetaPipeline) -> JSON
+    + post_validate_pipeline(pipeline: MetaPipeline) -> JSON
+    + delete_pipeline(id: str) -> JSON
     + post_execute_pipeline(id: str, meta_config_set: MetaPipelineConfigSet) -> JSON
     + get_execution_status(id: str) -> JSON
     + get_execution_result(id: str) -> JSON
+    + get_node_schemas() -> JSON
   }
   
   
