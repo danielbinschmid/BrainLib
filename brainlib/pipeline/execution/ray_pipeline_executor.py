@@ -39,7 +39,7 @@ class RayPipelineExecutor(PipelineExecutor):
     ) -> Any:
         executor = RayExecutor(pipeline, config)
         executor.execute()
-        return
+        return executor.meta_pipeline_results
 
 
 class RayExecutor:
@@ -53,6 +53,7 @@ class RayExecutor:
     """The configuration of the pipeline."""
     config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
     """Maps each configuration node to its configuration values."""
+    meta_pipeline_results: MetaPipelineResults
 
     def __init__(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig):
         """Creates RayExecutor with a given parsed pipeline. By initialization, the dictionary of tasks to be executed
@@ -64,6 +65,7 @@ class RayExecutor:
             instance_meta_node_config.meta_node.config_node: instance_meta_node_config
             for instance_meta_node_config in config.node_configs
         }
+        self.meta_pipeline_results = MetaPipelineResults()
 
     def execute(self) -> None:
         """Executes the given parsed pipeline."""
@@ -78,7 +80,12 @@ class RayExecutor:
             finished, _ = ray.wait(list(self.tasks.keys()), num_returns=1)
             # TODO: (Question, Daniel) What is num_returns?
             node = self.tasks.pop(finished[0])
+            # TODO: here
             result = ray.get(finished[0])
+            # TODO: return triple tuple, last element local keys + result,
+            #  then add global key (access meta node via meta_node = self.pipeline.nodes[node].meta_node)
+            #  to local keys + result
+            #  then to final key, then call self.meta_pipeline_results.add_key_result_mapping
             self.tasks = {
                 **self.tasks,
                 **node.pipeline_execution.update_with_result(node, result),

@@ -77,4 +77,7 @@ class MetaPipelineConfig:
                     instance_pipeline.append(instance_node_config)
                     instances_pipeline_new.append(instance_pipeline)
                 instances_pipeline = instances_pipeline_new
-        return instances_pipeline
+        return_instances = []
+        for node_configs in instances_pipeline:
+            return_instances.append(InstanceMetaPipelineConfig(self.pipeline, node_configs))
+        return return_instances
