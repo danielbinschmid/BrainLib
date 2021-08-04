@@ -25,9 +25,11 @@ class InstanceMetaNodeConfig:
 
         Raises:
             NOT_CONVERTABLE_TO_STRING_EXCEPTION if a configuration value can not be converted to a string.
-            """
+        """
         self.meta_node = meta_node
         for value in values.values():
             if not callable(type(value).__str__):
-                raise Exception("A value within the given configuration values can not be converted to string")
+                raise Exception(
+                    "A value within the given configuration values can not be converted to string"
+                )
         self.values = values

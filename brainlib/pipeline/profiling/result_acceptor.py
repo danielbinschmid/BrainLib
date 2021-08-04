@@ -48,8 +48,11 @@ class ResultAcceptor:
         meta node."""
         # Uses KeyGenerator of self.meta_node.pipeline to generate Key
         global_keys = self.meta_node.pipeline.key_generator.to_global_key(
-            config=self.config_instance, meta_node=self.meta_node)
+            config=self.config_instance, meta_node=self.meta_node
+        )
         local_keys = self.meta_node.pipeline.key_generator.to_local_key(local_keys=keys)
-        final_keys = self.meta_node.pipeline.key_generator.to_final_key(global_key=global_keys, local_key=local_keys, metric=result.metric)
+        final_keys = self.meta_node.pipeline.key_generator.to_final_key(
+            global_key=global_keys, local_key=local_keys, metric=result.metric
+        )
         key_result_mapping = KeyResultMapping(final_keys, result)
         self.meta_pipeline_results.add_key_result_mapping(key_result=key_result_mapping)

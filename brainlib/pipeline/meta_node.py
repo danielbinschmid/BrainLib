@@ -33,7 +33,6 @@ class MetaNode:
     """Corresponding MetaNode. Is specified when assigning the MetaNode
             to a MetaPipeline. See MetaPipeline"""
 
-
     def __init__(
         self,
         begin_node: pipeline_node.Node,

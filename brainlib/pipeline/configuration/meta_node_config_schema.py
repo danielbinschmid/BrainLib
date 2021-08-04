@@ -3,6 +3,8 @@ from typing import Dict
 from .config_param import ConfigParam
 from .instance_meta_node_config import InstanceMetaNodeConfig
 import brainlib.pipeline.meta_node as pipeline_meta_node
+
+
 class MetaNodeConfigSchema:
     """
     Defines the configuration scheme of a meta node.
@@ -15,7 +17,11 @@ class MetaNodeConfigSchema:
     """Dictionary of configuration parameter for the meta node."""
     meta_node: Optional[MetaNode]
 
-    def __init__(self, config_params: Dict[str, ConfigParam], meta_node: Optional[pipeline_meta_node.MetaNode] = None):
+    def __init__(
+        self,
+        config_params: Dict[str, ConfigParam],
+        meta_node: Optional[pipeline_meta_node.MetaNode] = None,
+    ):
         """Creates a new MetaNodeConfigSchema instance.
 
         Args:
@@ -24,5 +30,10 @@ class MetaNodeConfigSchema:
         self.meta_node = meta_node
 
     def create_default_instance(self) -> InstanceMetaNodeConfig:
-        return InstanceMetaNodeConfig(self.meta_node,
-                                      {key: self.config_params[key].default_value for key in self.config_params.keys()})
+        return InstanceMetaNodeConfig(
+            self.meta_node,
+            {
+                key: self.config_params[key].default_value
+                for key in self.config_params.keys()
+            },
+        )

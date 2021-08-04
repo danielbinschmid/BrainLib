@@ -39,7 +39,6 @@ class MetaPipelineResults:
         self.results = results
         self.metrics = metrics
 
-
     def to_dict(self, prefixes: bool = False) -> OrderedDict[str, List[Optional[Any]]]:
         """Converts the collected results to an ordered dictionary."""
         self.pipeline.key_generator.unify_keys(self.results, prefixes=prefixes)
@@ -55,7 +54,6 @@ class MetaPipelineResults:
                 result_dict[key.identifier].append(key.value)
             result_dict["result_value"].append(key_result_mapping.value)
         return result_dict
-
 
     def to_pandas_data_frame(self, prefixes: bool = False) -> pd.DataFrame:
         """Exports the collected results into a data frame."""
@@ -74,14 +72,18 @@ class MetaPipelineResults:
         if key_result.result.metric in self.metrics:
             # check if new result is type compatible
             if typing_utils.issubtype(
-                    key_result.result.var_type,
-                    self.metrics[key_result.result.metric],
+                key_result.result.var_type,
+                self.metrics[key_result.result.metric],
             ):
                 self.results.append(key_result)
             else:
-                raise Exception("New profiling result of metric " + key_result.result.metric + " is not compatible "
-                                                                                               "with the intended "
-                                                                                               "metric type")
+                raise Exception(
+                    "New profiling result of metric "
+                    + key_result.result.metric
+                    + " is not compatible "
+                    "with the intended "
+                    "metric type"
+                )
         else:
             self.metrics[key_result.result.metric] = key_result.result.var_type
             self.results.append(key_result)

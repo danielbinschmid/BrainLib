@@ -14,6 +14,7 @@ class KeyGenerator:
 
     Provides static methods for Key tuple generation to ensure uniformity of the Key tuples.
     """
+
     local_key_schema: List[str]
     """The current local keys"""
     config_key_template: List[str]
@@ -27,15 +28,20 @@ class KeyGenerator:
         self.local_keys = []
         self.config_key_template = []
         if not pipeline.config_schema.create_default_instance() is None:
-            for default_node_config_instance in pipeline.config_schema.create_default_instance().node_configs:
-                self.config_key_template = self.config_key_template + \
-                                        [config_param_id
-                                            for config_param_id in default_node_config_instance.values.keys()]
+            for (
+                default_node_config_instance
+            ) in pipeline.config_schema.create_default_instance().node_configs:
+                self.config_key_template = self.config_key_template + [
+                    config_param_id
+                    for config_param_id in default_node_config_instance.values.keys()
+                ]
         # TODO: alternative implementation via MetaPipelineConfigSchema
         #  instead of MetaPipelineConfigSchema.create_default_instance(...)
 
-    def to_global_key(self,
-        config: pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig, meta_node: MetaNode
+    def to_global_key(
+        self,
+        config: pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig,
+        meta_node: MetaNode,
     ) -> List[Key]:
         """Maps a global pipeline context to a List[Key] instance which fulfills the given self.config_key_template.
 
@@ -57,13 +63,20 @@ class KeyGenerator:
                     if config_key_id == config_param_id:
                         # that str(instance_meta_node_config_values[config_param_id]) is callable
                         # is checked in InstanceMetaNodeConfig
-                        return_keys.append(Key(config_key_id, str(instance_meta_node_config_values[config_param_id])))
+                        return_keys.append(
+                            Key(
+                                config_key_id,
+                                str(instance_meta_node_config_values[config_param_id]),
+                            )
+                        )
                         instance_meta_node_config_values.pop(config_param_id)
         return_keys.append(Key("meta_node", meta_node.id))
         return return_keys
 
     @staticmethod
-    def to_final_key(global_key: List[Key], local_key: List[Key], metric: str) -> List[Key]:
+    def to_final_key(
+        global_key: List[Key], local_key: List[Key], metric: str
+    ) -> List[Key]:
         """(x_1, ..., x_c, meta_node, y_1, ..., y_l, metric)"""
         # Offensive checks for key input parameter
         assert len(global_key) == len(self.config_key_template)
@@ -77,7 +90,6 @@ class KeyGenerator:
         final_key.append(Key("metric", metric))
 
         return final_key
-
 
     def to_local_key(self, local_keys: List[Key]) -> List[Key]:
         """
@@ -108,10 +120,15 @@ class KeyGenerator:
 
     def register_local_keys(self, new_local_keys: Set[str]):
         for new_local_key in new_local_keys:
-            if not any(new_local_key == registered_key for registered_key in self.local_key_schema):
+            if not any(
+                new_local_key == registered_key
+                for registered_key in self.local_key_schema
+            ):
                 self.local_key_schema.append(new_local_key)
 
-    def unify_keys(self, key_result_mappings: List[KeyResultMapping], prefixes: bool = False):
+    def unify_keys(
+        self, key_result_mappings: List[KeyResultMapping], prefixes: bool = False
+    ):
         """Unifies the keys in key_result_mappings, ensures that each key of the KeyResultMappings has the same scheme.
 
         Ensures, that each key has following uniform scheme:
@@ -131,8 +148,14 @@ class KeyGenerator:
             - int: The length of all keys after unification
             - List[KeyResultMapping]:
         """
-        def lala(key_id: str, keys: List[Key], converted_keys: List[Key] = [],
-                 exception_message: str = "", key_prefix: str = "") -> List[Key]:
+
+        def lala(
+            key_id: str,
+            keys: List[Key],
+            converted_keys: List[Key] = [],
+            exception_message: str = "",
+            key_prefix: str = "",
+        ) -> List[Key]:
             if not any(key_id == key.identifier for key in keys):
                 converted_keys.append(Key(key_prefix + key_id, None))
             else:
@@ -160,39 +183,75 @@ class KeyGenerator:
             # append metric key to the end. For an empty reference, use None as Key value
             # for multiple reference, raise MULTIPLE_KEYS_FOR_ONE_KEY_ID_EXCEPTION("multiple keys for metric key id")
             if prefixes:
-                new_keys = lala(key_id="meta_node", keys=key_result_mapping.keys,
-                                exception_message="multiple keys for meta_node key id")
+                new_keys = lala(
+                    key_id="meta_node",
+                    keys=key_result_mapping.keys,
+                    exception_message="multiple keys for meta_node key id",
+                )
 
                 for config_key_id in self.config_key_template:
-                    new_keys = lala(key_id=config_key_id, keys=key_result_mapping.keys,
-                                    converted_keys=new_keys,
-                                    exception_message="multiple keys for " + config_key_id + " key id", key_prefix="c:")
+                    new_keys = lala(
+                        key_id=config_key_id,
+                        keys=key_result_mapping.keys,
+                        converted_keys=new_keys,
+                        exception_message="multiple keys for "
+                        + config_key_id
+                        + " key id",
+                        key_prefix="c:",
+                    )
 
                 for local_key_id in self.local_key_schema:
-                    new_keys = lala(key_id=local_key_id, keys=key_result_mapping.keys,
-                                    converted_keys=new_keys,
-                                    exception_message="multiple keys for " + local_key_id + " key id", key_prefix="l:")
+                    new_keys = lala(
+                        key_id=local_key_id,
+                        keys=key_result_mapping.keys,
+                        converted_keys=new_keys,
+                        exception_message="multiple keys for "
+                        + local_key_id
+                        + " key id",
+                        key_prefix="l:",
+                    )
 
-                new_keys = lala(key_id="metric", keys=key_result_mapping.keys,
-                                converted_keys=new_keys,
-                                exception_message="multiple keys for metric key id")
+                new_keys = lala(
+                    key_id="metric",
+                    keys=key_result_mapping.keys,
+                    converted_keys=new_keys,
+                    exception_message="multiple keys for metric key id",
+                )
             else:
-                new_keys = lala(key_id="meta_node", keys=key_result_mapping.keys,
-                                exception_message="multiple keys for meta_node key id")
+                new_keys = lala(
+                    key_id="meta_node",
+                    keys=key_result_mapping.keys,
+                    exception_message="multiple keys for meta_node key id",
+                )
 
                 for config_key_id in self.config_key_template:
-                    new_keys = lala(key_id=config_key_id, keys=key_result_mapping.keys,
-                                    converted_keys=new_keys,
-                                    exception_message="multiple keys for " + config_key_id + " key id")
+                    new_keys = lala(
+                        key_id=config_key_id,
+                        keys=key_result_mapping.keys,
+                        converted_keys=new_keys,
+                        exception_message="multiple keys for "
+                        + config_key_id
+                        + " key id",
+                    )
 
                 for local_key_id in self.local_key_schema:
-                    new_keys = lala(key_id=local_key_id, keys=key_result_mapping.keys,
-                                    converted_keys=new_keys,
-                                    exception_message="multiple keys for " + local_key_id + " key id")
+                    new_keys = lala(
+                        key_id=local_key_id,
+                        keys=key_result_mapping.keys,
+                        converted_keys=new_keys,
+                        exception_message="multiple keys for "
+                        + local_key_id
+                        + " key id",
+                    )
 
-                new_keys = lala(key_id="metric", keys=key_result_mapping.keys,
-                                converted_keys=new_keys,
-                                exception_message="multiple keys for metric key id")
+                new_keys = lala(
+                    key_id="metric",
+                    keys=key_result_mapping.keys,
+                    converted_keys=new_keys,
+                    exception_message="multiple keys for metric key id",
+                )
 
-            unified_key_result_mappings.append(KeyResultMapping(new_keys, key_result_mapping.result))
+            unified_key_result_mappings.append(
+                KeyResultMapping(new_keys, key_result_mapping.result)
+            )
         return unified_key_result_mappings
