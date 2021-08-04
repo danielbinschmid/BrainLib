@@ -12,18 +12,18 @@ class ImplementationFlag(Enum):
     TODO: Maybe add `PERFORMANCE` for priority queue efficiency.
     """
 
-    COMPATIBILITY: auto()
+    COMPATIBILITY = auto()
     """Find any suitable implementation."""
 
-    OPTIMIZE_FOR: auto()
+    OPTIMIZE_FOR = auto()
     """Prefer specific implementation before other implementations."""
 
-    FORCE: auto()
+    FORCE = auto()
     """Force the use of a specific implementation."""
 
 
 @dataclass
-class ImplementationStack:
+class ImplementationStack():
     """A stack of implementations for a DSLFunctionDef with corresponding compatibililty functions.
 
     TODO: Maybe use priority queue for efficiency.
@@ -36,7 +36,7 @@ class ImplementationStack:
     """Invokable function for implementation."""
 
 
-class DSLCoreFunctionRegistry:
+class DSLCoreFunctionRegistry():
     """All DSLFunction implementations can be registered globally to provide fallback implementation for unimplemented DSLFunctionDefs.
 
     Those implementations can be used by any VSAImplementations as fallback, thus they are core functions.
@@ -134,18 +134,24 @@ class DSLFunctionRegistry(DSLCoreFunctionRegistry):
     def compile(
         self,
         dsl_function_def: DSLFunctionDef,
-        implementation_flag: Optional[ImplementationFlag] = ImplementationFlag(0),
+        implementation_flag: Optional[ImplementationFlag] = ImplementationFlag(1),
     ) -> DSLFunction:
         """
         Args:
-            implementation_flag: Assined compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
+            implementation_flag: Assigned compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
         """
-        if implementation_flag is ImplementationFlag(0):
+        if implementation_flag is ImplementationFlag(1):
             if self.hierarchy_supports_function(dsl_function_def):
                 """While supported go in inner, if not cut and find next supported implementation.
                 Repeat until no input argument is found.
                 Compile and compose DSLFunction implementations.
                 """
+                dsl_function_def_slices = []
+                while dsl_function_def.input_argument is not None:
+                    if dsl_function_def.__name__ in self.registered_dsl_functions:
+                        dsl_function_def = dsl_function_def.input_argument
+                    else:
+                        dsl_function_def
             else:
                 raise NoSupportedImplementationException()
         else:
