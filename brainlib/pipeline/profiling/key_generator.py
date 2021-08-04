@@ -23,18 +23,23 @@ class KeyGenerator:
         """
 
         Args:
-            local_keys:
+            pipeline:
         """
         self.local_keys = []
-        # TODO: create a config key template from the given meta pipeline
-
+        self.config_key_template = []
+        for default_node_config_instance in pipeline.config_schema.create_default_instance().node_configs:
+            self.config_key_template = self.config_key_template + \
+                                       [config_param_id
+                                        for config_param_id in default_node_config_instance.values.keys()]
+        # TODO: alternative implementation via MetaPipelineConfigSchema
+        #  instead of MetaPipelineConfigSchema.create_default_instance(...)
 
     def to_global_key(self,
         config: InstanceMetaPipelineConfig, meta_node: MetaNode
     ) -> List[Key]:
         """Maps a global pipeline context to a List[Key] instance which fulfills the given self.config_key_template.
 
-        (meta_node, x_1, ..., x_c)
+        (x_1, ..., x_c, meta_node)
         Args:
             config: The according meta pipeline configuration instance, in which the profiling result is created.
             meta_node: The regarding meta node.
@@ -44,7 +49,6 @@ class KeyGenerator:
         for instance_meta_node_config in config.node_configs:
             node_configs_copy.append(instance_meta_node_config.values.copy())
 
-        return_keys.append(Key("meta_node", meta_node.id))
         for config_key_id in self.config_key_template:
             for instance_meta_node_config_values in node_configs_copy:
                 for config_param_id in instance_meta_node_config_values:
@@ -55,14 +59,23 @@ class KeyGenerator:
                         # is checked in InstanceMetaNodeConfig
                         return_keys.append(Key(config_key_id, str(instance_meta_node_config_values[config_param_id])))
                         instance_meta_node_config_values.pop(config_param_id)
+        return_keys.append(Key("meta_node", meta_node.id))
         return return_keys
 
     @staticmethod
     def to_final_key(global_key: List[Key], local_key: List[Key], metric: str) -> List[Key]:
-        """(meta_node, x_1, ..., x_c, y_1, ..., y_l, metric)"""
+        """(x_1, ..., x_c, meta_node, y_1, ..., y_l, metric)"""
+        # Offensive checks for key input parameter
+        assert len(global_key) == len(self.config_key_template)
+        for i in range(len(self.config_key_template)):
+            assert self.config_key_template[i] == global_key[i]
+        assert len(local_key) <= len(self.local_key_schema)
+        for i in range(local_key):
+            assert local_key[i] == self.local_key_schema[i]
+
         final_key = global_key + local_key
-        # TODO: offensive check that global key is a global key and local key is a local key
         final_key.append(Key("metric", metric))
+
         return final_key
 
 
@@ -111,10 +124,6 @@ class KeyGenerator:
         If a profiling result does not make use of a local key, an empty string is used as key value.
         Local keys which are not registered (in self.pipeline.key_generator.local_key_schema) are ignored. New local
         keys can be registered via self.register_local_keys(new_local_keys: Set[str]).
-
-        Preconditions:
-            - The first c + 1 components of each key must represent a global key.
-            - The last component of the key must be the metric key.
 
         Raises:
             - MULTIPLE_KEYS_FOR_ONE_KEY_ID_EXCEPTION

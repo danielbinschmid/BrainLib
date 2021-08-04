@@ -8,6 +8,8 @@ from .key import Key
 from .key_result_mapping import KeyResultMapping
 from .result import Result
 from .meta_pipeline_results import MetaPipelineResults
+
+
 class ResultAcceptor:
     """
     Intercepts profiling results during pipeline execution.
@@ -40,7 +42,7 @@ class ResultAcceptor:
             raise Exception("meta node is not assigned to a meta pipeline")
         self.meta_pipeline_results = self.meta_node.pipeline.pipeline_results
 
-    def create_result(self, keys: List[Key], result: Result):
+    def create_result(self, keys: List[Key], result: Result) -> None:
         """Takes a list of Keys and creates a new KeyResultMapping using key templates from the KeyGenerator.
         The instantiated KeyResultMapping is sent to the MetaPipelineResults of the meta pipeline of the associated
         meta node."""
