@@ -2,7 +2,6 @@ from brainlib.pipeline import *
 from typing import List, Dict, Optional
 
 
-
 class CustomTask(Task):
     """Custom task implementation for test purposes."""
 
