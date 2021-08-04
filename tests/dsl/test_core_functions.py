@@ -1,4 +1,5 @@
 import numpy
+from numpy.testing import assert_almost_equal
 import pytest
 from brainlib.dsl import *
 from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
@@ -76,7 +77,6 @@ def test_index_operator_after_pipe_operator(setup):
     """Tests if the header DSLType is propagated correctly."""
     mapi_numpy, mapi = setup
     test = Ident()[0][0]
-    print(test.input_argument)
     example_dsl_operation = (
         Ident().with_input(TupleType(VectorType(), VectorType())) >> Ident()[0]
     )
@@ -172,5 +172,84 @@ def test_compose_tuple_out_of_ident(setup):
     # assert not (numpy.array([1, 2, 3]) - result[1]).any()
 
 
+def test_compose_sin_example(setup):
+    """Tests if operations in tuple compositions are possible."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Ident().with_input(FloatType()) >> ComposeTuple(
+        Sin(Ident())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert_almost_equal(dsl_function(0.0), 0.0)
+
+
+def test_compose_sin_cos_example(setup):
+    """Tests if operations in tuple compositions are possible."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Ident().with_input(FloatType()) >> ComposeTuple(
+        Sin(Ident()), Cos(Ident())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert_almost_equal(dsl_function(0.0)[0], 0.0)
+    assert_almost_equal(dsl_function(0.0)[1], 1.0)
+
+
+def test_compose_sin_tuple_example(setup):
+    """Tests if operations in tuple compositions are possible."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Ident().with_input(TupleType(FloatType())) >> ComposeTuple(
+        Sin(Ident())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert_almost_equal(dsl_function((0.0,)), 0.0)
+
+
+def test_compose_sin_cos_tuple_example(setup):
+    """Tests if operations in tuple compositions are possible."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Ident().with_input(TupleType(FloatType())) >> ComposeTuple(
+        Sin(Ident()[0]), Cos(Ident()[0])
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert_almost_equal(dsl_function((0.0,)), 0.0)
+
+
+def test_const(setup):
+    """Tests if constants can be used as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Const(5)
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function(None) == 5
+    example_dsl_operation = Const(numpy.array([1, 2, 3]))
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function(42)
+    assert not (numpy.array([1, 2, 3]) - result).any()
+
+
 def test_python_function(setup):
     """Tests if a Python function can be called using the DSL."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = PythonFunction(lambda x: x * x, IntType()).with_input(
+        IntType()
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function(5) == 25
+    example_dsl_operation = PythonFunction(lambda x: sum(x), IntType()).with_input(
+        VectorType()
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function(numpy.array([1, 2, 3])) == 6
+
+
+def test_perm_function(setup):
+    """Tests if the permutation is created as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Perm([0]).with_input(TupleType(IntType()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function((1,)) == 1
+    example_dsl_operation = Perm([0, 1, 2]).with_input(
+        TupleType(IntType(), IntType(), IntType())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function((1, 2, 3))
+    print(result)
+    assert result == (1, 2, 3)

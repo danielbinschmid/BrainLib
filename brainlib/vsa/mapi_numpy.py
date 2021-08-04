@@ -26,7 +26,20 @@ class MAPINumpy(MAPIPython):
     def dsl_function_compose_tuple(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function((x,))
+        dsl_functions = [
+            self.compile(input_argument)
+            for input_argument in dsl_function_def.multi_input_argument
+        ]
+
+        def dsl_function_tmp(input_argument: Any):
+            dsl_function(
+                (
+                    inner_dsl_function(input_argument)
+                    for inner_dsl_function in dsl_functions
+                )
+            )
+
+        return dsl_function_tmp
 
     def dsl_function_compose_array(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef

@@ -84,7 +84,7 @@ class ComposeArray(DSLFunctionDef):
             input_argument: Variable length of DSLFunctionDef instances.
 
         Raises:
-            ValueError: ArrayType can only feature one DSLType as its element type. Indicates that multiple DSL types are given.
+            UniformElementError
         """
         if not all(
             isinstance(
@@ -92,11 +92,11 @@ class ComposeArray(DSLFunctionDef):
             )
             for input_argument_element in input_argument
         ):
-            raise UniformElementException()
+            raise UniformElementError()
         super().__init__([(None, ArrayType(input_argument[0]))], input_argument)
 
 
-class UniformElementException(Exception):
+class UniformElementError(Exception):
     """Array elements should to be of uniform DSLType."""
 
 
@@ -116,6 +116,7 @@ class Const(DSLFunctionDef):
     def __init__(self, value: Optional[PythonDSLType] = None):
         # TODO: Set the second tuple parameter using `value`.
         super().__init__([(VoidType(), DSLType())])
+        self.with_input(VoidType())
         self.value = value
 
 
@@ -140,9 +141,9 @@ class PythonFunction(DSLFunctionDef):
 
     def __init__(
         self,
-        input_argument: Optional[DSLFunctionDef],
         python_function: Callable[PythonDSLType],
         output_type: DSLType,
+        input_argument: Optional[DSLFunctionDef] = None,
     ):
         super().__init__([(DSLType(), output_type)], input_argument)
         self.check_composition(input_argument)
@@ -207,7 +208,8 @@ class Perm(DSLFunctionDef):
     ):
         super().__init__([(DSLType(), DSLType())], input_argument)
         self.permutation = permutation
-        self.check_composition(input_argument)
+        if input_argument is not None:
+            self.check_composition(input_argument)
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         if input_argument.active_io_configuration is not None:

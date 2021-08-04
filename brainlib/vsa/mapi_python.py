@@ -1,6 +1,6 @@
 import numpy
 import numpy.typing
-from typing import List, Tuple, Optional, Dict, Any
+from typing import List, Tuple, Optional, Dict, Any, Callable
 from collections.abc import Hashable
 from abc import abstractmethod
 from .vsa import VSAConfig
@@ -24,10 +24,16 @@ class MAPIConfig(VSAConfig):
 
 
 class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
-    # TODO: Maybe do this with a hacky function.
+    # TODO: Maybe do this with hacky functions.
 
     @property
-    def _implementation(self):
+    def _recursive_implementation(self) -> List[Callable]:
+        """Defines DSLFunction implementations invoke a recursive compile call."""
+        return [self.dsl_function_compose_tuple, self.dsl_function_compose_array]
+
+    @property
+    def _implementation(self) -> Dict[str, Callable]:
+        # TODO: Class objects can be used here.
         return {
             "ComposeTuple": self.dsl_function_compose_tuple,
             "ComposeArray": self.dsl_function_compose_array,
@@ -66,12 +72,20 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             "Permutate": self.dsl_function_permutate,
         }
 
-    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
+    def compile(
+        self, dsl_function_def: DSLFunctionDef, recursion: Optional[bool] = True
+    ) -> DSLFunction:
+        """
+        Raises:
+            DoubleBranchingError
+        """
         self._check_postponed_method_consistency(dsl_function_def)
 
         dsl_function = lambda x: x
         while True:
             implementation = self._implementation[type(dsl_function_def).__name__]
+            if implementation in self._recursive_implementation and recursion is False:
+                raise DoubleBranchingError()
             dsl_function = implementation(dsl_function, dsl_function_def)
             if dsl_function_def.input_argument is not None:
                 dsl_function_def = dsl_function_def.input_argument
@@ -114,6 +128,7 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             "ArrayType": lambda: List[self._match_type(dsl_type.dsl_type)],
             "TupleType": compose_tuple,
             "DSLType": lambda: Any,
+            "VoidType": lambda: None,
         }
         type_function = dsl_types[type(dsl_type).__name__]
         return type_function()
@@ -342,3 +357,7 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
+
+
+def DoubleBranchingError(RecursionError):
+    """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
