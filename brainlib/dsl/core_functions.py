@@ -4,12 +4,19 @@ import pytest
 from typing import List, Tuple, Optional, Union
 import typing
 from collections.abc import Callable
-from .dsl_function import DSLFunctionDef
+from .dsl_function import DSLFunctionDef, IncompatibleFunctionInputError
 from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
+from ..vsa import VectorRef
 
 # TODO: Add VectorRef to this Union.
 PythonDSLType = Union[
-    None, int, float, bool, List["PythonDSLType"], Tuple["PythonDSLType", ...]
+    None,
+    int,
+    float,
+    bool,
+    VectorRef,
+    List["PythonDSLType"],
+    Tuple["PythonDSLType", ...],
 ]
 
 
@@ -88,8 +95,12 @@ class ComposeArray(DSLFunctionDef):
             )
             for input_argument_element in input_argument
         ):
-            raise ValueError("Array elements should to be of uniform DSLType.")
+            raise UniformElementException()
         super().__init__([(None, ArrayType(input_argument[0]))], input_argument)
+
+
+class UniformElementException(Exception):
+    """Array elements should to be of uniform DSLType."""
 
 
 class Const(DSLFunctionDef):
@@ -163,7 +174,7 @@ class Ident(DSLFunctionDef):
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
-        if input_argument.active_io_configuration != None:
+        if input_argument.active_io_configuration is not None:
             self.active_io_configuration = input_argument.active_io_configuration
         else:
             self._postpone_method(self.check_composition, (input_argument,))
@@ -177,12 +188,10 @@ class Ident(DSLFunctionDef):
             ),
             None,
         )
-        if io_configuration != None:
+        if io_configuration is not None:
             self.active_io_configuration = (input_type, input_type)
         else:
-            raise Exception(
-                "Function input type is not compatible with given input type."
-            )
+            raise IncompatibleFunctionInputError()
         return self
 
 

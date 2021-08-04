@@ -1,4 +1,4 @@
-from typing import Optional, NoReturn, List
+from typing import Optional, List
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
@@ -30,7 +30,7 @@ class BrainLib:
         if self._config.start_webserver:
             self.start_webserver(False)
 
-    def start_webserver(self, blocking: bool = True) -> NoReturn:
+    def start_webserver(self, blocking: bool = True) -> None:
         """Starts the Webserver
 
         Args:
@@ -48,7 +48,7 @@ class BrainLib:
             thread.start()
 
 
-def _start_webserver(host: str, port: int, app: Flask) -> NoReturn:
+def _start_webserver(host: str, port: int, app: Flask) -> None:
     """Starts the webserver
 
     Starts the webserver using a gevent WSGIServer

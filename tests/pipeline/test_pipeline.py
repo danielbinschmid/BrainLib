@@ -1,6 +1,5 @@
 import unittest
 from brainlib.pipeline import *
-from typing import List, Dict
 from .custom_classes import CustomTask, CustomSchema
 
 
@@ -53,11 +52,19 @@ class Instantiation(unittest.TestCase):
 
     def test_connection(self):
         """Connection instantiation."""
-        input_prop = InputProperty(Variable("a", int))
-        output_prop = OutputProperty(Variable("v", int))
-        input_adapter = InputAdapter(properties=[input_prop])
-        output_adapter = OutputAdapter(properties=[output_prop])
-        c = Connection(input_prop, output_prop, ConnectionType.NO_SPLIT)
+
+        input_adapter = InputAdapter(
+            [InputProperty(Variable("a", int)), InputProperty(Variable("b", float))]
+        )
+        output_adapter = OutputAdapter(
+            [OutputProperty(Variable("a", int)), OutputProperty(Variable("b", float))],
+            case=None,
+        )
+        input_property = InputProperty(Variable("a", int))
+        input_property.adapter = input_adapter
+        output_property = OutputProperty(Variable("v", int))
+        output_property.adapter = output_adapter
+        c = Connection(input_property, output_property)
         self.assertTrue(isinstance(c, Connection))
 
     def test_config_param(self):

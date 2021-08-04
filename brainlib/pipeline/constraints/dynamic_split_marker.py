@@ -4,13 +4,18 @@ from brainlib.pipeline import OutputProperty, OutputAdapter
 
 
 class DynamicSplitMarkerStack:
+    """Stack of DynamicSplitMarkers
+
+    Defines the dynamic split state of a Node or Adapter
+    """
+
     markers: list[DynamicSplitMarker]
     """Stack of markers which represent the dynamic split state. Order is important as it represents the order of the splits"""
 
     def __init__(self):
         """Creates a new DynamicSplitMarker
 
-        Sets markerst to an empty list
+        Sets markers to an empty list
         """
         self.markers = []
 
@@ -72,6 +77,11 @@ class DynamicSplitMarker:
     """The property which defines the dynamic split. Must not be changed"""
 
     def __init__(self, prop: OutputProperty):
+        """Creates a new DynamicSplitMarker
+
+        Args:
+            prop: The OutputProperty which is split and therefore defines the dynamic split
+        """
         self.prop = prop
 
     @property

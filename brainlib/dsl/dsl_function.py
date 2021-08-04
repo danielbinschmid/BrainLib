@@ -6,7 +6,6 @@ import typing
 from collections.abc import Callable
 from .dsl_types import DSLType, TupleType, ArrayType
 import brainlib.dsl.core_functions as core_functions
-import brainlib.dsl.core_functions as dsl_core_functions
 
 
 class DSLFunctionDef:
@@ -80,9 +79,7 @@ class DSLFunctionDef:
                 if io_configuration is not None:
                     self.active_io_configuration = io_configuration
                 else:
-                    raise ValueError(
-                        "Input function output type is not matching up function input type."
-                    )
+                    raise IncompatibleCompositionError()
             else:
                 self._postpone_method(self.check_composition, (input_argument,))
 
@@ -94,6 +91,9 @@ class DSLFunctionDef:
 
         Returns:
             self
+
+        Raises:
+            IncompatibleFunctionInputError: No type can be matched to the given input type out of exisiting `self.io_conficurations`.
         """
         io_configuration = next(
             (
@@ -103,12 +103,10 @@ class DSLFunctionDef:
             ),
             None,
         )
-        if io_configuration != None:
+        if io_configuration is not None:
             self.active_io_configuration = io_configuration
         else:
-            raise Exception(
-                "Function input type is not compatible with given input type."
-            )
+            raise IncompatibleFunctionInputError()
         return self
 
     def __rshift__(self, other: DSLFunctionDef) -> DSLFunctionDef:
@@ -146,11 +144,16 @@ class DSLFunctionDef:
             Sets the key parameter and adapts the output type.
             A permutation is created for tuple inputs `len(key) != 1`.
             This operation will be postponed if `self.active_io_configuration` is not set.
+
+        Raises:
+            ValueError: ArrayType instances cannot be indexed due to their unknown length during compile time.
+            SingularTypeIndexingErrors: It is not possible to apply an index to other outputs than TupleType,
+            in this cases types with no multiplicity.
         """
         if len(key) == 1:
             # TODO: Evaluate possibilies to represent this case as a permutation as well.
             key = key[0]
-            if self.active_io_configuration != None:
+            if self.active_io_configuration is not None:
                 if isinstance(self.active_io_configuration[1], TupleType):
                     if key < 0 or key >= len(self.active_io_configuration[1].dsl_types):
                         raise IndexError("Index out of bounds.")
@@ -161,17 +164,15 @@ class DSLFunctionDef:
                     self.active_io_configuration = io_configuration
                     self.key = key
                 elif isinstance(self.active_io_configuration[1], ArrayType):
-                    raise Exception(
+                    raise ValueError(
                         "Arrays are not supported. Please use 'TupleType' for indexing."
                     )
                 else:
-                    raise Exception(
-                        "No index needed for singular type. Can be removed in the DSLFunction description."
-                    )
+                    raise SingularTypeIndexingError()
                 return self >> core_functions.Ident()
             self._postpone_method(self.__getitem__, (key,))
             return self
-        return dsl_core_functions.Perm(key, self)
+        return core_functions.Perm(key, self)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -187,8 +188,8 @@ class DSLFunctionDef:
             Creates a permutation according to the bounds.
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
-        if self.active_io_configuration != None:
-            return dsl_core_functions.Perm(range(lower_bound, upper_bound), self)
+        if self.active_io_configuration is not None:
+            return core_functions.Perm(range(lower_bound, upper_bound), self)
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
@@ -198,11 +199,12 @@ class DSLFunctionDef:
         Args:
             method: Pointer to the internal method.
             parameters: Method parameters wrapped in a tuple.
+
+        Raises:
+            AlreadyPostponedMethodError: Method can only be postponed ones to prevent infinite loops.
         """
         if method in [i[0] for i in self.postponed_methods]:
-            raise Exception(
-                "Method was already postponed, something went wrong in DSLFunction construction."
-            )
+            raise AlreadyPostponedMethodError()
         else:
             self.postponed_methods.append((method, parameters))
 
@@ -223,7 +225,7 @@ class DSLFunctionDef:
             ),
             (None, None),
         )
-        if method != None:
+        if method is not None:
             self.postponed_methods.remove((method, parameters))
             method(*parameters)
 
@@ -254,6 +256,22 @@ class DSLFunctionDef:
                 composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
+
+
+class IncompatibleFunctionInputError(ValueError):
+    """Function input type is not compatible with given input type."""
+
+
+class IncompatibleCompositionError(ValueError):
+    """Input function output type is not matching up function input type."""
+
+
+class SingularTypeIndexingError(ValueError):
+    """No index needed for singular type. Can be removed in the DSLFunction description."""
+
+
+class AlreadyPostponedMethodError(PermissionError):
+    """Method was already postponed, something most likely went wrong in DSLFunction construction."""
 
 
 class DSLFunction:

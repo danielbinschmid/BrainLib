@@ -6,16 +6,23 @@ from brainlib.pipeline import InputAdapter
 
 
 class SelectSplitState:
-    """
-    Manages the Split conditions and select conditions
-    for Connections, Adapters and Nodes
+    """Manages the Select and Split conditions for a Node
+
+    Has a collection of SelectMarkerSets which represent all possible different select
+    states, a SplitMarkerStack which represents the split state and a set of
+    ignored secondary InputAdapters which can be ignored because they are self contained
     """
 
     select_marker_set_collection: Optional[SelectMarkerSetCollection]
+    """The different Select conditions in which the Node can be invoked"""
     dynamic_split_marker_stack: Optional[DynamicSplitMarkerStack]
+    """The split state of the Node"""
     ignored_adapters: Set[InputAdapter]
+    """Set of secondary InputAdapters which are ignored because the loops are self contained"""
 
     def __init__(self):
+        """Creates a new SelectSplitState"""
+
         self.select_marker_set_collection = None
         self.dynamic_split_marker_stack = None
         self.ignored_adapters = set()
