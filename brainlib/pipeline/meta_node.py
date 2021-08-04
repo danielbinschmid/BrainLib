@@ -27,18 +27,19 @@ class MetaNode:
     config_node: pipeline_node.Node
     """The configuration node, which distributes the configuration variables to the
                 underlying nodes."""
-    name: Optional[str]
-    """Name of the MetaNode"""
+    id: str
+    """Unique identifier of the MetaNode"""
     pipeline: Optional[pipeline_meta_pipeline.MetaPipeline]
     """Corresponding MetaNode. Is specified when assigning the MetaNode
             to a MetaPipeline. See MetaPipeline"""
+
 
     def __init__(
         self,
         begin_node: pipeline_node.Node,
         end_node: pipeline_node.Node,
         config_schema: MetaNodeConfigSchema,
-        name: Optional[str] = "",
+        id: str,
     ):
         """Creates a new MetaNode instance.
 
@@ -50,7 +51,7 @@ class MetaNode:
         """
         self.begin_node = begin_node
         self.end_node = end_node
-        self.name = name
+        self.id = id
         self.config_schema = config_schema
         self.config_node = pipeline_node.Node(
             name="config node for " + self.name,

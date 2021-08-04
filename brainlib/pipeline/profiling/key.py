@@ -12,10 +12,10 @@ class Key:
     identifier: str
     """The name of the key value. Has to be specified to map the key value
             to a more comprehensive context."""
-    value: str
+    value: Optional[str]
     """The value of the key."""
 
-    def __init__(self, identifier: str, value: str):
+    def __init__(self, identifier: str, value: Optional[str]):
         """Creates a new Key instance.
 
         Args:

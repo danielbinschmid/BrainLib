@@ -21,6 +21,13 @@ class InstanceMetaNodeConfig:
 
         Args:
             meta_node: The meta node, for which the meta node configuration instance is for.
-            values: The parameter values for each configuration parameter of the meta node."""
+            values: The parameter values for each configuration parameter of the meta node.
+
+        Raises:
+            NOT_CONVERTABLE_TO_STRING_EXCEPTION if a configuration value can not be converted to a string.
+            """
         self.meta_node = meta_node
+        for value in values.values():
+            if not callable(str(value)):
+                raise Exception("A value within the given configuration values can not be converted to string")
         self.values = values
