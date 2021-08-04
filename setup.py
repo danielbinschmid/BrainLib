@@ -10,7 +10,7 @@ setup(
         "brainlib.webserver",
         "brainlib.pipeline",
         "brainlib.pipeline.configuration",
-        "brainlib.pipelie.constraints",
+        "brainlib.pipeline.constraints",
         "brainlib.pipeline.profiling",
         "brainlib.pipeline.execution",
     ],
