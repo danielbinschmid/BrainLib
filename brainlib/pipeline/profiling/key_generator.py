@@ -1,9 +1,8 @@
 from __future__ import annotations
 from typing import List, OrderedDict, Set, Any
-from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
-    InstanceMetaPipelineConfig,
-)
-from brainlib.pipeline.meta_pipeline import MetaPipeline
+import brainlib.pipeline.configuration.instance_meta_pipeline_config as pipeline_instance_meta_pipeline_config
+
+import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 from brainlib.pipeline.meta_node import MetaNode
 from .key_result_mapping import KeyResultMapping
 from .key import Key
@@ -19,7 +18,7 @@ class KeyGenerator:
     """The current local keys"""
     config_key_template: List[str]
 
-    def __init__(self, pipeline: MetaPipeline):
+    def __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline):
         """
 
         Args:
@@ -27,15 +26,16 @@ class KeyGenerator:
         """
         self.local_keys = []
         self.config_key_template = []
-        for default_node_config_instance in pipeline.config_schema.create_default_instance().node_configs:
-            self.config_key_template = self.config_key_template + \
-                                       [config_param_id
-                                        for config_param_id in default_node_config_instance.values.keys()]
+        if not pipeline.config_schema.create_default_instance() is None:
+            for default_node_config_instance in pipeline.config_schema.create_default_instance().node_configs:
+                self.config_key_template = self.config_key_template + \
+                                        [config_param_id
+                                            for config_param_id in default_node_config_instance.values.keys()]
         # TODO: alternative implementation via MetaPipelineConfigSchema
         #  instead of MetaPipelineConfigSchema.create_default_instance(...)
 
     def to_global_key(self,
-        config: InstanceMetaPipelineConfig, meta_node: MetaNode
+        config: pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig, meta_node: MetaNode
     ) -> List[Key]:
         """Maps a global pipeline context to a List[Key] instance which fulfills the given self.config_key_template.
 

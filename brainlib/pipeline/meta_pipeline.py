@@ -4,6 +4,8 @@ import brainlib.pipeline.meta_node as pipeline_meta_node
 import brainlib.pipeline.profiling.key_generator as pipeline_key_generator
 from brainlib.pipeline.configuration.meta_pipeline_config_schema import MetaPipelineConfigSchema
 import brainlib.pipeline.profiling.meta_pipeline_results as pipeline_meta_pipeline_results
+
+
 class MetaPipeline:
     """
     List of MetaNodes.
@@ -34,7 +36,9 @@ class MetaPipeline:
             all_ids_unique = True
             for this_id in ids:
                 if all_ids_unique:
-                    all_ids_unique = not any(this_id == other_id for other_id in ids)
+                    other_ids = ids.copy()
+                    other_ids.remove(this_id)
+                    all_ids_unique = not any(this_id == other_id for other_id in other_ids)
             return all_ids_unique
 
         def identify_not_unique_meta_node_id(nodes: List[pipeline_meta_node.MetaNode]) -> Optional[MetaNode]:
@@ -58,7 +62,7 @@ class MetaPipeline:
         self.meta_nodes = meta_nodes
         for meta_node in meta_nodes:
             meta_node.pipeline = self
-
-        self.key_generator = pipeline_key_generator.KeyGenerator(self)
         self.config_schema = MetaPipelineConfigSchema([meta_node.config_schema for meta_node in meta_nodes])
+        self.key_generator = pipeline_key_generator.KeyGenerator(self)
+
         self.pipeline_results = pipeline_meta_pipeline_results.MetaPipelineResults(self, results=[])

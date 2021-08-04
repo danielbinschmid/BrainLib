@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import List, Dict, Optional, Type, Any, Tuple
-from brainlib.pipeline.meta_pipeline import MetaPipeline
+import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 from .key_result_mapping import KeyResultMapping
 from .key import Key
 from collections import OrderedDict
@@ -25,7 +25,7 @@ class MetaPipelineResults:
 
     def __init__(
         self,
-        pipeline: MetaPipeline,
+        pipeline: pipeline_meta_pipeline.MetaPipeline,
         results: List[KeyResultMapping],
         metrics: Optional[Dict[str, Type]] = {},
     ):

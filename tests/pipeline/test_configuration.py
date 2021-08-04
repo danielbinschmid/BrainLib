@@ -35,19 +35,19 @@ class Configuration(unittest.TestCase):
             begin_node=Node(name="begin_a", schema=node_schema),
             end_node=Node("end_a", node_schema),
             config_schema=config_schema_a,
-            name="A",
+            id="A",
         )
         b = MetaNode(
             begin_node=Node(name="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_b,
-            name="B",
+            id="B",
         )
         c = MetaNode(
             begin_node=Node(name="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_c,
-            name="C",
+            id="C",
         )
 
         # meta pipeline

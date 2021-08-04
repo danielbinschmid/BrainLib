@@ -13,9 +13,9 @@ class MetaNodeConfigSchema:
 
     config_params: Dict[str, ConfigParam]
     """Dictionary of configuration parameter for the meta node."""
-    meta_node: MetaNode
+    meta_node: Optional[MetaNode]
 
-    def __init__(self, config_params: Dict[str, ConfigParam], meta_node: pipeline_meta_node.MetaNode):
+    def __init__(self, config_params: Dict[str, ConfigParam], meta_node: Optional[pipeline_meta_node.MetaNode] = None):
         """Creates a new MetaNodeConfigSchema instance.
 
         Args:
@@ -25,4 +25,4 @@ class MetaNodeConfigSchema:
 
     def create_default_instance(self) -> InstanceMetaNodeConfig:
         return InstanceMetaNodeConfig(self.meta_node,
-                                      {self.config_params[key].default_value for key in self.config_params.keys()})
+                                      {key: self.config_params[key].default_value for key in self.config_params.keys()})

@@ -1,8 +1,7 @@
 from __future__ import annotations
 from typing import List
 from .meta_node_config_schema import MetaNodeConfigSchema
-from .instance_meta_pipeline_config import InstanceMetaPipelineConfig
-from brainlib.pipeline.meta_pipeline import MetaPipeline
+import brainlib.pipeline.configuration.instance_meta_pipeline_config as pipeline_instance_meta_pipeline_config
 
 
 class MetaPipelineConfigSchema:
@@ -23,12 +22,15 @@ class MetaPipelineConfigSchema:
         self.node_schemes = node_schemes
         # TODO: order node_schemes such that it has the same order as the meta nodes in meta pipeline
 
-    def create_default_instance(self) -> InstanceMetaPipelineConfig:
+    def create_default_instance(self) -> Optional[pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig]:
+        """Returns None if self.node_schemes is empty List"""
+        if len(self.node_schemes) == 0:
+            return None
         pipeline = self.node_schemes[0].meta_node.pipeline
         if pipeline is None:
             raise Exception("Meta node not assigned to a meta pipeline")
         for i in range(len(pipeline.meta_nodes)):
-            assert self.node_schemes[i] == pipeline.meta_nodes[i]
-        return InstanceMetaPipelineConfig(pipeline, [node_config_scheme.create_default_instance()
+            assert self.node_schemes[i].meta_node == pipeline.meta_nodes[i]
+        return pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig(pipeline, [node_config_scheme.create_default_instance()
                                                           for node_config_scheme in self.node_schemes])
 

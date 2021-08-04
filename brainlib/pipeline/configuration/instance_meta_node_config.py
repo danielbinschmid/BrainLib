@@ -1,5 +1,5 @@
 from __future__ import annotations
-from brainlib.pipeline.meta_node import MetaNode
+import brainlib.pipeline.meta_node as pipeline_meta_node
 from typing import Any, Dict
 
 
@@ -11,12 +11,12 @@ class InstanceMetaNodeConfig:
     with the information provided by this class.
     """
 
-    meta_node: MetaNode
+    meta_node: pipeline_meta_node.MetaNode
     """The according MetaNode."""
     values: Dict[str, Any]
     """The values for the configuration parameters."""
 
-    def __init__(self, meta_node: MetaNode, values: Dict[str, Any]):
+    def __init__(self, meta_node: pipeline_meta_node.MetaNode, values: Dict[str, Any]):
         """Creates a new InstanceMetaNodeConfig instance.
 
         Args:
@@ -28,6 +28,6 @@ class InstanceMetaNodeConfig:
             """
         self.meta_node = meta_node
         for value in values.values():
-            if not callable(str(value)):
+            if not callable(type(value).__str__):
                 raise Exception("A value within the given configuration values can not be converted to string")
         self.values = values

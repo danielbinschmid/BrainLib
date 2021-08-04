@@ -52,9 +52,10 @@ class MetaNode:
         self.begin_node = begin_node
         self.end_node = end_node
         self.id = id
+        config_schema.meta_node = self
         self.config_schema = config_schema
         self.config_node = pipeline_node.Node(
-            name="config node for " + self.name,
+            name="config node for " + self.id,
             schema=pipeline_node_schema.ConfigNodeSchema(
                 {
                     None: [
