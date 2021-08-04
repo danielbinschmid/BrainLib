@@ -11,6 +11,8 @@ from brainlib.pipeline.configuration.instance_meta_node_config import (
     InstanceMetaNodeConfig,
 )
 from brainlib.pipeline.task import ConfigTask
+from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
+from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,
@@ -31,13 +33,14 @@ import itertools
 
 
 class RayPipelineExecutor(PipelineExecutor):
+
     def __init__(self):
         ray.init()
 
     def execute_pipeline(
         self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig
-    ) -> Any:
-        executor = RayExecutor(pipeline, config)
+    ) -> MetaPipelineResults:
+        executor = RayExecutor(pipeline, self.meta_pipeline, config)
         executor.execute()
         return executor.meta_pipeline_results
 
@@ -49,13 +52,14 @@ class RayExecutor:
     """The tasks to be executed"""
     pipeline: ParsedPipeline
     """Pipeline after parsing"""
+    meta_pipeline: MetaPipeline
     config: InstanceMetaPipelineConfig
     """The configuration of the pipeline."""
     config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
     """Maps each configuration node to its configuration values."""
     meta_pipeline_results: MetaPipelineResults
 
-    def __init__(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig):
+    def __init__(self, pipeline: ParsedPipeline, meta_pipeline: MetaPipeline, config: InstanceMetaPipelineConfig):
         """Creates RayExecutor with a given parsed pipeline. By initialization, the dictionary of tasks to be executed
         defaults to an empty Dict."""
         self.tasks = {}
@@ -65,7 +69,8 @@ class RayExecutor:
             instance_meta_node_config.meta_node.config_node: instance_meta_node_config
             for instance_meta_node_config in config.node_configs
         }
-        self.meta_pipeline_results = MetaPipelineResults()
+        self.meta_pipeline = meta_pipeline
+        self.meta_pipeline_results = MetaPipelineResults(meta_pipeline, results=[], metrics={})
 
     def execute(self) -> None:
         """Executes the given parsed pipeline."""
