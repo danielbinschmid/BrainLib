@@ -8,13 +8,14 @@
         <img
           :src="require('./assets/' + logo)"
           style="height: 100%"
+          @click="$router.push('/')"
         />
       </div>
       <v-tabs centered color="blue" style="flex: 1 1 10px; min-width: 0;" show-arrows>
-        <v-tab>Build</v-tab>
-        <v-tab>Configure</v-tab>
-        <v-tab>Loading</v-tab>
-        <v-tab>Plots</v-tab>
+        <v-tab to="/">Build</v-tab>
+        <v-tab to="/configure">Configure</v-tab>
+        <v-tab to="/loading">Loading</v-tab>
+        <v-tab to="/plots">Plots</v-tab>
       </v-tabs>
 
       <v-btn icon>

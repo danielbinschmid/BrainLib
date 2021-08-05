@@ -9,16 +9,13 @@
   import { Component } from "vue-property-decorator";
   import PlotsLayout from "../components/PlotsLayout.vue";
 
-  /**
-   * Simnple home view with a example chart
-   */
   @Component({
-    name: "Home",
+    name: "Plots",
     components: {
       PlotsLayout,
     }
   })
-  export default class Home extends Vue {
+  export default class Plots extends Vue {
   
   }
 </script>
