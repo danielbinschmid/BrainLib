@@ -23,7 +23,7 @@ setup(
             "static/js/*",
         ]
     },
-    install_requires=["numpy>=1.21", "flask", "gevent"],
+    install_requires=["numpy>=1.21", "flask", "gevent", "typing_utils"],
     classifiers=[
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
