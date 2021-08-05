@@ -62,14 +62,11 @@ class Node:
         """
 
         if len(self.schema.input_variables) != 0:
-            # create list of input properties from input variables in NodeSchema
             input_properties = []
             for input_variable in self.schema.input_variables:
                 input_properties.append(InputProperty(variable=input_variable))
         else:
-            # if NodeSchema has no input_variables, raise Exception
             raise ValueError("Can not create input adapter without input variables.")
-        # create InputAdapter
         new_adapter = pipeline_adapter.InputAdapter(properties=input_properties)
         new_adapter.node = self
         self.input_adapter.append(new_adapter)
