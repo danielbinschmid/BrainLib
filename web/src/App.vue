@@ -10,7 +10,7 @@
       </div>
       <v-tabs
         centered
-        color="blue"
+        color="accent"
         style="flex: 1 1 10px; min-width: 0"
         show-arrows
       >
@@ -20,7 +20,7 @@
         <v-tab to="/plots">Plots</v-tab>
       </v-tabs>
 
-      <v-btn icon>
+      <v-btn icon color="accent">
         <v-icon>mdi-file-document-outline</v-icon>
       </v-btn>
       <v-btn icon @click="changeThemeMode" :color="iconModeColor">
@@ -55,7 +55,7 @@ export default class App extends Vue {
    * Getter for the darkmode/lightmode button color
    */
   get iconModeColor(): string {
-    return this.$vuetify.theme.dark ? "orange" : "blue";
+    return this.$vuetify.theme.dark ? "orange" : "accent";
   }
   /**
    * Getter for the icon of the darkmode/lightmode toggle button

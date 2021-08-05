@@ -10,9 +10,9 @@
 								:items="plotTypes"
 								dense
 								filled
+								color="accent"
+								item-color="accent"
 								label="Type of Plot"
-								color="blue"
-								item-color="blue"
 							>
 							</v-autocomplete>
 
@@ -21,9 +21,9 @@
 								:items="xAxisMetrics"
 								dense
 								filled
+								color="accent"
+								item-color="accent"
 								label="x-Axis Metric"
-								color="blue"
-								item-color="blue"
 							>
 							</v-autocomplete>
 
@@ -32,9 +32,9 @@
 								:items="yAxisMetrics"
 								dense
 								filled
+								color="accent"
+								item-color="accent"
 								label="y-Axis Metric"
-								color="blue"
-								item-color="blue"
 							>
 							</v-autocomplete>
 						</v-col>
@@ -42,7 +42,7 @@
 					<v-row>
 						<v-col>
 							<v-btn
-								color="blue white--text"
+								color="accent"
 								@click="addMoreExamplePlots"
 								>Compute</v-btn
 							>
@@ -77,7 +77,7 @@
 				<v-col cols="2">
 					<v-card class="d-flex justify-center mb-6" flat>
 						<v-btn
-							color="blue white--text"
+							color="accent"
 							@click="displayMorePlots"
 							>Display More Plots</v-btn
 						>
@@ -86,7 +86,7 @@
 				<v-col cols="2">
 					<v-card class="d-flex justify-center mb-6" flat>
 						<v-btn
-							color="blue white--text"
+							color="accent"
 							@click="displayLessPlots"
 							>Display Less Plots</v-btn
 						>
@@ -117,7 +117,7 @@
 						v-if="activePlot != null"
 						@click.stop
 					>
-						<v-card-title class="text-h5 blue white--text">
+						<v-card-title class="text-h5 accent">
 							<span>{{ activePlot.name }}</span>
 							<v-spacer></v-spacer>
 							<v-btn icon @click="deactivatePlot" color="white">

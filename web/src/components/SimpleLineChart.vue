@@ -9,6 +9,7 @@ import Vue from "vue";
 import Component from "vue-class-component";
 import { ChartOptions } from "chart.js";
 import Chart from "chart.js/auto";
+import { Watch } from "vue-property-decorator";
 
 /**
  * Simple line chart example using chart.js
@@ -17,6 +18,9 @@ import Chart from "chart.js/auto";
 	name: "SimpleLineChart",
 })
 export default class SimpleLineChart extends Vue {
+
+	private chart?: Chart;
+
 	/**
 	 * Getter for some example chart data
 	 */
@@ -64,8 +68,16 @@ export default class SimpleLineChart extends Vue {
 	 * Called after mount, renders the chart
 	 */
 	mounted(): void {
+		this.rerender();
+	}
+
+	@Watch("$vuetify.theme.dark")
+	rerender(): void {
 		const linechart = this.$refs.linechart;
-		new Chart(linechart as HTMLCanvasElement, {
+		if (this.chart != undefined) {
+			this.chart.destroy();
+		}
+		this.chart = new Chart(linechart as HTMLCanvasElement, {
 			type: "line",
 			options: this.chartOptions,
 			data: this.chartData,
