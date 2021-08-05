@@ -1,11 +1,12 @@
 from __future__ import annotations
-from typing import List, Any
+from typing import List, Any, Tuple, Dict, Optional
 import abc
 import brainlib.pipeline.node as brainlib_node
 from .profiling.result_acceptor import ResultAcceptor
 from brainlib.pipeline.configuration.instance_meta_node_config import (
     InstanceMetaNodeConfig,
 )
+from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 
 
 class Task(metaclass=abc.ABCMeta):
@@ -35,7 +36,9 @@ class Task(metaclass=abc.ABCMeta):
         return hasattr(subclass, "run") and callable(subclass.run)
 
     @abc.abstractmethod
-    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
+    def run(
+        self, input: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         """Method to execute the task."""
         raise NotImplementedError()
 
@@ -46,6 +49,8 @@ class ConfigTask(Task):
     def __init__(self, node: brainlib_node.Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
-    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
-        assert isinstance(config, InstanceMetaNodeConfig)
-        return config.values, None
+    def run(
+        self, input: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        assert isinstance(self.config, InstanceMetaNodeConfig)
+        return self.config.values, None, self.result_acceptor.results

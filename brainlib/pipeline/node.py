@@ -5,6 +5,7 @@ from .property import OutputProperty, InputProperty
 import brainlib.pipeline.adapter as pipeline_adapter
 import brainlib.pipeline.meta_node as pipeline_meta_node
 
+
 class Node:
     """Describes one specific step in the pipeline.
 
@@ -25,7 +26,10 @@ class Node:
     """The meta descriptor of the node."""
 
     def __init__(
-        self, name: str, schema: NodeSchema, meta_node: Optional[pipeline_meta_node.MetaNode] = None
+        self,
+        name: str,
+        schema: NodeSchema,
+        meta_node: Optional[pipeline_meta_node.MetaNode] = None,
     ):
         """Creates a new Node instance.
 

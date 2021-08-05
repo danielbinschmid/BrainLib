@@ -3,6 +3,7 @@ from brainlib.pipeline import *
 from .custom_classes import CustomTask, CustomSchema
 from typing import List
 
+
 class Configuration(unittest.TestCase):
     def test_create_instances(self):
         """Configuration test involving three meta nodes."""

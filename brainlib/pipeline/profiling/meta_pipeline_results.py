@@ -5,6 +5,7 @@ from .key_result_mapping import KeyResultMapping
 from .key import Key
 from collections import OrderedDict
 import pandas as pd
+import typing_utils
 
 
 class MetaPipelineResults:
@@ -16,7 +17,7 @@ class MetaPipelineResults:
     interpretable data format, the method to_data_frame can be used.
     """
 
-    pipeline: MetaPipeline
+    pipeline: pipeline_meta_pipeline.MetaPipeline
     """The associated pipeline."""
     results: List[KeyResultMapping]
     """This attribute contains the collected results."""
@@ -27,7 +28,7 @@ class MetaPipelineResults:
         self,
         pipeline: pipeline_meta_pipeline.MetaPipeline,
         results: List[KeyResultMapping],
-        metrics: Optional[Dict[str, Type]] = {},
+        metrics: Optional[Dict[str, Type]] = None,
     ):
         """Creates a new MetaPipelineResult instance.
 
@@ -37,7 +38,10 @@ class MetaPipelineResults:
             metrics: The metric types. Each metric has one type."""
         self.pipeline = pipeline
         self.results = results
-        self.metrics = metrics
+        if metrics is None:
+            self.metrics = {}
+        else:
+            self.metrics = metrics
 
     def to_dict(self, prefixes: bool = False) -> OrderedDict[str, List[Optional[Any]]]:
         """Converts the collected results to an ordered dictionary."""
@@ -52,7 +56,7 @@ class MetaPipelineResults:
         for key_result_mapping in self.results:
             for key in key_result_mapping.keys:
                 result_dict[key.identifier].append(key.value)
-            result_dict["result_value"].append(key_result_mapping.value)
+            result_dict["result_value"].append(key_result_mapping.result.result)
         return result_dict
 
     def to_pandas_data_frame(self, prefixes: bool = False) -> pd.DataFrame:

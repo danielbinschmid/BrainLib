@@ -3,3 +3,5 @@ flask
 gevent
 build
 ray[default]
+pandas
+typing_utils
