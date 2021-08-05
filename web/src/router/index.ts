@@ -8,32 +8,32 @@ import Plots from '../views/Plots.vue'
 Vue.use(VueRouter)
 
 const routes: Array<RouteConfig> = [
-  {
-    path: '/',
-    name: 'Build',
-    component: Build
-  },
-  {
-    path: '/configure',
-    name: 'Configure',
-    component: Configure
-  },
-  {
-    path: '/loading',
-    name: 'Loading',
-    component: Loading
-  },
-  {
-    path: '/plots',
-    name: 'Plots',
-    component: Plots
-  },
+    {
+        path: '/',
+        name: 'Build',
+        component: Build
+    },
+    {
+        path: '/configure',
+        name: 'Configure',
+        component: Configure
+    },
+    {
+        path: '/loading',
+        name: 'Loading',
+        component: Loading
+    },
+    {
+        path: '/plots',
+        name: 'Plots',
+        component: Plots
+    },
 ]
 
 const router = new VueRouter({
-  mode: 'history',
-  base: process.env.BASE_URL,
-  routes
+    mode: 'history',
+    base: process.env.BASE_URL,
+    routes
 })
 
 export default router
