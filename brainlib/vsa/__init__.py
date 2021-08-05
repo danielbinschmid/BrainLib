@@ -1,19 +1,19 @@
 from .vector_ref import VectorRef
 from .vsa_base import VSABase
-from .vsa import VSA, VSAConfig, VSAData, ConfigConflictException, HasPluginsException
+from .vsa import VSA, VSAConfig, VSAData, ConfigConflictError, HasPluginsError
 from .vsa_implementation import VSAImplementation, VSAImplementationDef
 from .vsa_plugin_registry import (
     VSAPluginRegistry,
-    ImplementationExistsException,
-    ForcedImplementationNotRegisteredException,
-    ForcedImplementationNotHardwareSupportedException,
-    ConfigNotForcedImplementationSupportedException,
-    NoSupportedImplementationException,
-    PluginImplementationExistsException,
-    ForcedPluginImplementationNotRegisteredException,
-    ForcedPluginImplementationNotHardwareSupportedException,
-    ConfigNotForcedPluginImplementationSupportedException,
-    NoSupportedPluginImplementationException,
+    ImplementationExistsError,
+    ForcedImplementationNotRegisteredError,
+    ForcedImplementationNotHardwareSupportedError,
+    ConfigNotForcedImplementationSupportedError,
+    NoSupportedImplementationError,
+    PluginImplementationExistsError,
+    ForcedPluginImplementationNotRegisteredError,
+    ForcedPluginImplementationNotHardwareSupportedError,
+    ConfigNotForcedPluginImplementationSupportedError,
+    NoSupportedPluginImplementationError,
 )
 from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
 from .mapi_numpy import MAPINumpyDef, MAPINumpy, MAPI
@@ -25,8 +25,8 @@ __all__ = [
     "VSA",
     "VSAConfig",
     "VSAData",
-    "ConfigConflictException",
-    "HasPluginsException",
+    "ConfigConflictError",
+    "HasPluginsError",
     "VSAImplementation",
     "VSAImplementationDef",
     "VSAPlugin",
@@ -37,14 +37,14 @@ __all__ = [
     "MAPINumpyDef",
     "MAPINumpy",
     "MAPI",
-    "ImplementationExistsException",
-    "ForcedImplementationNotRegisteredException",
-    "ForcedImplementationNotHardwareSupportedException",
-    "ConfigNotForcedImplementationSupportedException",
-    "NoSupportedImplementationException",
-    "PluginImplementationExistsException",
-    "ForcedPluginImplementationNotRegisteredException",
-    "ForcedPluginImplementationNotHardwareSupportedException",
-    "ConfigNotForcedPluginImplementationSupportedException",
-    "NoSupportedPluginImplementationException",
+    "ImplementationExistsError",
+    "ForcedImplementationNotRegisteredError",
+    "ForcedImplementationNotHardwareSupportedError",
+    "ConfigNotForcedImplementationSupportedError",
+    "NoSupportedImplementationError",
+    "PluginImplementationExistsError",
+    "ForcedPluginImplementationNotRegisteredError",
+    "ForcedPluginImplementationNotHardwareSupportedError",
+    "ConfigNotForcedPluginImplementationSupportedError",
+    "NoSupportedPluginImplementationError",
 ]

@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TypeVar
 from .vsa_implementation import VSAImplementation
 from .vsa_plugin import VSAPluginDef, VSAPlugin, VSAPluginConfig
-from .vsa_plugin_registry import NoSupportedPluginImplementationException
+from .vsa_plugin_registry import NoSupportedPluginImplementationError
 from brainlib.dsl import DSLFunctionDef
 
 
@@ -34,6 +34,6 @@ class VSAPythonImplementation(VSAImplementation[T]):
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
         plugin_id = "vsa_plugin" + config.plugin_id
         if plugin_id in dir(self):
-            raise NoSupportedPluginImplementationException()
+            raise NoSupportedPluginImplementationError()
         # TODO: Improve to match expected behaviour.
         return VSAPlugin(config)

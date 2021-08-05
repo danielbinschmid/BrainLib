@@ -1,5 +1,5 @@
 from .vsa_mocks import *
-from brainlib.vsa import VSAPluginRegistry, HasPluginsException, ConfigConflictException
+from brainlib.vsa import VSAPluginRegistry, HasPluginsError, ConfigConflictError
 import pytest
 
 
@@ -39,7 +39,7 @@ def test_nested_serialization():
 
 
 def test_setstate_has_plugins():
-    """Tests that an Exception is raised if setstate is called if the VSA has plugins"""
+    """Tests that an Error is raised if setstate is called if the VSA has plugins"""
 
     registry = VSAPluginRegistry()
     registry.register_implementation(MockVSAImplementationDef())
@@ -48,18 +48,18 @@ def test_setstate_has_plugins():
     vsa = MockVSA(registry, MockVSAConfig())
     plugin = vsa.create_plugin(MockVSAPluginConfig())
 
-    with pytest.raises(HasPluginsException):
+    with pytest.raises(HasPluginsError):
         vsa.__setstate__(vsa.__getstate__())
 
 
 def test_setstate_wrong_config():
-    """Tests that an Exception is raised if setstate is called with a conflicting config"""
+    """Tests that an Error is raised if setstate is called with a conflicting config"""
 
     registry = VSAPluginRegistry()
     registry.register_implementation(MockVSAImplementationDef())
     vsa = MockVSA(registry, MockVSAConfig())
 
-    with pytest.raises(ConfigConflictException):
+    with pytest.raises(ConfigConflictError):
         vsa.__setstate__(
             MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="")
         )

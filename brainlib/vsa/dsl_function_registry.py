@@ -3,7 +3,7 @@ import numpy.typing
 from typing import List, Tuple, Callable, Any, Optional, Hashable
 from enum import Enum, auto
 from dataclasses import dataclass
-from .vsa_plugin_registry import NoSupportedImplementationException
+from .vsa_plugin_registry import NoSupportedImplementationError
 from ..dsl import DSLFunctionDef, DSLFunction
 
 
@@ -153,7 +153,7 @@ class DSLFunctionRegistry(DSLCoreFunctionRegistry):
                     else:
                         dsl_function_def
             else:
-                raise NoSupportedImplementationException()
+                raise NoSupportedImplementationError()
         else:
             raise NotImplementedError()
 

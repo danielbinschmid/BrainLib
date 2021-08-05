@@ -45,7 +45,7 @@ class VSAPluginRegistry:
         """
 
         if implementation_def.implementation_id in self.implementation_defs:
-            raise ImplementationExistsException(
+            raise ImplementationExistsError(
                 "Implementation with the same id already exists"
             )
 
@@ -68,7 +68,7 @@ class VSAPluginRegistry:
         """
 
         if plugin_def.plugin_implementation_id in self.plugin_defs:
-            raise PluginImplementationExistsException(
+            raise PluginImplementationExistsError(
                 "Plugin with the same plugin_implementation_id already exists"
             )
 
@@ -102,16 +102,16 @@ class VSAPluginRegistry:
 
         if config.force_implementation is not None:
             if config.force_implementation not in self.implementation_defs:
-                raise ForcedImplementationNotRegisteredException(
+                raise ForcedImplementationNotRegisteredError(
                     "Forced implementation is not registered"
                 )
             implementation_def = self.implementation_defs[config.force_implementation]
             if not implementation_def.is_hardware_supported():
-                raise ForcedImplementationNotHardwareSupportedException(
+                raise ForcedImplementationNotHardwareSupportedError(
                     "Forced implementation is not hardware supported"
                 )
             if not implementation_def.supports_config(config):
-                raise ConfigNotForcedImplementationSupportedException(
+                raise ConfigNotForcedImplementationSupportedError(
                     "Forced implementation does not support config"
                 )
         else:
@@ -124,7 +124,7 @@ class VSAPluginRegistry:
                 and implementation_def.supports_config(config)
             ]
             if len(supported_defs) == 0:
-                raise NoSupportedImplementationException(
+                raise NoSupportedImplementationError(
                     "No supported VSAImplementation"
                 )
             supported_defs.sort(
@@ -163,16 +163,16 @@ class VSAPluginRegistry:
 
         if config.force_implementation is not None:
             if config.force_implementation not in self.plugin_defs:
-                raise ForcedPluginImplementationNotRegisteredException(
+                raise ForcedPluginImplementationNotRegisteredError(
                     "Forced plugin implementation is not registered"
                 )
             plugin_def = self.plugin_defs[config.force_implementation]
             if not plugin_def.is_hardware_supported():
-                raise ForcedPluginImplementationNotHardwareSupportedException(
+                raise ForcedPluginImplementationNotHardwareSupportedError(
                     "Forced plugin is not hardware supported"
                 )
             if not plugin_def.supports_config(config):
-                raise ConfigNotForcedPluginImplementationSupportedException(
+                raise ConfigNotForcedPluginImplementationSupportedError(
                     "Forced plugin does not support config"
                 )
         else:
@@ -183,7 +183,7 @@ class VSAPluginRegistry:
                 and plugin_def.supports_config(config)
             ]
             if len(supported_defs) == 0:
-                raise NoSupportedPluginImplementationException(
+                raise NoSupportedPluginImplementationError(
                     "No supported VSAPlugin implementations"
                 )
             supported_defs.sort(
@@ -193,41 +193,41 @@ class VSAPluginRegistry:
         return plugin_def.create_plugin(config, vsa)
 
 
-class ImplementationExistsException(Exception):
+class ImplementationExistsError(Exception):
     """Thrown to indicate that a VSAImplementation with the same id is alredy registered"""
 
 
-class ForcedImplementationNotRegisteredException(Exception):
+class ForcedImplementationNotRegisteredError(Exception):
     """Thrown to indicate that the forced VSAImplementation is not registered"""
 
 
-class ForcedImplementationNotHardwareSupportedException(Exception):
+class ForcedImplementationNotHardwareSupportedError(Exception):
     """Thrown to indicate that the forced VSAImplementation is not supported by the hardware"""
 
 
-class ConfigNotForcedImplementationSupportedException(Exception):
+class ConfigNotForcedImplementationSupportedError(Exception):
     """Thrown to indicate that the forced VSAImplementation does not support the VSAConfig"""
 
 
-class NoSupportedImplementationException(Exception):
+class NoSupportedImplementationError(Exception):
     """Thrown to indicate that no supported VSAImplementation is available"""
 
 
-class PluginImplementationExistsException(Exception):
+class PluginImplementationExistsError(Exception):
     """Thrown to indicate that a VSAPluginImplementation with the same id is alredy registered"""
 
 
-class ForcedPluginImplementationNotRegisteredException(Exception):
+class ForcedPluginImplementationNotRegisteredError(Exception):
     """Thrown to indicate that the forced VSAPluginImplementation is not registered"""
 
 
-class ForcedPluginImplementationNotHardwareSupportedException(Exception):
+class ForcedPluginImplementationNotHardwareSupportedError(Exception):
     """Thrown to indicate that the forced VSAPluginImplementation is not supported by the hardware"""
 
 
-class ConfigNotForcedPluginImplementationSupportedException(Exception):
+class ConfigNotForcedPluginImplementationSupportedError(Exception):
     """Thrown to indicate that the forced VSAPluginImplementation does not support the VSAConfig"""
 
 
-class NoSupportedPluginImplementationException(Exception):
+class NoSupportedPluginImplementationError(Exception):
     """Thrown to indicate that no supported VSAPluginImplementation is available"""

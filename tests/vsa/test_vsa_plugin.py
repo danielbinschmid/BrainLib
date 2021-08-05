@@ -1,10 +1,10 @@
 from .vsa_mocks import *
 from brainlib.vsa import (
     VSAPluginRegistry,
-    NoSupportedPluginImplementationException,
-    NoSupportedPluginImplementationException,
-    ConfigNotForcedPluginImplementationSupportedException,
-    PluginImplementationExistsException,
+    NoSupportedPluginImplementationError,
+    NoSupportedPluginImplementationError,
+    ConfigNotForcedPluginImplementationSupportedError,
+    PluginImplementationExistsError,
 )
 import pytest
 
@@ -36,20 +36,20 @@ def test_use_most_efficient_implementation(setup):
 
 
 def test_no_hardware_supported_plugin(setup):
-    """Test that an Exception is raised because no registered plugin is hardware supported"""
+    """Test that an Error is raised because no registered plugin is hardware supported"""
 
     registry, vsa = setup
     registry.register_plugin(MockVSAPluginDef(is_hardware_supported=False))
-    with pytest.raises(NoSupportedPluginImplementationException):
+    with pytest.raises(NoSupportedPluginImplementationError):
         plugin = vsa.create_plugin(MockVSAPluginConfig())
 
 
 def test_no_config_supported_plugin(setup):
-    """Test that an Exception is raised because no registered plugin supports the provided config"""
+    """Test that an Error is raised because no registered plugin supports the provided config"""
 
     registry, vsa = setup
     registry.register_plugin(MockVSAPluginDef(supports_config=False))
-    with pytest.raises(NoSupportedPluginImplementationException):
+    with pytest.raises(NoSupportedPluginImplementationError):
         plugin = vsa.create_plugin(MockVSAPluginConfig())
 
 
@@ -83,7 +83,7 @@ def test_force_implementation(setup):
 
 
 def test_forced_plugin_is_not_hardware_supported(setup):
-    """Test that an Exception is raised because the forced plugin is not hardware supported"""
+    """Test that an Error is raised because the forced plugin is not hardware supported"""
 
     registry, vsa = setup
     registry.register_plugin(
@@ -94,14 +94,14 @@ def test_forced_plugin_is_not_hardware_supported(setup):
     registry.register_plugin(
         MockVSAPluginDef(plugin_implementation_id="Implementation2")
     )
-    with pytest.raises(ForcedPluginImplementationNotHardwareSupportedException):
+    with pytest.raises(ForcedPluginImplementationNotHardwareSupportedError):
         plugin = vsa.create_plugin(
             MockVSAPluginConfig(force_implementation="Implementation1")
         )
 
 
 def test_forced_plugin_does_not_support_config(setup):
-    """Test that an Exception is raised because the forced plugin does not support the config"""
+    """Test that an Error is raised because the forced plugin does not support the config"""
 
     registry, vsa = setup
     registry.register_plugin(
@@ -112,7 +112,7 @@ def test_forced_plugin_does_not_support_config(setup):
     registry.register_plugin(
         MockVSAPluginDef(plugin_implementation_id="Implementation2")
     )
-    with pytest.raises(ConfigNotForcedPluginImplementationSupportedException):
+    with pytest.raises(ConfigNotForcedPluginImplementationSupportedError):
         plugin = vsa.create_plugin(
             MockVSAPluginConfig(force_implementation="Implementation1")
         )
@@ -123,5 +123,5 @@ def test_cannot_register_plugin_twice():
 
     registry = VSAPluginRegistry()
     registry.register_plugin(MockVSAPluginDef())
-    with pytest.raises(PluginImplementationExistsException):
+    with pytest.raises(PluginImplementationExistsError):
         registry.register_plugin(MockVSAPluginDef())

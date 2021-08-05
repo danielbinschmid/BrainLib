@@ -92,11 +92,11 @@ class ComposeArray(DSLFunctionDef):
             )
             for input_argument_element in input_argument
         ):
-            raise UniformElementException()
+            raise UniformElementError()
         super().__init__([(None, ArrayType(input_argument[0]))], input_argument)
 
 
-class UniformElementException(Exception):
+class UniformElementError(Exception):
     """Array elements should to be of uniform DSLType."""
 
 

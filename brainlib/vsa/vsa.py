@@ -141,12 +141,12 @@ class VSA(VSABase[T]):
             HasPluginsException: If this VSA already has plugins
         """
         if state.config != self.config:
-            raise ConfigConflictException(
+            raise ConfigConflictError(
                 "The config associated with the provided state does not match "
                 + "the config of this VSA. Please Provide a VSAData with the correct config."
             )
         if len(self.plugins) > 0:
-            raise HasPluginsException(
+            raise HasPluginsError(
                 "Optional data argument cannot be applied due to already existent plugins."
             )
         for plugin_data in state.plugins:
@@ -166,11 +166,11 @@ class VSA(VSABase[T]):
         )
 
 
-class ConfigConflictException(Exception):
+class ConfigConflictError(Exception):
     """Thrown to indicate that the config of the provided state does not match the config of the VSA"""
 
 
-class HasPluginsException(Exception):
+class HasPluginsError(Exception):
     """Thrown to indicate that __setstate__ cannot be called due to existing plugins"""
 
 
