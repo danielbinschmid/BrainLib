@@ -250,6 +250,37 @@ def test_perm_function(setup):
         TupleType(IntType(), IntType(), IntType())
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    result = dsl_function((1, 2, 3))
-    print(result)
-    assert result == (1, 2, 3)
+    assert dsl_function((1, 2, 3)) == (1, 2, 3)
+    example_dsl_operation = Perm([0]).with_input(TupleType(IntType()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function((1,)) == 1
+    example_dsl_operation = Perm([0, 1, 0]).with_input(
+        TupleType(IntType(), IntType(), IntType())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function((1, 2, 3)) == (1, 2, 1)
+
+
+def test_foreach_function(setup):
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Foreach(Ident()).with_input(ArrayType(IntType()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    # TODO: Define Behaviour.
+
+
+def test_if_function(setup):
+    mapi_numpy, mapi = setup
+    example_dsl_operation = If().with_input(TupleType(BoolType(), IntType(), IntType()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function((True, 1, 0)) == 1
+    assert dsl_function((False, 1, 0)) == 0
+    example_dsl_operation = Const((True, 1, 0)) >> If()
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function() == 1
+    example_dsl_operation = Const((True, 1, 0)) >> If()
+    dsl_function = mapi.compile(example_dsl_operation)
+
+
+def test_seq_function(setup):
+    mapi_numpy, mapi = setup
+    # TODO: Define Behaviour.

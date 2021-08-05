@@ -73,9 +73,11 @@ class MAPINumpy(MAPIPython):
         elif len(dsl_function_def.permutation) == 1:
             return lambda x: dsl_function(x[dsl_function_def.permutation[0]])
         else:
-            return lambda x: dsl_function(
-                (x[key] for key in dsl_function_def.permutation)
+            print(dsl_function_def.permutation)
+            l = lambda x: dsl_function(
+                (*[x[key] for key in dsl_function_def.permutation],)
             )
+            return l
 
     def dsl_function_foreach(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -91,16 +93,16 @@ class MAPINumpy(MAPIPython):
     ) -> DSLFunction:
         def dsl_function_tmp(input_argument: Any) -> Any:
             if input_argument[0]:
-                dsl_function(input_argument[1])
+                return dsl_function(input_argument[1])
             else:
-                dsl_function(input_argument[2])
+                return dsl_function(input_argument[2])
 
         return dsl_function_tmp
 
     def dsl_function_seq(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        def dsl_function_tmp(input_argument: Iterable) -> Any:
+        def dsl_function_tmp(input_argument) -> Any:
             for dsl_function_element in dsl_function_def.multi_input_argument[:-1]:
                 dsl_function_element(input_argument)
             return dsl_function_def.multi_input_argument[-1](input_argument)

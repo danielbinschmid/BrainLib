@@ -27,12 +27,12 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
     # TODO: Maybe do this with hacky functions.
 
     @property
-    def _recursive_implementation(self) -> List[Callable]:
+    def _recursive_implementations(self) -> List[Callable]:
         """Defines DSLFunction implementations invoke a recursive compile call."""
         return [self.dsl_function_compose_tuple, self.dsl_function_compose_array]
 
     @property
-    def _implementation(self) -> Dict[str, Callable]:
+    def _implementations(self) -> Dict[str, Callable]:
         # TODO: Class objects can be used here.
         return {
             "ComposeTuple": self.dsl_function_compose_tuple,
@@ -83,8 +83,8 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
 
         dsl_function = lambda x: x
         while True:
-            implementation = self._implementation[type(dsl_function_def).__name__]
-            if implementation in self._recursive_implementation and recursion is False:
+            implementation = self._implementations[type(dsl_function_def).__name__]
+            if implementation in self._recursive_implementations and recursion is False:
                 raise DoubleBranchingError()
             dsl_function = implementation(dsl_function, dsl_function_def)
             if dsl_function_def.input_argument is not None:
@@ -98,7 +98,7 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         output_type = self._match_type(dsl_function_def.active_io_configuration[1])
         dsl_function_tmp = dsl_function
 
-        def dsl_function(input_argument: input_type) -> output_type:
+        def dsl_function(input_argument: Optional[input_type] = None) -> output_type:
             return dsl_function_tmp(input_argument)
 
         return dsl_function

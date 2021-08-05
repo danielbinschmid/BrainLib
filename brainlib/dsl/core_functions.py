@@ -301,7 +301,7 @@ class Seq(DSLFunctionDef):
     All but the last subfunction should have the output type VoidType, if not they are wrapped in a Permutate which returns nothing.
 
     Behavior:
-        Calls all functions in order on the input value, retuns the result of the last function.
+        Calls all functions in order on the input value, returns the result of the last function.
     """
 
     def __init__(self, *input_argument: DSLFunctionDef):
