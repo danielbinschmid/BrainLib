@@ -382,24 +382,30 @@ class ParsedPipeline:
                     )
                 ]
 
-        property_smscs: Dict[InputProperty, SelectMarkerSetCollection] = {}
+        property_select_marker_collectionss: Dict[
+            InputProperty, SelectMarkerSetCollection
+        ] = {}
         for input_property in input_adapter.properties.values():
             property_connections = [
                 connection
                 for connection in input_adapter.connections
                 if connection.input_property == input_property
             ]
-            new_property_smsc = SelectMarkerSetCollection()
+            new_property_select_marker_collections = SelectMarkerSetCollection()
             for connection in property_connections:
-                input_smsc = copy.copy(
+                input_select_marker_collections = copy.copy(
                     self.nodes[
                         connection.output_property.adapter.node
                     ].select_split_state.select_marker_set_collection
                 )
-                for input_sms in input_smsc.marker_sets:
-                    input_sms.add_marker(SelectMarker(connection.output_property))
-                    if new_property_smsc.has_overlapping_selection_marker_set(
-                        input_sms
+                for (
+                    input_select_marker_set
+                ) in input_select_marker_collections.marker_sets:
+                    input_select_marker_set.add_marker(
+                        SelectMarker(connection.output_property)
+                    )
+                    if new_property_select_marker_collections.has_overlapping_selection_marker_set(
+                        input_select_marker_set
                     ):
                         return None, [
                             PipelineParseError(
@@ -412,16 +418,26 @@ class ParsedPipeline:
                             )
                         ]
                     else:
-                        new_property_smsc.add_marker_set(input_sms, ignore_markers)
+                        new_property_select_marker_collections.add_marker_set(
+                            input_select_marker_set, ignore_markers
+                        )
 
-            property_smscs[input_property] = new_property_smsc
+            property_select_marker_collectionss[
+                input_property
+            ] = new_property_select_marker_collections
 
-        property_select_marker_set_collections = list(property_smscs.values())
-        result_smsc = property_select_marker_set_collections.pop()
-        for prop_smsc in property_select_marker_set_collections:
-            result_smsc = result_smsc.intersect(prop_smsc)
+        property_select_marker_set_collections = list(
+            property_select_marker_collectionss.values()
+        )
+        result_select_marker_collections = property_select_marker_set_collections.pop()
+        for prop_select_marker_collections in property_select_marker_set_collections:
+            result_select_marker_collections = (
+                result_select_marker_collections.intersect(
+                    prop_select_marker_collections
+                )
+            )
 
-        if len(result_smsc.marker_sets) == 0:
+        if len(result_select_marker_collections.marker_sets) == 0:
             return None, [
                 PipelineParseError(
                     PipelineParseErrorType.UNREACHABLE_NODE,
@@ -429,7 +445,7 @@ class ParsedPipeline:
                     PipelinePart(input_adapters=[input_adapter]),
                 )
             ]
-        return result_smsc, []
+        return result_select_marker_collections, []
 
     def _update_node_select_markers(
         self, node: ParsedNode, ignore_markers: SelectMarkerSetCollection
@@ -450,13 +466,15 @@ class ParsedPipeline:
         if node.primary_input_adapter is not None:
 
             (
-                node_smsc,
+                node_select_marker_collections,
                 errors,
             ) = self._calc_input_adapter_selection_marker_set_collection(
                 node.primary_input_adapter, ignore_markers
             )
-            if node_smsc is not None:
-                node.select_split_state.select_marker_set_collection = node_smsc
+            if node_select_marker_collections is not None:
+                node.select_split_state.select_marker_set_collection = (
+                    node_select_marker_collections
+                )
             else:
                 return _UpdateResult(False, errors)
 
@@ -529,7 +547,9 @@ class ParsedPipeline:
         ]
         if len(secondary_input_adapters) == 0:
             return _UpdateResult(), None
-        adapter_smscs: Dict[InputAdapter, SelectMarkerSetCollection] = {}
+        adapter_select_marker_collectionss: Dict[
+            InputAdapter, SelectMarkerSetCollection
+        ] = {}
         for input_adapter in secondary_input_adapters:
             (
                 adapter_marker_collection,
@@ -539,15 +559,22 @@ class ParsedPipeline:
             )
             if adapter_marker_collection is None:
                 return _UpdateResult(False, errors), None
-            adapter_smscs[input_adapter] = adapter_marker_collection
+            adapter_select_marker_collectionss[
+                input_adapter
+            ] = adapter_marker_collection
 
         errors: List[PipelineParseError] = []
         has_updates = False
-        combined_smsc = SelectMarkerSetCollection()
-        for adapter, adapter_smsc in adapter_smscs.items():
+        combined_select_marker_collections = SelectMarkerSetCollection()
+        for (
+            adapter,
+            adapter_select_marker_collections,
+        ) in adapter_select_marker_collectionss.items():
             adapter_errors = []
-            for marker_set in adapter_smsc.marker_sets:
-                combined_smsc.add_marker_set(marker_set, ignore_markers)
+            for marker_set in adapter_select_marker_collections.marker_sets:
+                combined_select_marker_collections.add_marker_set(
+                    marker_set, ignore_markers
+                )
                 adapter_errors += self._check_no_leak(adapter, marker_set)
             if len(adapter_errors) == 0:
                 if adapter not in node.select_split_state.ignored_adapters:
@@ -556,7 +583,7 @@ class ParsedPipeline:
             else:
                 errors += adapter_errors
 
-        for marker_set in combined_smsc.marker_sets:
+        for marker_set in combined_select_marker_collections.marker_sets:
             if (
                 marker_set
                 in node.select_split_state.select_marker_set_collection.marker_sets
@@ -569,12 +596,18 @@ class ParsedPipeline:
                     )
                 )
 
-        for adapter_1 in adapter_smscs:
-            for adapter_2 in adapter_smscs:
+        for adapter_1 in adapter_select_marker_collectionss:
+            for adapter_2 in adapter_select_marker_collectionss:
                 if adapter_1 != adapter_2:
-                    adapter_smsc_1 = adapter_smscs[adapter_1]
-                    adapter_smsc_2 = adapter_smscs[adapter_2]
-                    if adapter_smsc_1.has_overlap(adapter_smsc_2):
+                    adapter_select_marker_collections_1 = (
+                        adapter_select_marker_collectionss[adapter_1]
+                    )
+                    adapter_select_marker_collections_2 = (
+                        adapter_select_marker_collectionss[adapter_2]
+                    )
+                    if adapter_select_marker_collections_1.has_overlap(
+                        adapter_select_marker_collections_2
+                    ):
                         errors.append(
                             PipelineParseError(
                                 PipelineParseErrorType.MULTIPLE_LOOPS,
@@ -582,7 +615,7 @@ class ParsedPipeline:
                                 PipelinePart(input_adapters=[adapter_1, adapter_2]),
                             )
                         )
-        return _UpdateResult(has_updates, errors), combined_smsc
+        return _UpdateResult(has_updates, errors), combined_select_marker_collections
 
     def _check_no_leak(
         self, target_adapter: InputAdapter, constraints: SelectMarkerSet
@@ -715,22 +748,22 @@ class ParsedPipeline:
         Returns:
             A list with all found errors
         """
-        merge_smsc = copy.copy(
+        merge_select_marker_collections = copy.copy(
             self.nodes[
                 connection.output_property.adapter.node
             ].select_split_state.select_marker_set_collection
         )
-        for sms in merge_smsc.marker_sets:
-            sms.add_marker(SelectMarker(connection.output_property))
-        split_smsc = copy.copy(
+        for select_marker_set in merge_select_marker_collections.marker_sets:
+            select_marker_set.add_marker(SelectMarker(connection.output_property))
+        split_select_marker_collections = copy.copy(
             self.nodes[
                 merge_marker.adapter.node
             ].select_split_state.select_marker_set_collection
         )
-        for sms in split_smsc.marker_sets:
-            sms.add_marker(SelectMarker(merge_marker.prop))
+        for select_marker_set in split_select_marker_collections.marker_sets:
+            select_marker_set.add_marker(SelectMarker(merge_marker.prop))
 
-        if merge_smsc != split_smsc:
+        if merge_select_marker_collections != split_select_marker_collections:
             return [
                 PipelineParseError(
                     PipelineParseErrorType.MERGE_MARKER_SELECT_CONFLICT,
@@ -781,20 +814,20 @@ class ParsedPipeline:
                 for connection in input_adapter.connections
                 if connection.input_property == input_property
             ]
-            dsms: Optional[DynamicSplitMarkerStack] = None
+            dynamic_split_markers: Optional[DynamicSplitMarkerStack] = None
             for connection in property_connections:
-                connection_dsms_copy = copy.copy(
+                connection_dynamic_split_markers_copy = copy.copy(
                     self.nodes[
                         connection.output_property.adapter.node
                     ].select_split_state.dynamic_split_marker_stack
                 )
 
                 if connection.connection_type == ConnectionType.SPLIT:
-                    connection_dsms_copy.markers.append(
+                    connection_dynamic_split_markers_copy.markers.append(
                         DynamicSplitMarker(connection.output_property)
                     )
                 elif connection.connection_type == ConnectionType.MERGE:
-                    if len(connection_dsms_copy.markers) == 0:
+                    if len(connection_dynamic_split_markers_copy.markers) == 0:
                         errors.append(
                             PipelineParseError(
                                 PipelineParseErrorType.CONFLICTING_SPLIT_MARKERS,
@@ -803,14 +836,16 @@ class ParsedPipeline:
                             )
                         )
                     else:
-                        merge_marker = connection_dsms_copy.markers.pop()
+                        merge_marker = (
+                            connection_dynamic_split_markers_copy.markers.pop()
+                        )
                         errors += self._check_select_marker_for_merge_marker(
                             connection, merge_marker
                         )
 
-                if dsms is None:
-                    dsms = connection_dsms_copy
-                elif dsms != connection_dsms_copy:
+                if dynamic_split_markers is None:
+                    dynamic_split_markers = connection_dynamic_split_markers_copy
+                elif dynamic_split_markers != connection_dynamic_split_markers_copy:
                     errors.append(
                         PipelineParseError(
                             PipelineParseErrorType.CONFLICTING_SPLIT_MARKERS,
@@ -819,19 +854,23 @@ class ParsedPipeline:
                         )
                     )
 
-            property_dynamic_split_marker_stacks[input_property.identifier] = dsms
+            property_dynamic_split_marker_stacks[
+                input_property.identifier
+            ] = dynamic_split_markers
 
         if len(errors) > 0:
             return None, errors
 
         super_stack: Optional[DynamicSplitMarkerStack] = None
-        for property_dsms in property_dynamic_split_marker_stacks.values():
+        for (
+            property_dynamic_split_markers
+        ) in property_dynamic_split_marker_stacks.values():
             if super_stack is None:
-                super_stack = property_dsms
-            elif super_stack.is_sub(property_dsms):
+                super_stack = property_dynamic_split_markers
+            elif super_stack.is_sub(property_dynamic_split_markers):
                 pass
-            elif property_dsms.is_sub(super_stack):
-                super_stack = property_dsms
+            elif property_dynamic_split_markers.is_sub(super_stack):
+                super_stack = property_dynamic_split_markers
             else:
                 errors.append(
                     PipelineParseError(
@@ -869,8 +908,10 @@ class ParsedPipeline:
             if result is None:
                 return _UpdateResult(False, errors)
             else:
-                adapter_dsms, _ = result
-                node.select_split_state.dynamic_split_marker_stack = adapter_dsms
+                adapter_dynamic_split_markers, _ = result
+                node.select_split_state.dynamic_split_marker_stack = (
+                    adapter_dynamic_split_markers
+                )
         else:
             node.select_split_state.dynamic_split_marker_stack = (
                 DynamicSplitMarkerStack()
@@ -898,10 +939,13 @@ class ParsedPipeline:
                 )
                 errors += primary_errors
                 if primary_result is not None:
-                    primary_adapter_dsms, primary_property_dsms = primary_result
-                    primary_property_name_dsms = {
-                        prop: primary_property_dsms[prop]
-                        for prop in primary_property_dsms
+                    (
+                        primary_adapter_dynamic_split_markers,
+                        primary_property_dynamic_split_markers,
+                    ) = primary_result
+                    primary_property_name_dynamic_split_markers = {
+                        prop: primary_property_dynamic_split_markers[prop]
+                        for prop in primary_property_dynamic_split_markers
                     }
                     for input_adapter in node.node.input_adapter:
                         if input_adapter != node.primary_input_adapter:
@@ -914,13 +958,15 @@ class ParsedPipeline:
                             errors += secondary_errors
                             if secondary_result is not None:
                                 (
-                                    secondary_adapter_dsms,
-                                    secondary_property_dsms,
+                                    secondary_adapter_dynamic_split_markers,
+                                    secondary_property_dynamic_split_markers,
                                 ) = secondary_result
-                                for prop in secondary_property_dsms:
+                                for prop in secondary_property_dynamic_split_markers:
                                     if (
-                                        secondary_property_dsms[prop]
-                                        != primary_property_name_dsms[prop]
+                                        secondary_property_dynamic_split_markers[prop]
+                                        != primary_property_name_dynamic_split_markers[
+                                            prop
+                                        ]
                                     ):
                                         errors.append(
                                             PipelineParseError(
