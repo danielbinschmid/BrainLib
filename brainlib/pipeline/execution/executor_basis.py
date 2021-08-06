@@ -379,13 +379,20 @@ class PipelineExecution:
         execution_node: ExecutionNode,
         result: Tuple[Dict[str, Any], Optional[str]],
     ) -> Dict[Any, ExecutionNode]:
-        """Evaluates, which Tasks can be executed next based on obtained results from an execution node.
+        """Updates ExecutionNode inputs with results
+
+        Evaluates, which Tasks can be executed next based on
+        obtained results from an execution node.
+        Creates new subexecutions if necessary, and updates
+        super_execution if necessary.
 
         Args:
             execution_node: The execution node from which the results comes from.
             result: The obtained result with an optional select case.
+
         Returns:
             Dictionary with ExecutionNodes as values which can be executed next."""
+
         results, case = result
         execution_node.output = results
         node = execution_node.node
@@ -489,6 +496,20 @@ class PipelineExecution:
         return tasks
 
     def find_execution_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
+        """Findes ExecutionNodes associated with node
+
+        Finds all ExecutionNodes that are associated with node.
+        If node has the same split state, ExecutionNodes from
+        this execution context are returned. Otherwise
+        subexecutions are queried for execution nodes.
+
+        Args:
+            node: The Node to search for associated ExecutionNodes
+
+        Returns:
+            All associated ExecutionNodes or an empty list
+        """
+
         if node in self.nodes:
             return [self.nodes[node]]
         else:
@@ -504,6 +525,22 @@ class PipelineExecution:
             return []
 
     def find_sub_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
+        """Findes ExecutionNodes in sub_nodes associated with node
+
+        Finds all ExecutionNodes that are associated with node.
+        If node has the same split state, sub_nodes from
+        this execution context are returned. Otherwise
+        subexecutions are queried for execution nodes.
+        Typically used if no ExecutionNodes were found in nodes,
+        therefore final split state was not reached yet.
+
+        Args:
+            node: The Node to search for associated ExecutionNodes
+
+        Returns:
+            All associated ExecutionNodes or an empty list
+        """
+
         if node in self.sub_nodes:
             return [self.sub_nodes[node]]
         else:
@@ -519,6 +556,18 @@ class PipelineExecution:
             return []
 
     def remove_loop_inputs(self, node: Node) -> None:
+        """Removes inputs and subexecutions before starting reexecution
+
+        If a secondary InputAdapter is reached, it is necessary to clean
+        the execution context before a new execution can start.
+        Removes all results which should be newly generated in the loop,
+        but leaves results which remain the same (because they were executed
+        before the loop)
+
+        Args:
+            node: The node which causes the loop
+        """
+
         nodes_to_check: deque[Node] = deque([node])
         visited_nodes: set[Node] = set()
         while len(nodes_to_check) > 0:
@@ -564,6 +613,18 @@ class PipelineExecution:
     def find_split_end_properties(
         self, output_property: OutputProperty
     ) -> Set[InputProperty]:
+        """Finds the Properties were a dynamic split ends
+
+        Can be used to skip the part of the pipeline which is in a dynamic
+        split context, and therefore executed in a subexecution
+
+        Args:
+            output_property: OutputProperty causing the dynamic split
+
+        Returns:
+            A set of InputProperties were the dynamic split was merged
+        """
+
         split_marker = DynamicSplitMarker(output_property)
         properties: Set[InputProperty] = set()
         for node in self.sub_nodes.keys():
