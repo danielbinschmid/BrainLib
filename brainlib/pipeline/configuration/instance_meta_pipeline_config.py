@@ -40,3 +40,8 @@ class InstanceMetaPipelineConfig:
             raise ValueError("node_configs has not the same length as pipeline")
         self.pipeline = pipeline
         self.node_configs = node_configs
+
+    def generate_id(self) -> str:
+        # raise NotImplementedError()
+        # TODO: implement !!
+        return "not implemented"

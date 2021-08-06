@@ -3,6 +3,7 @@ from typing import List, Dict, Optional
 from .node_schema import NodeSchema
 from .property import OutputProperty, InputProperty
 import brainlib.pipeline.adapter as pipeline_adapter
+import brainlib.pipeline.meta_node as pipeline_meta_node
 
 
 class Node:
@@ -21,11 +22,14 @@ class Node:
     """List of input adapter appended to the Node."""
     output_adapter: Dict[Optional[str], pipeline_adapter.OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
-    meta_node: Optional[MetaNode]
+    meta_node: Optional[pipeline_meta_node.MetaNode]
     """The meta descriptor of the node."""
 
     def __init__(
-        self, name: str, schema: NodeSchema, meta_node: Optional[MetaNode] = None
+        self,
+        name: str,
+        schema: NodeSchema,
+        meta_node: Optional[pipeline_meta_node.MetaNode] = None,
     ):
         """Creates a new Node instance.
 
@@ -43,16 +47,19 @@ class Node:
 
         # create output properties from output variables in NodeSchema
         self.output_adapter = {}
-        for output_variable_entry in schema.output_variables:
-            output_properties = [
-                OutputProperty(var)
-                for var in schema.output_variables[output_variable_entry]
-            ]
-            new_adapter = pipeline_adapter.OutputAdapter(
-                output_properties, output_variable_entry
-            )
-            new_adapter.node = self
-            self.output_adapter[output_variable_entry] = new_adapter
+        if not any(
+            len(schema.output_variables[case]) == 0 for case in schema.output_variables
+        ):
+            for output_variable_entry in schema.output_variables:
+                output_properties = [
+                    OutputProperty(var)
+                    for var in schema.output_variables[output_variable_entry]
+                ]
+                new_adapter = pipeline_adapter.OutputAdapter(
+                    output_properties, output_variable_entry
+                )
+                new_adapter.node = self
+                self.output_adapter[output_variable_entry] = new_adapter
 
     @property
     def cases(self) -> List[Optional[str]]:

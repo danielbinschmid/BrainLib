@@ -4,3 +4,4 @@ gevent
 ray[default]
 typing_utils
 build
+pandas

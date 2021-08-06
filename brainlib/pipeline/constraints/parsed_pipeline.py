@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import List, Dict, Tuple, Optional, Set
+from typing import Dict, Tuple, Set
 from .dynamic_split_marker import *
 from .select_marker import *
 from .parse_error import *

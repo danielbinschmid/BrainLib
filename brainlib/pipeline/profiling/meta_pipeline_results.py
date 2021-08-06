@@ -1,8 +1,11 @@
 from __future__ import annotations
-from typing import List, Dict
-from brainlib.pipeline.meta_pipeline import MetaPipeline
+from typing import List, Dict, Optional, Type, Any, Tuple
+import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 from .key_result_mapping import KeyResultMapping
-from typing import Optional, Type
+from .key import Key
+from collections import OrderedDict
+import pandas as pd
+import typing_utils
 
 
 class MetaPipelineResults:
@@ -14,16 +17,16 @@ class MetaPipelineResults:
     interpretable data format, the method to_data_frame can be used.
     """
 
-    pipeline: MetaPipeline
+    pipeline: pipeline_meta_pipeline.MetaPipeline
     """The associated pipeline."""
     results: List[KeyResultMapping]
     """This attribute contains the collected results."""
-    metrics: Optional[Dict[str, Type]]
+    metrics: Dict[str, Type]
     """Maps a metric identifier to exactly one metric type."""
 
     def __init__(
         self,
-        pipeline: MetaPipeline,
+        pipeline: pipeline_meta_pipeline.MetaPipeline,
         results: List[KeyResultMapping],
         metrics: Optional[Dict[str, Type]] = None,
     ):
@@ -35,15 +38,56 @@ class MetaPipelineResults:
             metrics: The metric types. Each metric has one type."""
         self.pipeline = pipeline
         self.results = results
-        self.metrics = metrics
+        if metrics is None:
+            self.metrics = {}
+        else:
+            self.metrics = metrics
 
-    def to_data_frame(self):
+    def to_dict(self, prefixes: bool = False) -> OrderedDict[str, List[Optional[Any]]]:
+        """Converts the collected results to an ordered dictionary."""
+        self.pipeline.key_generator.unify_keys(self.results, prefixes=prefixes)
+        result_dict = OrderedDict()
+
+        # instantiate lists in right order
+        for key in self.results[0].keys:
+            result_dict[key.identifier] = []
+        result_dict["result_value"] = []
+
+        for key_result_mapping in self.results:
+            for key in key_result_mapping.keys:
+                result_dict[key.identifier].append(key.value)
+            result_dict["result_value"].append(key_result_mapping.result.result)
+        return result_dict
+
+    def to_pandas_data_frame(self, prefixes: bool = False) -> pd.DataFrame:
         """Exports the collected results into a data frame."""
-        # TODO: implement method
-        raise NotImplementedError()
+        d = self.to_dict(prefixes=prefixes)
+        df = pd.DataFrame(data=d)
+        return df
 
-    def add_key_result_mapping(self, key_result: KeyResultMapping):
+    def pandas_to_csv(self, filepath: str, prefixes: bool = False) -> None:
+        """Exports the collected results into a csv file."""
+        df = self.to_pandas_data_frame(prefixes=prefixes)
+        df.to_csv(filepath)
+
+    def add_key_result_mapping(self, key_result: KeyResultMapping) -> None:
         """Checks if the metric type is correct and adds it to metrics."""
-        # TODO: implement method
-        self.results.append(key_result)
-        raise NotImplementedError()
+        # check if metric already exist
+        if key_result.result.metric in self.metrics:
+            # check if new result is type compatible
+            if typing_utils.issubtype(
+                key_result.result.var_type,
+                self.metrics[key_result.result.metric],
+            ):
+                self.results.append(key_result)
+            else:
+                raise Exception(
+                    "New profiling result of metric "
+                    + key_result.result.metric
+                    + " is not compatible "
+                    "with the intended "
+                    "metric type"
+                )
+        else:
+            self.metrics[key_result.result.metric] = key_result.result.var_type
+            self.results.append(key_result)

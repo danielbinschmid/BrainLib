@@ -1,6 +1,7 @@
 import unittest
 from brainlib.pipeline import *
 from .custom_classes import CustomTask, CustomSchema
+from typing import List
 
 
 class Configuration(unittest.TestCase):
@@ -35,19 +36,19 @@ class Configuration(unittest.TestCase):
             begin_node=Node(name="begin_a", schema=node_schema),
             end_node=Node("end_a", node_schema),
             config_schema=config_schema_a,
-            name="A",
+            id="A",
         )
         b = MetaNode(
             begin_node=Node(name="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_b,
-            name="B",
+            id="B",
         )
         c = MetaNode(
             begin_node=Node(name="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_c,
-            name="C",
+            id="C",
         )
 
         # meta pipeline
@@ -59,10 +60,10 @@ class Configuration(unittest.TestCase):
         # TODO: MetaPipelineConfigSchema might be redundant
 
         # config param values
-        a_1_extended = ConfigParamValues(a_1.identifier, [0, 1, 2, 3])
-        b_1_extended = ConfigParamValues(b_1.identifier, [1, 2])
-        b_2_extended = ConfigParamValues(b_2.identifier, ["bsc", "bsdc", "vtb"])
-        b_3_extended = ConfigParamValues(b_3.identifier, [b_3.default_value])
+        a_1_extended = ConfigParamValues(a_1.identifier, {0, 1, 2, 3})
+        b_1_extended = ConfigParamValues(b_1.identifier, {1, 2})
+        b_2_extended = ConfigParamValues(b_2.identifier, {"bsc", "bsdc", "vtb"})
+        b_3_extended = ConfigParamValues(b_3.identifier, {b_3.default_value})
 
         # meta node configs
         a_extended = MetaNodeConfig(a, extended_params=[a_1_extended])
@@ -138,19 +139,19 @@ class Configuration(unittest.TestCase):
         self.assertTrue(len(y_instances) == len(a_instances) * len(b_instances))
         all_instances = x_1_instances + x_2_instances + y_instances
         for instance in all_instances:
-            self.assertTrue(len(instance) == len(pipeline.meta_nodes))
+            self.assertTrue(len(instance.node_configs) == len(pipeline.meta_nodes))
         if print_all_pipeline_configuration_instances:
             print("x_1_instances:")
             for instance in x_1_instances:
-                for node_config in instance:
+                for node_config in instance.node_configs:
                     print(node_config.values)
             print("x_2_instances:")
             for instance in x_2_instances:
-                for node_config in instance:
+                for node_config in instance.node_configs:
                     print(node_config.values)
             print("y_instances:")
             for instance in y_instances:
-                for node_config in instance:
+                for node_config in instance.node_configs:
                     print(node_config.values)
 
         # meta pipeline configuration set
@@ -165,7 +166,7 @@ class Configuration(unittest.TestCase):
         if print_all_pipeline_configuration_instances:
             print("MetaPipelineConfigSet:")
             for instance in config_set_instances:
-                for node_config in instance:
+                for node_config in instance.node_configs:
                     print(node_config.values)
             self.assertTrue(False)
 
