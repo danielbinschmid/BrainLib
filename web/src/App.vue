@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <v-app-bar app color="primary">
+    <v-app-bar app color="primary" height="64px">
       <div class="brainlib-logo" v-ripple>
         <img
           :src="require('./assets/' + logo)"

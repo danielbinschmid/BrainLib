@@ -111,7 +111,7 @@
 				<v-btn>TEST</v-btn>
 			</v-navigation-drawer>
 			<v-fade-transition>
-				<div class="overlay-content" v-show="activePlot != null">
+				<div class="overlay-content">
 					<v-card
 						style="width: 75%"
 						v-if="activePlot != null"
@@ -293,10 +293,10 @@ export default class PlotsLayout extends Vue {
 <style>
 .overlay,
 .overlay-background {
-	position: absolute;
+	position: fixed;
 	width: 100%;
-	height: 100%;
-	top: 0;
+	height: calc(100vh - 64px);
+	top: 64px;
 	left: 0;
 }
 .overlay {
