@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import List, OrderedDict, Set, Any
+from typing import List, Set, Any, Dict, Optional
 import brainlib.pipeline.configuration.instance_meta_pipeline_config as pipeline_instance_meta_pipeline_config
 
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
@@ -25,7 +25,7 @@ class KeyGenerator:
         Args:
             pipeline:
         """
-        self.local_keys = []
+        self.local_key_schema = []
         self.config_key_template = []
         if not pipeline.config_schema.create_default_instance() is None:
             for (
@@ -73,17 +73,16 @@ class KeyGenerator:
         return_keys.append(Key("meta_node", meta_node.id))
         return return_keys
 
-    @staticmethod
     def to_final_key(
-        global_key: List[Key], local_key: List[Key], metric: str
+        self, global_key: List[Key], local_key: List[Key], metric: str
     ) -> List[Key]:
         """(x_1, ..., x_c, meta_node, y_1, ..., y_l, metric)"""
         # Offensive checks for key input parameter
-        assert len(global_key) == len(self.config_key_template)
+        assert len(global_key) == len(self.config_key_template) + 1
         for i in range(len(self.config_key_template)):
             assert self.config_key_template[i] == global_key[i]
         assert len(local_key) <= len(self.local_key_schema)
-        for i in range(local_key):
+        for i in range(len(local_key)):
             assert local_key[i] == self.local_key_schema[i]
 
         final_key = global_key + local_key
@@ -152,10 +151,12 @@ class KeyGenerator:
         def lala(
             key_id: str,
             keys: List[Key],
-            converted_keys: List[Key] = [],
+            converted_keys: Optional[List[Key]] = None,
             exception_message: str = "",
             key_prefix: str = "",
         ) -> List[Key]:
+            if converted_keys is None:
+                converted_keys = []
             if not any(key_id == key.identifier for key in keys):
                 converted_keys.append(Key(key_prefix + key_id, None))
             else:

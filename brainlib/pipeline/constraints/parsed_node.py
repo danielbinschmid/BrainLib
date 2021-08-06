@@ -7,11 +7,11 @@ class ParsedNode:
     """Parsed Node with associated split and select markers"""
 
     node: Node
-    """The underlaying node which defines Connections and Adapters"""
+    """The underlying node which defines Connections and Adapters"""
     primary_input_adapter: Optional[InputAdapter]
     """The primary input adapter"""
     select_split_state: SelectSplitState
-    """Contains select and split mrakers"""
+    """Contains select and split markers"""
 
     def __init__(self, node: Node, primary_input_adapter: Optional[InputAdapter]):
         """Creates a new ParsedNode
@@ -19,7 +19,7 @@ class ParsedNode:
         Creates a new SelectSplitState
 
         Args:
-            node: The underlaying node
+            node: The underlying node
             primary_input_adapter: The first reached and therefore primary input adapter
                 None if none exists (input nodes)
         """

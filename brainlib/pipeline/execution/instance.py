@@ -4,6 +4,7 @@ from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .pipeline_executor import PipelineExecutor
 from .executor_type import ExecutorType, executor_type_to_str
 from .ray_pipeline_executor import RayPipelineExecutor
+from .base_pipeline_executor import BasePipelineExecutor
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
     InstanceMetaPipelineConfig,
 )
@@ -12,6 +13,7 @@ from brainlib.pipeline.configuration.meta_pipeline_config_set import (
 )
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
 from .pipeline_execution_status import PipelineExecutionStatus
+from brainlib.pipeline.constraints.parsed_pipeline import ParsedPipeline
 
 
 def to_execution_id(
@@ -33,16 +35,19 @@ class Instance:
     executor: Dict[ExecutorType, PipelineExecutor]
 
     def __init__(self, executor_types: Set[ExecutorType]):
+        self.executor = {}
+        self.pipelines = {}
+        self.pipeline_executions = {}
         for executor_type in executor_types:
             if executor_type == ExecutorType.RAY:
                 self.executor[ExecutorType.RAY] = RayPipelineExecutor()
             elif executor_type == ExecutorType.BASIC:
-                raise NotImplementedError()
+                self.executor[ExecutorType.BASIC] = BasePipelineExecutor()
             else:
                 raise NotImplementedError()
 
     def register_pipeline(self, pipeline: MetaPipeline) -> Optional[str]:
-        if self.pipelines[pipeline.name_id] not in self.pipelines:
+        if pipeline.name_id not in self.pipelines:
             self.pipelines[pipeline.name_id] = pipeline
             return
         else:
@@ -50,6 +55,7 @@ class Instance:
 
     def execute(
         self,
+        parsed_pipeline: ParsedPipeline,
         executor_type: ExecutorType,
         pipeline_id: str,
         config: InstanceMetaPipelineConfig,
@@ -77,7 +83,7 @@ class Instance:
             ].status = PipelineExecutionStatus.RUNNING
             self.pipeline_executions[execution_id].result = self.executor[
                 executor_type
-            ].execute_pipeline(self.pipelines[pipeline_id], config)
+            ].execute_pipeline(parsed_pipeline, self.pipelines[pipeline_id], config)
             self.pipeline_executions[
                 execution_id
             ].status = PipelineExecutionStatus.SUCCESS
@@ -90,6 +96,7 @@ class Instance:
 
     def execute_config_set(
         self,
+        parsed_pipeline: ParsedPipeline,
         meta_pipeline_config_set: MetaPipelineConfigSet,
         executor_type: ExecutorType,
     ) -> Tuple[int, List[MetaPipelineResults]]:
@@ -110,7 +117,10 @@ class Instance:
                 == meta_pipeline_config_set.pipeline.name_id
             )
             exec_status, results = self.execute(
-                executor_type, config_instance.pipeline.name_id, config_instance
+                parsed_pipeline,
+                executor_type,
+                config_instance.pipeline.name_id,
+                config_instance,
             )
             if exec_status == PipelineExecutionStatus.SUCCESS:
                 result_collection.append(results)
@@ -120,7 +130,7 @@ class Instance:
 
     @staticmethod
     def merge_results(
-        self, pipeline: MetaPipeline, results_collection: List[MetaPipelineResults]
+        pipeline: MetaPipeline, results_collection: List[MetaPipelineResults]
     ) -> MetaPipelineResults:
         if any(pipeline != result.pipeline for result in results_collection):
             raise Exception(

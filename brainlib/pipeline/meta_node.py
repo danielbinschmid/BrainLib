@@ -48,6 +48,8 @@ class MetaNode:
             config_schema: The configuration schema of the meta node.
             name: Optional identifier of the meta node which can be used for display purposes of the UI.
         """
+        begin_node.meta_node = self
+        end_node.meta_node = self
         self.begin_node = begin_node
         self.end_node = end_node
         self.id = id

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import List, Dict, Tuple, Optional, Set
+from typing import Dict, Tuple, Set
 from .dynamic_split_marker import *
 from .select_marker import *
 from .parse_error import *
@@ -13,15 +13,13 @@ class ParsedPipeline:
     """Class representing a parsed pipeline
 
     Parses the pipeline and checks constraints
-    Note that nodes and end_node are only valid if there are no constraint_errors
+    Note that nodes and start_node are only valid if there are no constraint_errors
     """
 
     nodes: Dict[Node, ParsedNode]
     """All ParsedNodes by the original Node"""
     start_nodes: List[ParsedNode]
     """All start nodes provided in the constructor"""
-    end_node: Optional[ParsedNode] = None
-    """The end node of the pipeline. A end node is defined as node without OutputAdapters"""
     constraint_errors: List[PipelineParseError]
     """A list with all non typing errors"""
     typing_errors: List[PipelineParseError]
@@ -80,9 +78,6 @@ class ParsedPipeline:
         secondary_split_markers = self._check_secondary_split_markers()
         if len(secondary_split_markers) > 0:
             return secondary_split_markers
-        valid_end_node_errors = self._check_valid_end_node()
-        if len(valid_end_node_errors) > 0:
-            return valid_end_node_errors
 
         return []
 
@@ -116,20 +111,14 @@ class ParsedPipeline:
 
         errors += self._find_all_nodes_internal(start_nodes)
 
-        if self.end_node is None:
-            errors.append(
-                PipelineParseError(
-                    PipelineParseErrorType.NO_END_NODE,
-                    "No end node found from start node. This may indicate that the pipeline is not a connected graph",
-                    PipelinePart(nodes=start_nodes),
-                )
-            )
         return errors
 
     def _find_all_nodes_internal(
         self, start_nodes: List[Node]
     ) -> List[PipelineParseError]:
         """Finds all nodes in the graph recursively
+
+        Checks that there is only one end node, aka a node without OutputAdapter(s)
 
         Args:
             start_nodes: a list with all start nodes
@@ -142,17 +131,6 @@ class ParsedPipeline:
         nodes_to_check: deque[Node] = deque(start_nodes)
         while len(nodes_to_check) > 0:
             current_node = self.nodes[nodes_to_check.pop()]
-            if not self._has_output_connections(current_node.node):
-                if self.end_node is not None and self.end_node != current_node:
-                    errors.append(
-                        PipelineParseError(
-                            PipelineParseErrorType.MULTIPLE_END_NODES,
-                            "Two or more end nodes found",
-                            PipelinePart(nodes=[current_node.node]),
-                        )
-                    )
-                else:
-                    self.end_node = current_node
 
             for output_adapter in current_node.node.output_adapter.values():
                 for connection in output_adapter.connections:
@@ -258,7 +236,6 @@ class ParsedPipeline:
 
         Checks that all input properties of all input adapters
         (including secondary!) have at least one ingoing connection
-        Also checks that all input adapters have the same properties
 
         Returns:
             A list with all found errors
@@ -273,14 +250,10 @@ class ParsedPipeline:
                 }
                 if properties is None:
                     properties = adapter_properties
-                elif properties != adapter_properties:
-                    errors.append(
-                        PipelineParseError(
-                            PipelineParseErrorType.INCOMPATIBLE_INPUT_PROPERTIES,
-                            "Properties of different input adapters of the same node are incompatible",
-                            PipelinePart(input_adapters=[input_adapter]),
-                        )
-                    )
+                else:
+                    assert (
+                        properties == adapter_properties
+                    ), "Properties must be the same for all InputProperties"
 
                 connection_properties = {
                     connection.input_property
@@ -387,6 +360,8 @@ class ParsedPipeline:
 
         Args:
             input_adapter: The InputAdapter to calculate the SelectionMarkerSetCollection for
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
 
         Returns:
             The calculated SelectMarkerSetCollection for the adapter and a list of errors
@@ -463,6 +438,8 @@ class ParsedPipeline:
 
         Args:
             node: The node for which to update the SelectMarkers
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
 
         Returns:
             An UpdateResult containing both if updates occurred and a list of errors
@@ -501,8 +478,13 @@ class ParsedPipeline:
         Searches for recursive select markers and updates all
         nodes based on the results, including ignore markers
 
+        Args:
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
+
         Returns:
-            A list with all found errors, and the new ignore_
+            A list with all found errors, and the new ignore_markers which are based on
+            found resolved cycles
         """
 
         errors: List[PipelineParseError] = []
@@ -532,10 +514,12 @@ class ParsedPipeline:
 
         Args:
             node: Updates the cyclic SelectMarkers for a specific node
+            ignore_markers: The current List of global SelectMarkerSets which can be ignored
+                because they cause loops
 
         Returns:
             A list with all found errors, and the combined SelectMarkerSetCollection
-            of all secondary input adapters
+            of all secondary input adapters, used as ignore markers
         """
 
         secondary_input_adapters = [
@@ -603,7 +587,20 @@ class ParsedPipeline:
     def _check_no_leak(
         self, target_adapter: InputAdapter, constraints: SelectMarkerSet
     ) -> List[PipelineParseError]:
-        """ """
+        """Checks that a loop does not leak into other loops, or is not resolved
+
+        Checks that a loop does not leak into other secondary InputAdapters.
+        Nested loops are supported because secondary InputAdapters which are already
+        known to be self-contained are ignored
+
+        Args:
+            target_adapter: The InputAdapter which caused the loop, must be reached again
+            constraints: One of the possible SelectMarkerSets which leads to the loop
+
+        Returns:
+            A list with errors
+        """
+
         errors: List[PipelineParseError] = []
         found_nodes: Set[Node] = set()
         nodes_to_check: deque[Node] = deque([target_adapter.node])
@@ -801,7 +798,7 @@ class ParsedPipeline:
                         errors.append(
                             PipelineParseError(
                                 PipelineParseErrorType.CONFLICTING_SPLIT_MARKERS,
-                                "Merge without spit found",
+                                "Merge without split found",
                                 PipelinePart(connections=[connection]),
                             )
                         )
@@ -939,74 +936,11 @@ class ParsedPipeline:
                                         )
         return errors
 
-    def _check_valid_end_node(self) -> List[PipelineParseError]:
-        """Checks that the recognized end node has no split or select markers
-
-        Returns:
-            A list with all found errors
-        """
-        if (
-            len(
-                self.end_node.select_split_state.select_marker_set_collection.marker_sets
-            )
-            == 0
-        ):
-            return [
-                PipelineParseError(
-                    PipelineParseErrorType.INVALID_END_NODE,
-                    "End node is not reachable",
-                    PipelinePart(nodes=[self.end_node.node]),
-                )
-            ]
-        elif (
-            len(
-                self.end_node.select_split_state.select_marker_set_collection.marker_sets
-            )
-            > 1
-            or len(
-                self.end_node.select_split_state.select_marker_set_collection.marker_sets[
-                    0
-                ].markers
-            )
-            != 0
-        ):
-            return [
-                PipelineParseError(
-                    PipelineParseErrorType.INVALID_END_NODE,
-                    "End node cannot be reached in any case",
-                    PipelinePart(nodes=[self.end_node.node]),
-                )
-            ]
-        elif (
-            len(self.end_node.select_split_state.dynamic_split_marker_stack.markers) > 0
-        ):
-            return [
-                PipelineParseError(
-                    PipelineParseErrorType.INVALID_END_NODE,
-                    "End nodes has split state",
-                    PipelinePart(nodes=[self.end_node.node]),
-                )
-            ]
-        else:
-            return []
-
-    @staticmethod
-    def _has_output_connections(node: Node) -> bool:
-        """ "Checks if a node has outgoing connections
-
-        Args:
-            node: The Node to check for outgoing connections
-
-        Returns:
-            True if any OutputAdapter of the provided node has connections
-        """
-        for output_adapter in node.output_adapter.values():
-            if len(output_adapter.connections) > 0:
-                return True
-        return False
-
 
 class _UpdateResult:
+    """The result of a update process
+
+    Has a list of errors, and a bool to check if any updates happened"""
 
     has_updates: bool
     """True if updates occurred"""
@@ -1018,6 +952,13 @@ class _UpdateResult:
         has_updates: bool = False,
         errors: Optional[List[PipelineParseError]] = None,
     ):
+        """Creates a new _UpdateResult
+
+        Args:
+            has_updates: True if updates happend, defaults to False
+            errors: List of errors which occured, defaults to []
+
+        """
         self.has_updates = has_updates
         self.errors = errors or []
 

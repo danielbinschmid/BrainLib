@@ -42,4 +42,6 @@ class InstanceMetaPipelineConfig:
         self.node_configs = node_configs
 
     def generate_id(self) -> str:
-        raise NotImplementedError()
+        # raise NotImplementedError()
+        # TODO: implement !!
+        return "not implemented"

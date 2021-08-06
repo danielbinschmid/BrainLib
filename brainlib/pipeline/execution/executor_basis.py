@@ -104,15 +104,14 @@ class ExecutorBasis(abc.ABC):
             self.tasks[task] = execution_node
 
         while len(self.tasks) > 0:
-            # TODO: here execute_task
             executed_task, output, case, profiling_results = self.execute_task(
                 self.tasks
             )
-            node = self.tasks.pop(executed_task)
+            exec_node = self.tasks.pop(executed_task)
             for profiling_result in profiling_results:
                 local_key = profiling_result.keys
                 global_key = self.meta_pipeline.key_generator.to_global_key(
-                    self.config, node.meta_node
+                    self.config, exec_node.node.meta_node
                 )
                 final_key = self.meta_pipeline.key_generator.to_final_key(
                     global_key, local_key, profiling_result.result.metric
@@ -125,7 +124,7 @@ class ExecutorBasis(abc.ABC):
             result = output, case
             self.tasks = {
                 **self.tasks,
-                **node.pipeline_execution.update_with_result(node, result),
+                **exec_node.pipeline_execution.update_with_result(exec_node, result),
             }
 
 

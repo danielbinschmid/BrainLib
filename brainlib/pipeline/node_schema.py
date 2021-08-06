@@ -88,4 +88,4 @@ class ConfigNodeSchema(NodeSchema):
 
         Returns:
         """
-        return ConfigTask(node, result_acceptor)
+        return brainlib_task.ConfigTask(node, result_acceptor)

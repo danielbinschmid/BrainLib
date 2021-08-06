@@ -1,8 +1,9 @@
 from brainlib.pipeline import *
-from typing import List, Dict
+from typing import List, Dict, Optional, Any, Tuple
 
 # TODO: automated output check:
 #  Exception if output missing, Exception/Warning if too much outputs, Warning if type checking fails
+from brainlib.pipeline import node as brainlib_node, task as brainlib_task
 
 
 class BasicSelectTask(Task):
@@ -12,7 +13,9 @@ class BasicSelectTask(Task):
     def __init__(self, node: Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
-    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
+    def run(
+        self, input: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         # print input
         print("BasicSelectTask starts running")
         for variable in self.input_variables:
@@ -25,9 +28,9 @@ class BasicSelectTask(Task):
             )
 
         if input["case"]:
-            return {"a": 5}, "x"
+            return {"a": 5}, "x", []
         else:
-            return {"a": 0, "b": "yo"}, None
+            return {"a": 0, "b": "yo"}, None, []
 
 
 class BasicSelectNode(NodeSchema):
@@ -52,8 +55,10 @@ class BasicStartTask(Task):
     def __init__(self, node: Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
-    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
-        return {"a": 0, "b": False, "c": "bsc"}, None
+    def run(
+        self, input: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        return {"a": 1, "b": False, "c": "bsc"}, None, []
 
 
 class BasicStartNode(NodeSchema):
@@ -76,7 +81,9 @@ class SumIntsTask(Task):
     def __init__(self, node: Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
-    def run(self, input: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
+    def run(
+        self, input: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         print("AddIntsTask starts running")
         for variable in self.input_variables:
             assert isinstance(input[variable.identifier], variable.var_type)
@@ -91,15 +98,7 @@ class SumIntsTask(Task):
         assert isinstance(self.input_variables, List)
         for variable in self.input_variables:
             sum += input[variable.identifier]
-        self.result_acceptor.create_result(
-            keys=[],
-            result=Result(
-                "diff_to_first_summand",
-                sum - input[self.input_variables[0].identifier],
-                int,
-            ),
-        )
-        return {"sum": sum}, None
+        return {"sum": sum}, None, []
 
 
 class SumIntsNodeSchema(NodeSchema):
@@ -112,3 +111,30 @@ class SumIntsNodeSchema(NodeSchema):
         task.input_variables = self.input_variables
         task.output_variables = self.output_variables
         return task
+
+
+class PrintIntTask(Task):
+    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
+        super().__init__(node, result_acceptor)
+
+    def run(
+        self, input: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        assert len(input) == 1
+        sum = 0
+        for value in input.values():
+            sum += value
+            print(value)
+        return {}, None, [KeyResultMapping([], Result("sum", sum, int))]
+
+
+class PrintIntNodeSchema(NodeSchema):
+    def create_task(
+        self, node: brainlib_node.Node, result_acceptor: ResultAcceptor
+    ) -> brainlib_task.Task:
+        return PrintIntTask(node, result_acceptor)
+
+    def __init__(self, input_name: str):
+        super(PrintIntNodeSchema, self).__init__(
+            output_variables={None: []}, input_variables=[Variable(input_name, int)]
+        )

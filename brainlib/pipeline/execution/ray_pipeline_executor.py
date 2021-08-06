@@ -18,7 +18,7 @@ from brainlib.pipeline import Node
 from .executor_basis import ExecutorBasis, ExecutionNode
 
 
-class RayPipelineExecutor2(PipelineExecutor):
+class RayPipelineExecutor(PipelineExecutor):
     def __init__(self):
         ray.init()
 

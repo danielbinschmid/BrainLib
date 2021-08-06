@@ -73,9 +73,7 @@ class OutputAdapter(Adapter[OutputProperty]):
                 according node.
         """
         if len(properties) == 0:
-            raise ValueError(
-                "Can not instantiate InputAdapter without input properties"
-            )
+            raise ValueError("Can not instantiate Output without output properties")
         for prop in properties:
             prop.adapter = self
         super().__init__(properties)

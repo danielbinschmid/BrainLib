@@ -47,16 +47,19 @@ class Node:
 
         # create output properties from output variables in NodeSchema
         self.output_adapter = {}
-        for output_variable_entry in schema.output_variables:
-            output_properties = [
-                OutputProperty(var)
-                for var in schema.output_variables[output_variable_entry]
-            ]
-            new_adapter = pipeline_adapter.OutputAdapter(
-                output_properties, output_variable_entry
-            )
-            new_adapter.node = self
-            self.output_adapter[output_variable_entry] = new_adapter
+        if not any(
+            len(schema.output_variables[case]) == 0 for case in schema.output_variables
+        ):
+            for output_variable_entry in schema.output_variables:
+                output_properties = [
+                    OutputProperty(var)
+                    for var in schema.output_variables[output_variable_entry]
+                ]
+                new_adapter = pipeline_adapter.OutputAdapter(
+                    output_properties, output_variable_entry
+                )
+                new_adapter.node = self
+                self.output_adapter[output_variable_entry] = new_adapter
 
     @property
     def cases(self) -> List[Optional[str]]:
