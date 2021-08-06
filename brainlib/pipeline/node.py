@@ -11,7 +11,7 @@ class Node:
 
     Is always related to a NodeSchema. Has 0..* OutputAdapter and 0..* InputAdapter.
     The properties of an OutputAdapter are generated from the input_variables and output_variables
-    from NodeSchema. Task creation is done thru the related NodeSchema.
+    from NodeSchema. Task creation is done through the related NodeSchema.
     """
 
     name: str

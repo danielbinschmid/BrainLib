@@ -58,7 +58,7 @@ class VSABase(ABC, Generic[T]):
         not affect the exported vector.
 
         Args:
-            vector_ref: The VectorRef to export the underlaying vector
+            vector_ref: The VectorRef to export the underlying vector
         """
 
     @abstractmethod

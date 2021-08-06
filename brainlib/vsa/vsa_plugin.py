@@ -12,7 +12,7 @@ class VSAPlugin(ABC):
     VSAPlugins are typically used to extend the functionality of a
     specific VSA, in a VSAImplementation independent way.
     This is for example used to implement associative stores.
-    A VSAImplementation can provide a internal implementation for a
+    A VSAImplementation can provide an internal implementation for a
     VSAPlugin, however external implementations are also possible.
     """
 

@@ -26,7 +26,7 @@ class Connection:
         self,
         input_property: InputProperty,
         output_property: OutputProperty,
-        connection_type: ConnectionType,
+        connection_type: ConnectionType = ConnectionType.NO_SPLIT,
     ):
         """Creates a new Connection instance.
 
@@ -34,7 +34,7 @@ class Connection:
             input_property: One end of the Connection, corresponds to an InputAdapter.
             output_property: The other end of the Connection, corresponds to an OutputAdapter.
             connection_type: The type of the Connection, if this connection splits, merges or does nothing
-                with the input.
+                with the input, defaults to nothing.
         """
         self.input_property = input_property
         self.output_property = output_property
