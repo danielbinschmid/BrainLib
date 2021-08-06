@@ -6,7 +6,7 @@ from .parse_error import *
 from .parsed_node import ParsedNode
 from collections import deque, Iterable
 import typing_utils
-from brainlib.pipeline import ConnectionType
+from brainlib.pipeline import ConnectionType, Node, MetaPipeline, MetaNode
 
 
 class ParsedPipeline:
@@ -25,22 +25,21 @@ class ParsedPipeline:
     typing_errors: List[PipelineParseError]
     """A list with all typing errors"""
 
-    def __init__(self, start_nodes: List[Node]):
+    def __init__(self, pipeline: MetaPipeline):
         """Creates a new ParsedPipeline
 
         Automatically checks the pipeline, found errors are saved in
         constraint_errors and typing_errors
 
         Args:
-            start_nodes: A list with all start nodes in the pipeline graph.
-                A start node is defined as node without input adapter. This list has to be compete
+            pipeline:
         """
 
         self.nodes = {}
         self.typing_errors = []
-        self.constraint_errors = self._parse_pipeline(start_nodes)
+        self.constraint_errors = self._parse_pipeline(pipeline)
 
-    def _parse_pipeline(self, start_nodes: List[Node]) -> List[PipelineParseError]:
+    def _parse_pipeline(self, pipeline: MetaPipeline) -> List[PipelineParseError]:
         """
         Parses the pipeline
         first finds all nodes and recognizes output_nodes
@@ -48,25 +47,12 @@ class ParsedPipeline:
         then checks recursions
 
         Args:
-            start_nodes: A list with all start nodes
+            pipeline: The MetaPipeline to parse
         """
 
-        if len(start_nodes) == 0:
-            return [
-                PipelineParseError(
-                    PipelineParseErrorType.NO_START_NODES_PROVIDED,
-                    "No start nodes provided",
-                    PipelinePart(),
-                )
-            ]
-
-        start_node_errors: List[PipelineParseError] = self._find_all_nodes(start_nodes)
-        if len(start_node_errors) > 0:
-            return start_node_errors
-        self.start_nodes = [self.nodes[start_node] for start_node in start_nodes]
-        check_no_missing_nodes_errors = self._check_no_missing_nodes()
-        if len(check_no_missing_nodes_errors) > 0:
-            return check_no_missing_nodes_errors
+        meta_pipeline_errors: List[PipelineParseError] = self._find_all_nodes(pipeline)
+        if len(meta_pipeline_errors) > 0:
+            return meta_pipeline_errors
         self._check_inputs_are_valid()
         self.typing_errors = self._check_types()
         select_marker_errors = self._check_select_markers()
@@ -78,106 +64,194 @@ class ParsedPipeline:
         secondary_split_markers = self._check_secondary_split_markers()
         if len(secondary_split_markers) > 0:
             return secondary_split_markers
+        meta_node_end_node_errors = self._check_meta_node_end_nodes(pipeline)
+        return meta_node_end_node_errors
 
-        return []
-
-    def _find_all_nodes(self, start_nodes: List[Node]) -> List[PipelineParseError]:
+    def _find_all_nodes(self, pipeline: MetaPipeline) -> List[PipelineParseError]:
         """Finds all nodes in the subgraph starting with start_node
 
         Requires that the start_node has no input_adapters
         Creates a ParsedNode foreach node found and adds it to the nodes Dict
 
         Args:
-            start_nodes: The List of start nodes
+            pipeline: The MetaPipeline to parse
         Returns:
             A list with all errors encoding will traversing the graph
         """
 
         errors: List[PipelineParseError] = []
-        for start_node in start_nodes:
-            if len(start_node.input_adapter) > 0:
-                errors.append(
-                    PipelineParseError(
-                        PipelineParseErrorType.START_NODE_WITH_INPUT_ADAPTER,
-                        "Start node has at least one input adapter",
-                        PipelinePart(nodes=[start_node]),
-                    )
-                )
-            parsed_start_node = ParsedNode(start_node, None)
-            self.nodes[start_node] = parsed_start_node
+        begin_nodes = [meta_node.begin_node for meta_node in pipeline.meta_nodes]
+        for meta_node in pipeline.meta_nodes:
+            errors += self._check_meta_node(meta_node, begin_nodes)
 
         if len(errors) > 0:
             return errors
 
-        errors += self._find_all_nodes_internal(start_nodes)
+        for meta_node in pipeline.meta_nodes:
+            errors = self._find_all_nodes_internal(meta_node)
+            if len(errors) > 0:
+                return errors
+        return []
 
-        return errors
-
-    def _find_all_nodes_internal(
-        self, start_nodes: List[Node]
+    @staticmethod
+    def _check_meta_node(
+        meta_node: MetaNode, begin_nodes: List[Node]
     ) -> List[PipelineParseError]:
-        """Finds all nodes in the graph recursively
+        """Checks the beginNode, endNode and all connections
 
-        Checks that there is only one end node, aka a node without OutputAdapter(s)
+        Checks that the beginNode has no secondary InputAdapters.
+        Checks that the endNode has only one case.
+        Checks that all connections from the endNode have no split or merge marker
+        Checks that all endNodes are only connected to other beginNodes
 
         Args:
-            start_nodes: a list with all start nodes
+            meta_node: The MetaNode to check
+            begin_nodes: All beginNodes of the MetaPipeline
+
+        Returns:
+            A list of al encountered errors
+        """
+
+        errors: List[PipelineParseError] = []
+
+        if len(meta_node.begin_node.input_adapter) > 1:
+            errors.append(
+                PipelineParseError(
+                    PipelineParseErrorType.META_NODE_BEGIN_NODE_SECONDARY_INPUT_ADAPTERS,
+                    "MetaNode beginNode has secondary InputAdapters",
+                    PipelinePart(nodes=[meta_node.begin_node]),
+                )
+            )
+        if len(meta_node.end_node.output_adapter) > 0:
+            errors.append(
+                PipelineParseError(
+                    PipelineParseErrorType.META_NODE_END_NODE_TOO_MANY_CASES,
+                    "MetaNode endNode has too many OutputAdapters",
+                    PipelinePart(nodes=[meta_node.end_node]),
+                )
+            )
+        if len(meta_node.end_node.output_adapter) > 0:
+            for connection in meta_node.end_node.output_adapter[None].connections:
+                if connection.connection_type != ConnectionType.NO_SPLIT:
+                    errors.append(
+                        PipelineParseError(
+                            PipelineParseErrorType.INVALID_META_NODE_CONNECTION,
+                            "Connection between MetaNodes has split or merge marker",
+                            PipelinePart(connections=[connection]),
+                        )
+                    )
+                if connection.input_property.adapter.node not in begin_nodes:
+                    errors.append(
+                        PipelineParseError(
+                            PipelineParseErrorType.META_NODE_LEAK,
+                            "Invalid connection from the endNode of a MataNode to a non-beginNode",
+                            PipelinePart(connections=[connection]),
+                        )
+                    )
+        return errors
+
+    def _find_all_nodes_internal(self, meta_node: MetaNode) -> List[PipelineParseError]:
+        """Finds all nodes in the subgraph recursively
+
+        Creates ParsedNodes, and adds start and end nodes
+
+        Args:
+            meta_node: the MetaNode to check
 
         Returns:
             A list with all encountered errors
         """
 
-        errors = []
-        nodes_to_check: deque[Node] = deque(start_nodes)
-        while len(nodes_to_check) > 0:
-            current_node = self.nodes[nodes_to_check.pop()]
-
-            for output_adapter in current_node.node.output_adapter.values():
-                for connection in output_adapter.connections:
-                    foreign_input_adapter: InputAdapter = (
-                        connection.input_property.adapter
+        start_nodes = self._find_meta_node_start_nodes(meta_node)
+        for start_node in start_nodes:
+            if start_node in self.nodes:
+                return [
+                    PipelineParseError(
+                        PipelineParseErrorType.META_NODE_LEAK,
+                        "Meta node has a leak with unknown origin",
+                        PipelinePart(nodes=[meta_node.begin_node]),
                     )
-                    if foreign_input_adapter.node not in self.nodes:
-                        new_node = ParsedNode(
-                            foreign_input_adapter.node, foreign_input_adapter
-                        )
-                        self.nodes[foreign_input_adapter.node] = new_node
-                        nodes_to_check.append(new_node.node)
+                ]
+            else:
+                parsed_start_node = ParsedNode(start_node, meta_node, None)
+                self.nodes[start_node] = parsed_start_node
+                self.start_nodes.append(parsed_start_node)
 
-        return errors
-
-    def _check_no_missing_nodes(self) -> List[PipelineParseError]:
-        """Checks that no missing nodes exist in the graph
-
-        A missing node is a node, that is connected to the graph, but not reachable via the
-        start nodes (e.g. a not included start node)
-
-        Returns:
-            A list with all found errors
-        """
+        if meta_node.begin_node not in self.nodes:
+            parsed_begin_node = ParsedNode(
+                meta_node.begin_node, meta_node, meta_node.begin_node.input_adapter[0]
+            )
+            self.nodes[meta_node.begin_node] = parsed_begin_node
 
         errors: List[PipelineParseError] = []
-        found_nodes: Set[Node] = set()
-        nodes_to_check: deque[Node] = deque(
-            [parsed_node.node for parsed_node in self.start_nodes]
-        )
+        nodes_to_check: deque[Node] = deque(start_nodes + [meta_node.begin_node])
         while len(nodes_to_check) > 0:
-            node = nodes_to_check.pop()
-            if node not in self.nodes:
-                errors.append(
-                    PipelineParseError(
-                        PipelineParseErrorType.UNREACHABLE_NODE_FROM_START_NODES,
-                        "Found node which is not reachable from start nodes",
-                        PipelinePart(nodes=[node]),
-                    )
-                )
-            found_nodes.add(node)
-            for input_adapter in node.input_adapter:
-                for connection in input_adapter.connections:
-                    connected_node = connection.output_property.adapter.node
-                    if connected_node not in found_nodes:
-                        nodes_to_check.append(connected_node)
+            current_node = self.nodes[nodes_to_check.pop()]
+            if current_node != meta_node.end_node:
+                for output_adapter in current_node.node.output_adapter.values():
+                    for connection in output_adapter.connections:
+                        foreign_input_adapter: InputAdapter = (
+                            connection.input_property.adapter
+                        )
+                        if foreign_input_adapter.node not in self.nodes:
+                            new_node = ParsedNode(
+                                foreign_input_adapter.node,
+                                meta_node,
+                                foreign_input_adapter,
+                            )
+                            self.nodes[foreign_input_adapter.node] = new_node
+                            nodes_to_check.append(new_node.node)
+                        elif (
+                            self.nodes[foreign_input_adapter.node].meta_node
+                            != meta_node
+                        ):
+                            errors.append(
+                                PipelineParseError(
+                                    PipelineParseErrorType.META_NODE_LEAK,
+                                    "Node is connected to node associated with other MetaNode",
+                                    PipelinePart(connections=[connection]),
+                                )
+                            )
         return errors
+
+    @staticmethod
+    def _find_meta_node_start_nodes(meta_node: MetaNode):
+        """Finds all start nodes based on a MetaNode
+
+        Finds all nodes with 0 InputAdapters that are connected to
+        the begin- or endNode of the meta_node, if they are part of this subpipeline
+
+        Args:
+            meta_node: The meta_node which contains the subpipeline
+
+        Returns:
+            A list with all start nodes found
+        """
+
+        start_nodes: List[Node] = []
+        nodes_to_check: deque[Node] = deque(
+            [meta_node.end_node, meta_node.end_node]
+        )  # TODO: add config adapter node
+        found_nodes: set[Node] = set()
+        while len(nodes_to_check) > 0:
+            node_to_check = nodes_to_check.pop()
+            if node_to_check not in found_nodes:
+                found_nodes.add(node_to_check)
+                if len(node_to_check.input_adapter) == 0:
+                    start_nodes.append(node_to_check)
+                if node_to_check != meta_node.begin_node:
+                    for input_adapter in node_to_check.input_adapter:
+                        for connection in input_adapter.connections:
+                            nodes_to_check.append(
+                                connection.output_property.adapter.node
+                            )
+                if node_to_check != meta_node.end_node:
+                    for output_adapter in node_to_check.output_adapter.values():
+                        for connection in output_adapter.connections:
+                            nodes_to_check.append(
+                                connection.input_property.adapter.node
+                            )
+        return start_nodes
 
     def _check_types(self) -> List[PipelineParseError]:
         """Checks that all types are compatible
@@ -1005,6 +1079,69 @@ class ParsedPipeline:
                             ),
                         )
                     )
+        return errors
+
+    def _check_meta_node_end_nodes(
+        self, pipeline: MetaPipeline
+    ) -> List[PipelineParseError]:
+        """Checks that all endNodes have no select and split markers
+
+        Checks that all Nodes that are endNode of any of the MetaNodes
+        in the provided MetaPipeline have no select or split markers.
+        Must be called after dynamic split markers and select markers were generated
+
+        Args:
+            pipeline: The MetaPipeline to check
+
+        Returns:
+            The list of found errors
+        """
+
+        errors: List[PipelineParseError] = []
+        for meta_node in pipeline.meta_nodes:
+            end_node = self.nodes[meta_node.end_node]
+            if (
+                len(
+                    end_node.select_split_state.select_marker_set_collection.marker_sets
+                )
+                == 0
+            ):
+                errors.append(
+                    PipelineParseError(
+                        PipelineParseErrorType.META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE,
+                        "MetaNode end node is not reachable",
+                        PipelinePart(nodes=[end_node.node]),
+                    )
+                )
+            elif (
+                len(
+                    end_node.select_split_state.select_marker_set_collection.marker_sets
+                )
+                > 1
+                or len(
+                    end_node.select_split_state.select_marker_set_collection.marker_sets[
+                        0
+                    ].markers
+                )
+                != 0
+            ):
+                errors.append(
+                    PipelineParseError(
+                        PipelineParseErrorType.META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE,
+                        "MetaNode end node cannot be reached in any case",
+                        PipelinePart(nodes=[end_node.node]),
+                    )
+                )
+            elif (
+                len(end_node.select_split_state.dynamic_split_marker_stack.markers) > 0
+            ):
+                errors.append(
+                    PipelineParseError(
+                        PipelineParseErrorType.META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE,
+                        "MetaNode end node has split state",
+                        PipelinePart(nodes=[end_node.node]),
+                    )
+                )
         return errors
 
 

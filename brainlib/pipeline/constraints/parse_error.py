@@ -14,14 +14,10 @@ from brainlib.pipeline import (
 class PipelineParseErrorType(Enum):
     """Different type of errors that can occur while checking the pipeline"""
 
-    START_NODE_WITH_INPUT_ADAPTER = auto()
-    """A provided start node has at least one input adapter"""
     TOO_MANY_SPLIT_MARKERS = auto()
     """Multiple ingoing connections have split markers"""
     CONFLICTING_SPLIT_MARKERS = auto()
     """An invalid DynamicSplitMarker was found"""
-    UNREACHABLE_NODE_FROM_START_NODES = auto()
-    """Found node that cannot be reached from any start node"""
     CONFLICTING_SELECT_MARKERS = auto()
     """"Multiple inputs for same input properties may be available simultaneously"""
     NO_END_NODE = auto()
@@ -35,8 +31,6 @@ class PipelineParseErrorType(Enum):
     SECONDARY_INPUT_ADAPTER_CONFLICT = auto()
     """A secondary input adapter has a different split state than 
     the primary input adapter"""
-    NO_START_NODES_PROVIDED = auto()
-    """The provided start nodes list was empty"""
     MERGE_MARKER_SELECT_CONFLICT = auto()
     """The select markers at the merge SplitMarker are not identical
     with the select markers at the associated split SplitMarker"""
@@ -50,6 +44,16 @@ class PipelineParseErrorType(Enum):
     """Multiple loops happen at once, can cause multiple active executions concurrently"""
     LOOP_WITHOUT_SECONDARY_INPUT_ADAPTER = auto()
     """A loop was found, which uses no secondary input adapter"""
+    META_NODE_BEGIN_NODE_SECONDARY_INPUT_ADAPTERS = auto()
+    """The beginNode of a MetaNode is invalid"""
+    META_NODE_END_NODE_TOO_MANY_CASES = auto()
+    """The endNode of a MetaNode is invalid"""
+    META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE = auto()
+    """The endNode of a MetaNode has select or split markers"""
+    INVALID_META_NODE_CONNECTION = auto()
+    """The connection between two MetaNodes is invalid because it has a split or merge marker"""
+    META_NODE_LEAK = auto()
+    """Two MetaNodes are connected with an illegal connection"""
 
 
 class PipelineParseError:
