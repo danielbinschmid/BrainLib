@@ -1,62 +1,23 @@
 <template>
 	<div>
-		<v-form>
-			<v-container fluid>
-				<v-card class="pa-md-4 mx-auto">
-					<v-row>
-						<v-col cols="12" md="4">
-							<v-autocomplete
-								v-model="value"
-								:items="plotTypes"
-								dense
-								filled
-								color="accent"
-								item-color="accent"
-								label="Type of Plot"
-							>
-							</v-autocomplete>
-
-							<v-autocomplete
-								v-model="value"
-								:items="xAxisMetrics"
-								dense
-								filled
-								color="accent"
-								item-color="accent"
-								label="x-Axis Metric"
-							>
-							</v-autocomplete>
-
-							<v-autocomplete
-								v-model="value"
-								:items="yAxisMetrics"
-								dense
-								filled
-								color="accent"
-								item-color="accent"
-								label="y-Axis Metric"
-							>
-							</v-autocomplete>
-						</v-col>
-					</v-row>
-					<v-row>
-						<v-col>
-							<v-btn
-								color="accent"
-								@click="addMoreExamplePlots"
-								>Compute</v-btn
-							>
-						</v-col>
-					</v-row>
-				</v-card>
-			</v-container>
-		</v-form>
+		<v-container fluid>
+			<v-card class="pa-md-4 mx-auto">
+				<compute-plot-form />
+				<v-row>
+					<v-col>
+						<v-btn color="accent" @click="addMoreExamplePlots"
+							>Compute</v-btn
+						>
+					</v-col>
+				</v-row>
+			</v-card>
+		</v-container>
 
 		<v-container fluid>
 			<v-row>
 				<v-col
 					v-for="(plot, index) in plots"
-					:key="plot.id"
+					:key="index"
 					:cols="plot.columnSize"
 				>
 					<v-card
@@ -76,18 +37,14 @@
 				<v-col cols="4"></v-col>
 				<v-col cols="2">
 					<v-card class="d-flex justify-center mb-6" flat>
-						<v-btn
-							color="accent"
-							@click="displayMorePlots"
+						<v-btn color="accent" @click="displayMorePlots"
 							>Display More Plots</v-btn
 						>
 					</v-card>
 				</v-col>
 				<v-col cols="2">
 					<v-card class="d-flex justify-center mb-6" flat>
-						<v-btn
-							color="accent"
-							@click="displayLessPlots"
+						<v-btn color="accent" @click="displayLessPlots"
 							>Display Less Plots</v-btn
 						>
 					</v-card>
@@ -137,6 +94,7 @@
 import Vue from "vue";
 import Component from "vue-class-component";
 import SimpleLineChart from "../components/SimpleLineChart.vue";
+import ComputePlotForm from "../components/ComputePlotForm.vue";
 /**
  * Interface with data, current status and column size of the plots.
  */
@@ -152,6 +110,7 @@ interface Plot {
 	name: "PlotsLayout",
 	components: {
 		SimpleLineChart,
+		ComputePlotForm,
 	},
 })
 export default class PlotsLayout extends Vue {
@@ -159,35 +118,7 @@ export default class PlotsLayout extends Vue {
 	private activePlot: Plot | null = null;
 	private numberOfDisplayedPlots = 6;
 	private defaultNumberOfPlots = 6;
-	private value = null;
-	/**
-	 * *******************
-	 * Methods for the plot form.
-	 * *******************
-	 */
-	/**
-	 * Getter for the available types of plots.
-	 */
-	get plotTypes(): string[] {
-		return ["Line Chart", "Bar-Chart", "Scatter", "Pie"];
-	}
-	/**
-	 * Getter for the available data for the x-axis.
-	 */
-	get xAxisMetrics(): string[] {
-		return ["Dimension", "Training Size", "n"];
-	}
-	/**
-	 * Getter for the available data for the y-axis.
-	 */
-	get yAxisMetrics(): string[] {
-		return ["Accuracy", "Similarity", "Probability (%)"];
-	}
-	/**
-	 * *******************
-	 * Methods for editing the generated plots.
-	 * *******************
-	 */
+
 	/**
 	 * Getter for the plots' data.
 	 */
@@ -232,8 +163,12 @@ export default class PlotsLayout extends Vue {
 	/**
 	 * Decrease the number of shown plots on the Web UI.
 	 */
-	displayLessPlots(): void {
-		this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
+	displayLessPlots(): void {	
+        if(this.numberOfPlots % this.defaultNumberOfPlots != 0){
+            this.numberOfDisplayedPlots -= (this.numberOfPlots % this.defaultNumberOfPlots); 
+        } else {
+            this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
+        }
 		if (this.numberOfPlots < this.defaultNumberOfPlots) {
 			this.numberOfDisplayedPlots = this.defaultNumberOfPlots;
 		}
@@ -246,7 +181,9 @@ export default class PlotsLayout extends Vue {
 			name: "Test: " + this.plotsData.length,
 			columnSize: 4,
 		});
-		this.numberOfDisplayedPlots++;
+        if(this.numberOfPlots % this.defaultNumberOfPlots != 0){
+            this.numberOfDisplayedPlots++;
+        }
 	}
 	/**
 	 * Add example data to the plots array.
