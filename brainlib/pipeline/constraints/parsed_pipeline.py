@@ -949,37 +949,62 @@ class ParsedPipeline:
                     }
                     for input_adapter in node.node.input_adapter:
                         if input_adapter != node.primary_input_adapter:
-                            (
-                                secondary_result,
-                                secondary_errors,
-                            ) = self._calc_input_adapter_dynamic_split_marker_stack(
-                                input_adapter
+                            errors += self._check_secondary_input_adapter_split_markers(
+                                input_adapter,
+                                node,
+                                primary_property_name_dynamic_split_markers,
                             )
-                            errors += secondary_errors
-                            if secondary_result is not None:
-                                (
-                                    secondary_adapter_dynamic_split_markers,
-                                    secondary_property_dynamic_split_markers,
-                                ) = secondary_result
-                                for prop in secondary_property_dynamic_split_markers:
-                                    if (
-                                        secondary_property_dynamic_split_markers[prop]
-                                        != primary_property_name_dynamic_split_markers[
-                                            prop
-                                        ]
-                                    ):
-                                        errors.append(
-                                            PipelineParseError(
-                                                PipelineParseErrorType.SECONDARY_INPUT_ADAPTER_CONFLICT,
-                                                "Input adapters of node have different split state",
-                                                PipelinePart(
-                                                    input_adapters=[
-                                                        node.primary_input_adapter,
-                                                        input_adapter,
-                                                    ]
-                                                ),
-                                            )
-                                        )
+        return errors
+
+    def _check_secondary_input_adapter_split_markers(
+        self,
+        input_adapter: InputAdapter,
+        node: ParsedNode,
+        primary_property_name_dynamic_split_markers,
+    ):
+        """Checks the split markers of a secondary input adapter
+
+        Checks that the split state of each adapter matches the state of the
+        primary input adapter
+
+        Args:
+            input_adapter: The InputAdapter which is checked
+            node: Contains the specified InputAdapter
+            primary_property_name_dynamic_split_markers: split marker state for each
+                property of the primary InputAdapter
+
+        Returns:
+            A list of errors
+        """
+
+        errors: List[PipelineParseError] = []
+        (
+            secondary_result,
+            secondary_errors,
+        ) = self._calc_input_adapter_dynamic_split_marker_stack(input_adapter)
+        errors += secondary_errors
+        if secondary_result is not None:
+            (
+                secondary_adapter_dynamic_split_markers,
+                secondary_property_dynamic_split_markers,
+            ) = secondary_result
+            for prop in secondary_property_dynamic_split_markers:
+                if (
+                    secondary_property_dynamic_split_markers[prop]
+                    != primary_property_name_dynamic_split_markers[prop]
+                ):
+                    errors.append(
+                        PipelineParseError(
+                            PipelineParseErrorType.SECONDARY_INPUT_ADAPTER_CONFLICT,
+                            "Input adapters of node have different split state",
+                            PipelinePart(
+                                input_adapters=[
+                                    node.primary_input_adapter,
+                                    input_adapter,
+                                ]
+                            ),
+                        )
+                    )
         return errors
 
 
