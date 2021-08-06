@@ -54,8 +54,16 @@ class ExecutorBasis(abc.ABC):
         meta_pipeline: MetaPipeline,
         config: InstanceMetaPipelineConfig,
     ):
-        """Creates RayExecutor with a given parsed pipeline. By initialization, the dictionary of tasks to be executed
-        defaults to an empty Dict."""
+        """Creates an ExecutorBasis with a given parsed pipeline.
+
+        By initialization, the dictionary of tasks to be executed
+        defaults to an empty Dict.
+
+        Args:
+            pipeline: Parsed MetaPipeline to execut, must be linked to the same pipeline
+                as config
+            config: Config which defines the outputs for all config nodes
+        """
         self.tasks = {}
         self.pipeline = pipeline
         self.config = config
@@ -94,7 +102,14 @@ class ExecutorBasis(abc.ABC):
         raise NotImplementedError()
 
     def execute(self) -> None:
-        """Executes the given parsed pipeline."""
+        """Executes the given parsed pipeline
+
+        Schedules tasks for executable nodes until no
+        new nodes can be executed. A node can be executed when
+        all its inputs are available. Execution is finished,
+        when no more nodes to execute are available.
+        """
+
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None, self
         )
@@ -134,9 +149,11 @@ class ExecutionNode:
     node: Node
     """The according Node."""
     pipeline_execution: PipelineExecution
+    """The context of the execution, used to save the results of the execution"""
     output: Optional[Dict[str, Any]] = None
     """Output of the execution"""
     finished: bool = False
+    """Set to true when the node was executed"""
     inputs: Dict[InputAdapter, ExecutionInput]
     """Execution input for (the) input adapter of the Node."""
     executor: ExecutorBasis
@@ -192,7 +209,18 @@ class ExecutionNode:
             execution_input.inputs[prop.identifier] = value
 
     def execute_if_possible(self, adapter: Optional[InputAdapter]) -> Optional[Any]:
-        """If no input adapter is specified, execute_if_possible returns the @ray.remote run method of the Node."""
+        """Executes the node if possible
+
+        A node can be executed if all its inputs are available
+
+        Args:
+            adapter: The InputAdapter which causes the execution,
+                None if the Node has no InputAdapters
+
+        Returns:
+            The output of the execution, the case and results
+        """
+
         if adapter is not None:
             # Get ExecutionInput instance of adapter
             execution_input = self.inputs[adapter]
@@ -229,6 +257,20 @@ class ExecutionNode:
             )
 
     def copy(self, new_pipeline_execution: PipelineExecution) -> ExecutionNode:
+        """Copies an ExecutionNode
+
+        Creates a copy of this ExecutionNode with a new context.
+        Can be used to transfer an ExecutionNode to a new subcontext.
+        The returned ExecutionNode is independent of the original
+        ExecutionNode
+
+        Args:
+            new_pipeline_execution: The new context
+
+        Returns:
+            An independent copy of this ExecutionNode
+        """
+
         return ExecutionNode(
             self.node,
             new_pipeline_execution,
@@ -241,26 +283,58 @@ class ExecutionNode:
 
 
 class PipelineExecution:
+    """Execution context
+
+    Handles the inputs and results of a list of ExecutionNodes
+    """
+
     nodes: Dict[Node, ExecutionNode]
+    """A list of nodes which can be executed in this context"""
     sub_nodes: Dict[Node, ExecutionNode]
+    """Nodes which alredy have input, but require further splits
+    Are later copied into sub PiplineExecutions"""
     super_execution: Optional[PipelineExecution]
+    """The execution context which contains this PipelineExecution"""
     index: Optional[int]
+    """If there is a super_execution, the index of this PipelineExcution
+    in the super execution"""
     split_count: Optional[int]
-    executed_nodes: int = 0
+    """If there is a super_execution, the total amount of subexections"""
     sub_executions: defaultdict[Node, List[PipelineExecution]]
+    """Sub executions that were created by dynamic splits"""
     pipeline: ParsedPipeline
-    dsms: DynamicSplitMarkerStack
+    """ParsedPipeline which is executed"""
+    dynamic_split_marker_stack: DynamicSplitMarkerStack
+    """The split state of this execution context"""
     executor: ExecutorBasis
+    """Associated ExecutorBasis"""
 
     def __init__(
         self,
         pipeline: ParsedPipeline,
-        dsms: DynamicSplitMarkerStack,
+        dynamic_split_marker_stack: DynamicSplitMarkerStack,
         super_execution: Optional[PipelineExecution],
         index: Optional[int],
         split_count: Optional[int],
         executor: ExecutorBasis,
     ):
+        """Creates a new PipelineExecution
+
+        Is used to execute a part of a pipeline and
+        create new sub executions when dynamic splits occur.
+        Also creates new ExecutionNodes.
+
+        Args:
+            pipeline: The pipeline which is executed
+            dynamic_split_marker_stack: The split state of this execution context
+            super_execution: if existing, the execution context which contains
+                this execution context
+            index: if super_execution is not None the index of this subexecution
+            split_count: if super_execution is not None the total amount of
+                subexecutions
+            executor: Associated ExecutorBasis
+        """
+
         self.executor = executor
         self.super_execution = super_execution
         self.index = index
@@ -269,16 +343,16 @@ class PipelineExecution:
         self.nodes = {}
         self.sub_nodes = {}
         self.pipeline = pipeline
-        self.dsms = dsms
+        self.dynamic_split_marker_stack = dynamic_split_marker_stack
         if super_execution is not None:
             for node, execution_node in super_execution.sub_nodes.items():
                 parsed_node = pipeline.nodes[node]
                 if parsed_node.select_split_state.dynamic_split_marker_stack.is_sub(
-                    dsms
+                    dynamic_split_marker_stack
                 ):
                     if (
                         parsed_node.select_split_state.dynamic_split_marker_stack
-                        == dsms
+                        == dynamic_split_marker_stack
                     ):
                         self.nodes[parsed_node.node] = execution_node.copy(self)
                     else:
@@ -286,11 +360,11 @@ class PipelineExecution:
         else:
             for parsed_node in pipeline.nodes.values():
                 if parsed_node.select_split_state.dynamic_split_marker_stack.is_sub(
-                    dsms
+                    dynamic_split_marker_stack
                 ):
                     if (
                         parsed_node.select_split_state.dynamic_split_marker_stack
-                        == dsms
+                        == dynamic_split_marker_stack
                     ):
                         self.nodes[parsed_node.node] = ExecutionNode(
                             parsed_node.node, self, self.executor
@@ -378,14 +452,16 @@ class PipelineExecution:
                         results[connection.output_property.identifier]
                     )
                     if connection.output_property.identifier not in new_sub_executions:
-                        new_dsms = copy.copy(self.dsms)
-                        new_dsms.markers.append(
+                        new_dynamic_split_marker_stack = copy.copy(
+                            self.dynamic_split_marker_stack
+                        )
+                        new_dynamic_split_marker_stack.markers.append(
                             DynamicSplitMarker(connection.output_property)
                         )
                         new_sub_executions[connection.output_property.identifier] = [
                             PipelineExecution(
                                 self.pipeline,
-                                new_dsms,
+                                new_dynamic_split_marker_stack,
                                 self,
                                 idx,
                                 len(iterable_value),
@@ -492,8 +568,13 @@ class PipelineExecution:
         properties: Set[InputProperty] = set()
         for node in self.sub_nodes.keys():
             parsed_node = self.pipeline.nodes[node]
-            dsms = parsed_node.select_split_state.dynamic_split_marker_stack
-            if len(dsms.markers) > 0 and dsms.markers[-1] == split_marker:
+            dynamic_split_marker_stack = (
+                parsed_node.select_split_state.dynamic_split_marker_stack
+            )
+            if (
+                len(dynamic_split_marker_stack.markers) > 0
+                and dynamic_split_marker_stack.markers[-1] == split_marker
+            ):
                 for output_adapter in node.output_adapter.values():
                     for connection in output_adapter.connections:
                         if connection.connection_type == ConnectionType.MERGE:
