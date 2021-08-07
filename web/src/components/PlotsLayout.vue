@@ -16,21 +16,38 @@
 		<v-container fluid>
 			<v-row>
 				<v-col
+					class="shrink"
 					v-for="(plot, index) in plots"
 					:key="index"
 					:cols="plot.columnSize"
 				>
-					<v-card
-						class="pa-md-4 mx-auto"
-						@click="activatePlot(plot)"
-						v-if="index < numberOfPlots"
-					>
-						<v-card-title>
-							<span>{{ plot.name }}</span>
-							<v-spacer></v-spacer>
-						</v-card-title>
-						<simple-line-chart />
-					</v-card>
+					<v-expand-transition>
+						<v-card
+							class="pa-md-4 mx-auto"
+							v-if="index < numberOfPlots"
+						>
+							<v-card-title>
+								<span>{{ plot.name }}</span>
+								<v-spacer></v-spacer>
+								<v-btn
+									icon
+									color="accent"
+									@click="plot.minimized = !plot.minimized"
+								>
+									<v-icon v-if="!plot.minimized"
+										>mdi-window-minimize</v-icon
+									>
+									<v-icon v-else>mdi-window-maximize</v-icon>
+								</v-btn>
+							</v-card-title>
+							<div
+								v-show="!plot.minimized"
+								@click="activatePlot(plot)"
+							>
+								<simple-line-chart />
+							</div>
+						</v-card>
+					</v-expand-transition>
 				</v-col>
 			</v-row>
 			<v-row align-content="center">
@@ -101,6 +118,7 @@ import ComputePlotForm from "../components/ComputePlotForm.vue";
 interface Plot {
 	name: string;
 	columnSize: number;
+	minimized: boolean;
 	//data:...
 }
 /**
@@ -151,6 +169,7 @@ export default class PlotsLayout extends Vue {
 	deactivatePlot(): void {
 		this.activePlot = null;
 	}
+
 	/**
 	 * Increase the number of shown plots on the Web UI.
 	 */
@@ -163,12 +182,13 @@ export default class PlotsLayout extends Vue {
 	/**
 	 * Decrease the number of shown plots on the Web UI.
 	 */
-	displayLessPlots(): void {	
-        if(this.numberOfPlots % this.defaultNumberOfPlots != 0){
-            this.numberOfDisplayedPlots -= (this.numberOfPlots % this.defaultNumberOfPlots); 
-        } else {
-            this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
-        }
+	displayLessPlots(): void {
+		if (this.numberOfPlots % this.defaultNumberOfPlots != 0) {
+			this.numberOfDisplayedPlots -=
+				this.numberOfPlots % this.defaultNumberOfPlots;
+		} else {
+			this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
+		}
 		if (this.numberOfPlots < this.defaultNumberOfPlots) {
 			this.numberOfDisplayedPlots = this.defaultNumberOfPlots;
 		}
@@ -179,11 +199,10 @@ export default class PlotsLayout extends Vue {
 	addMoreExamplePlots(): void {
 		this.plotsData.push({
 			name: "Test: " + this.plotsData.length,
+			minimized: false,
 			columnSize: 4,
 		});
-        if(this.numberOfPlots % this.defaultNumberOfPlots != 0){
-            this.numberOfDisplayedPlots++;
-        }
+		this.numberOfDisplayedPlots = this.plotsData.length;
 	}
 	/**
 	 * Add example data to the plots array.
@@ -191,30 +210,37 @@ export default class PlotsLayout extends Vue {
 	addPlotsExampleData(): void {
 		this.plotsData.push({
 			name: "language recognition",
+			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "place recognition",
+			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "gesture recognition",
+			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "digit classification",
+			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "DNA sequencing",
+			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "MulTa-HDC",
+			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "image recognition with MANN",
+			minimized: false,
 			columnSize: 4,
 		});
 	}
