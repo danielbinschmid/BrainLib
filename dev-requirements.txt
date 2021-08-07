@@ -1,0 +1,7 @@
+sphinx
+sphinx-rtd-theme
+sphinxcontrib-openapi
+myst-parser
+pytest
+black
+flake8
