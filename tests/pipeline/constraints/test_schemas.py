@@ -23,9 +23,7 @@ for input_name, input_type in input_types.items():
     )
     for output_name, output_type in types.items():
         for case_name, case in cases.items():
-            schema_registry[
-                f"{input_name}_{output_name}_{case_name}"
-            ] = DefaultSchema(
+            schema_registry[f"{input_name}_{output_name}_{case_name}"] = DefaultSchema(
                 input_variables=input_type,
                 output_variables={case_item: output_type for case_item in case},
             )
