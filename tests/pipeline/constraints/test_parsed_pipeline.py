@@ -564,15 +564,22 @@ def test_valid_meta_pipeline():
         input_adapter_2.properties["x"],
         node_2.output_adapter[None].properties["x"],
     )
+    meta_node_1 = MetaNode(node_0, node_1, default_meta_node_config_schema)
+    meta_node_2 = MetaNode(node_2, node_3, default_meta_node_config_schema)
     meta_pipeline = MetaPipeline(
         "",
         [
-            MetaNode(node_0, node_1, default_meta_node_config_schema),
-            MetaNode(node_2, node_3, default_meta_node_config_schema),
+            meta_node_1,
+            meta_node_2,
         ],
     )
+    parsed_pipeline = ParsedPipeline(meta_pipeline)
 
     assert is_pipeline_valid(meta_pipeline)
+    assert parsed_pipeline.nodes[node_0].meta_node == meta_node_1
+    assert parsed_pipeline.nodes[node_1].meta_node == meta_node_1
+    assert parsed_pipeline.nodes[node_2].meta_node == meta_node_2
+    assert parsed_pipeline.nodes[node_3].meta_node == meta_node_2
 
 
 def test_invalid_end_node_split():
