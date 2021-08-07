@@ -22,7 +22,7 @@
         - Level vectors {min, ..., max}
         - Feature vectors
         - Value (level) foreach feature
-        - Note: extraction of features (including levels) is done by underlaying framework (QuantHD is usage-independant))
+        - Note: extraction of features (including levels) is done by underlying framework (QuantHD is usage-independant))
     - Output
         - Vector representing each class ()
     - Dependencies
