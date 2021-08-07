@@ -1,12 +1,12 @@
 from __future__ import annotations
 from typing import Type
-import abc
 from .variable import Variable
+import brainlib.pipeline.adapter as brainlib_adapter
 
 
-class Property(metaclass=abc.ABCMeta):
+class Property:
     """
-    Element of a Adapter which represents a single variable.
+    Element of an Adapter which represents a single variable.
 
     Can be connected to property of the oppositional type via Connection.
     """
@@ -14,10 +14,8 @@ class Property(metaclass=abc.ABCMeta):
     variable: Variable
     """The Variable of the property."""
 
-    @classmethod
-    def __subclasshook__(cls, subclass):
-        # TODO: check that subclass.variable is Variable instance
-        return hasattr(subclass, "variable")
+    def __init__(self, variable: Variable):
+        self.variable = variable
 
     @property
     def identifier(self) -> str:
@@ -32,29 +30,36 @@ class Property(metaclass=abc.ABCMeta):
 
 class InputProperty(Property):
     """
-    Implements Property for InputAdapter and thus represents a variable element of a input adapter.
+    Implements Property for InputAdapter and thus represents a variable element of an input adapter.
 
     Can be connected to a output property via Connection.
     """
+
+    adapter: brainlib_adapter.InputAdapter
+    """The adapter to which this property belongs to."""
 
     def __init__(self, variable: Variable):
         """Creates a new InputProperty instance.
 
         Args:
             variable: The associated variable."""
-        self.variable = variable
+        super().__init__(variable)
 
 
 class OutputProperty(Property):
     """
-    Implements Property for OutputAdapter and thus represents a variable element of a output adapter.
+    Implements Property for OutputAdapter and thus represents a variable element of an output adapter.
 
-    Can be connected to a input property via Connection.
+    Can be connected to an input property via Connection.
     """
+
+    adapter: brainlib_adapter.OutputAdapter
+    """The adapter to which this property belongs to."""
 
     def __init__(self, variable: Variable):
         """Creates a new OutputProperty instance.
 
         Args:
-            variable: The associated variable."""
-        self.variable = variable
+            variable: The associated variable.
+        """
+        super().__init__(variable)
