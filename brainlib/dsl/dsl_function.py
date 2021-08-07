@@ -114,10 +114,15 @@ class DSLFunctionDef:
         Behavior:
             g(x) >> f() is equivalent to f(g(x)).
         """
-        inner = other.traverse_to_inner()
-        for dsl_function_def in inner:
-            dsl_function_def.check_composition(self)
-            dsl_function_def.input_argument = self
+        multi_input_dsl_function_defs = other.traverse_to_inner()
+        for dsl_function_def in multi_input_dsl_function_defs:
+            inner_dsl_function_defs = dsl_function_def.traverse_to_inner()
+            if len(inner_dsl_function_defs) > 1:
+                # TODO: Replace with exisiting exception after merge.
+                raise Exception("Split can have only maximum depth of one.")
+            inner_dsl_function_defs[0].check_composition(self)
+            inner_dsl_function_defs[0].input_argument = self
+        other.multi_input_argument = (*[self for dsl_function_def in multi_input_dsl_function_defs],)
         composition = other.composition_to_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)

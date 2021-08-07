@@ -31,11 +31,11 @@ class MAPINumpy(MAPIPython):
             for input_argument in dsl_function_def.multi_input_argument
         ]
 
-        def dsl_function_tmp(input_argument: Any):
-            dsl_function(
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            return dsl_function(
                 (
-                    inner_dsl_function(input_argument)
-                    for inner_dsl_function in dsl_functions
+                    *[inner_dsl_function(input_argument)
+                    for inner_dsl_function in dsl_functions],
                 )
             )
 
@@ -73,7 +73,6 @@ class MAPINumpy(MAPIPython):
         elif len(dsl_function_def.permutation) == 1:
             return lambda x: dsl_function(x[dsl_function_def.permutation[0]])
         else:
-            print(dsl_function_def.permutation)
             l = lambda x: dsl_function(
                 (*[x[key] for key in dsl_function_def.permutation],)
             )

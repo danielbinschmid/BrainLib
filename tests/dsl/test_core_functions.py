@@ -1,6 +1,7 @@
 import numpy
 from numpy.testing import assert_almost_equal
 import pytest
+from math import pi
 from brainlib.dsl import *
 from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
 
@@ -186,11 +187,12 @@ def test_compose_sin_cos_example(setup):
     """Tests if operations in tuple compositions are possible."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(FloatType()) >> ComposeTuple(
-        Sin(Ident()), Cos(Ident())
+        Sin(), Cos()
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    assert_almost_equal(dsl_function(0.0)[0], 0.0)
-    assert_almost_equal(dsl_function(0.0)[1], 1.0)
+    print([dsl_function(4*pi/i)[0] for i in range(1,20)])
+    assert_almost_equal(dsl_function(pi)[0], 0.0)
+    assert_almost_equal(dsl_function(pi)[1], -1.0)
 
 
 def test_compose_sin_tuple_example(setup):
@@ -200,7 +202,7 @@ def test_compose_sin_tuple_example(setup):
         Sin(Ident())
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    assert_almost_equal(dsl_function((0.0,)), 0.0)
+    assert_almost_equal(dsl_function(pi)[0], 0.0)
 
 
 def test_compose_sin_cos_tuple_example(setup):
