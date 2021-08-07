@@ -268,10 +268,10 @@ class SelectMarkerSet:
                     return None
             else:
                 node_markers[marker.adapter.node] = marker
-        sms = SelectMarkerSet()
+        select_marker_set = SelectMarkerSet()
         for marker in node_markers.values():
-            sms.add_marker(marker)
-        return sms
+            select_marker_set.add_marker(marker)
+        return select_marker_set
 
     def has_conflict(self, other: SelectMarkerSet) -> bool:
         """Checks if the two SelectMarkerSets have a conflict
