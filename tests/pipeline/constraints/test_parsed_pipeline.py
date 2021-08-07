@@ -182,8 +182,8 @@ def test_simple_correct_loop():
     assert is_pipeline_valid(meta_pipeline)
 
 
-def test_illegal_double_loop():
-    """Tests an overlapping and therefore illegal double loop"""
+def test_invalid_double_loop():
+    """Tests an overlapping and therefore invalid double loop"""
 
     node_0 = Node("", schema_registry["int_int_1"])
     input_adapter_0 = node_0.create_input_adapter()
@@ -226,8 +226,8 @@ def test_illegal_double_loop():
     assert not is_pipeline_valid(meta_pipeline)
 
 
-def test_illegal_merge():
-    """Tests an illegal merge"""
+def test_invalid_merge():
+    """Tests an invalid merge"""
 
     node_0 = Node("", schema_registry["none_list_1"])
     node_1 = Node("", schema_registry["int_int_2"])
@@ -268,8 +268,8 @@ def test_illegal_merge():
     assert not is_pipeline_valid(meta_pipeline)
 
 
-def test_illegal_double_loop_static_split():
-    """Tests another illegal double loop"""
+def test_invalid_double_loop_static_split():
+    """Tests another invalid double loop"""
 
     node_0 = Node("", schema_registry["none_int_1"])
     node_1 = Node("", schema_registry["int_int_1"])
@@ -310,7 +310,7 @@ def test_illegal_double_loop_static_split():
     assert not is_pipeline_valid(meta_pipeline)
 
 
-def test_legal_parallel_loop():
+def test_valid_parallel_loop():
     """Tests a pipeline where a static split executes two loops in parallel (with no conflict)"""
 
     node_0 = Node("", schema_registry["none_int_1"])
@@ -391,7 +391,7 @@ def test_merge_delayed_input():
 
 
 def test_complex_input_overlap():
-    """Tests an illegal pipeline where two inputs for a property overlap"""
+    """Tests an invalid pipeline where two inputs for a property overlap"""
 
     node_0 = Node("", schema_registry["none_int_1"])
     node_1 = Node("", schema_registry["int_int_2"])
@@ -457,7 +457,7 @@ def test_complex_valid_select():
     assert is_pipeline_valid(meta_pipeline)
 
 
-def test_legal_4select_2loop():
+def test_valid_4select_2loop():
     """Tests a pipeline with 2 loops and 4 select cases"""
 
     node_0 = Node("", schema_registry["none_int_1"])
@@ -508,9 +508,10 @@ def test_legal_4select_2loop():
     assert is_pipeline_valid(meta_pipeline)
 
 
-def test_illegal_meta_node_split():
+def test_invalid_meta_node_split():
     """Tests MetaPipeline with two MetaNodes which are connected
-    with an illegal split connection"""
+    with an invalid split connection"""
+
     node_0 = Node("", schema_registry["none_int_1"])
     node_1 = Node("", schema_registry["int_list_1"])
     input_adapter_0 = node_1.create_input_adapter()
@@ -542,8 +543,9 @@ def test_illegal_meta_node_split():
     assert not is_pipeline_valid(meta_pipeline)
 
 
-def test_legal_meta_pipeline():
+def test_valid_meta_pipeline():
     """Tests MetaPipeline with two MetaNodes"""
+
     node_0 = Node("", schema_registry["none_int_1"])
     node_1 = Node("", schema_registry["int_int_1"])
     input_adapter_0 = node_1.create_input_adapter()
@@ -573,8 +575,9 @@ def test_legal_meta_pipeline():
     assert is_pipeline_valid(meta_pipeline)
 
 
-def test_illegal_end_node_split():
+def test_invalid_end_node_split():
     """Tests MetaPipeline with two MetaNodes where the first end node has a split state"""
+
     node_0 = Node("", schema_registry["none_list_1"])
     node_1 = Node("", schema_registry["int_int_1"])
     input_adapter_0 = node_1.create_input_adapter()
@@ -601,6 +604,78 @@ def test_illegal_end_node_split():
         [
             MetaNode(node_0, node_1, default_meta_node_config_schema),
             MetaNode(node_2, node_3, default_meta_node_config_schema),
+        ],
+    )
+
+    assert not is_pipeline_valid(meta_pipeline)
+
+
+def test_invalid_meta_pipeline_end_node_select():
+    """Test invalid MetaPipeline where end node has select cases"""
+
+    node_0 = Node("", schema_registry["none_int_1"])
+    node_1 = Node("", schema_registry["int_int_2"])
+    input_adapter_0 = node_1.create_input_adapter()
+    node_2 = Node("", schema_registry["int_int_1"])
+    input_adapter_1 = node_2.create_input_adapter()
+    node_3 = Node("", schema_registry["int_none_none"])
+    input_adapter_2 = node_3.create_input_adapter()
+    Connection(
+        input_adapter_0.properties["x"], node_0.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_1.properties["x"], node_1.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_2.properties["x"], node_2.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_1.properties["x"], node_1.output_adapter["case1"].properties["x"]
+    )
+    meta_pipeline = MetaPipeline(
+        "",
+        [
+            MetaNode(node_0, node_1, default_meta_node_config_schema),
+            MetaNode(node_2, node_3, default_meta_node_config_schema),
+        ],
+    )
+
+    assert not is_pipeline_valid(meta_pipeline)
+
+
+def test_invalid_meta_pipeline_begin_node_secondary_input():
+    """Test invalid MetaPipeline where beginNode has secondary input adapters"""
+
+    node_0 = Node("", schema_registry["none_int_1"])
+    node_1 = Node("", schema_registry["int_int_1"])
+    input_adapter_0 = node_1.create_input_adapter()
+    node_2 = Node("", schema_registry["int_int_2"])
+    input_adapter_1 = node_2.create_input_adapter()
+    node_3 = Node("", schema_registry["int_none_none"])
+    input_adapter_2 = node_3.create_input_adapter()
+    node_4 = Node("", schema_registry["int_int_1"])
+    input_adapter_3 = node_4.create_input_adapter()
+    input_adapter_4 = node_4.create_input_adapter()
+    Connection(
+        input_adapter_0.properties["x"], node_0.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_2.properties["x"], node_2.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_3.properties["x"], node_1.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_1.properties["x"], node_4.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_4.properties["x"], node_2.output_adapter["case1"].properties["x"]
+    )
+    meta_pipeline = MetaPipeline(
+        "",
+        [
+            MetaNode(node_0, node_1, default_meta_node_config_schema),
+            MetaNode(node_4, node_3, default_meta_node_config_schema),
         ],
     )
 
