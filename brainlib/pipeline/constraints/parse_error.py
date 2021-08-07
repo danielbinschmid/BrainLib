@@ -87,6 +87,9 @@ class PipelineParseError:
         self.message = message
         self.affected_pipeline_part = affected_pipeline_part
 
+    def __str__(self) -> str:
+        return f"{self.type}: {self.message}"
+
 
 class PipelinePart:
     """The part of a pipeline causing an error"""

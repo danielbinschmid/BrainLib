@@ -38,6 +38,7 @@ class ParsedPipeline:
 
         self.nodes = {}
         self.typing_errors = []
+        self.start_nodes = []
         self.constraint_errors = self._parse_pipeline(pipeline)
 
     def _parse_pipeline(self, pipeline: MetaPipeline) -> List[PipelineParseError]:
@@ -325,10 +326,6 @@ class ParsedPipeline:
                 }
                 if properties is None:
                     properties = adapter_properties
-                else:
-                    assert (
-                        properties == adapter_properties
-                    ), "Properties must be the same for all InputProperties"
 
                 connection_properties = {
                     connection.input_property
