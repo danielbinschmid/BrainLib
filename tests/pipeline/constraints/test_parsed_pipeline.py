@@ -506,3 +506,102 @@ def test_legal_4select_2loop():
     )
 
     assert is_pipeline_valid(meta_pipeline)
+
+
+def test_illegal_meta_node_split():
+    """Tests MetaPipeline with two MetaNodes which are connected
+    with an illegal split connection"""
+    node_0 = Node("", schema_registry["none_int_1"])
+    node_1 = Node("", schema_registry["int_list_1"])
+    input_adapter_0 = node_1.create_input_adapter()
+    node_2 = Node("", schema_registry["int_int_1"])
+    input_adapter_1 = node_2.create_input_adapter()
+    node_3 = Node("", schema_registry["list_none_none"])
+    input_adapter_2 = node_3.create_input_adapter()
+    Connection(
+        input_adapter_0.properties["x"], node_0.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_1.properties["x"],
+        node_1.output_adapter[None].properties["list"],
+        ConnectionType.SPLIT,
+    )
+    Connection(
+        input_adapter_2.properties["list"],
+        node_2.output_adapter[None].properties["x"],
+        ConnectionType.MERGE,
+    )
+    meta_pipeline = MetaPipeline(
+        "",
+        [
+            MetaNode(node_0, node_1, default_meta_node_config_schema),
+            MetaNode(node_2, node_3, default_meta_node_config_schema),
+        ],
+    )
+
+    assert not is_pipeline_valid(meta_pipeline)
+
+
+def test_legal_meta_pipeline():
+    """Tests MetaPipeline with two MetaNodes"""
+    node_0 = Node("", schema_registry["none_int_1"])
+    node_1 = Node("", schema_registry["int_int_1"])
+    input_adapter_0 = node_1.create_input_adapter()
+    node_2 = Node("", schema_registry["int_int_1"])
+    input_adapter_1 = node_2.create_input_adapter()
+    node_3 = Node("", schema_registry["int_none_none"])
+    input_adapter_2 = node_3.create_input_adapter()
+    Connection(
+        input_adapter_0.properties["x"], node_0.output_adapter[None].properties["x"]
+    )
+    Connection(
+        input_adapter_1.properties["x"],
+        node_1.output_adapter[None].properties["x"],
+    )
+    Connection(
+        input_adapter_2.properties["x"],
+        node_2.output_adapter[None].properties["x"],
+    )
+    meta_pipeline = MetaPipeline(
+        "",
+        [
+            MetaNode(node_0, node_1, default_meta_node_config_schema),
+            MetaNode(node_2, node_3, default_meta_node_config_schema),
+        ],
+    )
+
+    assert is_pipeline_valid(meta_pipeline)
+
+
+def test_illegal_end_node_split():
+    """Tests MetaPipeline with two MetaNodes where the first end node has a split state"""
+    node_0 = Node("", schema_registry["none_list_1"])
+    node_1 = Node("", schema_registry["int_int_1"])
+    input_adapter_0 = node_1.create_input_adapter()
+    node_2 = Node("", schema_registry["int_int_1"])
+    input_adapter_1 = node_2.create_input_adapter()
+    node_3 = Node("", schema_registry["list_none_none"])
+    input_adapter_2 = node_3.create_input_adapter()
+    Connection(
+        input_adapter_0.properties["x"],
+        node_0.output_adapter[None].properties["list"],
+        ConnectionType.SPLIT,
+    )
+    Connection(
+        input_adapter_1.properties["x"],
+        node_1.output_adapter[None].properties["x"],
+    )
+    Connection(
+        input_adapter_2.properties["list"],
+        node_2.output_adapter[None].properties["x"],
+        ConnectionType.MERGE,
+    )
+    meta_pipeline = MetaPipeline(
+        "",
+        [
+            MetaNode(node_0, node_1, default_meta_node_config_schema),
+            MetaNode(node_2, node_3, default_meta_node_config_schema),
+        ],
+    )
+
+    assert not is_pipeline_valid(meta_pipeline)

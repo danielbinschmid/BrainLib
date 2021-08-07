@@ -123,7 +123,7 @@ class ParsedPipeline:
                     PipelinePart(nodes=[meta_node.begin_node]),
                 )
             )
-        if len(meta_node.end_node.output_adapter) > 0:
+        if len(meta_node.end_node.output_adapter) > 1:
             errors.append(
                 PipelineParseError(
                     PipelineParseErrorType.META_NODE_END_NODE_TOO_MANY_CASES,
@@ -188,7 +188,7 @@ class ParsedPipeline:
         nodes_to_check: deque[Node] = deque(start_nodes + [meta_node.begin_node])
         while len(nodes_to_check) > 0:
             current_node = self.nodes[nodes_to_check.pop()]
-            if current_node != meta_node.end_node:
+            if current_node.node != meta_node.end_node:
                 for output_adapter in current_node.node.output_adapter.values():
                     for connection in output_adapter.connections:
                         foreign_input_adapter: InputAdapter = (
@@ -231,7 +231,7 @@ class ParsedPipeline:
 
         start_nodes: List[Node] = []
         nodes_to_check: deque[Node] = deque(
-            [meta_node.end_node, meta_node.end_node]
+            [meta_node.begin_node, meta_node.end_node]
         )  # TODO: add config adapter node
         found_nodes: set[Node] = set()
         while len(nodes_to_check) > 0:
