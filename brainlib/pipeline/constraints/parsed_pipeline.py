@@ -1,11 +1,10 @@
 from __future__ import annotations
-from typing import List, Dict, Tuple, Optional, Set
+from typing import List, Dict, Tuple, Optional, Set, Iterable
 from .dynamic_split_marker import *
 from .select_marker import *
 from .parse_error import *
 from .parsed_node import ParsedNode
 from collections import deque
-from collections.abc import Iterable
 import typing_utils
 from brainlib.pipeline import ConnectionType, Node, MetaPipeline, MetaNode
 
