@@ -64,6 +64,7 @@ class DSLFunctionDef:
                     ),
                     None,
                 )
+                print(self.io_configurations[0])
                 if io_configuration is not None:
                     self.active_io_configuration = io_configuration
                 else:

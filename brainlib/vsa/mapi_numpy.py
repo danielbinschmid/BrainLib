@@ -27,9 +27,9 @@ class MAPINumpy(MAPIPython):
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         if len(dsl_function_def.template_input_arguments) == 0:
-            dsl_functions = [lambda x: x]
+            compiled_dsl_functions = [lambda x: x]
         else:
-            dsl_functions = [
+            compiled_dsl_functions = [
                 self.compile(input_argument)
                 for input_argument in dsl_function_def.template_input_arguments
             ]
@@ -39,7 +39,7 @@ class MAPINumpy(MAPIPython):
                 (
                     *[
                         inner_dsl_function(input_argument)
-                        for inner_dsl_function in dsl_functions
+                        for inner_dsl_function in compiled_dsl_functions
                     ],
                 )
             )
@@ -86,9 +86,17 @@ class MAPINumpy(MAPIPython):
     def dsl_function_foreach(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
+        compiled_dsl_function = self.compile(dsl_function_def.dsl_function_def)
+
         def dsl_function_tmp(input_argument: Iterable) -> Any:
+            results = []
             for element in input_argument:
-                dsl_function(element)
+                result = compiled_dsl_function(element)
+                if result is not None:
+                    results.append(result)
+            if len(results) == 0:
+                return None
+            return dsl_function(results)
 
         return dsl_function_tmp
 

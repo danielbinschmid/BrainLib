@@ -233,14 +233,14 @@ def test_const(setup):
 def test_python_function(setup):
     """Tests if a Python function can be called using the DSL."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = PythonFunction(lambda x: x * x, IntType()).with_input(
-        IntType()
-    )
+    example_dsl_operation = PythonFunction(
+        lambda x: x * x, (IntType(), IntType())
+    ).with_input(IntType())
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function(5) == 25
-    example_dsl_operation = PythonFunction(lambda x: sum(x), IntType()).with_input(
-        VectorType()
-    )
+    example_dsl_operation = PythonFunction(
+        lambda x: sum(x), (VectorType(), IntType())
+    ).with_input(VectorType())
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function(numpy.array([1, 2, 3])) == 6
 
@@ -268,9 +268,18 @@ def test_perm_function(setup):
 
 def test_foreach_function(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Foreach(Ident()).with_input(ArrayType(IntType()))
+    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> Foreach(Ident())
     dsl_function = mapi.compile(example_dsl_operation)
-    # TODO: Define Behaviour.
+    assert dsl_function([0, 1, 2]) == [0, 1, 2]
+    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> Foreach(
+        PythonFunction(lambda x: x * x, (IntType(), IntType()))
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function([0, 1, 2]) == [0, 1, 4]
+    # TODO: Support the following.
+    # example_dsl_operation = Foreach(Add(Ident(), Const(1))).with_input(ArrayType(IntType()))
+    # dsl_function = mapi.compile(example_dsl_operation)
+    # assert dsl_function([0, 1, 2]) == [1, 2, 3]
 
 
 def test_if_function(setup):
