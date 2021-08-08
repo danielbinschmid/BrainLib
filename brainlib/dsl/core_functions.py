@@ -5,7 +5,6 @@ from .dsl_function import DSLFunctionDef, IncompatibleFunctionInputError
 from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
 from ..vsa import VectorRef
 
-# TODO: Add VectorRef to this Union.
 PythonDSLType = Union[
     None,
     int,
@@ -28,7 +27,9 @@ class ComposeTuple(DSLFunctionDef):
     """Complete set of input arguments, given by constructor."""
 
     def __init__(
-        self, input_argument: DSLFunctionDef, *template_input_arguments: DSLFunctionDef
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]] = tuple(),
     ):
         """Sets the first DSLFunctionDef in input_argument as self.input_argument and all input arguments as multi_input_argument if existent.
 
@@ -53,10 +54,7 @@ class ComposeTuple(DSLFunctionDef):
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         if input_argument.active_io_configuration is not None:
             for template_input_argument in self.template_input_arguments:
-                copied_template_input_argument = template_input_argument.copy()
-                copied_template_input_argument = (
-                    input_argument >> copied_template_input_argument
-                )
+                test = input_argument >> template_input_argument
         else:
             self._postpone_method(self.check_composition, input_argument)
 

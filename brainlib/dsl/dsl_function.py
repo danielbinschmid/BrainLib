@@ -109,9 +109,9 @@ class DSLFunctionDef:
         Behavior:
             g(x) >> f() is equivalent to f(g(x)).
         """
-        inner = other.traverse_to_inner()
-        inner.check_composition(self)
-        inner.input_argument = self
+        inner_dsl_function_def = other.traverse_to_inner()
+        inner_dsl_function_def.check_composition(self)
+        inner_dsl_function_def.input_argument = self
         composition = other.composition_to_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
@@ -169,7 +169,9 @@ class DSLFunctionDef:
         Raises:
             AlreadyPostponedMethodError: Method can only be postponed ones to prevent infinite loops.
         """
-        if method in [postponed_method[0] for postponed_method in self.postponed_methods]:
+        if method in [
+            postponed_method[0] for postponed_method in self.postponed_methods
+        ]:
             raise AlreadyPostponedMethodError()
         else:
             self.postponed_methods.append((method, parameters))
@@ -191,7 +193,6 @@ class DSLFunctionDef:
             ),
             (None, None),
         )
-        print(method)
         if method is not None:
             self.postponed_methods.remove((method, parameters))
             method(*parameters)

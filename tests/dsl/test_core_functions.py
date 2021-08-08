@@ -138,7 +138,9 @@ def test_piped_compose_tuple_for_indexed_value(setup):
 def test_piped_compose_tuple_for_initial_type_with_traversion(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(Ident())
+    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
+        template_input_arguments=(Ident(),)
+    )
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function(numpy.array([1, 2, 3]))
     assert isinstance(result, tuple)
@@ -149,12 +151,11 @@ def test_piped_compose_tuple_for_initial_type_and_indexed_value_with_traversion(
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(TupleType(VectorType())) >> ComposeTuple(
-        Ident()[0]
+        template_input_arguments=(Ident()[0],)
     )
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
     assert isinstance(result, tuple)
-    assert False
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
 
 
@@ -166,7 +167,7 @@ def test_compose_tuple_out_of_ident(setup):
     )
     example_dsl_operation2 = Ident().with_input(
         TupleType(VectorType())
-    ) >> ComposeTuple(Ident()[0])
+    ) >> ComposeTuple(template_input_arguments=(Ident()[0],))
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
@@ -174,11 +175,11 @@ def test_compose_tuple_out_of_ident(setup):
     # assert not (numpy.array([1, 2, 3]) - result[1]).any()
 
 
-def test_compose_sin_example_tmp(setup):
+def test_compose_sin_example(setup):
     """Tests if operations in tuple compositions are possible."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(FloatType()) >> ComposeTuple(
-        Sin(Ident())
+        template_input_arguments=(Sin(Ident()),)
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert_almost_equal(dsl_function(0.0), 0.0)
@@ -188,7 +189,7 @@ def test_compose_sin_cos_example(setup):
     """Tests if operations in tuple compositions are possible."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(FloatType()) >> ComposeTuple(
-        Sin(), Cos()
+        template_input_arguments=(Sin(), Cos())
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert_almost_equal(dsl_function(pi)[0], 0.0)
@@ -199,20 +200,22 @@ def test_compose_sin_tuple_example(setup):
     """Tests if operations in tuple compositions are possible."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(TupleType(FloatType())) >> ComposeTuple(
-        Sin(Ident())
+        template_input_arguments=(Sin(Ident()[0]),)
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    assert_almost_equal(dsl_function(pi)[0], 0.0)
+    assert_almost_equal(dsl_function((pi,))[0], 0.0)
 
 
 def test_compose_sin_cos_tuple_example(setup):
     """Tests if operations in tuple compositions are possible."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(TupleType(FloatType())) >> ComposeTuple(
-        Sin(Ident()[0]), Cos(Ident()[0])
+        template_input_arguments=(Sin(Ident()[0]), Cos(Ident()[0]))
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    assert_almost_equal(dsl_function((0.0,)), 0.0)
+    result = dsl_function((0.0,))
+    assert_almost_equal(result[0], 0.0)
+    assert_almost_equal(result[1], 1.0)
 
 
 def test_const(setup):
