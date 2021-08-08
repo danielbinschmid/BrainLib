@@ -7,6 +7,7 @@ from .vsa import VSAConfig
 from .vsa_python import VSAPythonImplementation
 from .vector_ref import VectorRef
 from ..dsl import DSLFunctionDef, DSLFunction, DSLType
+from ..dsl.dsl_function import DoubleBranchingError
 
 
 class MAPIConfig(VSAConfig):
@@ -106,7 +107,9 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
     def _check_postponed_method_consistency(self, dsl_function_def):
         if dsl_function_def.postponed_methods:
             raise Exception(
-                "At least one postponed method was not continued during DSLFunctionDef construction."
+                "At least one postponed method was not continued during DSLFunctionDef construction.",
+                dsl_function_def,
+                dsl_function_def.postponed_methods,
             )
         while dsl_function_def.input_argument is not None:
             dsl_function_def = dsl_function_def.input_argument
@@ -357,7 +360,3 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
-
-
-def DoubleBranchingError(RecursionError):
-    """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""

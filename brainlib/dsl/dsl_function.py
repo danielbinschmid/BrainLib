@@ -19,9 +19,6 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
-    multi_input_argument: Optional[Tuple[DSLFunctionDef, ...]]
-    """Complete set of input arguments, given by constructor."""
-
     active_io_configuration: Tuple[DSLType, DSLType]
     """A specific input and output configuration that is set due to outer constraints."""
 
@@ -32,7 +29,6 @@ class DSLFunctionDef:
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
-        multi_input_argument: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
         """
         Behavior:
@@ -40,7 +36,6 @@ class DSLFunctionDef:
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument
-        self.multi_input_argument = multi_input_argument
         self.active_io_configuration = None
         self.postponed_methods = []
 
@@ -114,15 +109,9 @@ class DSLFunctionDef:
         Behavior:
             g(x) >> f() is equivalent to f(g(x)).
         """
-        multi_input_dsl_function_defs = other.traverse_to_inner()
-        for dsl_function_def in multi_input_dsl_function_defs:
-            inner_dsl_function_defs = dsl_function_def.traverse_to_inner()
-            if len(inner_dsl_function_defs) > 1:
-                # TODO: Replace with exisiting exception after merge.
-                raise Exception("Split can have only maximum depth of one.")
-            inner_dsl_function_defs[0].check_composition(self)
-            inner_dsl_function_defs[0].input_argument = self
-        other.multi_input_argument = (*[self for dsl_function_def in multi_input_dsl_function_defs],)
+        inner = other.traverse_to_inner()
+        inner.check_composition(self)
+        inner.input_argument = self
         composition = other.composition_to_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
@@ -180,7 +169,7 @@ class DSLFunctionDef:
         Raises:
             AlreadyPostponedMethodError: Method can only be postponed ones to prevent infinite loops.
         """
-        if method in [i[0] for i in self.postponed_methods]:
+        if method in [postponed_method[0] for postponed_method in self.postponed_methods]:
             raise AlreadyPostponedMethodError()
         else:
             self.postponed_methods.append((method, parameters))
@@ -202,6 +191,7 @@ class DSLFunctionDef:
             ),
             (None, None),
         )
+        print(method)
         if method is not None:
             self.postponed_methods.remove((method, parameters))
             method(*parameters)
@@ -213,10 +203,8 @@ class DSLFunctionDef:
         """
         dsl_function_def = self
         while dsl_function_def.input_argument is not None:
-            if dsl_function_def.multi_input_argument is not None:
-                return dsl_function_def.multi_input_argument
             dsl_function_def = dsl_function_def.input_argument
-        return (dsl_function_def,)
+        return dsl_function_def
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
         """
@@ -227,10 +215,7 @@ class DSLFunctionDef:
         composition = []
         composition.append(dsl_function_def)
         while dsl_function_def.input_argument is not None:
-            if dsl_function_def.multi_input_argument is not None:
-                composition.extend(dsl_function_def.multi_input_argument)
-            else:
-                composition.append(dsl_function_def.input_argument)
+            composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
 
@@ -245,6 +230,10 @@ class IncompatibleCompositionError(ValueError):
 
 class AlreadyPostponedMethodError(PermissionError):
     """Method was already postponed, something most likely went wrong in DSLFunction construction."""
+
+
+def DoubleBranchingError(RecursionError):
+    """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 
 class DSLFunction:

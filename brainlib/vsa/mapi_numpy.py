@@ -26,16 +26,21 @@ class MAPINumpy(MAPIPython):
     def dsl_function_compose_tuple(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        dsl_functions = [
-            self.compile(input_argument)
-            for input_argument in dsl_function_def.multi_input_argument
-        ]
+        if dsl_function_def.multi_input_argument == None:
+            dsl_functions = [lambda x: x]
+        else:
+            dsl_functions = [
+                self.compile(input_argument)
+                for input_argument in dsl_function_def.multi_input_argument
+            ]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
             return dsl_function(
                 (
-                    *[inner_dsl_function(input_argument)
-                    for inner_dsl_function in dsl_functions],
+                    *[
+                        inner_dsl_function(input_argument)
+                        for inner_dsl_function in dsl_functions
+                    ],
                 )
             )
 

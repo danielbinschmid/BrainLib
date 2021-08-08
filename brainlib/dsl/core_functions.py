@@ -24,47 +24,39 @@ class ComposeTuple(DSLFunctionDef):
         Pipes the input into all subfunctions, creates a tuple of all results.
     """
 
-    def __init__(self, *input_argument: DSLFunctionDef):
+    template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]]
+    """Complete set of input arguments, given by constructor."""
+
+    def __init__(
+        self, input_argument: DSLFunctionDef, *template_input_arguments: DSLFunctionDef
+    ):
         """Sets the first DSLFunctionDef in input_argument as self.input_argument and all input arguments as multi_input_argument if existent.
 
         Initializes known io_configurations.
 
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
+            *template_input_arguments: DSLFunctions as templates for tuple composition
         """
-        if len(input_argument) == 0:
+        self.template_input_arguments = template_input_arguments
+        if input_argument is None:
             super().__init__([(DSLType(), TupleType(DSLType()))])
         else:
-            input_argument_types = []
-            for input_argument_element in input_argument:
-                if input_argument_element.active_io_configuration is not None:
-                    input_argument_types.append(
-                        input_argument_element.active_io_configuration[1]
-                    )
-                else:
-                    input_argument_types.append(DSLType())
+            input_argument_types = [
+                DSLType() for template_input_argument in template_input_arguments
+            ]
             super().__init__(
-                [(DSLType(), TupleType(*input_argument_types))],
-                input_argument[0],
-                input_argument,
+                [(DSLType(), TupleType(*input_argument_types))], input_argument
             )
-            self.check_composition(*input_argument)
+            self.check_composition(input_argument)
 
-    def check_composition(self, *input_argument: DSLFunctionDef) -> None:
-        input_argument_types = [
-            input_argument_element.active_io_configuration
-            for input_argument_element in input_argument
-        ]
-        if None not in input_argument_types:
-            self.active_io_configuration = (
-                input_argument_types[0][0],
-                TupleType(
-                    *[
-                        input_argument_element[1]
-                        for input_argument_element in input_argument_types
-                    ]
-                ),
-            )
+    def check_composition(self, input_argument: DSLFunctionDef) -> None:
+        if input_argument.active_io_configuration is not None:
+            for template_input_argument in self.template_input_arguments:
+                copied_template_input_argument = template_input_argument.copy()
+                copied_template_input_argument = (
+                    input_argument >> copied_template_input_argument
+                )
         else:
             self._postpone_method(self.check_composition, input_argument)
 

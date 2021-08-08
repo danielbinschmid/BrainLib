@@ -154,6 +154,7 @@ def test_piped_compose_tuple_for_initial_type_and_indexed_value_with_traversion(
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
     assert isinstance(result, tuple)
+    assert False
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
 
 
@@ -173,7 +174,7 @@ def test_compose_tuple_out_of_ident(setup):
     # assert not (numpy.array([1, 2, 3]) - result[1]).any()
 
 
-def test_compose_sin_example(setup):
+def test_compose_sin_example_tmp(setup):
     """Tests if operations in tuple compositions are possible."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(FloatType()) >> ComposeTuple(
@@ -190,7 +191,6 @@ def test_compose_sin_cos_example(setup):
         Sin(), Cos()
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    print([dsl_function(4*pi/i)[0] for i in range(1,20)])
     assert_almost_equal(dsl_function(pi)[0], 0.0)
     assert_almost_equal(dsl_function(pi)[1], -1.0)
 
