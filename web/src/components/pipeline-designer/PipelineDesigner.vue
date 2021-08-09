@@ -698,7 +698,7 @@ export default class App extends Vue {
                     outputAdapter.errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapter.nodeId)?.map(data => toOutputInterfaceName(data.name)) ?? []);
                 }
                 const affectedConfigAdapters = new Set(this.pipelineValidationError.affectedConfigAdapters);
-                (this.configAdapter as any).customClasses = affectedConfigAdapters.has(this.configAdapter?.nodeId!) ? "error-node" : "";
+                (this.configAdapter as any).customClasses = affectedConfigAdapters.has(this.configAdapter!.nodeId) ? "error-node" : "";
                 this.configAdapter!.errorOutputInterfaces = new Set(affectedOutputProperties.get(this.configAdapter!.nodeId)?.map(data => toOutputInterfaceName(data.name)) ?? []);
             } else {
                 const affectedMetaNodes = new Set(this.pipelineValidationError.affectedMetaNodes);
