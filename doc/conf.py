@@ -35,6 +35,7 @@ extensions = [
     "myst_parser",
     "sphinx.ext.napoleon",
     "sphinxcontrib.openapi",
+    "sphinxcontrib.redoc",
 ]
 
 # Add any paths that contain templates here, relative to this directory.
@@ -50,6 +51,17 @@ add_module_names = False
 autodoc_typehints = "description"
 python_use_unqualified_type_names = True
 
+# openapi spec
+redoc = [{
+    "name": "BrainLKib API",
+    "page": "specification/frontend/OpenAPISpecification/redoc",
+    "spec": "specification/frontend/OpenAPISpecification.yml",
+    "embed": True,
+    "opts": {
+        "expand-responses": ["200", "201"]
+    }
+}]
+redoc_uri = "https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js"
 
 # -- Options for HTML output -------------------------------------------------
 

@@ -706,8 +706,7 @@ components:
         metaPipelineConfigs:
           type: array
           items:
-            type:
-              $ref: '#/components/schemas/MetaPipelineConfig'
+            $ref: '#/components/schemas/MetaPipelineConfig'
       required:
         - name
         - metaPipelineConfigs
@@ -726,8 +725,7 @@ components:
       type: object
       properties:
         metaNode:
-          type:
-            type: string # metaNodeID
+          type: string # metaNodeID
         extendedParams:
           type: array
           items:
