@@ -5,12 +5,12 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 07/08/2021
+  version: 09/08/2021
 
 
 paths:
 
-  /api/meta_pipelines:
+  /api/meta-pipelines:
     get:
       operationId: get_pipelines
       summary: Returns a list of meta pipeline IDs with the meta pipeline name and a description.
@@ -20,17 +20,13 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/MetaPipelineIdentifier'
+                $ref: '#/components/schemas/ArrayOfMetaPipelineIdentifiers'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
-  /api/meta_pipelines/{metaPipelineID}/schema: # Review comment not clear. Is it that what was meant?
+  /api/meta-pipelines/{metaPipelineID}:
     get:
       operationId: get_pipeline
       summary: Returns a meta pipeline by ID.
@@ -47,8 +43,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
     post:
       operationId: add_pipeline
@@ -64,8 +58,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
     
     put:
       operationId: update_pipeline
@@ -85,25 +77,25 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
-    delete: # Didn't understand the review comment here. Should I return the deleted meta pipeline?
+    delete:
       operationId: delete_pipeline
       summary: Deletes the specified meta pipeline from the API.
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
       responses:
-        '204':
-          description: The meta pipeline was deleted successfully.
+        '200':
+          description: The deleted meta pipeline is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
   
-  /api/meta_pipelines/{metaPipelineID}/validate:
+  /api/meta-pipelines/{metaPipelineID}/validate:
     post:
       operationId: validate_pipeline
       summary: Validates the specified meta pipeline.
@@ -122,32 +114,26 @@ paths:
                 $ref: '#/components/schemas/PipelineValidationError'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
-  /api/pipeline-executions: # What to do with metaPipelineID parameter? Query parameter instead of path parameter?
+  /api/pipeline-executions:
     get:
       operationId: get_pipeline_executions
       summary: Returns a list of executions of all meta pipelines.
       parameters:
-        - $ref: '#/components/parameters/metaPipelineID' # Still needed?
+        - $ref: '#/components/parameters/queryMetaPipelineID'
       responses:
         '200':
           description: A JSON array of executionIDs of all meta pipelines.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/parameters/executionID' # Should I add something like the name of the pipeline as response?
+                $ref: '#/components/schemas/ArrayOfExecutionResponses'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
-  /api/meta_pipelines/{metaPipelineID}/execution: # Review comment unclear: Does it mean that this end point stays like this and only the one above is renamed '/api/pipelineExecutions'?
+  /api/meta-pipelines/{metaPipelineID}/execution:
     post:
       operationId: execute_pipeline
       summary: Executes a meta pipeline.
@@ -165,24 +151,22 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/parameters/executionID'
+                $ref: '#/components/schemas/ExecutionID' # executionID
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
   /api/pipeline-executions/{executionID}:
     get:
       operationId: get_execution_status # get_execution_status and get_execution_result in one operation
       summary: Returns the meta pipeline execution status and an optional meta pipeline result.
       parameters:
-        - $ref: '#/components/parameters/metaPipelineID' # Still needed here? No I guess?
+        - $ref: '#/components/parameters/queryMetaPipelineID'
         - $ref: '#/components/parameters/executionID'
       responses:
         '200':
-          description: A string.
+          description: A result object with the meta pipeline execution status and the execution results.
           content:
             application/json:
               schema:
@@ -197,20 +181,20 @@ paths:
                       - FAILED
                       - SUCCESS
                   results:
-                    $ref: '#/components/parameters/dataFrameID'
+                    type: string # dataFrameID
                 required:
                   - status
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
-  /api/meta_pipelines/{metaPipelineID}/config-schema:
+  /api/meta-pipelines/{metaPipelineID}/config-schema:
     get:
       operationId: get_config_schema
       summary: Returns the configuration schema of a specified meta pipeline.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
       responses:
         '200':
           description: The configuration schema.
@@ -222,10 +206,7 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
-  # Maybe get the node schema of a specified node instead of returning all node schemas?
   /api/node-schema:
     get:
       operationId: get_node_schemas
@@ -236,36 +217,11 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/NodeSchema'
+                $ref: '#/components/schemas/ArrayOfNodeSchemaIDs'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
-
-  # Review comment: So delete?
-  /api/data-frames:
-    get:
-      operationId: get_dataFrames
-      summary: Returns a list of DataFrames.
-      responses:
-        '200':
-          description: A JSON array of DataFrame IDs and corresponding descriptions.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: string
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
   /api/data-frames/{dataFrameID}:
     get:
@@ -284,8 +240,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        default: 
-          $ref: '#/components/responses/Default'
 
 
 components:
@@ -298,7 +252,15 @@ components:
       required: true
       schema:
         type: string
-      description: The meta pipeline ID parameter denotes the ID of a meta pipeline.
+      description: The path meta pipeline ID parameter denotes the ID of a meta pipeline used in a path.
+
+    queryMetaPipelineID:
+      in: query
+      name: queryMetaPipelineID
+      required: false
+      schema:
+        type: string
+      description: The query meta pipeline ID parameter denotes the ID of a meta pipeline used as optional query.
     
     metaNodeID:
       in: path
@@ -363,14 +325,6 @@ components:
       schema:
         type: string
       description: The configuration adapter ID parameter denotes the ID of a specified configuration adapter.
-    
-    connectionID:
-      in: path
-      name: connectionID
-      required: true
-      schema:
-        type: string
-      description: The connection ID parameter denotes the ID of a specified connection.
 
 
   schemas:
@@ -400,11 +354,11 @@ components:
         affectedInputAdapter:
           type: array
           items:
-            $ref: '#/components/parameters/inputAdapterID'
+            type: string # inputAdapterID
         affectedOutputAdapter:
           type: array
           items:
-            $ref: '#/components/parameters/outputAdapterID'
+            type: string # outputAdapterID
         affectedInputProperty:
           type: array
           items:
@@ -416,24 +370,70 @@ components:
         affectedConfigAdapter:
           type: array
           items:
-            $ref: '#/components/parameters/configAdapterID'
+            type: string # configAdapterID
         affectedNode:
           type: array
           items:
-            $ref: '#/components/parameters/nodeID'
+            type: string # nodeID
         affectedMetaNode:
           type: array
           items:
-            $ref: '#/components/parameters/metaNodeID'
+            type: string # metaNodeID
       required:
         - message
+    
+    ExecutionResponse:
+      type: object
+      properties:
+        executionID:
+          type: string
+        executionStatus:
+          type: string
+          enum:
+            - PENDING
+            - RUNNING
+            - PAUSED
+            - FAILED
+            - SUCCESS
+        dataFrameID:
+          type: string
+        metaPipelineID:
+          type: string
+        metaPipelineName:
+          type: string
+      required:
+        - executionID
+        - executionStatus
+        - dataFrameID
+        - metaPipelineID
+        - metaPipelineName
+
+    ArrayOfExecutionResponses:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionResponse'
+      required:
+        - array
+    
+    ExecutionID:
+      type: object
+      properties:
+        id:
+          type: string
+      required:
+        - id
 
     MetaPipeline:
       type: object
       properties:
         name:
           type: string
-        description: # Needed?
+        id:
+          type: string
+        description:
           type: string
         metaNodes:
           type: array
@@ -445,6 +445,7 @@ components:
             $ref: '#/components/schemas/Connection'
       required:
         - name
+        - id
         - description
         - metaNodes
         - connections
@@ -462,6 +463,16 @@ components:
         - metaPipelineID
         - name
         - description
+
+    ArrayOfMetaPipelineIdentifiers:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaPipelineIdentifier'
+      required:
+        - array
     
     Connection:
       type: object
@@ -500,9 +511,9 @@ components:
         index:
           type: integer
         beginNode:
-          $ref: '#/components/parameters/nodeID'
+          type: string # nodeID
         endNode:
-          $ref: '#/components/parameters/nodeID'
+          type: string # nodeID
         configOutputAdapter:
           $ref: '#/components/schemas/ConfigAdapter'
         nodes:
@@ -525,7 +536,7 @@ components:
         position:
           $ref: '#/components/schemas/Position'
         schema:
-          $ref: '#/components/parameters/nodeSchemaID'
+          type: string # nodeSchemaID
         inputAdapters:
           type: array
           items:
@@ -622,6 +633,16 @@ components:
         - name
         - inputVariables
         - outputVariables
+
+    ArrayOfNodeSchemaIDs:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            type: string
+      required:
+        - array
     
     MetaPipelineConfigSchema:
       type: object
@@ -672,7 +693,7 @@ components:
         identifier:
           type: string
         type:
-          type: string # Actually any type
+          type: string
       required:
         - identifier
         - type
@@ -706,7 +727,7 @@ components:
       properties:
         metaNode:
           type:
-            $ref: '#/components/parameters/metaNodeID'
+            type: string # metaNodeID
         extendedParams:
           type: array
           items:
@@ -775,17 +796,18 @@ components:
         - data
 
 
-  # examples:
+  requestBodies:
 
-
-  responses:
-
-    Default:
-      description: Unexpected error
+    MetaPipelineBody:
+      description: A JSON object containing meta pipeline information.
+      required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/MetaPipeline'
+
+
+  responses:
 
     BadRequest:
       description: The required input is faulty.
@@ -800,14 +822,3 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-
-
-  requestBodies:
-
-    MetaPipelineBody:
-      description: A JSON object containing meta pipeline information.
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/MetaPipeline'
