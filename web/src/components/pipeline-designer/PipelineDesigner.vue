@@ -58,7 +58,7 @@ import { NameRegistry, nameToString } from "./pipeline/NameRegistry";
 import { MetaNode } from "./pipeline/MetaNode";
 import { DetailedNodeData } from "@/data/DetailedNodeData";
 import { ConfigAdapterData, ConfigVariables } from "@/data/AdapterData";
-import { positionOfNode, getNodeSchema, partition, fromOutputInterfaceName, toOutputInterfaceName, fromInputInterfaceName, toInputInterfaceName } from "./util";
+import { positionOfNode, getNodeSchema, partition, fromOutputInterfaceName, toOutputInterfaceName, fromInputInterfaceName, toInputInterfaceName, getKeyByValue } from "./util";
 import { PipelineValidationError } from "@/data/PipelineValidationError";
 
 @Component({
@@ -69,47 +69,119 @@ import { PipelineValidationError } from "@/data/PipelineValidationError";
 })
 export default class App extends Vue {
 
-    pipelineDesignerMode: PipelineDesignerMode = PipelineDesignerMode.META;
+    /**
+     * The current mode of the PipelineDesigner
+     */
+    private pipelineDesignerMode: PipelineDesignerMode = PipelineDesignerMode.META;
 
+    /**
+     * Is true if the current mode is DETAILED
+     */
     private get isDetailedMode(): boolean {
         return this.pipelineDesignerMode == PipelineDesignerMode.DETAILED;
     }
 
+    /**
+     * Registry for names, used to prevent duplicate names
+     */
     private nameRegistry: NameRegistry = new NameRegistry();
 
+    /**
+     * Graph editor main instance
+     */
     private editor = new Editor();
+    /**
+     * Graph editor plugin which renders the graph
+     */
     private viewPlugin = new ViewPlugin();
 
+    /**
+     * Current loaded MetaPipeline
+     */
     private pipeline?: MetaPipelineData;
 
-    // fields for detailed mode
+    /**
+     * If in detailed mode, the current loaded MetaNode
+     */
     private metaNode?: string;
+    /**
+     * Map with all current DetailedNodes in the loaded MetaNode
+     * key is the id of the nodes, value is the node object
+     */
     private nodes: Map<string, DetailedNode> = new Map();
+    /**
+     * Map with all input adapters of all current DetailedNode
+     * key is the nodeId, value the node object
+     */
     private inputAdapters: Map<string, InputAdapter> = new Map();
+    /**
+     * Map with all output adapters of all current DetailedNode
+     * key is the nodeId, value the node object
+     */
     private outputAdapters: Map<string, OutputAdapter> = new Map();
+    /**
+     * The node marked as beginNode of the MetaNode
+     */
     private beginNode?: DetailedNode;
+    /**
+     * The node marked as endNode of the MetaNode
+     */
     private endNode?: DetailedNode;
+    /**
+     * The ConfigAdapter of the MetaNode, only one exists
+     * cuncurrently
+     */
     private configAdapter?: ConfigAdapter;
+    /**
+     * Controls if the sidebar is open, defaults to false
+     */
     private sidebarActive: boolean = false;
+    /**
+     * List of ConfigVariable displayed in the sidebar
+     */
     private configVariables: ConfigVariables | null = null;
 
-    // fields for meta mode
+    /**
+     * Map with all MetaNodes, represents the current state of the MetaPipeline
+     * and should therefore be updated to save changes
+     * key is the id of the node, value the data used to create the MetaNode
+     */
     private metaNodes: Map<string, MetaNodeData> = new Map();
 
+    /**
+     * Injects the type of the Connections into the ConnectionWrapper
+     */
     @ProvideReactive()
     connectionConnectionTypes: Map<string, ConnectionType> = new Map();
 
+    /**
+     * Injects the set connections with errors into the ConnectionWrapper
+     */
     @ProvideReactive()
     errorConnections: Set<string> = new Set();
 
-    
+    /**
+     * Injects a list of NodeSchemas into the SchemaSelectOption
+     * Must be provided from outside
+     */    
     @Prop()
     @ProvideReactive("schemas")
     schemas!: string[];
 
-    @Prop()
+    /**
+     * If the pipeline is incorrect, the current validation error
+     * null if the pipeline is correct, must be provided from outside
+     * and defaults to null
+     */
+    @Prop({ default: null })
     pipelineValidationError!: PipelineValidationError | null;
 
+    /**
+     * Called after this component has been created
+     * Creates and initalized all Graph editor related classes
+     * Also adds listeners which listen for new or removed nodes,
+     * and also handle which nodes / connections can be removed
+     */
     private created() {
         this.editor.use(this.viewPlugin);
         this.editor.use(new OptionPlugin());
@@ -219,6 +291,12 @@ export default class App extends Vue {
 
     }
 
+    /**
+     * Called to load a MetaPipeline
+     * Async because NodeSchemas are automatically fetched from the server
+     * 
+     * @param pipeline the MetaPipeline to load, might be modified
+     */
     public async loadMetaPipeline(pipeline: MetaPipelineData): Promise<void> {
         this.pipeline = pipeline;
         this.nameRegistry = new NameRegistry();
@@ -231,6 +309,11 @@ export default class App extends Vue {
         await this.loadMetaView();
     }
 
+    /**
+     * Exports the current MetaPipeline
+     * 
+     * @returns the current MetaPipeline, undefined if no MetaPipeline has been loaded
+     */
     public getMetaPipeline(): MetaPipelineData | undefined {
         if (this.pipeline == undefined) {
             return undefined;
@@ -240,6 +323,12 @@ export default class App extends Vue {
         }
     }
 
+    /**
+     * Helper function to add a Node at a specific position
+     * 
+     * @param node the Node to add
+     * @param position the position on the canvas where to add the Node
+     */
     private addNodeAtPos(node: Node, position: {x: number, y: number}): void {
         this.editor.addNode(node);
 
@@ -247,11 +336,18 @@ export default class App extends Vue {
         (node as any).position.y = position.y;
     }
 
-    private getKeyByValue<T, R>(map: Map<T, R>, value: R): T | undefined {
-        return [...map].find(([key, val]) => val == value)?.[0]
-    }
-
+    /**
+     * Gets the data of the current loaded MetaNode
+     * Requires that this component is in DETAILED mode
+     * 
+     * @returns the MetaNodeData created from the current loaded pipeline part
+     * @throws Error if this component is not in DETAILED mode
+     */
     private getMetaNodeData(): MetaNodeData {
+        if (this.pipelineDesignerMode != PipelineDesignerMode.DETAILED) {
+            throw new Error("designer is not in detailed mode");
+        }
+
         return {
             name: this.metaNodes.get(this.metaNode!)!.name,
             nodes: this.editor.nodes.filter(node => node.type == "DetailedNode").map(node => (node as DetailedNode).getData()),
@@ -260,11 +356,11 @@ export default class App extends Vue {
                 .map(connection => ({
                     outputProperty: {
                         adapterID: (connection.from.parent as OutputAdapter).nodeId,
-                        name: fromOutputInterfaceName(this.getKeyByValue(connection.from.parent.interfaces, connection.from)!),
+                        name: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
                     },
                     inputProperty: {
                         adapterID: (connection.to.parent as InputAdapter).nodeId,
-                        name: fromInputInterfaceName(this.getKeyByValue(connection.to.parent.interfaces, connection.to)!),
+                        name: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                     },
                     connectionType: this.connectionConnectionTypes.get(connection.id)!
                 })),
@@ -275,6 +371,14 @@ export default class App extends Vue {
         }
     }
 
+    /**
+     * Shows the DETAILED pipeline view of the 
+     * MetaNode associated with id
+     * First updates the current data, last updates 
+     * the error markers
+     * 
+     * @param id the id of the MetaNode (not the name!)
+     */
     private async showDetails(id: string): Promise<void> {
         this.updateData();
         this.metaNode = id;
@@ -285,12 +389,24 @@ export default class App extends Vue {
         this.updateErrorMarker();
     }
 
+    /**
+     * Shows the META pipeline view
+     * First updates the current data, last updates 
+     * the error markers
+     */
     private async showMeta(): Promise<void> {
         this.updateData();
         await this.loadMetaView();
         this.updateErrorMarker();
     }
 
+    /**
+     * Updates the data of this component based on changes on the currently
+     * loaded pipeline part
+     * If this component is in META mode, all names and connections of (and new/delted)
+     * MetaNodes are updated. If this component is in DETAILED mode, the whole data 
+     * for the currently loaded MetaNode is replaced
+     */
     private updateData(): void {
         if (this.pipelineDesignerMode == PipelineDesignerMode.META) {
             this.pipeline = {
@@ -304,11 +420,11 @@ export default class App extends Vue {
                     .map(connection => ({
                         outputProperty: {
                             adapterID: connection.from.parent.name,
-                            name: fromOutputInterfaceName(this.getKeyByValue(connection.from.parent.interfaces, connection.from)!),
+                            name: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
                         },
                         inputProperty: {
                             adapterID: connection.to.parent.name,
-                            name: fromInputInterfaceName(this.getKeyByValue(connection.to.parent.interfaces, connection.to)!),
+                            name: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                         },
                         connectionType: this.connectionConnectionTypes.get(connection.id)!
                     }))
@@ -322,6 +438,10 @@ export default class App extends Vue {
         }
     }
 
+    /**
+     * Clears all nodes and connection on the graph editor,
+     * and also resets the loaded detailed pipeline
+     */
     private clearNodes(): void {
         for (const connection of [...this.editor.connections]) {
             this.editor.removeConnection(connection);
@@ -336,6 +456,13 @@ export default class App extends Vue {
         this.connectionConnectionTypes.clear();
     }
 
+    /**
+     * Loads the detail view from a specific MetaNodeData
+     * First clears old nodes, than adds DetailedNodes and Adapters
+     * for the provided MetaNode
+     * 
+     * @param data the MetaNode whis is loaded
+     */
     private async loadDetailedView(data: MetaNodeData): Promise<void> {
         this.pipelineDesignerMode = PipelineDesignerMode.DETAILED;
         this.clearNodes();
@@ -394,6 +521,10 @@ export default class App extends Vue {
         }
     }
 
+    /**
+     * Loads the meta view of the pipeline
+     * First clears all nodes, than adds MetaNodes and connctions
+     */
     private async loadMetaView(): Promise<void> {
         this.pipelineDesignerMode = PipelineDesignerMode.META;
         this.clearNodes();
@@ -428,6 +559,12 @@ export default class App extends Vue {
         }
     }
 
+    /**
+     * Creatse a new DetailedNode with the name
+     * Node_x
+     * 
+     * @returns the newly created DetailedNode
+     */
     private createDetailedNode(): DetailedNode {
         return new DetailedNode(
             undefined,
@@ -437,6 +574,13 @@ export default class App extends Vue {
         );
     }
 
+    /**
+     * Creates a new MetaNode with the name MetaNode_x
+     * Also automatically creates a begin- and endNode,
+     * and a ConfigAdapter
+     * 
+     * @returns the newly created MetaNode
+     */
     private createMetaNode(): MetaNode {
         const name = this.nameRegistry.updateName(undefined, "MetaNode");
         const beginNodeData: DetailedNodeData = {
@@ -489,25 +633,48 @@ export default class App extends Vue {
         return node;
     }
 
+    /**
+     * Called to show the sidebar with specified 
+     * ConfigVariables
+     * 
+     * @param variables the ConfigVariables to show in the sidebar
+     */
     public showSidebar(variables: ConfigVariables): void {
         this.configVariables = variables;
         this.sidebarActive = true;
     }
 
-    private onConfigVariablesChanged(variables: ConfigVariables) {
+    /**
+     * Called whenever the ConfigVariables in the sidebar change
+     * calls onConfigVariablesChanged on the affected ConfigAdapter
+     * 
+     * @param variables the new ConfigVariables
+     */
+    private onConfigVariablesChanged(variables: ConfigVariables): void {
         this.configAdapter?.onConfigVariablesChanged(variables);
     }
 
+    /**
+     * Watches deep for changes on pipelineValidationError
+     * and updates the pipeline if changes occur
+     */
     @Watch("pipelineValidationError", { deep: true })
     private pipelineValidationErrorChanged(): void {
         this.updateErrorMarker();
     }
 
+    /**
+     * Updates all error markers which show which part of the 
+     * pipeline failed
+     */
     private updateErrorMarker(): void {
         this.updateNodeErrorMarker();
         this.updateConnectionErrorMarker();
     }
 
+    /**
+     * Updates the error markers associated with Nodes and Properties
+     */
     private updateNodeErrorMarker(): void {
         if (this.pipelineValidationError != null) {
             const affectedInputProperties = partition(this.pipelineValidationError.affectedInputProperties, property => property.adapterID);
@@ -553,6 +720,9 @@ export default class App extends Vue {
         }
     }
 
+    /**
+     * Updates the error markers associated with Connections
+     */
     private updateConnectionErrorMarker(): void {
         const errorConnections = new Set<string>();
         if (this.pipelineValidationError != null)
@@ -562,8 +732,8 @@ export default class App extends Vue {
                     if (
                         connection.to.parent.id == errorConnection.inputProperty.adapterID
                         && connection.from.parent.id == errorConnection.outputProperty.adapterID
-                        && fromInputInterfaceName(this.getKeyByValue(connection.to.parent.interfaces, connection.to)!) == errorConnection.inputProperty.name
-                        && fromOutputInterfaceName(this.getKeyByValue(connection.from.parent.interfaces, connection.from)!) == errorConnection.outputProperty.name
+                        && fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!) == errorConnection.inputProperty.name
+                        && fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!) == errorConnection.outputProperty.name
                     ) {
                         errorConnections.add(connection.id);
                     }
