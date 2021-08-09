@@ -49,11 +49,23 @@ class MAPINumpy(MAPIPython):
     def dsl_function_compose_array(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function(
-            [
-                x,
+        if len(dsl_function_def.template_input_arguments) == 0:
+            compiled_dsl_functions = [lambda x: x]
+        else:
+            compiled_dsl_functions = [
+                self.compile(input_argument)
+                for input_argument in dsl_function_def.template_input_arguments
             ]
-        )
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            return dsl_function(
+                [
+                    inner_dsl_function(input_argument)
+                    for inner_dsl_function in compiled_dsl_functions
+                ]
+            )
+
+        return dsl_function_tmp
 
     def dsl_function_const(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -121,10 +133,6 @@ class MAPINumpy(MAPIPython):
                 self.compile(input_argument)
                 for input_argument in dsl_function_def.template_input_arguments
             ]
-
-        print(
-            compiled_dsl_functions[1]((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
-        )
 
         def dsl_function_tmp(input_argument: Any) -> Any:
             for dsl_function_element in compiled_dsl_functions[:-1]:

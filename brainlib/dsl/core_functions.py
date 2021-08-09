@@ -82,25 +82,54 @@ class ComposeArray(DSLFunctionDef):
     All functions must be compatible with the same input and have the same output.
     """
 
-    def __init__(self, *input_argument: DSLFunctionDef):
-        """Checks if all input arguments have the same output_type.
+    template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]]
+    """Complete set of input arguments, given by constructor."""
+
+    def __init__(
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]] = None,
+    ):
+        """Sets input_argument as self.input_argument and all template_input_arguments as self.template_input_arguments if existent.
 
         Initializes known io_configurations.
 
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
-
-        Raises:
-            UniformElementError
+            template_input_arguments: Optional DSLFunctions as templates for tuple composition.
         """
-        if not all(
-            isinstance(
-                input_argument_element.output_type, type(input_argument[0].output_type)
+        if template_input_arguments is None:
+            template_input_arguments = tuple()
+        self.template_input_arguments = template_input_arguments
+        if input_argument is None:
+            super().__init__([(DSLType(), ArrayType(DSLType()))])
+        else:
+            super().__init__([(DSLType(), ArrayType(DSLType()))], input_argument)
+            self.check_composition(input_argument)
+
+    def check_composition(self, input_argument: DSLFunctionDef) -> None:
+        """Additionally checks if all input arguments have the same output_type."""
+        if input_argument.active_io_configuration is not None:
+            activated_template_input_arguments = []
+            for template_input_argument in self.template_input_arguments:
+                activated_template_input_arguments.append(
+                    input_argument >> template_input_argument
+                )
+            output_argument_types = [
+                activated_template_input_argument.active_io_configuration[1]
+                for activated_template_input_argument in activated_template_input_arguments
+            ]
+            if not all(
+                output_argument_type.is_subtype_of(output_argument_types[0])
+                for output_argument_type in output_argument_types
+            ):
+                raise UniformElementError()
+            self.active_io_configuration = (
+                input_argument.active_io_configuration[1],
+                TupleType(*output_argument_types),
             )
-            for input_argument_element in input_argument
-        ):
-            raise UniformElementError()
-        super().__init__([(None, ArrayType(input_argument[0]))], input_argument)
+        else:
+            self._postpone_method(self.check_composition, input_argument)
 
 
 class UniformElementError(Exception):
@@ -386,10 +415,8 @@ class Seq(DSLFunctionDef):
                 for activated_template_input_argument in activated_template_input_arguments
             ]
             if not all(
-                [
-                    output_argument_type.is_subtype_of(VoidType())
-                    for output_argument_type in output_argument_types[:-1]
-                ]
+                output_argument_type.is_subtype_of(VoidType())
+                for output_argument_type in output_argument_types[:-1]
             ):
                 raise IncompatibleCompositionError()
             self.active_io_configuration = (
