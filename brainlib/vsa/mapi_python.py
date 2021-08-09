@@ -1,12 +1,13 @@
 import numpy
 import numpy.typing
-from typing import List, Tuple, Optional, Dict, Any
+from typing import List, Tuple, Optional, Dict, Any, Callable
 from collections.abc import Hashable
 from abc import abstractmethod
 from .vsa import VSAConfig
 from .vsa_python import VSAPythonImplementation
 from .vector_ref import VectorRef
 from ..dsl import DSLFunctionDef, DSLFunction, DSLType
+from ..dsl.dsl_function import DoubleBranchingError
 
 
 class MAPIConfig(VSAConfig):
@@ -24,10 +25,16 @@ class MAPIConfig(VSAConfig):
 
 
 class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
-    # TODO: Maybe do this with a hacky function.
+    # TODO: Maybe do this with hacky functions.
 
     @property
-    def _implementation(self):
+    def _recursive_implementations(self) -> List[Callable]:
+        """Defines DSLFunction implementations invoke a recursive compile call."""
+        return [self.dsl_function_compose_tuple, self.dsl_function_compose_array]
+
+    @property
+    def _implementations(self) -> Dict[str, Callable]:
+        # TODO: Class objects can be used here.
         return {
             "ComposeTuple": self.dsl_function_compose_tuple,
             "ComposeArray": self.dsl_function_compose_array,
@@ -66,12 +73,20 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             "Permutate": self.dsl_function_permutate,
         }
 
-    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
+    def compile(
+        self, dsl_function_def: DSLFunctionDef, recursion: bool = True
+    ) -> DSLFunction:
+        """
+        Raises:
+            DoubleBranchingError
+        """
         self._check_postponed_method_consistency(dsl_function_def)
 
         dsl_function = lambda x: x
         while True:
-            implementation = self._implementation[type(dsl_function_def).__name__]
+            implementation = self._implementations[type(dsl_function_def).__name__]
+            if implementation in self._recursive_implementations and recursion is False:
+                raise DoubleBranchingError()
             dsl_function = implementation(dsl_function, dsl_function_def)
             if dsl_function_def.input_argument is not None:
                 dsl_function_def = dsl_function_def.input_argument
@@ -79,12 +94,12 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
                 break
 
         input_type = self._match_type(
-            dsl_function_def.traverse_to_inner()[0].active_io_configuration[0]
+            dsl_function_def.traverse_to_inner().active_io_configuration[0]
         )
         output_type = self._match_type(dsl_function_def.active_io_configuration[1])
         dsl_function_tmp = dsl_function
 
-        def dsl_function(input_argument: input_type) -> output_type:
+        def dsl_function(input_argument: Optional[input_type] = None) -> output_type:
             return dsl_function_tmp(input_argument)
 
         return dsl_function
@@ -92,7 +107,9 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
     def _check_postponed_method_consistency(self, dsl_function_def):
         if dsl_function_def.postponed_methods:
             raise Exception(
-                "At least one postponed method was not continued during DSLFunctionDef construction."
+                "At least one postponed method was not continued during DSLFunctionDef construction.",
+                dsl_function_def,
+                dsl_function_def.postponed_methods,
             )
         while dsl_function_def.input_argument is not None:
             dsl_function_def = dsl_function_def.input_argument
@@ -114,6 +131,7 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             "ArrayType": lambda: List[self._match_type(dsl_type.dsl_type)],
             "TupleType": compose_tuple,
             "DSLType": lambda: Any,
+            "VoidType": lambda: None,
         }
         type_function = dsl_types[type(dsl_type).__name__]
         return type_function()

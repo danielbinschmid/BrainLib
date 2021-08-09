@@ -26,16 +26,46 @@ class MAPINumpy(MAPIPython):
     def dsl_function_compose_tuple(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function((x,))
+        if len(dsl_function_def.template_input_arguments) == 0:
+            compiled_dsl_functions = [lambda x: x]
+        else:
+            compiled_dsl_functions = [
+                self.compile(input_argument)
+                for input_argument in dsl_function_def.template_input_arguments
+            ]
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            return dsl_function(
+                (
+                    *[
+                        inner_dsl_function(input_argument)
+                        for inner_dsl_function in compiled_dsl_functions
+                    ],
+                )
+            )
+
+        return dsl_function_tmp
 
     def dsl_function_compose_array(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function(
-            [
-                x,
+        if len(dsl_function_def.template_input_arguments) == 0:
+            compiled_dsl_functions = [lambda x: x]
+        else:
+            compiled_dsl_functions = [
+                self.compile(input_argument)
+                for input_argument in dsl_function_def.template_input_arguments
             ]
-        )
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            return dsl_function(
+                [
+                    inner_dsl_function(input_argument)
+                    for inner_dsl_function in compiled_dsl_functions
+                ]
+            )
+
+        return dsl_function_tmp
 
     def dsl_function_const(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -60,16 +90,25 @@ class MAPINumpy(MAPIPython):
         elif len(dsl_function_def.permutation) == 1:
             return lambda x: dsl_function(x[dsl_function_def.permutation[0]])
         else:
-            return lambda x: dsl_function(
-                (x[key] for key in dsl_function_def.permutation)
+            l = lambda x: dsl_function(
+                (*[x[key] for key in dsl_function_def.permutation],)
             )
+            return l
 
     def dsl_function_foreach(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
+        compiled_dsl_function = self.compile(dsl_function_def.dsl_function_def)
+
         def dsl_function_tmp(input_argument: Iterable) -> Any:
+            results = []
             for element in input_argument:
-                dsl_function(element)
+                result = compiled_dsl_function(element)
+                if result is not None:
+                    results.append(result)
+            if len(results) == 0:
+                return None
+            return dsl_function(results)
 
         return dsl_function_tmp
 
@@ -78,19 +117,27 @@ class MAPINumpy(MAPIPython):
     ) -> DSLFunction:
         def dsl_function_tmp(input_argument: Any) -> Any:
             if input_argument[0]:
-                dsl_function(input_argument[1])
+                return dsl_function(input_argument[1])
             else:
-                dsl_function(input_argument[2])
+                return dsl_function(input_argument[2])
 
         return dsl_function_tmp
 
     def dsl_function_seq(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        def dsl_function_tmp(input_argument: Iterable) -> Any:
-            for dsl_function_element in dsl_function_def.multi_input_argument[:-1]:
+        if len(dsl_function_def.template_input_arguments) == 0:
+            compiled_dsl_functions = [lambda x: x]
+        else:
+            compiled_dsl_functions = [
+                self.compile(input_argument)
+                for input_argument in dsl_function_def.template_input_arguments
+            ]
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            for dsl_function_element in compiled_dsl_functions[:-1]:
                 dsl_function_element(input_argument)
-            return dsl_function_def.multi_input_argument[-1](input_argument)
+            return compiled_dsl_functions[-1](input_argument)
 
         return dsl_function_tmp
 
