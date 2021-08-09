@@ -121,17 +121,12 @@
 
 <script lang="ts">
 import { Component, Vue, Prop, Inject, InjectReactive } from "vue-property-decorator";
-// @ts-ignore
-import ClickOutside from "v-click-outside";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 interface IPosition {
     x: number;
     y: number;
 }
 @Component({
-    directives: {
-        ClickOutside: ClickOutside.directive,
-    },
 })
 export default class NodeView extends Vue {
     @Prop({ type: Object })

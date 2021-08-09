@@ -17,9 +17,6 @@
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-// @ts-ignore
-import ClickOutside from "v-click-outside";
-
 export interface IMenuItem {
     label?: string;
     value?: any;
@@ -30,9 +27,6 @@ export interface IMenuItem {
 }
 
 @Component({
-    directives: {
-        ClickOutside: ClickOutside.directive,
-    },
 })
 export default class ContextMenu extends Vue {
     activeMenu = -1;

@@ -4,9 +4,7 @@ export interface AdapterData extends NodeData {
     id: string
 }
 
-export interface InputAdapterData extends AdapterData {
-
-}
+export type InputAdapterData = AdapterData
 
 export interface OutputAdapterData extends AdapterData {
     case: string | null

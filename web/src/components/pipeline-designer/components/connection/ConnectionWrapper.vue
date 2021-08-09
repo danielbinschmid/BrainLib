@@ -65,7 +65,7 @@ export default class ConnectionWrapper extends Vue {
 
     private connectionType: ConnectionType = ConnectionType.NO_SPLIT;
 
-    private isErrorConnection: boolean = false;
+    private isErrorConnection = false;
 
     async mounted() {
         await this.$nextTick();

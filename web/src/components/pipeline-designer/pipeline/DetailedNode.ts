@@ -16,8 +16,8 @@ export class DetailedNode extends NamedNode {
     schemaName?: string;
     schema?: NodeSchema;
 
-    public isBeginNode: boolean = false;
-    public isEndNode: boolean = false;
+    public isBeginNode = false;
+    public isEndNode = false;
 
     private _isEditOutputAdapter = false;
 

@@ -135,7 +135,7 @@ export default class App extends Vue {
     /**
      * Controls if the sidebar is open, defaults to false
      */
-    private sidebarActive: boolean = false;
+    private sidebarActive = false;
     /**
      * List of ConfigVariable displayed in the sidebar
      */
