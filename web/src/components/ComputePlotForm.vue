@@ -1,41 +1,51 @@
 <template>
 	<div>
-		<v-row>
-			<v-col cols="12" md="4">
-				<v-autocomplete
-					v-model="value"
-					:items="plotTypes"
-					dense
-					filled
-					color="accent"
-					item-color="accent"
-					label="Type of Plot"
-				>
-				</v-autocomplete>
+		<v-form>
+			<v-container fluid>
+				<v-card class="pa-md-4 mx-auto">
+					<v-row>
+						<v-col cols="12" md="4">
+							<v-autocomplete
+								:items="plotTypes"
+								dense
+								filled
+								color="accent"
+								item-color="accent"
+								label="Type of Plot"
+							>
+							</v-autocomplete>
 
-				<v-autocomplete
-					v-model="value"
-					:items="xAxisMetrics"
-					dense
-					filled
-					color="accent"
-					item-color="accent"
-					label="x-Axis Metric"
-				>
-				</v-autocomplete>
+							<v-autocomplete
+								:items="xAxisMetrics"
+								dense
+								filled
+								color="accent"
+								item-color="accent"
+								label="x-Axis Metric"
+							>
+							</v-autocomplete>
 
-				<v-autocomplete
-					v-model="value"
-					:items="yAxisMetrics"
-					dense
-					filled
-					color="accent"
-					item-color="accent"
-					label="y-Axis Metric"
-				>
-				</v-autocomplete>
-			</v-col>
-		</v-row>
+							<v-autocomplete
+								:items="yAxisMetrics"
+								dense
+								filled
+								color="accent"
+								item-color="accent"
+								label="y-Axis Metric"
+							>
+							</v-autocomplete>
+						</v-col>
+					</v-row>
+					<v-row>
+						<v-col>
+							<v-btn color="accent" @click="compute"
+								>Compute</v-btn
+							>
+						</v-col>
+					</v-row>
+				</v-card>
+			</v-container>
+		</v-form>
 	</div>
 </template>
 
@@ -48,10 +58,11 @@ import Component from "vue-class-component";
  */
 @Component({
 	name: "ComputePlotForm",
+	props: {
+		compute: Function,
+	},
 })
 export default class ComputePlotForm extends Vue {
-	private value = null;
-
 	/**
 	 * Getter for the available types of plots.
 	 */
