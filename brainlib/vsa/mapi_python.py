@@ -74,7 +74,7 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         }
 
     def compile(
-        self, dsl_function_def: DSLFunctionDef, recursion: Optional[bool] = True
+        self, dsl_function_def: DSLFunctionDef, recursion: bool = True
     ) -> DSLFunction:
         """
         Raises:

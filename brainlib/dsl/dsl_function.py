@@ -64,7 +64,6 @@ class DSLFunctionDef:
                     ),
                     None,
                 )
-                print(self.io_configurations[0])
                 if io_configuration is not None:
                     self.active_io_configuration = io_configuration
                 else:
@@ -139,7 +138,7 @@ class DSLFunctionDef:
             in this cases types with no multiplicity.
         """
         # TODO: Adapt documentation.
-        return core_functions.Perm(key, self)
+        return core_functions.Perm(self, key)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -156,7 +155,7 @@ class DSLFunctionDef:
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
         if self.active_io_configuration is not None:
-            return core_functions.Perm(range(lower_bound, upper_bound), self)
+            return core_functions.Perm(self, range(lower_bound, upper_bound))
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 

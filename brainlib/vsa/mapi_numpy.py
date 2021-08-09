@@ -114,10 +114,22 @@ class MAPINumpy(MAPIPython):
     def dsl_function_seq(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        def dsl_function_tmp(input_argument) -> Any:
-            for dsl_function_element in dsl_function_def.multi_input_argument[:-1]:
+        if len(dsl_function_def.template_input_arguments) == 0:
+            compiled_dsl_functions = [lambda x: x]
+        else:
+            compiled_dsl_functions = [
+                self.compile(input_argument)
+                for input_argument in dsl_function_def.template_input_arguments
+            ]
+
+        print(
+            compiled_dsl_functions[1]((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
+        )
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            for dsl_function_element in compiled_dsl_functions[:-1]:
                 dsl_function_element(input_argument)
-            return dsl_function_def.multi_input_argument[-1](input_argument)
+            return compiled_dsl_functions[-1](input_argument)
 
         return dsl_function_tmp
 

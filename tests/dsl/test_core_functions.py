@@ -3,6 +3,7 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import pi
 from brainlib.dsl import *
+from brainlib.dsl.dsl_function import IncompatibleCompositionError
 from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
 
 
@@ -111,6 +112,15 @@ def test_compose_tuple_for_initial_type(setup):
     result = dsl_function(numpy.array([1, 2, 3]))
     assert isinstance(result, tuple)
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
+
+
+def test_compose_tuple_invalid_composition():
+    with pytest.raises(IncompatibleCompositionError):
+        Ident().with_input(TupleType(VectorType(), VectorType())) >> ComposeTuple(
+            template_input_arguments=(Permutate())
+        )
+    with pytest.raises(IncompatibleCompositionError):
+        Ident().with_input(IntType()) >> ComposeTuple(template_input_arguments=(Bind()))
 
 
 def test_piped_compose_tuple_for_initial_type(setup):
@@ -248,18 +258,18 @@ def test_python_function(setup):
 def test_perm_function(setup):
     """Tests if the permutation is created as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Perm([0]).with_input(TupleType(IntType()))
+    example_dsl_operation = Perm(permutation=[0]).with_input(TupleType(IntType()))
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((1,)) == 1
-    example_dsl_operation = Perm([0, 1, 2]).with_input(
+    example_dsl_operation = Perm(permutation=[0, 1, 2]).with_input(
         TupleType(IntType(), IntType(), IntType())
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((1, 2, 3)) == (1, 2, 3)
-    example_dsl_operation = Perm([0]).with_input(TupleType(IntType()))
+    example_dsl_operation = Perm(permutation=[0]).with_input(TupleType(IntType()))
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((1,)) == 1
-    example_dsl_operation = Perm([0, 1, 0]).with_input(
+    example_dsl_operation = Perm(permutation=[0, 1, 0]).with_input(
         TupleType(IntType(), IntType(), IntType())
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -296,5 +306,35 @@ def test_if_function(setup):
 
 
 def test_seq_function(setup):
+    # TODO: Permutate for VoidType outputs.
     mapi_numpy, mapi = setup
-    # TODO: Define Behaviour.
+    example_dsl_operation = Ident().with_input(
+        TupleType(VectorType(), VectorType())
+    ) >> Seq(template_input_arguments=(Perm(Bind()), Bundle()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
+    assert not (numpy.array([2, 4, 6]) - result).any()
+    example_dsl_operation = Ident().with_input(
+        TupleType(VectorType(), VectorType())
+    ) >> Seq(
+        template_input_arguments=(
+            Perm(Permutate(Bundle())),
+            Perm(Permutate(Bundle())),
+            Perm(Bundle()),
+            Bind(),
+        )
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
+    assert not (numpy.array([1, 4, 9]) - result).any()
+
+
+def test_seq_function_invalid_composition():
+    with pytest.raises(IncompatibleCompositionError):
+        Ident().with_input(TupleType(VectorType(), VectorType())) >> Seq(
+            template_input_arguments=(Permutate())
+        )
+    with pytest.raises(IncompatibleCompositionError):
+        Ident().with_input(IntType()) >> Seq(template_input_arguments=(Bind()))
+    with pytest.raises(IncompatibleCompositionError):
+        Ident().with_input(IntType()) >> Seq(template_input_arguments=(Sqrt(), Sqrt()))
