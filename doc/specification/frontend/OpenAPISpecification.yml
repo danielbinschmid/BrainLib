@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 10/08/2021
+  version: 11/08/2021
 
 
 paths:
@@ -493,18 +493,18 @@ components:
     Property:
       type: object
       properties:
-        name:
+        id:
           type: string
         adapterID:
           type: string
       required:
-        - name
+        - id
         - adapterID
 
     MetaNode:
       type: object
       properties:
-        name:
+        id:
           type: string
         index:
           type: integer
@@ -519,7 +519,7 @@ components:
           items:
             $ref: '#/components/schemas/Node'
       required:
-        - name
+        - id
         - index
         - beginNode
         - endNode
@@ -575,7 +575,7 @@ components:
     ConfigAdapter:
       type: object
       properties:
-        name:
+        id:
           type: string
         type: 
           type: string
@@ -600,7 +600,7 @@ components:
                   - type: number
                   - type: boolean
       required:
-        - name
+        - id
         - type
 
     Position:
@@ -617,7 +617,7 @@ components:
     NodeSchema:
       type: object
       properties:
-        name:
+        id:
           type: string
         inputVariables: # Dictionary (string to string)
           type: object
@@ -628,7 +628,7 @@ components:
           additionalProperties:
             $ref: '#/components/schemas/Variable'
       required:
-        - name
+        - id
         - inputVariables
         - outputVariables
 
@@ -655,14 +655,14 @@ components:
     MetaNodeConfigSchema:
       type: object
       properties:
-        name:
+        id:
           type: string
         configSchema: # Dictionary (string to object)
           type: object
           additionalProperties:
             $ref: '#/components/schemas/ConfigParam'
       required:
-        - name
+        - id
         - configSchema
 
     ConfigParam:
@@ -699,14 +699,14 @@ components:
     MetaPipelineConfigSet:
       type: object
       properties:
-        name:
+        id:
           type: string
         metaPipelineConfigs:
           type: array
           items:
             $ref: '#/components/schemas/MetaPipelineConfig'
       required:
-        - name
+        - id
         - metaPipelineConfigs
       
     MetaPipelineConfig:
