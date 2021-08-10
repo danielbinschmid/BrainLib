@@ -18,7 +18,6 @@ import { Watch } from "vue-property-decorator";
 	name: "SimpleLineChart",
 })
 export default class SimpleLineChart extends Vue {
-
 	private chart?: Chart;
 
 	/**
@@ -61,6 +60,18 @@ export default class SimpleLineChart extends Vue {
 	private get chartOptions(): ChartOptions {
 		return {
 			responsive: true,
+			scales: {
+				x: {
+					grid: {
+						color: this.$vuetify.theme.currentTheme.secondary?.toString(),
+					},
+				},
+				y: {
+					grid: {
+						color: this.$vuetify.theme.currentTheme.secondary?.toString(),
+					},
+				},
+			},
 		};
 	}
 

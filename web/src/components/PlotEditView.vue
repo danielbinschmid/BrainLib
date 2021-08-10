@@ -21,7 +21,7 @@
 						v-if="activePlot != null"
 						@click.stop
 					>
-						<v-card-title class="text-h5 accent">
+						<v-card-title class="text-h5 accent white--text">
 							<span>{{ name }}</span>
 							<v-spacer></v-spacer>
 							<v-btn icon @click="$emit('update:activePlot', null)" color="white">
