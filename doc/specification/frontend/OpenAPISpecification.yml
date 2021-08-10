@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 09/08/2021
+  version: 10/08/2021
 
 
 paths:
@@ -207,7 +207,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/node-schema:
+  /api/node-schemas:
     get:
       operationId: get_node_schemas
       summary: Returns all existing node schemas.
@@ -344,38 +344,36 @@ components:
       type: object
       properties:
         message:
-          type: array
-          items:
-            type: string
-        affectedConnection:
+          type: string
+        affectedConnections:
           type: array
           items:
             $ref: '#/components/schemas/Connection'
-        affectedInputAdapter:
+        affectedInputAdapters:
           type: array
           items:
             type: string # inputAdapterID
-        affectedOutputAdapter:
+        affectedOutputAdapters:
           type: array
           items:
             type: string # outputAdapterID
-        affectedInputProperty:
+        affectedInputProperties:
           type: array
           items:
             $ref: '#/components/schemas/Property'
-        affectedOutputProperty:
+        affectedOutputProperties:
           type: array
           items:
             $ref: '#/components/schemas/Property'
-        affectedConfigAdapter:
+        affectedConfigAdapters:
           type: array
           items:
             type: string # configAdapterID
-        affectedNode:
+        affectedNodes:
           type: array
           items:
             type: string # nodeID
-        affectedMetaNode:
+        affectedMetaNodes:
           type: array
           items:
             type: string # metaNodeID
