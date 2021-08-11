@@ -9,12 +9,12 @@ class DefaultSchema(NodeSchema):
 
 schema_registry = {}
 types = {
-    "int": [Variable("x", int)],
-    "2int": [Variable("x", int), Variable("y", int)],
-    "list": [Variable("list", List[int])],
-    "intlist": [Variable("x", int), Variable("list", List[int])],
+    "int": {"x": int},
+    "2int": {"x": int, "y": int},
+    "list": {"list": List[int]},
+    "intlist": {"x": int, "list": List[int]},
 }
-input_types = {**types, **{"none": []}}
+input_types = {**types, **{"none": {}}}
 cases = {"1": [None], "2": [None, "case1"]}
 
 for input_name, input_type in input_types.items():
