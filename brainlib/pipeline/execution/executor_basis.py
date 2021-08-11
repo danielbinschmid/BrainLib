@@ -118,6 +118,10 @@ class ExecutorBasis(abc.ABC):
         all its inputs are available. Execution is finished,
         when no more nodes to execute are available.
         """
+        assert (
+            len(self.pipeline.typing_errors) == 0
+            and len(self.pipeline.constraint_errors) == 0
+        ), f"Pipline has errors"
 
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None, self

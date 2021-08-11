@@ -103,26 +103,32 @@ class TestExecutionWorkflow(unittest.TestCase):
             value = value + noise
         compute_mean(config)
         """
+
+        @task_decorator
+        def start() -> None:
+            return
+
         print_mean = False
         config_schema = MetaNodeConfigSchema(
             {"signal": ConfigParam(Variable("signal", List[int]))}
         )
         A = MetaNode(
             "A",
-            Node("1", StartTask.get_node_schema()),
-            Node("3", ProfilingTask.get_node_schema()),
+            Node("1", start.get_node_schema()),
+            Node("4", ProfilingTask.get_node_schema()),
             config_schema,
         )
-        A.begin_node.create_input_adapter()
-        node_2 = Node("2", NoiseTask.get_node_schema(), A)
+        start_node = Node("2", StartTask.get_node_schema(), A)
+        start_node.create_input_adapter()
+        node_2 = Node("3", NoiseTask.get_node_schema(), A)
         node_2.create_input_adapter()
         A.end_node.create_input_adapter()
         Connection(
             A.config_node.output_adapter[None].properties["signal"],
-            A.begin_node.input_adapter[0].properties["signal_in"],
+            start_node.input_adapter[0].properties["signal_in"],
         )
         Connection(
-            A.begin_node.output_adapter[None].properties["signal_out"],
+            start_node.output_adapter[None].properties["signal_out"],
             node_2.input_adapter[0].properties["signal_in"],
             ConnectionType.SPLIT,
         )
