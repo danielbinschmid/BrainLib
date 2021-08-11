@@ -78,7 +78,7 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         instance = Instance({ExecutorType.BASIC})
         instance.register_pipeline(sum_ints_pipeline)
-        sum_ints_parsed_pipeline = ParsedPipeline([A.begin_node])
+        sum_ints_parsed_pipeline = ParsedPipeline(sum_ints_pipeline)
         status, results = instance.execute(
             sum_ints_parsed_pipeline,
             ExecutorType.BASIC,
@@ -135,7 +135,7 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         instance = Instance({ExecutorType.BASIC})
         instance.register_pipeline(pipeline)
-        parsed_pipeline = ParsedPipeline([A.config_node])
+        parsed_pipeline = ParsedPipeline(pipeline)
         config_instance = InstanceMetaPipelineConfig(
             pipeline, [InstanceMetaNodeConfig(A, {"signal": [0, 0, 0, 0, 0]})]
         )
@@ -222,7 +222,7 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         instance = Instance({ExecutorType.BASIC})
         instance.register_pipeline(pipeline)
-        parsed_pipeline = ParsedPipeline([A.begin_node])
+        parsed_pipeline = ParsedPipeline(pipeline)
         status, result = instance.execute(
             parsed_pipeline,
             ExecutorType.BASIC,
