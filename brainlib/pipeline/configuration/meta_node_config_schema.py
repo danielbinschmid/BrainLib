@@ -19,15 +19,14 @@ class MetaNodeConfigSchema:
 
     def __init__(
         self,
-        config_params: Dict[str, ConfigParam],
-        meta_node: Optional[pipeline_meta_node.MetaNode] = None,
+        config_params: Dict[str, ConfigParam]
     ):
         """Creates a new MetaNodeConfigSchema instance.
 
         Args:
             config_params: The configuration parameter which are required to execute the associated meta node."""
         self.config_params = config_params
-        self.meta_node = meta_node
+        self.meta_node = None
 
     def create_default_instance(self) -> InstanceMetaNodeConfig:
         return InstanceMetaNodeConfig(
@@ -37,3 +36,7 @@ class MetaNodeConfigSchema:
                 for key in self.config_params.keys()
             },
         )
+
+    def __copy__(self) -> MetaNodeConfigSchema:
+        return MetaNodeConfigSchema(self.config_params)
+

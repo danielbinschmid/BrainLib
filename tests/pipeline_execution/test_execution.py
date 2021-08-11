@@ -193,10 +193,10 @@ class TestExecutionWorkflow(unittest.TestCase):
             MetaNodeConfigSchema({}),
             "A",
         )
-        start_of_loop_node = Node("2", start_of_loop.get_node_schema())
+        start_of_loop_node = Node("2", start_of_loop.get_node_schema(), A)
         start_of_loop_node.create_input_adapter()
         start_of_loop_node.create_input_adapter()
-        loop_exit_node = Node("3", LoopExit.get_node_schema())
+        loop_exit_node = Node("3", LoopExit.get_node_schema(), A)
         loop_exit_node.create_input_adapter()
         A.end_node.create_input_adapter()
 

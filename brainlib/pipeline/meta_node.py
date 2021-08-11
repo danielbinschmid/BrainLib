@@ -6,7 +6,7 @@ import brainlib.pipeline.node as pipeline_node
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 import brainlib.pipeline.adapter as pipeline_adapter
 import brainlib.pipeline.node_schema as pipeline_node_schema
-
+import copy
 
 class MetaNode:
     """
@@ -35,10 +35,10 @@ class MetaNode:
 
     def __init__(
         self,
+        id: str,
         begin_node: pipeline_node.Node,
         end_node: pipeline_node.Node,
-        config_schema: MetaNodeConfigSchema,
-        id: str,
+        config_schema: Optional[MetaNodeConfigSchema] = None,
     ):
         """Creates a new MetaNode instance.
 
@@ -53,8 +53,13 @@ class MetaNode:
         self.begin_node = begin_node
         self.end_node = end_node
         self.id = id
-        config_schema.meta_node = self
-        self.config_schema = config_schema
+        if config_schema is None:
+            self.config_schema = MetaNodeConfigSchema({})
+            self.config_schema.meta_node = self
+        else:
+            config_schema_copy = copy.copy(config_schema)
+            config_schema_copy.meta_node = self
+            self.config_schema = config_schema_copy
         self.config_node = pipeline_node.Node(
             name="config node for " + self.id,
             schema=pipeline_node_schema.ConfigNodeSchema(
