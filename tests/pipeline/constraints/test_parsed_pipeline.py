@@ -502,7 +502,7 @@ def test_valid_4select_2loop():
         input_property=input_adapter_1.properties["x"], output_property=node_5.output_adapter[None].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode("1"m node_0, node_6, default_meta_node_config_schema)]
+        "", [MetaNode("1", node_0, node_6, default_meta_node_config_schema)]
     )
 
     assert is_pipeline_valid(meta_pipeline)
