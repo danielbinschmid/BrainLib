@@ -43,7 +43,7 @@ def test_simple_pipeline():
         input_property=input_adapter_0.properties["x"], output_property=node_0.output_adapter[None].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_1, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_0, node_1, default_meta_node_config_schema, )]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -59,7 +59,7 @@ def test_type_error():
         input_property=input_adapter_0.properties["x"], output_property=node_1.output_adapter[None].properties["list"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_1, node_0, default_meta_node_config_schema, "1")]
+        "", [MetaNode( "1", node_1, node_0, default_meta_node_config_schema,)]
     )
 
     assert not is_pipeline_valid(meta_pipeline)
@@ -77,7 +77,7 @@ def test_error_split_marker_on_end():
         connection_type=ConnectionType.SPLIT,
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_1, node_0, default_meta_node_config_schema, "1")]
+        "", [MetaNode( "1", node_1, node_0, default_meta_node_config_schema,)]
     )
 
     assert not is_pipeline_valid(meta_pipeline)
@@ -102,7 +102,7 @@ def test_correct_split_and_merge():
         connection_type=ConnectionType.MERGE,
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_1, node_2, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_1, node_2, default_meta_node_config_schema, )]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -146,7 +146,7 @@ def test_allowed_double_loop():
         input_property=input_adapter_1.properties["x"], output_property=node_2.output_adapter["case1"].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_5, node_4, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_5, node_4, default_meta_node_config_schema, )]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -176,7 +176,7 @@ def test_simple_correct_loop():
         input_property=input_adapter_3.properties["x"], output_property=node_2.output_adapter[None].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_3, default_meta_node_config_schema, "1")]
+        "", [MetaNode( "1", node_0, node_3, default_meta_node_config_schema,)]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -220,7 +220,7 @@ def test_invalid_double_loop():
         input_property=input_adapter_1.properties["x"], output_property=node_3.output_adapter["case1"].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_5, node_4, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_5, node_4, default_meta_node_config_schema, )]
     )
 
     assert not is_pipeline_valid(meta_pipeline)
@@ -262,7 +262,7 @@ def test_invalid_merge():
         output_property=node_2.output_adapter[None].properties["list"],
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_4, default_meta_node_config_schema, "1")]
+        "", [MetaNode( "1", node_0, node_4, default_meta_node_config_schema,)]
     )
 
     assert not is_pipeline_valid(meta_pipeline)
@@ -304,7 +304,7 @@ def test_invalid_double_loop_static_split():
         input_property=input_adapter_5.properties["y"], output_property=node_3.output_adapter[None].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_4, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_0, node_4, default_meta_node_config_schema, )]
     )
 
     assert not is_pipeline_valid(meta_pipeline)
@@ -351,7 +351,7 @@ def test_valid_parallel_loop():
         input_property=input_adapter_1.properties["x"], output_property=node_3.output_adapter["case1"].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_4, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_0, node_4, default_meta_node_config_schema)]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -384,7 +384,7 @@ def test_merge_delayed_input():
         connection_type=ConnectionType.MERGE,
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_3, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_0, node_3, default_meta_node_config_schema)]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -424,7 +424,7 @@ def test_complex_input_overlap():
         input_property=input_adapter_3.properties["x"], output_property=node_2.output_adapter["case1"].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_4, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_0, node_4, default_meta_node_config_schema)]
     )
 
     assert not is_pipeline_valid(meta_pipeline)
@@ -451,7 +451,7 @@ def test_complex_valid_select():
         input_property=input_adapter_0.properties["x"], output_property=node_2.output_adapter["case1"].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_1, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1", node_0, node_1, default_meta_node_config_schema )]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -502,7 +502,7 @@ def test_valid_4select_2loop():
         input_property=input_adapter_1.properties["x"], output_property=node_5.output_adapter[None].properties["x"]
     )
     meta_pipeline = MetaPipeline(
-        "", [MetaNode(node_0, node_6, default_meta_node_config_schema, "1")]
+        "", [MetaNode("1"m node_0, node_6, default_meta_node_config_schema)]
     )
 
     assert is_pipeline_valid(meta_pipeline)
@@ -535,8 +535,8 @@ def test_invalid_meta_node_split():
     meta_pipeline = MetaPipeline(
         "",
         [
-            MetaNode(node_0, node_1, default_meta_node_config_schema, "1"),
-            MetaNode(node_2, node_3, default_meta_node_config_schema, "2"),
+            MetaNode("1", node_0, node_1, default_meta_node_config_schema),
+            MetaNode("2", node_2, node_3, default_meta_node_config_schema),
         ],
     )
 
@@ -564,8 +564,8 @@ def test_valid_meta_pipeline():
         input_property=input_adapter_2.properties["x"],
         output_property=node_2.output_adapter[None].properties["x"],
     )
-    meta_node_1 = MetaNode(node_0, node_1, default_meta_node_config_schema, "1")
-    meta_node_2 = MetaNode(node_2, node_3, default_meta_node_config_schema, "2")
+    meta_node_1 = MetaNode("1", node_0, node_1, default_meta_node_config_schema )
+    meta_node_2 = MetaNode("2", node_2, node_3, default_meta_node_config_schema)
     meta_pipeline = MetaPipeline(
         "",
         [
@@ -609,8 +609,8 @@ def test_invalid_end_node_split():
     meta_pipeline = MetaPipeline(
         "",
         [
-            MetaNode(node_0, node_1, default_meta_node_config_schema, "1"),
-            MetaNode(node_2, node_3, default_meta_node_config_schema, "2"),
+            MetaNode("1", node_0, node_1, default_meta_node_config_schema),
+            MetaNode("2", node_2, node_3, default_meta_node_config_schema),
         ],
     )
 
@@ -642,8 +642,8 @@ def test_invalid_meta_pipeline_end_node_select():
     meta_pipeline = MetaPipeline(
         "",
         [
-            MetaNode(node_0, node_1, default_meta_node_config_schema, "1"),
-            MetaNode(node_2, node_3, default_meta_node_config_schema, "2"),
+            MetaNode("1", node_0, node_1, default_meta_node_config_schema),
+            MetaNode("2", node_2, node_3, default_meta_node_config_schema),
         ],
     )
 
@@ -681,8 +681,8 @@ def test_invalid_meta_pipeline_begin_node_secondary_input():
     meta_pipeline = MetaPipeline(
         "",
         [
-            MetaNode(node_0, node_1, default_meta_node_config_schema, "1"),
-            MetaNode(node_4, node_3, default_meta_node_config_schema, "2"),
+            MetaNode("1", node_0, node_1, default_meta_node_config_schema),
+            MetaNode("2", node_4, node_3, default_meta_node_config_schema),
         ],
     )
 
