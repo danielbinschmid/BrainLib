@@ -38,7 +38,7 @@ class MetaNode:
         begin_node: pipeline_node.Node,
         end_node: pipeline_node.Node,
         config_schema: MetaNodeConfigSchema,
-        id: str,
+        id_: str,
     ):
         """Creates a new MetaNode instance.
 
@@ -46,13 +46,13 @@ class MetaNode:
             begin_node: The first node of the meta node
             end_node: The end node of the meta node
             config_schema: The configuration schema of the meta node.
-            name: Optional identifier of the meta node which can be used for display purposes of the UI.
+            id_: Identifier of the meta node which can be used for display purposes of the UI.
         """
         begin_node.meta_node = self
         end_node.meta_node = self
         self.begin_node = begin_node
         self.end_node = end_node
-        self.id = id
+        self.id = id_
         config_schema.meta_node = self
         self.config_schema = config_schema
         self.config_node = pipeline_node.Node(
@@ -65,5 +65,4 @@ class MetaNode:
                     ]
                 }
             ),
-            meta_node=self,
         )

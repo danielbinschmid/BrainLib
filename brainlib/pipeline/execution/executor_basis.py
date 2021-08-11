@@ -173,7 +173,7 @@ class ExecutionNode:
             inputs: The input
             executor: The executor"""
         self.inputs = inputs or {
-            adapter: ExecutionInput({}, {}) for adapter in node.input_adapter
+            adapter: ExecutionInput({}, {}) for adapter in node.input_adapters
         }
         self.node = node
         self.pipeline_execution = pipeline_execution
@@ -397,8 +397,8 @@ class PipelineExecution:
         execution_node.output = results
         node = execution_node.node
         tasks: Dict[Any, ExecutionNode] = {}
-        if len(node.output_adapter) > 0:
-            output_adapter = node.output_adapter[case]
+        if len(node.output_adapters) > 0:
+            output_adapter = node.output_adapters[case]
             new_sub_executions: Dict[str, List[PipelineExecution]] = {}
             for connection in output_adapter.connections:
                 if connection.connection_type == ConnectionType.NO_SPLIT:
@@ -580,7 +580,7 @@ class PipelineExecution:
                     execution_node.finished = False
                     self.sub_executions[node_to_check] = []
                     split_properties: Set[OutputProperty] = set()
-                    for output_adapter in node_to_check.output_adapter.values():
+                    for output_adapter in node_to_check.output_adapters.values():
                         for connection in output_adapter.connections:
                             if connection.connection_type == ConnectionType.NO_SPLIT:
                                 execution_input = self.nodes[
@@ -636,7 +636,7 @@ class PipelineExecution:
                 len(dynamic_split_marker_stack.markers) > 0
                 and dynamic_split_marker_stack.markers[-1] == split_marker
             ):
-                for output_adapter in node.output_adapter.values():
+                for output_adapter in node.output_adapters.values():
                     for connection in output_adapter.connections:
                         if connection.connection_type == ConnectionType.MERGE:
                             properties.add(connection.input_property)

@@ -17,6 +17,9 @@ class NodeSchema(abc.ABC):
     Select_cases can be specified for multiple output events.
     """
 
+    id: str
+    """The unique id of the NodeSchema"""
+
     output_variables: Dict[Optional[str], List[Variable]]
     """The resulting variables after executing the Task corresponding to
             this NodeSchema. Since a Task can have different outputs depending on the actual execution, output 
@@ -27,6 +30,7 @@ class NodeSchema(abc.ABC):
 
     def __init__(
         self,
+        id_: str,
         output_variables: Optional[Dict[Optional[str], List[Variable]]] = None,
         input_variables: Optional[List[Variable]] = None,
     ):
@@ -36,6 +40,7 @@ class NodeSchema(abc.ABC):
             output_variables: The resulting output variables. For different select cases different keys are used.
                 Defaults to an empty dictionary.
             input_variables: The required input variables of the task."""
+        self.id = id_
         self.input_variables = input_variables or []
         self.output_variables = output_variables or {}
         if None not in self.output_variables and len(self.output_variables) > 0:

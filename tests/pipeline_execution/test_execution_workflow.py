@@ -30,13 +30,13 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         A.end_node.create_input_adapter()
         Connection(
-            A.end_node.input_adapter[0].properties["x"],
-            A.begin_node.output_adapter[None].properties["a"],
+            A.end_node.input_adapters[0].properties["x"],
+            A.begin_node.output_adapters[None].properties["a"],
             connection_type=ConnectionType.NO_SPLIT,
         )
         Connection(
-            A.end_node.input_adapter[0].properties["y"],
-            A.begin_node.output_adapter[None].properties["a"],
+            A.end_node.input_adapters[0].properties["y"],
+            A.begin_node.output_adapters[None].properties["a"],
             connection_type=ConnectionType.NO_SPLIT,
         )
         B = MetaNode(
@@ -56,18 +56,18 @@ class TestExecutionWorkflow(unittest.TestCase):
         B.begin_node.create_input_adapter()
         B.end_node.create_input_adapter()
         Connection(
-            B.begin_node.input_adapter[0].properties["x"],
-            A.end_node.output_adapter[None].properties["sum"],
+            B.begin_node.input_adapters[0].properties["x"],
+            A.end_node.output_adapters[None].properties["sum"],
             connection_type=ConnectionType.NO_SPLIT,
         )
         Connection(
-            B.begin_node.input_adapter[0].properties["y"],
-            A.end_node.output_adapter[None].properties["sum"],
+            B.begin_node.input_adapters[0].properties["y"],
+            A.end_node.output_adapters[None].properties["sum"],
             connection_type=ConnectionType.NO_SPLIT,
         )
         Connection(
-            B.end_node.input_adapter[0].properties["x"],
-            B.begin_node.output_adapter[None].properties["sum"],
+            B.end_node.input_adapters[0].properties["x"],
+            B.begin_node.output_adapters[None].properties["sum"],
             ConnectionType.NO_SPLIT,
         )
         sum_ints_pipeline = MetaPipeline(name_id="sum_ints", meta_nodes=[A, B])

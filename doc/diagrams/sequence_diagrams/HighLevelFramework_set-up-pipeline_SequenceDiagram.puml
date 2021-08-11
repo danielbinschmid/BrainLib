@@ -43,7 +43,7 @@ loop for each Node
     User -> OutputAdapter: OutputAdapter.variables.append(OutputProperty)
     deactivate OutputProperty
   end
-  User -> Node: Node.output_adapter = OutputAdapter
+  User -> Node: Node.output_adapters = OutputAdapter
   deactivate OutputAdapter
 end
 
@@ -64,12 +64,12 @@ end
 loop for each connection in the detailled pipeline
   User -> Node1: get InputProperty of i-th adapter and j-th property
   activate Node1
-  Node1 --> User: return self.input_adapter[i].variables[j]
+  Node1 --> User: return self.input_adapters[i].variables[j]
     
   alt example connection between two nodes
     User -> Node2: get k-th OutputProperty 
     activate Node2
-    Node2 --> User: self.output_adapter.variables[k]
+    Node2 --> User: self.output_adapters.variables[k]
     User -> Connection: Connection(InputProperty, OutputProperty)
     
     activate Connection

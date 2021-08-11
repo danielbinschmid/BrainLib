@@ -1,9 +1,12 @@
-from typing import Optional, List
+from typing import Optional, Dict
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
+from .pipeline import NodeSchema, MetaPipeline
+from .pipeline.execution import PipelineExecution
+import uuid
 
 
 class BrainLib:
@@ -15,9 +18,16 @@ class BrainLib:
     """
 
     _config: Config
-    """The config of this BrainLib intance"""
+    """The config of this BrainLib instance"""
     _server: brainlib.webserver.BrainLibServer = None
     """The server used to serve the website"""
+
+    node_schemas: Dict[str, NodeSchema]
+    """Registered NodeSchemas, used by api"""
+    pipelines: Dict[str, MetaPipeline]
+    """Registered MetaPipelines, used by api"""
+    pipeline_executions: Dict[str, PipelineExecution]
+    """Executions of registered pipelines"""
 
     def __init__(self, config: Optional[Config] = None):
         """Creates a new BrainLib instance
@@ -29,6 +39,8 @@ class BrainLib:
         self._server = brainlib.webserver.BrainLibServer(self)
         if self._config.start_webserver:
             self.start_webserver(False)
+        self.node_schemas = {}
+        self.pipelines = {}
 
     def start_webserver(self, blocking: bool = True) -> None:
         """Starts the Webserver
@@ -46,6 +58,26 @@ class BrainLib:
             )
             thread.daemon = True
             thread.start()
+
+    def register_node_schema(self, node_schema: NodeSchema) -> None:
+        """Registers a NodeSchema
+
+        Args:
+            node_schema: The NodeSchema to register
+        """
+
+        self.node_schemas[node_schema.id] = node_schema
+
+    def register_pipeline(self, pipeline: MetaPipeline) -> None:
+        """Registers a MetaPipeline
+
+        Args:
+            pipeline: The MetaPipeline to register
+        """
+
+        self.pipelines[pipeline.id] = pipeline
+
+
 
 
 def _start_webserver(host: str, port: int, app: Flask) -> None:

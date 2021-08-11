@@ -95,7 +95,7 @@ class ParsedPipeline:
 
         errors: List[PipelineParseError] = []
         for start_node in start_nodes:
-            if len(start_node.input_adapter) > 0:
+            if len(start_node.input_adapters) > 0:
                 errors.append(
                     PipelineParseError(
                         PipelineParseErrorType.START_NODE_WITH_INPUT_ADAPTER,
@@ -132,7 +132,7 @@ class ParsedPipeline:
         while len(nodes_to_check) > 0:
             current_node = self.nodes[nodes_to_check.pop()]
 
-            for output_adapter in current_node.node.output_adapter.values():
+            for output_adapter in current_node.node.output_adapters.values():
                 for connection in output_adapter.connections:
                     foreign_input_adapter: InputAdapter = (
                         connection.input_property.adapter
@@ -172,7 +172,7 @@ class ParsedPipeline:
                     )
                 )
             found_nodes.add(node)
-            for input_adapter in node.input_adapter:
+            for input_adapter in node.input_adapters:
                 for connection in input_adapter.connections:
                     connected_node = connection.output_property.adapter.node
                     if connected_node not in found_nodes:
@@ -191,7 +191,7 @@ class ParsedPipeline:
 
         errors: List[PipelineParseError] = []
         for node in self.nodes.values():
-            for output_adapter in node.node.output_adapter.values():
+            for output_adapter in node.node.output_adapters.values():
                 for connection in output_adapter.connections:
                     if connection.connection_type == ConnectionType.NO_SPLIT:
                         if not typing_utils.issubtype(
@@ -244,7 +244,7 @@ class ParsedPipeline:
         errors: List[PipelineParseError] = []
         for node in self.nodes.values():
             properties: Optional[Set[InputProperty]] = None
-            for input_adapter in node.node.input_adapter:
+            for input_adapter in node.node.input_adapters:
                 adapter_properties = {
                     prop for prop in input_adapter.properties.values()
                 }
@@ -524,7 +524,7 @@ class ParsedPipeline:
 
         secondary_input_adapters = [
             input_adapter
-            for input_adapter in node.node.input_adapter
+            for input_adapter in node.node.input_adapters
             if input_adapter != node.primary_input_adapter
         ]
         if len(secondary_input_adapters) == 0:
@@ -612,7 +612,7 @@ class ParsedPipeline:
                 if parsed_node.select_split_state.select_marker_set_collection.has_overlapping_selection_marker_set(
                     constraints
                 ):
-                    for output_adapter in node.output_adapter.values():
+                    for output_adapter in node.output_adapters.values():
                         for connection in output_adapter.connections:
                             foreign_node = connection.input_property.adapter.node
                             foreign_parsed_node = self.nodes[foreign_node]
@@ -903,7 +903,7 @@ class ParsedPipeline:
                         prop: primary_property_dsms[prop]
                         for prop in primary_property_dsms
                     }
-                    for input_adapter in node.node.input_adapter:
+                    for input_adapter in node.node.input_adapters:
                         if input_adapter != node.primary_input_adapter:
                             (
                                 secondary_result,
