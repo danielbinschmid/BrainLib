@@ -37,7 +37,7 @@ class Interfaces(unittest.TestCase):
     def test_schema(self):
         self.assertTrue(issubclass(CustomSchema, NodeSchema))
         schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         self.assertTrue(isinstance(schema, NodeSchema))
@@ -56,10 +56,10 @@ class Instantiation(unittest.TestCase):
     def test_node(self):
         """Instantiation of a single node."""
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
-        node = Node(node_schema)
+        node = Node("x", node_schema)
         self.assertTrue(isinstance(node, Node))
 
     def test_input_adapter(self):
@@ -77,6 +77,22 @@ class Instantiation(unittest.TestCase):
         )
         self.assertTrue(isinstance(o, OutputAdapter))
 
+    def test_connection(self):
+        """Connection instantiation."""
+        input_adapter = InputAdapter(
+            [InputProperty(Variable("a", int)), InputProperty(Variable("b", float))]
+        )
+        output_adapter = OutputAdapter(
+            [OutputProperty(Variable("a", int)), OutputProperty(Variable("b", float))],
+            case=None,
+        )
+        input_property = InputProperty(Variable("a", int))
+        input_property.adapter = input_adapter
+        output_property = OutputProperty(Variable("v", int))
+        output_property.adapter = output_adapter
+        c = Connection(input_property, output_property)
+        self.assertTrue(isinstance(c, Connection))
+
     def test_config_param(self):
         """Instantiation of a configuration parameter."""
         c_p = ConfigParam(Variable("a", int), default_value=4)
@@ -86,13 +102,6 @@ class Instantiation(unittest.TestCase):
         """Instantiation of ConfigParamValues"""
         c_p_v = ConfigParamValues("a", values={4, 5, 6})
         self.assertTrue(isinstance(c_p_v, ConfigParamValues))
-
-    def test_connection(self):
-        """Connection instantiation."""
-        c = Connection(
-            InputProperty(Variable("a", int)), OutputProperty(Variable("v", int))
-        )
-        self.assertTrue(isinstance(c, Connection))
 
     def test_key(self):
         """Instantiation of Key."""
@@ -155,13 +164,15 @@ class Instantiation(unittest.TestCase):
         MetaPipelineConfigSet and the ResultAcceptor is tested.
         """
         node_schema = CustomSchema(
-            output_variables={"": [Variable("a", int)]},
+            output_variables={None: [Variable("a", int)]},
             input_variables=[Variable("a", int)],
         )
         config_schema = MetaNodeConfigSchema(
             {"d": ConfigParam(Variable("d", int), default_value=100)}
         )
-        meta_node = MetaNode(Node(node_schema), Node(node_schema), config_schema)
+        meta_node = MetaNode(
+            Node("x", node_schema), Node("y", node_schema), config_schema
+        )
         self.assertTrue(isinstance(meta_node, MetaNode))
 
         # meta node configuration instance
