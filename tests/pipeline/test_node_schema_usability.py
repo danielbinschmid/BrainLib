@@ -83,7 +83,7 @@ class Usability(unittest.TestCase):
         )
 
         random_node = Node("a", random_task_node_schema)
-        meta_node = MetaNode(random_node, random_node, MetaNodeConfigSchema({}), id="A")
+        meta_node = MetaNode("A", random_node, random_node, MetaNodeConfigSchema({}))
         meta_pipeline = MetaPipeline("pipeline_A", [meta_node])
         config_instance = InstanceMetaPipelineConfig(
             meta_pipeline, [InstanceMetaNodeConfig(meta_node, {})]
@@ -115,7 +115,7 @@ class Usability(unittest.TestCase):
         self.assertTrue(hello_world_schema.output_variables[None][0].var_type == str)
 
         random_node = Node("a", hello_world_schema)
-        meta_node = MetaNode(random_node, random_node, MetaNodeConfigSchema({}), id="A")
+        meta_node = MetaNode("A", random_node, random_node, MetaNodeConfigSchema({}))
         meta_pipeline = MetaPipeline("pipeline_A", [meta_node])
         config_instance = InstanceMetaPipelineConfig(
             meta_pipeline, [InstanceMetaNodeConfig(meta_node, {})]
