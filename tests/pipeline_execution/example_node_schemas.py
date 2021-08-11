@@ -1,33 +1,27 @@
 from brainlib.pipeline import *
-from typing import List, Dict, Optional, Any, Tuple
+from typing import List, Dict, Optional, Any, Tuple, Type
 
 # TODO: automated output check:
 #  Exception if output missing, Exception/Warning if too much outputs, Warning if type checking fails
-from brainlib.pipeline import node as brainlib_node, task as brainlib_task
+from brainlib.pipeline import node as pipeline_node, task as pipeline_task
 
 
 class BasicSelectTask(Task):
-    input_variables: List[Variable]
-    output_variables: Dict[Optional[str], Variable]
+    input_variables: Dict[str, Type]
 
     def __init__(self, node: Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
     def run(
-        self, input: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         # print input
         print("BasicSelectTask starts running")
         for variable in self.input_variables:
-            assert isinstance(input[variable.identifier], variable.var_type)
-            print(
-                "The input for variable "
-                + variable.identifier
-                + " is "
-                + str(input[variable.identifier])
-            )
+            assert isinstance(inputs[variable], self.input_variables[variable])
+            print("The input for variable " + variable + " is " + str(inputs[variable]))
 
-        if input["case"]:
+        if inputs["case"]:
             return {"a": 5}, "x", []
         else:
             return {"a": 0, "b": "yo"}, None, []
@@ -35,11 +29,8 @@ class BasicSelectTask(Task):
 
 class BasicSelectNode(NodeSchema):
     def __init__(self):
-        output_variables = {
-            None: [Variable("a", int), Variable("b", str)],
-            "x": [Variable("a", int), Variable("b", str)],
-        }
-        input_variables = [Variable("vsa", str), Variable("case", bool)]
+        output_variables = {None: {"a": int, "b": str}, "x": {"a": int, "b": str}}
+        input_variables = {"vsa": str, "case": bool}
         super().__init__(output_variables, input_variables)
 
     def create_task(
@@ -56,22 +47,40 @@ class BasicStartTask(Task):
         super().__init__(node, result_acceptor)
 
     def run(
-        self, input: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         return {"a": 1, "b": False, "c": "bsc"}, None, []
 
 
 class BasicStartNode(NodeSchema):
     def __init__(self):
-        output_variables = {
-            None: [Variable("a", int), Variable("b", bool), Variable("c", str)]
-        }
+        output_variables = {None: {"a": int, "b": bool, "c": str}}
         super().__init__(output_variables)
 
     def create_task(
         self, node: Node, result_acceptor: ResultAcceptor
     ) -> BasicStartTask:
         return BasicStartTask(node, result_acceptor)
+
+
+class DynamicStartTask(Task):
+    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
+        super().__init__(node, result_acceptor)
+
+    def run(
+        self, inputs: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        return {"x": [1, 2, 3]}, None, []
+
+
+class DynamicStartNodeSchema(NodeSchema):
+    def __init__(self):
+        super().__init__(output_variables={None: {"x": List}})
+
+    def create_task(
+        self, node: Node, result_acceptor: ResultAcceptor
+    ) -> pipeline_task.Task:
+        return DynamicStartTask(node, result_acceptor)
 
 
 class SumIntsTask(Task):
@@ -82,28 +91,28 @@ class SumIntsTask(Task):
         super().__init__(node, result_acceptor)
 
     def run(
-        self, input: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         print("AddIntsTask starts running")
         for variable in self.input_variables:
-            assert isinstance(input[variable.identifier], variable.var_type)
+            assert isinstance(inputs[variable.identifier], variable.var_type)
             print(
                 "The input for variable "
                 + variable.identifier
                 + " is "
-                + str(input[variable.identifier])
+                + str(inputs[variable.identifier])
             )
 
         sum = 0
         assert isinstance(self.input_variables, List)
         for variable in self.input_variables:
-            sum += input[variable.identifier]
+            sum += inputs[variable.identifier]
         return {"sum": sum}, None, []
 
 
 class SumIntsNodeSchema(NodeSchema):
-    def __init__(self, input_variables: List[Variable]):
-        output_variables = {None: [Variable("sum", int)]}
+    def __init__(self, input_variables: Dict[str, Type]):
+        output_variables = {None: {"sum": int}}
         super().__init__(output_variables, input_variables)
 
     def create_task(self, node: Node, result_acceptor: ResultAcceptor) -> SumIntsTask:
@@ -114,27 +123,43 @@ class SumIntsNodeSchema(NodeSchema):
 
 
 class PrintIntTask(Task):
+    input_is_list: bool
+
     def __init__(self, node: Node, result_acceptor: ResultAcceptor):
         super().__init__(node, result_acceptor)
 
     def run(
-        self, input: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        assert len(input) == 1
-        sum = 0
-        for value in input.values():
-            sum += value
+        assert len(inputs) == 1
+        sum_ = 0
+        for value in inputs.values():
+            if self.input_is_list:
+                for x in value:
+                    sum_ += x
+            else:
+                sum_ += value
             print(value)
-        return {}, None, [KeyResultMapping([], Result("sum", sum, int))]
+        return {}, None, [KeyResultMapping([], Result("sum", sum_, int))]
 
 
 class PrintIntNodeSchema(NodeSchema):
-    def create_task(
-        self, node: brainlib_node.Node, result_acceptor: ResultAcceptor
-    ) -> brainlib_task.Task:
-        return PrintIntTask(node, result_acceptor)
+    input_is_list: bool
 
-    def __init__(self, input_name: str):
-        super(PrintIntNodeSchema, self).__init__(
-            output_variables={None: []}, input_variables=[Variable(input_name, int)]
-        )
+    def create_task(
+        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
+    ) -> pipeline_task.Task:
+        task = PrintIntTask(node, result_acceptor)
+        task.input_is_list = self.input_is_list
+        return task
+
+    def __init__(self, input_name: str, list_input: bool = False):
+        self.input_is_list = list_input
+        if list_input:
+            super(PrintIntNodeSchema, self).__init__(
+                output_variables={None: {}}, input_variables={input_name: List}
+            )
+        else:
+            super(PrintIntNodeSchema, self).__init__(
+                output_variables={None: {}}, input_variables={input_name: int}
+            )

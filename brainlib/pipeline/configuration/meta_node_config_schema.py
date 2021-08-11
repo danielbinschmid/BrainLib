@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Dict
+from typing import Dict, Optional
 from .config_param import ConfigParam
 from .instance_meta_node_config import InstanceMetaNodeConfig
 import brainlib.pipeline.meta_node as pipeline_meta_node
@@ -15,7 +15,7 @@ class MetaNodeConfigSchema:
 
     config_params: Dict[str, ConfigParam]
     """Dictionary of configuration parameter for the meta node."""
-    meta_node: Optional[MetaNode]
+    meta_node: Optional[pipeline_meta_node.MetaNode]
 
     def __init__(
         self,

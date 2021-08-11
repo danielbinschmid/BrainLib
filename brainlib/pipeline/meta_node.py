@@ -59,10 +59,14 @@ class MetaNode:
             name="config node for " + self.id,
             schema=pipeline_node_schema.ConfigNodeSchema(
                 {
-                    None: [
-                        config_schema.config_params[config_param_key].variable
+                    None: {
+                        config_schema.config_params[config_param_key]
+                        .variable.identifier: config_schema.config_params[
+                            config_param_key
+                        ]
+                        .variable.var_type
                         for config_param_key in config_schema.config_params
-                    ]
+                    }
                 }
             ),
             meta_node=self,

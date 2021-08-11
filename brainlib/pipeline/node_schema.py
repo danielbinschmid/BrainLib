@@ -1,11 +1,11 @@
 from __future__ import annotations
-from typing import Dict, List
+from typing import Dict, List, Type
 import abc
-import brainlib.pipeline.node as brainlib_node
+import brainlib.pipeline.node as pipeline_node
 from typing import Optional
-from .variable import Variable
 from .profiling.result_acceptor import ResultAcceptor
-import brainlib.pipeline.task as brainlib_task
+from .variable import Variable
+import brainlib.pipeline.task as pipeline_task
 
 
 class NodeSchema(abc.ABC):
@@ -27,8 +27,8 @@ class NodeSchema(abc.ABC):
 
     def __init__(
         self,
-        output_variables: Optional[Dict[Optional[str], List[Variable]]] = None,
-        input_variables: Optional[List[Variable]] = None,
+        output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None,
+        input_variables: Optional[Dict[str, Type]] = None,
     ):
         """Creates a new NodeSchema instance.
 
@@ -36,8 +36,24 @@ class NodeSchema(abc.ABC):
             output_variables: The resulting output variables. For different select cases different keys are used.
                 Defaults to an empty dictionary.
             input_variables: The required input variables of the task."""
-        self.input_variables = input_variables or []
-        self.output_variables = output_variables or {}
+        if input_variables is None:
+            self.input_variables = []
+        else:
+            self.input_variables = [
+                Variable(key, input_variables[key]) for key in input_variables.keys()
+            ]
+        if output_variables is None:
+            self.output_variables = {}
+        else:
+
+            self.output_variables = {
+                case: [
+                    Variable(key, output_variables[case][key])
+                    for key in output_variables[case].keys()
+                ]
+                for case in output_variables.keys()
+            }
+
         if None not in self.output_variables and len(self.output_variables) > 0:
             raise Exception("output_variables do not include else case")
 
@@ -48,8 +64,8 @@ class NodeSchema(abc.ABC):
 
     @abc.abstractmethod
     def create_task(
-        self, node: brainlib_node.Node, result_acceptor: ResultAcceptor
-    ) -> brainlib_task.Task:
+        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
+    ) -> pipeline_task.Task:
         """
         Task creation method.
         A result acceptor is handed over to the Task, which intercepts profiling results from the Task.
@@ -67,8 +83,8 @@ class ConfigNodeSchema(NodeSchema):
 
     def __init__(
         self,
-        output_variables: Optional[Dict[Optional[str], List[Variable]]] = None,
-        input_variables: Optional[List[Variable]] = None,
+        output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None,
+        input_variables: Optional[Dict[str, Type]] = None,
     ):
         """Creates a new ConfigNodeSchema instance.
 
@@ -78,8 +94,8 @@ class ConfigNodeSchema(NodeSchema):
         super(ConfigNodeSchema, self).__init__(output_variables, input_variables)
 
     def create_task(
-        self, node: brainlib_node.Node, result_acceptor: ResultAcceptor
-    ) -> brainlib_task.ConfigTask:
+        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
+    ) -> pipeline_task.ConfigTask:
         """Creates a config task.
 
         Args:
@@ -88,4 +104,20 @@ class ConfigNodeSchema(NodeSchema):
 
         Returns:
         """
-        return brainlib_task.ConfigTask(node, result_acceptor)
+        return pipeline_task.ConfigTask(node, result_acceptor)
+
+
+class NodeSchemaFromTask(NodeSchema):
+    task_class: Type[pipeline_task.TaskExtended]
+
+    def __init__(self, task_class: Type[pipeline_task.TaskExtended]):
+        super().__init__(
+            output_variables=task_class.output_variables,
+            input_variables=task_class.input_variables,
+        )
+        self.task_class = task_class
+
+    def create_task(
+        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
+    ) -> pipeline_task.Task:
+        return self.task_class(node, result_acceptor)

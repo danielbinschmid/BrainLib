@@ -1,5 +1,5 @@
 from brainlib.pipeline import *
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Type
 
 
 class CustomTask(Task):
@@ -17,8 +17,8 @@ class CustomSchema(NodeSchema):
 
     def __init__(
         self,
-        output_variables: Dict[Optional[str], List[Variable]],
-        input_variables: List[Variable],
+        output_variables: Dict[Optional[str], Dict[str, Type]],
+        input_variables: Dict[str, Type],
     ):
         super().__init__(output_variables, input_variables)
 

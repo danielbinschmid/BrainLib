@@ -5,3 +5,5 @@ build
 ray[default]
 pandas
 typing_utils
+pytest
+typing_inspect
