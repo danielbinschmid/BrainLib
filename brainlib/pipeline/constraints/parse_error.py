@@ -54,6 +54,11 @@ class PipelineParseErrorType(Enum):
     """The connection between two MetaNodes is invalid because it has a split or merge marker"""
     META_NODE_LEAK = auto()
     """Two MetaNodes are connected with an illegal connection"""
+    UNKNOWN_NODE = auto()
+    """A Node was found, which is not part of any MetaNode"""
+    INVALID_BEGIN_NODE = auto()
+    """The beginNode of a MetaNode is not valid because an input is connected to another Node 
+    from the same MetaNode"""
 
 
 class PipelineParseError:

@@ -8,6 +8,7 @@ import brainlib.pipeline.adapter as pipeline_adapter
 import brainlib.pipeline.node_schema as pipeline_node_schema
 import copy
 
+
 class MetaNode:
     """
     Bundle of Nodes.

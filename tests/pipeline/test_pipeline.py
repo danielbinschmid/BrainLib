@@ -144,8 +144,8 @@ class Instantiation(unittest.TestCase):
         config_schema = MetaNodeConfigSchema(
             {"d": ConfigParam(Variable("d", int), default_value=100)}
         )
-        meta_node = MetaNode("A",
-            Node("x", node_schema), Node("y", node_schema), config_schema
+        meta_node = MetaNode(
+            "A", Node("x", node_schema), Node("y", node_schema), config_schema
         )
         self.assertTrue(isinstance(meta_node, MetaNode))
 

@@ -111,7 +111,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             "A",
             Node("1", StartTask.get_node_schema()),
             Node("3", ProfilingTask.get_node_schema()),
-            config_schema
+            config_schema,
         )
         A.begin_node.create_input_adapter()
         node_2 = Node("2", NoiseTask.get_node_schema(), A)
@@ -191,7 +191,8 @@ class TestExecutionWorkflow(unittest.TestCase):
             "A",
             Node("1", start.get_node_schema()),
             Node("4", end_node.get_node_schema()),
-            MetaNodeConfigSchema({}))
+            MetaNodeConfigSchema({}),
+        )
         start_of_loop_node = Node("2", start_of_loop.get_node_schema(), A)
         start_of_loop_node.create_input_adapter()
         start_of_loop_node.create_input_adapter()
