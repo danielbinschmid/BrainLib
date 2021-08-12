@@ -1,6 +1,6 @@
 import numpy
 import numpy.typing
-from typing import List, Tuple, Optional, Dict, Any, Callable, Type
+from typing import List, Tuple, Optional, Dict, Any, Callable, Type, TypeVar
 from collections.abc import Hashable
 from abc import abstractmethod
 from .vsa import VSAConfig
@@ -24,7 +24,10 @@ class MAPIConfig(VSAConfig):
         super().__init__("MAPI", vector_length, force_implementation)
 
 
-class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
+T = TypeVar("T")
+
+
+class MAPIPython(VSAPythonImplementation[T]):
     """MAPI implementation using Python and Numpy features."""
 
     @property
@@ -73,6 +76,11 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             Permutate: self.dsl_function_permutate,
         }
 
+    @property
+    @abstractmethod
+    def _dsl_types(self) -> dict[DSLType, Callable]:
+        """Maps DSLType to an internally used type."""
+
     def compile(
         self, dsl_function_def: DSLFunctionDef, supports_recursion: bool = True
     ) -> DSLFunction:
@@ -119,7 +127,14 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             dsl_function_def = dsl_function_def.input_argument
 
     def _match_type(self, dsl_type: DSLType):
-        def compose_tuple():
+        """Matches DSLType to internal Python or Numpy datatype.
+
+        Args:
+            dsl_type: The type to convert.
+        """
+
+        def compose_tuple() -> Type[Tuple[Any]]:
+            """Recursively used to compose tuple with Python and Numpy datatypes."""
             tuple_types = [
                 self._match_type(tuple_subtype) for tuple_subtype in dsl_type.dsl_types
             ]
@@ -127,17 +142,15 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
             return Tuple[identity(*tuple_types)]
 
         dsl_types = {
-            "BoolType": lambda: numpy.bool_.__name__,
-            "IntType": lambda: numpy.intc.__name__,
-            "FloatType": lambda: numpy.single.__name__,
-            "VectorType": lambda: numpy.ndarray.__name__,
-            "UVectorType": lambda: numpy.ndarray.__name__,
-            "ArrayType": lambda: List[self._match_type(dsl_type.dsl_type)],
-            "TupleType": compose_tuple,
-            "DSLType": lambda: Any,
-            "VoidType": lambda: None,
+            ArrayType: lambda: List[self._match_type(dsl_type.dsl_type)],
+            TupleType: compose_tuple,
+            DSLType: lambda: Any,
+            VoidType: lambda: None,
         }
-        type_function = dsl_types[type(dsl_type).__name__]
+        if self._dsl_types is not None:
+            dsl_types.update(self._dsl_types)
+        print(dsl_types)
+        type_function = dsl_types[type(dsl_type)]
         return type_function()
 
     def export_vector(self, ref: VectorRef) -> numpy.typing.NDArray[numpy.intc]:

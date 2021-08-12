@@ -7,6 +7,7 @@ from .vsa_implementation import VSAImplementationDef, VSAImplementation
 from .vsa_plugin_registry import VSAPluginRegistry
 from .mapi_python import MAPIConfig, MAPIPython
 from ..dsl import DSLFunctionDef, DSLFunction
+from ..dsl.dsl_types import *
 
 
 class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
@@ -21,8 +22,22 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
         super().__init__(registry, MAPIConfig())
 
 
-class MAPINumpy(MAPIPython):
+class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
     # TODO: Put independent implementations in superclass.
+
+    @property
+    def _dsl_types(self):
+        dsl_types = {
+            BoolType: lambda: numpy.bool_.__name__,
+            IntType: lambda: numpy.intc.__name__,
+            FloatType: lambda: numpy.single.__name__,
+            VectorType: lambda: numpy.ndarray.__name__,
+            UVectorType: lambda: numpy.ndarray.__name__,
+        }
+        if super()._dsl_types is not None:
+            return super()._dsl_types.update(dsl_types)
+        return dsl_types
+
     def dsl_function_compose_tuple(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
