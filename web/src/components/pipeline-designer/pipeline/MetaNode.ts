@@ -3,11 +3,28 @@ import {  NamedNode } from "./BaseNode";
 import { Name } from "./NameRegistry";
 import { toInputInterfaceName, toOutputInterfaceName } from "../util";
 
+/**
+ * MetaNode used in the MetaGraph
+ * Has InputInterfaces and OutputInterfaces based on the NodeSchema
+ * of the beginNode and endNode
+ */
 export class MetaNode extends NamedNode {
 
+    /**
+     * Function used to switch to the detail view
+     */
     private showDetails: (id: string) => any;
 
-    constructor(
+    /**
+     * Creates a new MetaNode
+     * 
+     * @param inputSchema the schema of the beginNode
+     * @param outputSchema the schema of the endNode
+     * @param name the current name
+     * @param updateName function used to update the name
+     * @param showDetails function used to switch to the detail view
+     */
+    public constructor(
         inputSchema: NodeSchema | undefined, 
         outputSchema: NodeSchema | undefined, 
         name: Name, 
@@ -23,6 +40,12 @@ export class MetaNode extends NamedNode {
         this.initAdapters(inputSchema, outputSchema);
     }
 
+    /**
+     * Initializes the InputInterfaces and OutputInterfaces of this MetaNode
+     * 
+     * @param inputSchema schema of the InputNode, may be undefined
+     * @param outputSchema schema of the OutputNode, may be undefined
+     */
     private initAdapters(inputSchema?: NodeSchema, outputSchema?: NodeSchema): void {
         if (inputSchema != undefined) {
             const inputPropertySet = new Set(Object.keys(inputSchema.inputVariables));
@@ -42,6 +65,11 @@ export class MetaNode extends NamedNode {
         }
     }
 
+    /**
+     * Called to show the detail view
+     * 
+     * @param action provided by EventButtonOption, ignored
+     */
     public onButtonClicked(action: string): void {
         this.showDetails(this.id);
     }

@@ -8,28 +8,56 @@ import { NodeSchema } from "@/data/NodeSchema";
 import { NamedNode } from "./BaseNode";
 import { Name } from "./NameRegistry";
 
+/**
+ * DetailedNode representing a Node in the detailed Graph
+ * Has button to add input adapters, and a schema dropdown
+ * Can be renamed, and is connected to InputAdapters and OutputAdapters
+ */
 export class DetailedNode extends NamedNode {
+    /**
+     * Editor used to manage manage Adapters
+     */
     editor: Editor;
 
-    schemas!: Record<string, NodeSchema>;
-
-    schemaName?: string;
+    /**
+     * The current schema
+     */
     schema?: NodeSchema;
 
+    /**
+     * True if this node is a beginNode
+     */
     public isBeginNode = false;
+
+    /**
+     * True if this node is an endNode
+     */
     public isEndNode = false;
 
+    /**
+     * Used to control if OutputAdapters can be deleted
+     */
     private _isEditOutputAdapter = false;
 
+    /**
+     * Used to control if OutputAdapters can be deleted
+     */
     public get isEditOutputAdapter(): boolean {
         return this._isEditOutputAdapter;
     }
 
-    constructor(schema: NodeSchema | undefined, editor: Editor, name: Name, updateName: (oldName: Name, newName: string) => Name) {
+    /**
+     * Creates a new DetailedNode
+     * 
+     * @param schema the current schema, may be undefined
+     * @param editor the editor used to create / remove InputAdapters and OutputAdapters
+     * @param name the current name of the node
+     * @param updateName function used to update the name of the node
+     */
+    public constructor(schema: NodeSchema | undefined, editor: Editor, name: Name, updateName: (oldName: Name, newName: string) => Name) {
         super("DetailedNode", name, updateName);
         this.editor = editor;
         this.schema = schema;
-        this.schemaName = schema?.name;
 
         const inputInterface = this.addInputInterface("Input", undefined, undefined, {
             type: "InputAdapter"
@@ -50,6 +78,11 @@ export class DetailedNode extends NamedNode {
 
     }
 
+    /**
+     * Called to add an outputAdapter
+     * 
+     * @param action provided by the EventButtonOption, ignored
+     */
     public onButtonClicked(action: string): void {
         const variableCount = Object.keys(this.schema?.outputVariables ?? {}).length;
         const expectedHeight = variableCount * 30 + 80;
@@ -79,6 +112,11 @@ export class DetailedNode extends NamedNode {
         }
     }
 
+    /**
+     * Finds all InputAdapters associated with this DetailedNode
+     * 
+     * @returns the InputAdatpers associated with this DetailedNode
+     */
     private findInputAdapters(): InputAdapter[] {
         const inputAdapters = []
         for (const connection of this.editor?.connections ?? []) {
@@ -89,6 +127,11 @@ export class DetailedNode extends NamedNode {
         return inputAdapters;
     }
 
+    /**
+     * Finds all OutputAdapters associated with this DetailedNode
+     * 
+     * @returns the OutputAdapters associated with this DateiledNode
+     */
     private findOutputAdapters(): OutputAdapter[] {
         const outputAdapters = []
         for (const connection of this.editor?.connections ?? []) {
@@ -99,6 +142,15 @@ export class DetailedNode extends NamedNode {
         return outputAdapters;
     }
 
+    /**
+     * Adds an Node at a specified position
+     * Also adds the created Node to the editor
+     * 
+     * @param nodeConstructor function to create the node
+     * @param x the x coordinate where to add the node
+     * @param y the y coordinate where to add the node
+     * @returns the newly created Node
+     */
     private addNodeWithCoordinates<T extends Node>(nodeConstructor: () => T, x: number, y: number): T {
         const node = nodeConstructor();
         this.editor?.addNode(node);
@@ -109,25 +161,38 @@ export class DetailedNode extends NamedNode {
         return node;
     } 
 
+    /**
+     * Gets the serializable Data for this DetailedNode
+     * @returns the state of this DetailedNode
+     */
     public getData(): DetailedNodeData {
         return {
             name: this.name,
-            schema: this.schemaName,
+            schema: this.schema?.name,
             position: positionOfNode(this),
             inputAdapters: this.findInputAdapters().map(adapter => adapter.getData()),
             outputAdapters: this.findOutputAdapters().map(adapter => adapter.getData())
         }
     }
 
+    /**
+     * Called when the NodeSchema changes, updates the Adapters
+     * 
+     * @param schema the new NodeSchema
+     */
     public onSchemaChanged(schema?: NodeSchema): void {
         this.schema = schema;
-        this.schemaName = schema?.name;
         if (schema) {
             this.createOutputAdapters(schema);
             this.updateInputAdapters(schema);
         }
     }
 
+    /**
+     * Creates / deletes / updates OutputAdapters based on a new schema
+     * 
+     * @param schema the current NodeSchema
+     */
     private createOutputAdapters(schema: NodeSchema): void {
         this._isEditOutputAdapter = true;
         const caseCount = schema.cases.length;
@@ -172,6 +237,11 @@ export class DetailedNode extends NamedNode {
         this._isEditOutputAdapter = false;
     }
 
+     /**
+     * Updates OutputAdapters based on a new schema
+     * 
+     * @param schema the current NodeSchema
+     */
     public updateInputAdapters(schema: NodeSchema): void {
         for (const inputAdapter of this.findInputAdapters()) {
             inputAdapter.stateChanged(schema);

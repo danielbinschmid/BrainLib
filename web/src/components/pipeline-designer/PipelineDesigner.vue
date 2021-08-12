@@ -182,7 +182,7 @@ export default class App extends Vue {
      * Also adds listeners which listen for new or removed nodes,
      * and also handle which nodes / connections can be removed
      */
-    private created() {
+    private created(): void {
         this.editor.use(this.viewPlugin);
         this.editor.use(new OptionPlugin());
 
