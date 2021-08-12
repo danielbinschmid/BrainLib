@@ -150,7 +150,7 @@ class KeyGenerator:
             - List[KeyResultMapping]:
         """
 
-        def append_key_with_key_id(
+        def insert_key_with_key_id(
             key_id: str,
             keys: List[Key],
             converted_keys: Optional[List[Key]] = None,
@@ -189,7 +189,7 @@ class KeyGenerator:
             if prefixes:
                 new_keys = []
                 for config_key_id in self.config_key_template:
-                    new_keys = append_key_with_key_id(
+                    new_keys = insert_key_with_key_id(
                         key_id=config_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -199,7 +199,7 @@ class KeyGenerator:
                         key_prefix="c:",
                     )
 
-                new_keys = append_key_with_key_id(
+                new_keys = insert_key_with_key_id(
                     key_id="meta_node",
                     keys=key_result_mapping.keys,
                     converted_keys=new_keys,
@@ -207,7 +207,7 @@ class KeyGenerator:
                 )
 
                 for local_key_id in self.local_key_schema:
-                    new_keys = append_key_with_key_id(
+                    new_keys = insert_key_with_key_id(
                         key_id=local_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -217,7 +217,7 @@ class KeyGenerator:
                         key_prefix="l:",
                     )
 
-                new_keys = append_key_with_key_id(
+                new_keys = insert_key_with_key_id(
                     key_id="metric",
                     keys=key_result_mapping.keys,
                     converted_keys=new_keys,
@@ -226,7 +226,7 @@ class KeyGenerator:
             else:
                 new_keys = []
                 for config_key_id in self.config_key_template:
-                    new_keys = append_key_with_key_id(
+                    new_keys = insert_key_with_key_id(
                         key_id=config_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -235,14 +235,14 @@ class KeyGenerator:
                         + " key id",
                     )
 
-                new_keys = append_key_with_key_id(
+                new_keys = insert_key_with_key_id(
                     key_id="meta_node",
                     keys=key_result_mapping.keys,
                     converted_keys=new_keys,
                     exception_message="multiple keys for meta_node key id",
                 )
                 for local_key_id in self.local_key_schema:
-                    new_keys = append_key_with_key_id(
+                    new_keys = insert_key_with_key_id(
                         key_id=local_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -251,7 +251,7 @@ class KeyGenerator:
                         + " key id",
                     )
 
-                new_keys = append_key_with_key_id(
+                new_keys = insert_key_with_key_id(
                     key_id="metric",
                     keys=key_result_mapping.keys,
                     converted_keys=new_keys,

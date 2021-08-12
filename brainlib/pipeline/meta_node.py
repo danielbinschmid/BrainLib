@@ -38,8 +38,8 @@ class MetaNode:
     def __init__(
         self,
         id_: str,
-        begin_node: pipeline_node.Node,
-        end_node: pipeline_node.Node,
+        begin_node: Optional[pipeline_node.Node] = None,
+        end_node: Optional[pipeline_node.Node] = None,
         config_schema: Optional[MetaNodeConfigSchema] = None,
     ):
         """Creates a new MetaNode instance.
@@ -50,10 +50,27 @@ class MetaNode:
             config_schema: The configuration schema of the meta node.
             id_: Identifier of the meta node which can be used for display purposes of the UI.
         """
-        begin_node.meta_node = self
-        end_node.meta_node = self
-        self.begin_node = begin_node
-        self.end_node = end_node
+        if begin_node is None:
+
+            @pipeline_task.task_decorator
+            def start() -> None:
+                return
+
+            self.begin_node = pipeline_node.Node("start", start.get_node_schema())
+        else:
+            begin_node.meta_node = self
+            self.begin_node = begin_node
+
+        if end_node is None:
+
+            @pipeline_task.task_decorator
+            def end() -> None:
+                return
+
+            self.end_node = pipeline_node.Node("end", end.get_node_schema())
+        else:
+            end_node.meta_node = self
+            self.end_node = end_node
         self.id = id_
         if config_schema is None:
             self.config_schema = MetaNodeConfigSchema({})
@@ -68,11 +85,11 @@ class MetaNode:
                 {
                     None: {
                         config_schema.config_params[config_param_key]
-                        .variable.identifier: config_schema.config_params[
+                        .variable.identifier: self.config_schema.config_params[
                             config_param_key
                         ]
                         .variable.var_type
-                        for config_param_key in config_schema.config_params
+                        for config_param_key in self.config_schema.config_params
                     }
                 }
             ),
