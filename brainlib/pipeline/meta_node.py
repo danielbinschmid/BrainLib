@@ -45,10 +45,10 @@ class MetaNode:
         """Creates a new MetaNode instance.
 
         Args:
+            id_: Identifier of the meta node which can be used for display purposes of the UI.
             begin_node: The first node of the meta node
             end_node: The end node of the meta node
             config_schema: The configuration schema of the meta node.
-            id_: Identifier of the meta node which can be used for display purposes of the UI.
         """
         if begin_node is None:
 

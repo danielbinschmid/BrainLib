@@ -44,9 +44,12 @@ class InputAdapter(Adapter[InputProperty]):
 
         Args:
             properties: Output property elements of the adapter
+
+        Raises:
+            NoPropertiesException if no properties are available.
         """
         if len(properties) == 0:
-            raise ValueError(
+            raise NoPropertiesException(
                 "Can not instantiate InputAdapter without input properties"
             )
         for prop in properties:
@@ -71,9 +74,14 @@ class OutputAdapter(Adapter[OutputProperty]):
             properties: Output property elements of the adapter
             case: The output case. Defaults to None, None suggests that no other output adapter exist for an
                 according node.
+
+        Raises:
+            NoPropertiesException if no properties are available.
         """
         if len(properties) == 0:
-            raise ValueError("Can not instantiate Output without output properties")
+            raise NoPropertiesException(
+                "Can not instantiate Output without output properties"
+            )
         for prop in properties:
             prop.adapter = self
         super().__init__(properties)
@@ -87,3 +95,7 @@ class OutputAdapter(Adapter[OutputProperty]):
             raise ReferenceError("Non-existing Node accessed.")
         else:
             return self.node.cases
+
+
+class NoPropertiesException(Exception):
+    """Is used if a adapter is instantiated without properties"""

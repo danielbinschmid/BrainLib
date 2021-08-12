@@ -44,28 +44,45 @@ class Task(metaclass=abc.ABCMeta):
 
 
 class ConfigTask(Task):
+    """Configuration task.
+
+    Distributes the configuration values from the corresponding InstanceMetaNodeConfig."""
+
     config: InstanceMetaNodeConfig = None
+    """The configuration values to be distributed."""
 
     def __init__(self, node: pipeline_node.Node):
+        """Creates a new ConfigTask instance."""
         super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        """Run method to distribute the configuration values."""
         assert isinstance(self.config, InstanceMetaNodeConfig)
         return self.config.values, None, []
 
 
 class TaskExtended(Task, ABC):
+    """Abstract Task class, from which a corresponding NodeSchema can be dynamically instantiated."""
+
     input_variables: Dict[str, Type] = None
+    """Input variables of the NodeSchema. Has to be specified in order to call get_node_schema()"""
     output_variables: Dict[Optional[str], Dict[str, Type]] = None
+    """Output variables of the NodeSchema. Has to be specified in order to call get_node_schema()"""
     schema_name: Optional[str] = None
+    """Schema name of the NodeSchema. If not specified, the class name is used."""
 
     def __init__(self, node: pipeline_node.Node):
+        """Creates a new TaskExtended instance.
+
+        Args:
+            node: The corresponding node."""
         super().__init__(node)
 
     @classmethod
     def get_node_schema(cls) -> pipeline_node_schema.NodeSchema:
+        """Dynamically creates a NodeSchema corresponding to this Task."""
         if cls.input_variables is None:
             raise Exception(
                 "Please specify input_variables: List[Dict[str, Type]] as class attribute"
@@ -79,12 +96,19 @@ class TaskExtended(Task, ABC):
 
 
 def task_decorator(func):
-    """
+    """Function decorator to convert a function to a TaskExtended class.
+
+    Args:
+        func: The function to be converted.
+
+    Returns: A class (TaskFromFunction) which implements the abstract class TaskExtended.
+
     Rules:
     - Iterable objects must be annotated
     - No annotation will be handled as Any annotation
     - Every annotation given is interpreted as the type of the variable
     - Using this decorator only one output adapter (the default one) is possible
+    - Don't use assert within the function.
 
     Restrictions:
     - only one output adapter with default case is possible
@@ -120,22 +144,41 @@ def task_decorator(func):
             output_variable_names.append("return_0")
 
     class TaskFromFunc(TaskExtended):
+        """Task class which is dynamically created from a function. Implements TaskExtended."""
+
         input_variables: Dict[str, Type] = input_annotations
+        """The input variables of the corresponding node schema."""
         output_variables: Dict[Optional[str], Dict[str, Any]] = output_annotations
+        """The output variables of the corresponding node schema."""
         input_names: List[str] = input_variable_names
+        """The input variable identifier of the associated input."""
         output_names: List[str] = output_variable_names
+        """The output variable identifier of the associated output."""
         schema_name = func.__name__
+        """The schema name of the corresponding node schema."""
 
         def __init__(self, node: pipeline_node.Node):
+            """Creates a new TaskFromFunc instance.
+
+            Args:
+                node: The associated node."""
             super().__init__(node)
 
         def run(
             self, inputs: Dict[str, Any]
         ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+            """Runs the function, from which the TaskFromFunc class is created.
+
+            Args:
+                inputs: The inputs for the function func.
+
+            Raises:
+                MissingInputException, if a required input is missing.
+            """
             input_as_list = []
             for input_name in self.input_names:
                 if input_name not in inputs:
-                    raise Exception(
+                    raise MissingInputException(
                         "For input variable "
                         + input_name
                         + " no parameter in input_parameter is found."
@@ -153,3 +196,7 @@ def task_decorator(func):
             return output_dict, None, []
 
     return TaskFromFunc
+
+
+class MissingInputException(Exception):
+    """Raised if an input is missing."""

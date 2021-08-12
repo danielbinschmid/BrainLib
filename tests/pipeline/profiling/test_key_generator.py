@@ -1,5 +1,6 @@
 import unittest
 from brainlib.pipeline import *
+from brainlib.pipeline.profiling.meta_pipeline_results import WrongMetricTypeException
 
 
 class KeyGenTests(unittest.TestCase):
@@ -97,9 +98,10 @@ class KeyGenTests(unittest.TestCase):
             self.assertTrue(unified_key[8].identifier == "metric")
 
     def test_adding_same_metric_different_types(self):
+        """Tests whether an exception is thrown if a metric with the wrong type is added."""
         results = MetaPipelineResults(MetaPipeline("A", []), [])
         results.add_key_result_mapping(KeyResultMapping([], Result("a", 1, int)))
-        with self.assertRaises(Exception) as context:
+        with self.assertRaises(WrongMetricTypeException) as context:
             results.add_key_result_mapping(KeyResultMapping([], Result("a", "yo", str)))
 
         self.assertTrue(

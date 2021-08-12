@@ -27,12 +27,16 @@ class MetaPipelineConfigSchema:
             meta_node.config_schema for meta_node in pipeline.meta_nodes
         ]
         self.pipeline = pipeline
-        # TODO: order node_schemes such that it has the same order as the meta nodes in meta pipeline
 
     def create_default_instance(
         self,
     ) -> Optional[pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig]:
-        """Returns None if self.node_schemes is empty List"""
+        """Creates a default configuration instance.
+
+        Creates a default configuration instance based on the default values of the underlying meta node config
+            schemes. Returns None if self.node_schemes is empty List.
+
+        Returns: Default instance which is None if node_schemes is empty."""
         if len(self.node_schemes) == 0:
             return None
 

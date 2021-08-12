@@ -6,7 +6,7 @@ from typing import List
 
 class Configuration(unittest.TestCase):
     def test_create_instances(self):
-        """Configuration test involving three meta nodes."""
+        """Tests if the configuration instances can be created successfully. Involves three meta nodes."""
         print_all_pipeline_configuration_instances = False
         # node schema for begin and end nodes
         node_schema = CustomSchema(

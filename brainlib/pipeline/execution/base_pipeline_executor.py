@@ -13,8 +13,10 @@ from .executor_basis import ExecutorBasis, ExecutionNode
 
 
 class BasePipelineExecutor(PipelineExecutor):
+    """Pipeline executor which executes a pipeline without parallelization."""
+
     def __init__(self):
-        pass
+        """Creates a BasePipelineExecutor instance."""
 
     def execute_pipeline(
         self,
@@ -22,6 +24,14 @@ class BasePipelineExecutor(PipelineExecutor):
         meta_pipeline: MetaPipeline,
         config: InstanceMetaPipelineConfig,
     ) -> MetaPipelineResults:
+        """Executes the pipeline via the BaseExecutor.
+
+        Args:
+            pipeline: The parsed pipeline to be executed.
+            config: The configuration with which the pipeline is executed.
+            meta_pipeline: The meta pipeline of the pipeline.
+        Returns:
+            The results of the execution"""
         executor = BaseExecutor(pipeline, meta_pipeline, config)
         executor.execute()
         return executor.meta_pipeline_results
@@ -31,6 +41,7 @@ class BaseExecutor(ExecutorBasis):
     def execute_task(
         self, tasks_to_execute: Dict[Any, ExecutionNode]
     ) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        """Executes"""
         task = list(tasks_to_execute.keys())[0]
         output, case, profiling_results = task.run()
         return task, output, case, profiling_results

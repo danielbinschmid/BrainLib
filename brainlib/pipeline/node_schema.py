@@ -70,11 +70,9 @@ class NodeSchema(abc.ABC):
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
         """
         Task creation method.
-        A result acceptor is handed over to the Task, which intercepts profiling results from the Task.
 
         Args:
             node: The node from which the task is created.
-            result_acceptor: The result acceptor which intercepts profiling results from the Task.
         """
 
 
@@ -91,26 +89,32 @@ class ConfigNodeSchema(NodeSchema):
         """Creates a new ConfigNodeSchema instance.
 
         Args:
-            output_variables:
-            input_variables:"""
+            output_variables: The configuration variables.
+            input_variables: Should always be None, since a configuration node has no input."""
         super(ConfigNodeSchema, self).__init__("", output_variables, input_variables)
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.ConfigTask:
         """Creates a config task.
 
         Args:
-            node:
-            result_acceptor:
+            node: The associated configuration node.
 
-        Returns:
+        Returns: The configuration task.
         """
         return pipeline_task.ConfigTask(node)
 
 
 class NodeSchemaFromTask(NodeSchema):
+    """Is used to dynamically create a NodeSchema from a TaskExtended."""
+
     task_class: Type[pipeline_task.TaskExtended]
+    """The corresponding TaskExtended class"""
 
     def __init__(self, task_class: Type[pipeline_task.TaskExtended]):
+        """Creates a new NodeSchemaFromTask instance.
+
+        The class fields input_variables and output_variables from the associated TaskExtended class are used to
+        initialize the node schema."""
         super().__init__(
             id_=task_class.schema_name or task_class.__name__,
             output_variables=task_class.output_variables,
@@ -119,4 +123,5 @@ class NodeSchemaFromTask(NodeSchema):
         self.task_class = task_class
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
+        """Creates the Task."""
         return self.task_class(node)

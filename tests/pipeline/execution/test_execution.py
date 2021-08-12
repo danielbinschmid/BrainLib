@@ -256,6 +256,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.assertTrue(result.results[0].result.metric == "int")
 
     def test_profiling_via_execution_black_box(self):
+        """Tests execution profiling via black box execution."""
         print_data_frame = False
 
         @task_decorator
@@ -376,6 +377,8 @@ class TestExecutionWorkflow(unittest.TestCase):
             self.assertTrue(False)
 
     def test_connection_between_meta_nodes(self):
+        """Tests, whether meta nodes can be appropriately connected."""
+
         @task_decorator
         def a() -> int:
             return 5

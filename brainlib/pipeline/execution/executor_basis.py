@@ -45,6 +45,7 @@ class ExecutorBasis(abc.ABC):
     config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
     """Maps each configuration node to its configuration values."""
     meta_pipeline_results: MetaPipelineResults
+    """The profiling results of the execution collected in a MetaPipelineResults."""
 
     def __init__(
         self,
@@ -58,7 +59,7 @@ class ExecutorBasis(abc.ABC):
         defaults to an empty Dict.
 
         Args:
-            pipeline: Parsed MetaPipeline to execut, must be linked to the same pipeline
+            pipeline: Parsed MetaPipeline to execute, must be linked to the same pipeline
                 as config
             config: Config which defines the outputs for all config nodes
         """
@@ -97,9 +98,14 @@ class ExecutorBasis(abc.ABC):
         self,
         node: Node,
         inputs: Dict[str, Any],
-        config: InstanceMetaPipelineConfig,
         config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
     ) -> Any:
+        """Creates a task and calls abstract method self.get_task.
+
+        Args:
+            node: Node of the task to be executed.
+            inputs: The inputs of the task to be executed.
+            config_node_lookup: Look-up to check if the associated node is a configuration node."""
         task = node.schema.create_task(node)
         if node in config_node_lookup:
             assert isinstance(task, ConfigTask)
@@ -176,6 +182,7 @@ class ExecutionNode:
     inputs: Dict[InputAdapter, ExecutionInput]
     """Execution input for (the) input adapter of the Node."""
     executor: ExecutorBasis
+    """The associated executor."""
 
     def __init__(
         self,
@@ -267,12 +274,11 @@ class ExecutionNode:
                 return self.executor.get_task_internal(
                     self.node,
                     task_inputs,
-                    self.executor.config,
                     self.executor.config_node_lookup,
                 )
         else:
             return self.executor.get_task_internal(
-                self.node, {}, self.executor.config, self.executor.config_node_lookup
+                self.node, {}, self.executor.config_node_lookup
             )
 
     def copy(self, new_pipeline_execution: PipelineExecution) -> ExecutionNode:

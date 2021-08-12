@@ -62,6 +62,7 @@ def no_annotations(switch, case):
 
 class Usability(unittest.TestCase):
     def test_task_extended(self):
+        """Tests whether TaskExtended can be used in the intended way."""
         self.assertTrue(callable(RandomTask.get_node_schema))
         random_task_node_schema = RandomTask.get_node_schema()
         self.assertTrue(len(random_task_node_schema.input_variables) == 4)
@@ -101,6 +102,7 @@ class Usability(unittest.TestCase):
         self.assertTrue(profiling == [])
 
     def test_task_decorator_hello_world(self):
+        """Tests whether the task_decorator can be used in the intended way for a simple case."""
         hello_world_schema = hello_world.get_node_schema()
         self.assertTrue(len(hello_world_schema.input_variables) == 1)
         self.assertTrue(len(hello_world_schema.output_variables) == 1)
@@ -132,6 +134,7 @@ class Usability(unittest.TestCase):
         self.assertTrue(outputs["return_0"] == "bigger than 0")
 
     def test_task_decorator_multiple_outputs(self):
+        """Tests whether the task_decorator can be used in the intended way for a function with multiple outputs."""
         schema = multiple_outputs.get_node_schema()
         print(schema.output_variables[None][0].var_type)
         self.assertTrue(len(schema.output_variables) == 1)
@@ -142,6 +145,7 @@ class Usability(unittest.TestCase):
         self.assertTrue(schema.output_variables[None][1].var_type == int)
 
     def test_multiple_task_decorators(self):
+        """Tests whether the task_decorator can be used in the intended way if used two times."""
         schema = multiple_outputs.get_node_schema()
         hello_world_schema = hello_world.get_node_schema()
         self.assertTrue(len(hello_world_schema.input_variables) == 1)
@@ -150,10 +154,12 @@ class Usability(unittest.TestCase):
         self.assertTrue(len(schema.input_variables) == 1)
 
     def test_task_decorator_multiple_inputs(self):
+        """Tests whether the task_decorator can be used in the intended way for a function with multiple inputs."""
         schema = multiple_inputs.get_node_schema()
         self.assertTrue(len(schema.input_variables) == 2)
 
     def task_decorator_no_annotations(self):
+        """Tests whether the task_decorator can be used in the intended way for a function without annotations."""
         no_annotations_schema = no_annotations.get_node_schema()
         self.assertTrue(len(no_annotations_schema.input_variables) == 2)
         self.assertTrue(len(no_annotations_schema.output_variables[None]) == 1)

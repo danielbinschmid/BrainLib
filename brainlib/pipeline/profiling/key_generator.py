@@ -18,12 +18,14 @@ class KeyGenerator:
     local_key_schema: List[str]
     """The current local keys"""
     config_key_template: List[str]
+    """The template for the global configuration keys. Is used to ensure uniformity 
+        regarding the order of configuration keys."""
 
     def __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline):
-        """
+        """Creates a new KeyGenerator instance.
 
         Args:
-            pipeline:
+            pipeline: The associated pipeline.
         """
         self.local_key_schema = []
         self.config_key_template = []
@@ -45,10 +47,14 @@ class KeyGenerator:
     ) -> List[Key]:
         """Maps a global pipeline context to a List[Key] instance which fulfills the given self.config_key_template.
 
-        (x_1, ..., x_c, meta_node)
+        The global key always has following scheme: (x_1, ..., x_c, meta_node) where x_i are the configuration keys.
+        The order of the x_i is ensured by self.config_key_template field.
+
         Args:
             config: The according meta pipeline configuration instance, in which the profiling result is created.
             meta_node: The regarding meta node.
+
+        Returns: The global key as List of Keys.
         """
         return_keys = []
         node_configs_copy: List[Dict[str, Any]] = []
@@ -79,7 +85,11 @@ class KeyGenerator:
     def to_final_key(
         self, global_key: List[Key], local_key: List[Key], metric: str
     ) -> List[Key]:
-        """(x_1, ..., x_c, meta_node, y_1, ..., y_l, metric)"""
+        """Merges a global key, local key and a metric to a final key.
+
+        Returns: List of Keys which has following template: (x_1, ..., x_c, meta_node, y_1, ..., y_l, metric).
+        (x_1, ..., x_c, meta_node) is the global key, (y_1, ..., y_l) the local key and metric the metric.
+        """
         # Offensive checks for key input parameter
         assert len(global_key) == len(self.config_key_template) + 1
         for i in range(len(self.config_key_template)):
@@ -94,8 +104,19 @@ class KeyGenerator:
         return final_key
 
     def to_local_key(self, local_keys: List[Key]) -> List[Key]:
-        """
-        (y_1, ..., y_l)
+        """Converts new local keys to a List[Key] instance which fits to the current collected local keys.
+
+        The global key always has following scheme: (y_1, ..., y_l) where y_i are the local keys and l the number of
+        currently collected different local keys.
+        The order of the (y_1, ..., y_l) is ensured by using the self.local_key_schema field.
+
+        Args:
+            local_keys: The new local keys.
+
+        Returns: The local key as List of Key instances.
+
+        Raises:
+            MultipleKeysForOneKeyIdException, if multiple keys are given for the same key id.
         """
         key_return: List[Key] = []
         # iterate through existing local keys
@@ -108,7 +129,9 @@ class KeyGenerator:
                         local_keys.remove(key)
                         number_of_keys += 1
                     else:
-                        raise Exception("Multiple Key instances for same Key id")
+                        raise MultipleKeysForOneKeyIdException(
+                            "Multiple Key instances for same Key id"
+                        )
             if number_of_keys == 0:
                 # insert None as key value if no proper Key is found in local_keys
                 key_return.append(Key(existing_local_key, None))
@@ -120,7 +143,12 @@ class KeyGenerator:
 
         return key_return
 
-    def register_local_keys(self, new_local_keys: Set[str]):
+    def register_local_keys(self, new_local_keys: Set[str]) -> None:
+        """Registers a new local key without calling to_local_key.
+
+        Args:
+            new_local_keys: Key ids to be registered.
+        """
         for new_local_key in new_local_keys:
             if not any(
                 new_local_key == registered_key
@@ -145,9 +173,8 @@ class KeyGenerator:
         keys can be registered via self.register_local_keys(new_local_keys: Set[str]).
 
         Raises:
-            - MULTIPLE_KEYS_FOR_ONE_KEY_ID_EXCEPTION
-        Returns:
-            - List[KeyResultMapping]:
+            MultipleKeysForOneKeyIdException, if multiple keys are given for the same key id.
+        Returns: A List of KeyResultMappings, where each List of Keys of each KeyResultMapping has the same template.
         """
 
         def insert_key_with_key_id(
@@ -170,7 +197,7 @@ class KeyGenerator:
                             key_count += 1
                             converted_keys.append(Key(key_prefix + key_id, key.value))
                         else:
-                            raise Exception(exception_message)
+                            raise MultipleKeysForOneKeyIdException(exception_message)
             return converted_keys
 
         unified_key_result_mappings = []
@@ -262,3 +289,7 @@ class KeyGenerator:
                 KeyResultMapping(new_keys, key_result_mapping.result)
             )
         return unified_key_result_mappings
+
+
+class MultipleKeysForOneKeyIdException(Exception):
+    """Exception if more than one key is given for the same key id."""
