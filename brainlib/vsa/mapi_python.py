@@ -1,12 +1,12 @@
 import numpy
 import numpy.typing
-from typing import List, Tuple, Optional, Dict, Any, Callable
+from typing import List, Tuple, Optional, Dict, Any, Callable, Type
 from collections.abc import Hashable
 from abc import abstractmethod
 from .vsa import VSAConfig
 from .vsa_python import VSAPythonImplementation
 from .vector_ref import VectorRef
-from ..dsl import DSLFunctionDef, DSLFunction, DSLType
+from ..dsl import *
 from ..dsl.dsl_function import DoubleBranchingError
 
 
@@ -25,7 +25,7 @@ class MAPIConfig(VSAConfig):
 
 
 class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
-    # TODO: Maybe do this with hacky functions.
+    """MAPI implementation using Python and Numpy features."""
 
     @property
     def _recursive_implementations(self) -> List[Callable]:
@@ -33,48 +33,48 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         return [self.dsl_function_compose_tuple, self.dsl_function_compose_array]
 
     @property
-    def _implementations(self) -> Dict[str, Callable]:
-        # TODO: Class objects can be used here.
+    def _implementations(self) -> Dict[Type[DSLFunctionDef], Callable]:
+        """Maps a DSLFunctionDef type to an internal implementation."""
         return {
-            "ComposeTuple": self.dsl_function_compose_tuple,
-            "ComposeArray": self.dsl_function_compose_array,
-            "Const": self.dsl_function_const,
-            "PythonFunction": self.dsl_function_python_function,
-            "Ident": self.dsl_function_ident,
-            "Perm": self.dsl_function_perm,
-            "Foreach": self.dsl_function_foreach,
-            "If": self.dsl_function_if,
-            "Seq": self.dsl_function_seq,
-            "Xor": self.dsl_function_xor,
-            "Not": self.dsl_function_not,
-            "LesserThan": self.dsl_function_lesser_than,
-            "LesserEquals": self.dsl_function_lesser_equals,
-            "GreaterThan": self.dsl_function_greater_than,
-            "GreaterEquals": self.dsl_function_greater_equals,
-            "Equals": self.dsl_function_equals,
-            "NotEquals": self.dsl_function_not_equals,
-            "Min": self.dsl_function_min,
-            "Max": self.dsl_function_max,
-            "And": self.dsl_function_and,
-            "Or": self.dsl_function_or,
-            "Add": self.dsl_function_add,
-            "Sub": self.dsl_function_sub,
-            "Mul": self.dsl_function_mul,
-            "TrueDiv": self.dsl_function_true_div,
-            "FloorDiv": self.dsl_function_floor_div,
-            "Sqrt": self.dsl_function_sqrt,
-            "Sin": self.dsl_function_sin,
-            "Cos": self.dsl_function_cos,
-            "Floor": self.dsl_function_floor,
-            "Ceil": self.dsl_function_ceil,
-            "Round": self.dsl_function_round,
-            "Bundle": self.dsl_function_bundle,
-            "Bind": self.dsl_function_bind,
-            "Permutate": self.dsl_function_permutate,
+            ComposeTuple: self.dsl_function_compose_tuple,
+            ComposeArray: self.dsl_function_compose_array,
+            Const: self.dsl_function_const,
+            PythonFunction: self.dsl_function_python_function,
+            Ident: self.dsl_function_ident,
+            Perm: self.dsl_function_perm,
+            Foreach: self.dsl_function_foreach,
+            If: self.dsl_function_if,
+            Seq: self.dsl_function_seq,
+            Xor: self.dsl_function_xor,
+            Not: self.dsl_function_not,
+            LesserThan: self.dsl_function_lesser_than,
+            LesserEquals: self.dsl_function_lesser_equals,
+            GreaterThan: self.dsl_function_greater_than,
+            GreaterEquals: self.dsl_function_greater_equals,
+            Equals: self.dsl_function_equals,
+            NotEquals: self.dsl_function_not_equals,
+            Min: self.dsl_function_min,
+            Max: self.dsl_function_max,
+            And: self.dsl_function_and,
+            Or: self.dsl_function_or,
+            Add: self.dsl_function_add,
+            Sub: self.dsl_function_sub,
+            Mul: self.dsl_function_mul,
+            TrueDiv: self.dsl_function_true_div,
+            FloorDiv: self.dsl_function_floor_div,
+            Sqrt: self.dsl_function_sqrt,
+            Sin: self.dsl_function_sin,
+            Cos: self.dsl_function_cos,
+            Floor: self.dsl_function_floor,
+            Ceil: self.dsl_function_ceil,
+            Round: self.dsl_function_round,
+            Bundle: self.dsl_function_bundle,
+            Bind: self.dsl_function_bind,
+            Permutate: self.dsl_function_permutate,
         }
 
     def compile(
-        self, dsl_function_def: DSLFunctionDef, recursion: bool = True
+        self, dsl_function_def: DSLFunctionDef, supports_recursion: bool = True
     ) -> DSLFunction:
         """
         Raises:
@@ -84,8 +84,11 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
 
         dsl_function = lambda x: x
         while True:
-            implementation = self._implementations[type(dsl_function_def).__name__]
-            if implementation in self._recursive_implementations and recursion is False:
+            implementation = self._implementations[type(dsl_function_def)]
+            if (
+                implementation in self._recursive_implementations
+                and supports_recursion is False
+            ):
                 raise DoubleBranchingError()
             dsl_function = implementation(dsl_function, dsl_function_def)
             if dsl_function_def.input_argument is not None:
@@ -100,6 +103,7 @@ class MAPIPython(VSAPythonImplementation[numpy.typing.NDArray[numpy.intc]]):
         dsl_function_tmp = dsl_function
 
         def dsl_function(input_argument: Optional[input_type] = None) -> output_type:
+            """Wraps compiled exisiting function for type checking compatibility."""
             return dsl_function_tmp(input_argument)
 
         return dsl_function
