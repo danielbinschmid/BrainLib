@@ -19,6 +19,9 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
+    inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]]
+    """Specific inner DSLFunctionDef for compilation usage."""
+
     active_io_configuration: Tuple[DSLType, DSLType]
     """A specific input and output configuration that is set due to outer constraints."""
 
@@ -29,6 +32,7 @@ class DSLFunctionDef:
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
         """
         Behavior:
@@ -36,6 +40,7 @@ class DSLFunctionDef:
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument
+        self.inner_dsl_function_defs = inner_dsl_function_defs
         self.active_io_configuration = None
         self.postponed_methods = []
 

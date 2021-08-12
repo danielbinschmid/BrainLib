@@ -27,46 +27,47 @@ class ComposeTuple(DSLFunctionDef):
         Pipes the input into all subfunctions, creates a tuple of all results.
     """
 
-    template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]]
-    """Complete set of input arguments, given by constructor."""
-
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
-        """Sets input_argument as self.input_argument and all template_input_arguments as self.template_input_arguments if existent.
+        """Sets input_argument as self.input_argument.
 
         Initializes known io_configurations.
 
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
-            template_input_arguments: Optional DSLFunctions as templates for tuple composition.
+            inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
-        if template_input_arguments is None:
-            template_input_arguments = tuple()
-        self.template_input_arguments = template_input_arguments
+        if inner_dsl_function_defs is None:
+            inner_dsl_function_defs = tuple()
         if input_argument is None:
-            super().__init__([(DSLType(), TupleType(DSLType()))])
+            super().__init__(
+                [(DSLType(), TupleType(DSLType()))],
+                inner_dsl_function_defs=inner_dsl_function_defs,
+            )
         else:
             output_argument_types = [
-                DSLType() for template_input_argument in template_input_arguments
+                DSLType() for inner_dsl_function_def in inner_dsl_function_defs
             ]
             super().__init__(
-                [(DSLType(), TupleType(*output_argument_types))], input_argument
+                [(DSLType(), TupleType(*output_argument_types))],
+                input_argument,
+                inner_dsl_function_defs,
             )
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         if input_argument.active_io_configuration is not None:
-            activated_template_input_arguments = []
-            for template_input_argument in self.template_input_arguments:
-                activated_template_input_arguments.append(
-                    input_argument >> template_input_argument
+            activated_inner_dsl_function_defs = []
+            for inner_dsl_function_def in self.inner_dsl_function_defs:
+                activated_inner_dsl_function_defs.append(
+                    input_argument >> inner_dsl_function_def
                 )
             output_argument_types = [
-                activated_template_input_argument.active_io_configuration[1]
-                for activated_template_input_argument in activated_template_input_arguments
+                activated_inner_dsl_function_def.active_io_configuration[1]
+                for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
             ]
             self.active_io_configuration = (
                 input_argument.active_io_configuration[1],
@@ -82,42 +83,45 @@ class ComposeArray(DSLFunctionDef):
     All functions must be compatible with the same input and have the same output.
     """
 
-    template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]]
-    """Complete set of input arguments, given by constructor."""
-
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
-        """Sets input_argument as self.input_argument and all template_input_arguments as self.template_input_arguments if existent.
+        """Sets input_argument as self.input_argument.
 
         Initializes known io_configurations.
 
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
-            template_input_arguments: Optional DSLFunctions as templates for tuple composition.
+            inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
-        if template_input_arguments is None:
-            template_input_arguments = tuple()
-        self.template_input_arguments = template_input_arguments
+        if inner_dsl_function_defs is None:
+            inner_dsl_function_defs = tuple()
         if input_argument is None:
-            super().__init__([(DSLType(), ArrayType(DSLType()))])
+            super().__init__(
+                [(DSLType(), ArrayType(DSLType()))],
+                inner_dsl_function_defs=inner_dsl_function_defs,
+            )
         else:
-            super().__init__([(DSLType(), ArrayType(DSLType()))], input_argument)
+            super().__init__(
+                [(DSLType(), ArrayType(DSLType()))],
+                input_argument,
+                inner_dsl_function_defs,
+            )
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         """Additionally checks if all input arguments have the same output_type."""
         if input_argument.active_io_configuration is not None:
-            activated_template_input_arguments = []
-            for template_input_argument in self.template_input_arguments:
-                activated_template_input_arguments.append(
-                    input_argument >> template_input_argument
+            activated_inner_dsl_function_defs = []
+            for inner_dsl_function_def in self.inner_dsl_function_defs:
+                activated_inner_dsl_function_defs.append(
+                    input_argument >> inner_dsl_function_def
                 )
             output_argument_types = [
-                activated_template_input_argument.active_io_configuration[1]
-                for activated_template_input_argument in activated_template_input_arguments
+                activated_inner_dsl_function_def.active_io_configuration[1]
+                for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
             ]
             if not all(
                 output_argument_type.is_subtype_of(output_argument_types[0])
@@ -381,38 +385,40 @@ class Seq(DSLFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        template_input_arguments: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
-        """Sets input_argument as self.input_argument and all template_input_arguments as self.template_input_arguments if existent.
+        """Sets input_argument as self.input_argument and all inner_dsl_function_defs.
 
         Initializes known io_configurations.
 
         Args:
             input_argument: Variable length of DSLFunctionDef instances.
-            template_input_arguments: DSLFunctions as templates for sequential execution.
+            inner_dsl_function_defs: DSLFunctions as templates for sequential execution.
         """
-        if template_input_arguments is None:
-            template_input_arguments = tuple()
-        self.template_input_arguments = template_input_arguments
+        if inner_dsl_function_defs is None:
+            inner_dsl_function_defs = tuple()
+        self.inner_dsl_function_defs = inner_dsl_function_defs
         if input_argument is None:
-            super().__init__([(DSLType(), DSLType())])
-        else:
             super().__init__(
                 [(DSLType(), DSLType())],
-                input_argument,
+                inner_dsl_function_defs=inner_dsl_function_defs,
+            )
+        else:
+            super().__init__(
+                [(DSLType(), DSLType())], input_argument, inner_dsl_function_defs
             )
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         if input_argument.active_io_configuration is not None:
-            activated_template_input_arguments = []
-            for template_input_argument in self.template_input_arguments:
-                activated_template_input_arguments.append(
-                    input_argument >> template_input_argument
+            activated_inner_dsl_function_defs = []
+            for inner_dsl_function_def in self.inner_dsl_function_defs:
+                activated_inner_dsl_function_defs.append(
+                    input_argument >> inner_dsl_function_def
                 )
             output_argument_types = [
-                activated_template_input_argument.active_io_configuration[1]
-                for activated_template_input_argument in activated_template_input_arguments
+                activated_inner_dsl_function_def.active_io_configuration[1]
+                for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
             ]
             if not all(
                 output_argument_type.is_subtype_of(VoidType())
