@@ -5,23 +5,49 @@ from brainlib.pipeline.meta_pipeline import MetaPipeline
 from typing import Optional, Tuple
 from .. import MetaPipelineConfigSet, InstanceMetaPipelineConfig
 from concurrent.futures import ThreadPoolExecutor
-
 from ..constraints import ParsedPipeline
+import pandas as pd
 
 
 class PipelineExecution:
     id: str
+    """The id of the Execution"""
     result: Optional[MetaPipelineResults] = None
+    """Result of the MetaPipeline execution, if available"""
     status: PipelineExecutionStatus = PipelineExecutionStatus.PENDING
+    """Status of the execution, result is only available if SUCCESS"""
     config_set: MetaPipelineConfigSet
+    """Config set with which the MetaPipeline was executed"""
+    prefixes: bool
+    """Provided to MetaPipelineResults.to_pandas_data_frame"""
 
-    def __init__(self, id_: str, config_set: MetaPipelineConfigSet):
+    def __init__(self, id_: str, config_set: MetaPipelineConfigSet, prefixes: Optional[bool] = False):
+        """Creates a new PipelineExecution
+
+        Does not start the execution on its own
+
+        Args:
+            id_: The id of the execution, should be unique across all executions
+            config_set: Config with which the MetaPipeline was executed
+            prefixes: Provided to MetaPipelineResults.to_pandas_data_frame
+        """
+
         self.id = id_
         self.config_set = config_set
+        self.prefixes = prefixes or False
 
     @property
     def pipeline(self) -> MetaPipeline:
+        """Executed MetaPipeline, same as MetaPipeline associated with config_set"""
         return self.config_set.pipeline
+
+    @property
+    def dataframe(self) -> Optional[pd.DataFrame]:
+        """Dataframe created by result if result exists"""
+        if self.result is not None:
+            return self.result.to_pandas_data_frame(self.prefixes)
+        else:
+            return None
 
 
 def execute_pipeline(
@@ -53,7 +79,7 @@ def execute_pipeline(
     )
     execution.status = PipelineExecutionStatus.RUNNING
     results = pool.map(
-        lambda args: execute_pipeline_on_instance(*args),
+        lambda args: _execute_pipeline_on_instance(*args),
         (
             (executor, parsed_pipeline, instance_config)
             for instance_config in instance_configs
@@ -71,11 +97,23 @@ def execute_pipeline(
     execution.result = execution_result.to_pandas_data_frame()
 
 
-def execute_pipeline_on_instance(
+def _execute_pipeline_on_instance(
     executor: PipelineExecutor,
     parsed_pipeline: ParsedPipeline,
     instance_config: InstanceMetaPipelineConfig,
 ) -> Tuple[bool, MetaPipelineResults]:
+    """Executes a ParsesPipeline with a specified executor
+
+    Args:
+        executor: The PipelineExecutor used to execute the pipeline
+        parsed_pipeline: parsed version of the pipeline, must not have any errors
+        instance_config: config parameters used to execute the pipeline
+
+    Returns:
+        First result defines if the execution was successful, second parameter
+        contains execution results
+    """
+
     # TODO: better error handling
     return True, executor.execute_pipeline(
         parsed_pipeline, instance_config.pipeline, instance_config

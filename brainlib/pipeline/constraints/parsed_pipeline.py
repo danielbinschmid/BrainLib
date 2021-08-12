@@ -86,7 +86,44 @@ class ParsedPipeline:
             errors = self._find_all_nodes_internal(meta_node)
             if len(errors) > 0:
                 return errors
-        return []
+        return self._check_no_missing_nodes(pipeline)
+
+    def _check_no_missing_nodes(
+        self, pipeline: MetaPipeline
+    ) -> List[PipelineParseError]:
+        """Checks that there are no nodes part of no MetaNode
+
+        Args:
+            pipeline: The MetaPipeline containing all MetaNodes to check
+
+        Returns:
+            A list with all found errors
+        """
+
+        errors: List[PipelineParseError] = []
+        for meta_node in pipeline.meta_nodes:
+            begin_node = meta_node.begin_node
+            for input_adapter in begin_node.input_adapter:
+                for connection in input_adapter.connections:
+                    input_node = connection.output_property.adapter.node
+                    if input_node not in self.nodes:
+                        errors.append(
+                            PipelineParseError(
+                                PipelineParseErrorType.UNKNOWN_NODE,
+                                "Node is not part of any MetaNode",
+                                PipelinePart(nodes=[input_node]),
+                            )
+                        )
+                    elif self.nodes[input_node].meta_node == meta_node:
+                        errors.append(
+                            PipelineParseError(
+                                PipelineParseErrorType.INVALID_BEGIN_NODE,
+                                "The beginNode of a MetaNode is not valid because an input is"
+                                + "connected to another Node from the same MetaNode",
+                                PipelinePart(nodes=[begin_node, input_node]),
+                            )
+                        )
+        return errors
 
     @staticmethod
     def _check_meta_node(
@@ -216,8 +253,8 @@ class ParsedPipeline:
 
         start_nodes: List[Node] = []
         nodes_to_check: deque[Node] = deque(
-            [meta_node.begin_node, meta_node.end_node]
-        )  # TODO: add config adapter node
+            [meta_node.begin_node, meta_node.end_node, meta_node.config_node]
+        )
         found_nodes: set[Node] = set()
         while len(nodes_to_check) > 0:
             node_to_check = nodes_to_check.pop()

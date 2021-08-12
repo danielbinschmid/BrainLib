@@ -85,7 +85,23 @@ class BrainLib:
         config_set: MetaPipelineConfigSet,
         executor: Optional[PipelineExecutor] = None,
         blocking: bool = True,
-    ) -> None:
+    ) -> PipelineExecution:
+        """Executes the MetaPipeline associated with config_set and returns the execution
+
+        Args:
+            config_set: Defines the MetaPipeline to execute and config parameters
+            executor: PipelineExecutor used to execute MetaPipeline, defaults to executor defined
+                by config
+            blocking: If true, this method returns after the pipeline has been executed, defaults to True
+
+        Returns:
+            The PipelineExecution created after calling this method. Note that if blocking is False,
+            the results may not be available yet
+
+        Raises:
+            Exception: If the ParsedPipeline has errors
+        """
+
         executor = executor or self._config.default_executor
         execution = PipelineExecution(uuid.uuid4().hex, config_set)
         self.pipeline_executions[execution.id] = execution
@@ -99,6 +115,7 @@ class BrainLib:
             )
             thread.daemon = True
             thread.start()
+        return execution
 
 
 def _start_webserver(host: str, port: int, app: Flask) -> None:

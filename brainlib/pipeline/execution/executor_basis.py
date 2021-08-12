@@ -16,7 +16,6 @@ from brainlib.pipeline.task import ConfigTask
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
 from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from brainlib.pipeline.meta_pipeline import MetaPipeline
-from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,
     DynamicSplitMarkerStack,
@@ -28,6 +27,7 @@ from brainlib.pipeline import (
     InputAdapter,
     InputProperty,
     OutputProperty,
+    Task,
 )
 from collections import defaultdict, deque
 import copy
@@ -77,13 +77,7 @@ class ExecutorBasis(abc.ABC):
         )
 
     @abc.abstractmethod
-    def get_task(
-        self,
-        node: Node,
-        inputs: Dict[str, Any],
-        config: InstanceMetaPipelineConfig,
-        config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
-    ) -> Any:
+    def get_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
         raise NotImplementedError()
 
     @abc.abstractmethod
@@ -101,6 +95,21 @@ class ExecutorBasis(abc.ABC):
         """
         raise NotImplementedError()
 
+    def get_task_internal(
+        self,
+        node: Node,
+        inputs: Dict[str, Any],
+        config: InstanceMetaPipelineConfig,
+        config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
+    ) -> Any:
+        if node.meta_node is None:
+            raise Exception("Failed to execute node. No meta node assigned to node.")
+        task = node.schema.create_task(node, ResultAcceptor(config, node.meta_node))
+        if node in config_node_lookup:
+            assert isinstance(task, ConfigTask)
+            task.config = config_node_lookup[node]
+        return self.get_task(task, inputs)
+
     def execute(self) -> None:
         """Executes the given parsed pipeline
 
@@ -109,6 +118,10 @@ class ExecutorBasis(abc.ABC):
         all its inputs are available. Execution is finished,
         when no more nodes to execute are available.
         """
+        assert (
+            len(self.pipeline.typing_errors) == 0
+            and len(self.pipeline.constraint_errors) == 0
+        ), f"Pipline has errors"
 
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None, self
@@ -245,14 +258,14 @@ class ExecutionNode:
                 ):
                     self.pipeline_execution.remove_loop_inputs(adapter.node)
 
-                return self.executor.get_task(
+                return self.executor.get_task_internal(
                     self.node,
                     task_inputs,
                     self.executor.config,
                     self.executor.config_node_lookup,
                 )
         else:
-            return self.executor.get_task(
+            return self.executor.get_task_internal(
                 self.node, {}, self.executor.config, self.executor.config_node_lookup
             )
 

@@ -20,7 +20,7 @@ from .node_schema import NodeSchema
 from .property import Property, InputProperty, OutputProperty
 from .profiling.result import Result
 from .profiling.result_acceptor import ResultAcceptor
-from .task import Task
+from .task import Task, TaskExtended, task_decorator
 from .variable import Variable
 
 __all__ = [
@@ -53,4 +53,6 @@ __all__ = [
     "ResultAcceptor",
     "Task",
     "Variable",
+    "TaskExtended",
+    "task_decorator",
 ]

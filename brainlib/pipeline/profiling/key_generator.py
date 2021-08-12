@@ -57,7 +57,10 @@ class KeyGenerator:
 
         for config_key_id in self.config_key_template:
             for instance_meta_node_config_values in node_configs_copy:
-                for config_param_id in instance_meta_node_config_values:
+                instance_meta_node_config_values_copy = (
+                    instance_meta_node_config_values.copy()
+                )
+                for config_param_id in instance_meta_node_config_values_copy:
                     # note, that instance_meta_node_config.values is a dict, hence every config_param_id is unique
                     # within one instance_meta_node_config
                     if config_key_id == config_param_id:
@@ -80,7 +83,7 @@ class KeyGenerator:
         # Offensive checks for key input parameter
         assert len(global_key) == len(self.config_key_template) + 1
         for i in range(len(self.config_key_template)):
-            assert self.config_key_template[i] == global_key[i]
+            assert self.config_key_template[i] == global_key[i].identifier
         assert len(local_key) <= len(self.local_key_schema)
         for i in range(len(local_key)):
             assert local_key[i] == self.local_key_schema[i]

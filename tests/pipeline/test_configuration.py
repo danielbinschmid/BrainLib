@@ -10,8 +10,8 @@ class Configuration(unittest.TestCase):
         print_all_pipeline_configuration_instances = False
         # node schema for begin and end nodes
         node_schema = CustomSchema(
-            output_variables={None: [Variable("random_input", int)]},
-            input_variables=[Variable("random_output", int)],
+            output_variables={None: {"random_input": int}},
+            input_variables={"random_output": int},
         )
 
         # config params with default values
