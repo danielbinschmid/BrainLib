@@ -33,7 +33,7 @@ class VSA(VSABase[T]):
 
     _vsa_plugin_registry: VSAPluginRegistry
     """Registry used to create plugins"""
-    _implementation: VSAImplementation
+    _implementations: List[VSAImplementation]
     """Implementation used to execute DSL functions"""
     config: VSAConfig
     """Config of this VSA"""
@@ -62,7 +62,7 @@ class VSA(VSABase[T]):
 
         self._vsa_plugin_registry = vsa_plugin_registry
         self.config = config
-        self._implementation = vsa_plugin_registry.create_implementation(config)
+        self._implementations = vsa_plugin_registry.create_implementation(config)
         self.plugins = []
         self._dsl_function_registry = dsl_function_registry
         if data is not None:
