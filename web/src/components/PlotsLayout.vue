@@ -8,13 +8,18 @@
 					class="shrink"
 					v-for="(plot, index) in plots"
 					:key="index"
-					:cols="plot.columnSize"
+					xl="3"
+					lg="4"
+					md="6"
+					sm="12"
+					xs="12"
 				>
 					<plot-card
 						:index="index"
 						:numberOfPlots="numberOfDisplayedPlots"
 						:name="plotsData[index].name"
 						:plot="plotsData[index]"
+						:plotType="plotsData[index].type"
 						:activePlot="activePlot"
 						@update:activePlot="activePlot = $event"
 						:minimized="plotsData[index].minimized"
@@ -22,20 +27,21 @@
 					/>
 				</v-col>
 			</v-row>
-
-			<number-of-plots-buttons
-				:numberOfDisplayedPlots="numberOfDisplayedPlots"
-				@update:numberOfDisplayedPlots="numberOfDisplayedPlots = $event"
-				:defaultNumberOfPlots="defaultNumberOfPlots"
-				:maxNumberOfPlots="plotsData.length"
-			/>
+			<v-row class="text-center d-flex align-center justify-space-around">
+				<v-btn color="accent" @click="displayMorePlots"
+					>Display More Plots</v-btn
+				>
+				<v-btn color="accent" @click="displayLessPlots"
+					>Display Less Plots</v-btn
+				>
+			</v-row>
 		</v-container>
 
 		<plot-edit-view
 			v-if="activePlot != null"
 			:activePlot="activePlot"
 			@update:activePlot="activePlot = $event"
-			:name="activePlot.name"
+			:plotType="activePlot.type"
 		/>
 	</div>
 </template>
@@ -43,31 +49,21 @@
 <script lang="ts">
 import Vue from "vue";
 import Component from "vue-class-component";
-import SimpleLineChart from "../components/SimpleLineChart.vue";
 import ComputePlotForm from "../components/ComputePlotForm.vue";
 import PlotCard from "../components/PlotCard.vue";
 import PlotEditView from "../components/PlotEditView.vue";
-import NumberOfPlotsButtons from "../components/NumberOfPlotsButtons.vue";
-/**
- * Interface with data, current status and column size of the plots.
- */
-interface Plot {
-	name: string;
-	columnSize: number;
-	minimized: boolean;
-	//data:...
-}
+import { Plot } from "../data/Plot";
+import { PlotType } from "../components/PlotType";
+
 /**
  * Main component of the plots' layout for the Web UI.
  */
 @Component({
 	name: "PlotsLayout",
 	components: {
-		SimpleLineChart,
 		ComputePlotForm,
 		PlotCard,
 		PlotEditView,
-		NumberOfPlotsButtons,
 	},
 })
 export default class PlotsLayout extends Vue {
@@ -98,11 +94,38 @@ export default class PlotsLayout extends Vue {
 	}
 
 	/**
+	 * Increase the number of shown plots on the Web UI.
+	 */
+	displayMorePlots(): void {
+		this.numberOfDisplayedPlots += this.defaultNumberOfPlots;
+
+		if (this.numberOfPlots > this.plots.length) {
+			this.numberOfDisplayedPlots = this.plots.length;
+		}
+	}
+	/**
+	 * Decrease the number of shown plots on the Web UI.
+	 */
+	displayLessPlots(): void {
+		if (this.numberOfPlots % this.defaultNumberOfPlots != 0) {
+			this.numberOfDisplayedPlots -=
+				this.numberOfPlots % this.defaultNumberOfPlots;
+		} else {
+			this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
+		}
+
+		if (this.numberOfPlots < this.defaultNumberOfPlots) {
+			this.numberOfDisplayedPlots = this.defaultNumberOfPlots;
+		}
+	}
+
+	/**
 	 * Add more examples of plots to the Web UI.
 	 */
 	addMoreExamplePlots(): void {
 		this.plotsData.push({
 			name: "Test: " + this.plotsData.length,
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
@@ -114,43 +137,50 @@ export default class PlotsLayout extends Vue {
 	addPlotsExampleData(): void {
 		this.plotsData.push({
 			name: "language recognition",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "place recognition",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "gesture recognition",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "digit classification",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "DNA sequencing",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "MulTa-HDC",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 		this.plotsData.push({
 			name: "image recognition with MANN",
+			type: PlotType.LINE_CHART,
 			minimized: false,
 			columnSize: 4,
 		});
 	}
 	/**
 	 * Vue: Run code after an instance is created.
-	 * (Lodaing the example data into the array before rendering the page.)
+	 * (Loading the example data into the array before rendering the page.)
 	 */
 	created(): void {
 		this.addPlotsExampleData();

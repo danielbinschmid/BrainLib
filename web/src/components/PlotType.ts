@@ -1,0 +1,7 @@
+ //example plot types, will change in the future...
+export enum PlotType {
+    LINE_CHART = "line-chart",
+    BAR_CHART = "bar-chart",
+    SCATTER_PLOT = "scatter-plot",
+    PIE_CHART = "pie-chart",
+}

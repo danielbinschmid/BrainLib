@@ -1,24 +1,27 @@
 <template>
 	<div>
 		<v-expand-transition>
-			<v-card class="pa-md-4 mx-auto" v-if="index < numberOfPlots">
+			<v-card
+				:ripple="false"
+				class="pa-md-4 mx-auto"
+				v-if="index < numberOfPlots"
+				@click.stop="$emit('update:minimized', !minimized)"
+			>
 				<v-card-title>
 					<span>{{ name }}</span>
 					<v-spacer></v-spacer>
-					<v-btn
-						icon
-						color="accent"
-						@click="$emit('update:minimized', !minimized)"
-					>
-						<v-icon v-if="!minimized">mdi-window-minimize</v-icon>
-						<v-icon v-else>mdi-window-maximize</v-icon>
+					<v-btn icon color="accent">
+						<v-icon v-show="!minimized">mdi-window-minimize</v-icon>
+						<v-icon v-show="minimized">mdi-window-maximize</v-icon>
 					</v-btn>
 				</v-card-title>
 				<div
 					v-show="!minimized"
-					@click="$emit('update:activePlot', plot)"
+					@click.stop="$emit('update:activePlot', plot)"
 				>
-					<simple-line-chart />
+					<div class="plot-no-events">
+						<plot-renderer :plotType="plotType" />
+					</div>
 				</div>
 			</v-card>
 		</v-expand-transition>
@@ -27,25 +30,47 @@
 
 <script lang="ts">
 import Vue from "vue";
+import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-import SimpleLineChart from "../components/SimpleLineChart.vue";
+import PlotRenderer from "../components/PlotRenderer.vue";
+import { Plot } from "../data/Plot";
+import { PlotType } from "../components/PlotType";
 
 /**
  * Component of the plot cards for the Web UI.
  */
 @Component({
 	name: "PlotCard",
-	props: {
-		index: Number,
-		numberOfPlots: Number,
-		name: String,
-		minimized: Boolean,
-		plot: Object,
-		activePlot: Object,
-	},
 	components: {
-		SimpleLineChart,
+		PlotRenderer,
 	},
 })
-export default class PlotCard extends Vue {}
+export default class PlotCard extends Vue {
+	@Prop({ type: Number })
+	index!: number;
+
+	@Prop({ type: Number })
+	numberOfPlots!: number;
+
+	@Prop({ type: String })
+	name!: string;
+
+	@Prop({ type: Boolean })
+	minimized!: boolean;
+
+	@Prop({ type: Object })
+	plot!: Plot;
+
+	@Prop({ type: Object })
+	activePlot!: Plot;
+
+	@Prop({ type: Object })
+	plotType!: PlotType;
+}
 </script>
+<style>
+.plot-no-events {
+	cursor: not-allowed;
+	pointer-events: none;
+}
+</style>

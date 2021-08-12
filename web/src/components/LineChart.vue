@@ -12,12 +12,12 @@ import Chart from "chart.js/auto";
 import { Watch } from "vue-property-decorator";
 
 /**
- * Simple line chart example using chart.js
+ * Line chart example using chart.js
  */
 @Component({
-	name: "SimpleLineChart",
+	name: "LineChart",
 })
-export default class SimpleLineChart extends Vue {
+export default class LineChart extends Vue {
 	private chart?: Chart;
 
 	/**

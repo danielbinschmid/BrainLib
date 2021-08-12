@@ -51,18 +51,18 @@
 
 <script lang="ts">
 import Vue from "vue";
+import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-
 /**
  * Main component of the plots' form for the Web UI.
  */
 @Component({
 	name: "ComputePlotForm",
-	props: {
-		compute: Function,
-	},
 })
 export default class ComputePlotForm extends Vue {
+	@Prop({ type: Function })
+	compute!: any;
+
 	/**
 	 * Getter for the available types of plots.
 	 */
