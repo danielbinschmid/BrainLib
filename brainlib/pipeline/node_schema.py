@@ -3,7 +3,6 @@ from typing import Dict, List, Type
 import abc
 import brainlib.pipeline.node as pipeline_node
 from typing import Optional
-from .profiling.result_acceptor import ResultAcceptor
 from .variable import Variable
 import brainlib.pipeline.task as pipeline_task
 
@@ -63,9 +62,7 @@ class NodeSchema(abc.ABC):
         return list(self.output_variables.keys())
 
     @abc.abstractmethod
-    def create_task(
-        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
-    ) -> pipeline_task.Task:
+    def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
         """
         Task creation method.
         A result acceptor is handed over to the Task, which intercepts profiling results from the Task.
@@ -93,9 +90,7 @@ class ConfigNodeSchema(NodeSchema):
             input_variables:"""
         super(ConfigNodeSchema, self).__init__(output_variables, input_variables)
 
-    def create_task(
-        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
-    ) -> pipeline_task.ConfigTask:
+    def create_task(self, node: pipeline_node.Node) -> pipeline_task.ConfigTask:
         """Creates a config task.
 
         Args:
@@ -104,7 +99,7 @@ class ConfigNodeSchema(NodeSchema):
 
         Returns:
         """
-        return pipeline_task.ConfigTask(node, result_acceptor)
+        return pipeline_task.ConfigTask(node)
 
 
 class NodeSchemaFromTask(NodeSchema):
@@ -117,7 +112,5 @@ class NodeSchemaFromTask(NodeSchema):
         )
         self.task_class = task_class
 
-    def create_task(
-        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
-    ) -> pipeline_task.Task:
-        return self.task_class(node, result_acceptor)
+    def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
+        return self.task_class(node)

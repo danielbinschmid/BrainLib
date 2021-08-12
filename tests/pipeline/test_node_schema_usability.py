@@ -8,8 +8,8 @@ class RandomTask(TaskExtended):
     input_variables: Dict[str, Type] = {"x": int, "y": int, "z": int, "operation": str}
     output_variables: Dict[Optional[str], Dict[str, Type]] = {None: {"result": int}}
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -88,8 +88,7 @@ class Usability(unittest.TestCase):
         config_instance = InstanceMetaPipelineConfig(
             meta_pipeline, [InstanceMetaNodeConfig(meta_node, {})]
         )
-        result_accept = ResultAcceptor(config_instance, meta_node)
-        random_task = random_task_node_schema.create_task(random_node, result_accept)
+        random_task = random_task_node_schema.create_task(random_node)
         self.assertTrue(isinstance(random_task, Task))
         outputs, case, profiling = random_task.run(
             {"x": 1, "y": 2, "z": 3, "operation": "sum"}
@@ -120,8 +119,7 @@ class Usability(unittest.TestCase):
         config_instance = InstanceMetaPipelineConfig(
             meta_pipeline, [InstanceMetaNodeConfig(meta_node, {})]
         )
-        result_accept = ResultAcceptor(config_instance, meta_node)
-        random_task = hello_world_schema.create_task(random_node, result_accept)
+        random_task = hello_world_schema.create_task(random_node)
         self.assertTrue(isinstance(random_task, Task))
         outputs, case, profiling = random_task.run({"switch": -1})
         print(outputs)

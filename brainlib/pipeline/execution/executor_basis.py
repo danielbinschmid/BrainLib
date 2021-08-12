@@ -5,7 +5,6 @@ from typing import Any, List, Dict, Optional, Tuple, Set
 import ray
 from .merge_state import MergeState
 from .execution_input import ExecutionInput
-from brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
     InstanceMetaPipelineConfig,
 )
@@ -102,9 +101,7 @@ class ExecutorBasis(abc.ABC):
         config: InstanceMetaPipelineConfig,
         config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
     ) -> Any:
-        if node.meta_node is None:
-            raise Exception("Failed to execute node. No meta node assigned to node.")
-        task = node.schema.create_task(node, ResultAcceptor(config, node.meta_node))
+        task = node.schema.create_task(node)
         if node in config_node_lookup:
             assert isinstance(task, ConfigTask)
             task.config = config_node_lookup[node]
@@ -143,6 +140,10 @@ class ExecutorBasis(abc.ABC):
                 local_key = self.meta_pipeline.key_generator.to_local_key(
                     profiling_result.keys
                 )
+                if exec_node.node.meta_node is None:
+                    raise Exception(
+                        "Failed to execute node. No meta node assigned to node."
+                    )
                 global_key = self.meta_pipeline.key_generator.to_global_key(
                     self.config, exec_node.node.meta_node
                 )

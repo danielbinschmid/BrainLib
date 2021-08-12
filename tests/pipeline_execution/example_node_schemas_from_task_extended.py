@@ -9,8 +9,8 @@ class StartTask(TaskExtended):
         None: {"signal_out": List[int]}
     }
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -23,8 +23,8 @@ class NoiseTask(TaskExtended):
     input_variables = {"signal_in": int}
     output_variables = {None: {"signal_out": float}}
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -38,8 +38,8 @@ class ProfilingTask(TaskExtended):
     input_variables = {"signal_in": List[float]}
     output_variables = {}
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]

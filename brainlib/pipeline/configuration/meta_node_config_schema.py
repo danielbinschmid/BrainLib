@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Dict, Optional, Tuple, Type, Any
 from .config_param import ConfigParam
-from .instance_meta_node_config import InstanceMetaNodeConfig
+import brainlib.pipeline.configuration.instance_meta_node_config as pipeline_instance_meta_node_config
 import brainlib.pipeline.meta_node as pipeline_meta_node
 from brainlib.pipeline.variable import Variable
 
@@ -30,8 +30,10 @@ class MetaNodeConfigSchema:
             self.config_params[id] = ConfigParam(Variable(id, var_type), default_value)
         self.meta_node = None
 
-    def create_default_instance(self) -> InstanceMetaNodeConfig:
-        return InstanceMetaNodeConfig(
+    def create_default_instance(
+        self,
+    ) -> pipeline_instance_meta_node_config.InstanceMetaNodeConfig:
+        return pipeline_instance_meta_node_config.InstanceMetaNodeConfig(
             self.meta_node,
             {
                 key: self.config_params[key].default_value

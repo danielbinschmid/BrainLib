@@ -5,7 +5,6 @@ from typing import List, Any, Tuple, Dict, Optional, Type
 import abc
 import brainlib.pipeline.node as pipeline_node
 import brainlib.pipeline.node_schema as pipeline_node_schema
-from .profiling.result_acceptor import ResultAcceptor
 from brainlib.pipeline.configuration.instance_meta_node_config import (
     InstanceMetaNodeConfig,
 )
@@ -18,22 +17,19 @@ class Task(metaclass=abc.ABCMeta):
     An executable task within the pipeline.
 
     Regarding the context, at which part of the pipeline this task should be executed, it is always associated to a
-    Node. If the task returns a profiling result, it should be passed to its ResultAcceptor.
+    Node. If the task returns a profiling result, it can be passed as return argument of the run method.
     """
 
     node: pipeline_node.Node
     """The associated Node and therefore the location of the task within the pipeline."""
-    result_acceptor: ResultAcceptor
-    """Represents the class where profiling results should be passed to."""
 
-    def __init__(self, node: pipeline_node.Node, result_acceptor: ResultAcceptor):
+    def __init__(self, node: pipeline_node.Node):
         """Creates a new Task instance.
 
         Args:
             node: The node from which the Task is instantiated.
             result_acceptor: The result acceptor which intercepts the profiling results of the task."""
         self.node = node
-        self.result_acceptor = result_acceptor
 
     @classmethod
     def __subclasshook__(cls, subclass):
@@ -50,22 +46,22 @@ class Task(metaclass=abc.ABCMeta):
 class ConfigTask(Task):
     config: InstanceMetaNodeConfig = None
 
-    def __init__(self, node: pipeline_node.Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: pipeline_node.Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         assert isinstance(self.config, InstanceMetaNodeConfig)
-        return self.config.values, None, self.result_acceptor.results
+        return self.config.values, None, []
 
 
 class TaskExtended(Task, ABC):
     input_variables: Dict[str, Type] = None
     output_variables: Dict[Optional[str], Dict[str, Type]] = None
 
-    def __init__(self, node: pipeline_node.Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: pipeline_node.Node):
+        super().__init__(node)
 
     @classmethod
     def get_node_schema(cls) -> pipeline_node_schema.NodeSchema:
@@ -128,8 +124,8 @@ def task_decorator(func):
         input_names: List[str] = input_variable_names
         output_names: List[str] = output_variable_names
 
-        def __init__(self, node: pipeline_node.Node, result_acceptor: ResultAcceptor):
-            super().__init__(node, result_acceptor)
+        def __init__(self, node: pipeline_node.Node):
+            super().__init__(node)
 
         def run(
             self, inputs: Dict[str, Any]

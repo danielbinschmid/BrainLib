@@ -4,8 +4,6 @@ from brainlib.pipeline import (
     MetaPipeline,
     MetaNodeConfigSchema,
     Connection,
-    ConfigParam,
-    Variable,
     ConnectionType,
 )
 from brainlib.pipeline.constraints import ParsedPipeline

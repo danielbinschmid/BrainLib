@@ -1,9 +1,9 @@
-from brainlib.pipeline import NodeSchema, Node, ResultAcceptor, Variable
+from brainlib.pipeline import NodeSchema, Node
 from typing import List
 
 
 class DefaultSchema(NodeSchema):
-    def create_task(self, node: Node, result_acceptor: ResultAcceptor):
+    def create_task(self, node: Node):
         pass
 
 

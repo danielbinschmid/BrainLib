@@ -169,8 +169,8 @@ class TestExecutionWorkflow(unittest.TestCase):
             input_variables = {"x": int}
             output_variables = {None: {"x": int}, "break": {"x": int}}
 
-            def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-                super().__init__(node, result_acceptor)
+            def __init__(self, node: Node):
+                super().__init__(node)
 
             def run(
                 self, inputs: Dict[str, Any]
@@ -262,8 +262,8 @@ class TestExecutionWorkflow(unittest.TestCase):
             input_variables = {"switch1": int}
             output_variables = {None: {}}
 
-            def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-                super().__init__(node, result_acceptor)
+            def __init__(self, node: Node):
+                super().__init__(node)
 
             def run(
                 self, inputs: Dict[str, Any]
@@ -283,8 +283,8 @@ class TestExecutionWorkflow(unittest.TestCase):
             input_variables = {"switch2": int}
             output_variables = {None: {}}
 
-            def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-                super().__init__(node, result_acceptor)
+            def __init__(self, node: Node):
+                super().__init__(node)
 
             def run(
                 self, inputs: Dict[str, Any]

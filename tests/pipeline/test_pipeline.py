@@ -127,7 +127,7 @@ class Instantiation(unittest.TestCase):
         """First a meta node is instantiated. Based on this meta node, this method ensures that the configuration
         classes can be instantiated correctly. Hence next to MetaNode the instantiation of
         InstanceMetaNodeConfig, MetaPipeline, MetaPipelineConfigInstance, MetaNodeConfig, MetaPipelineConfig,
-        MetaPipelineConfigSet and the ResultAcceptor is tested.
+        MetaPipelineConfigSet.
         """
         node_schema = CustomSchema(
             output_variables={None: {"a": int}},
@@ -168,10 +168,6 @@ class Instantiation(unittest.TestCase):
         # pipeline config. set
         pipeline_config_set = MetaPipelineConfigSet(pipeline, [meta_pipeline_config])
         self.assertTrue(isinstance(pipeline_config_set, MetaPipelineConfigSet))
-
-        # result acceptor
-        result_acceptor = ResultAcceptor(pipeline_config_instance, meta_node)
-        self.assertTrue(isinstance(result_acceptor, ResultAcceptor))
 
 
 if __name__ == "__main__":

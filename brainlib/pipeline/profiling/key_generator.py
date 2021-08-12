@@ -3,7 +3,7 @@ from typing import List, Set, Any, Dict, Optional
 import brainlib.pipeline.configuration.instance_meta_pipeline_config as pipeline_instance_meta_pipeline_config
 
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
-from brainlib.pipeline.meta_node import MetaNode
+import brainlib.pipeline.meta_node as pipeline_meta_node
 from .key_result_mapping import KeyResultMapping
 from .key import Key
 
@@ -41,7 +41,7 @@ class KeyGenerator:
     def to_global_key(
         self,
         config: pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig,
-        meta_node: MetaNode,
+        meta_node: pipeline_meta_node.MetaNode,
     ) -> List[Key]:
         """Maps a global pipeline context to a List[Key] instance which fulfills the given self.config_key_template.
 
