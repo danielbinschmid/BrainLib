@@ -4,17 +4,13 @@ from brainlib.pipeline import (
     MetaPipeline,
     MetaNodeConfigSchema,
     Connection,
-    ConfigParam,
-    Variable,
     ConnectionType,
 )
 from brainlib.pipeline.constraints import ParsedPipeline
 from .test_schemas import schema_registry
 
 
-default_meta_node_config_schema = MetaNodeConfigSchema(
-    {"default": ConfigParam(Variable("default", int))}
-)
+default_meta_node_config_schema = MetaNodeConfigSchema({"default": (int, None)})
 
 
 def is_pipeline_valid(pipeline: MetaPipeline) -> bool:

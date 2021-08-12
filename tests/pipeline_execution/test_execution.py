@@ -103,9 +103,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             return
 
         print_mean = False
-        config_schema = MetaNodeConfigSchema(
-            {"signal": ConfigParam(Variable("signal", List[int]))}
-        )
+        config_schema = MetaNodeConfigSchema({"signal": (List[int], None)})
         A = MetaNode(
             "A",
             Node("1", start.get_node_schema()),
@@ -166,8 +164,8 @@ class TestExecutionWorkflow(unittest.TestCase):
             input_variables = {"x": int}
             output_variables = {None: {"x": int}, "break": {"x": int}}
 
-            def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-                super().__init__(node, result_acceptor)
+            def __init__(self, node: Node):
+                super().__init__(node)
 
             def run(
                 self, inputs: Dict[str, Any]
@@ -234,6 +232,108 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
         self.assertTrue(result.results[0].result.result == 10)
         self.assertTrue(result.results[0].result.metric == "int")
+
+    def test_profiling_via_execution_black_box(self):
+        @task_decorator
+        def start() -> None:
+            return
+
+        config_schema_A = MetaNodeConfigSchema({"signal": (List[float], [0, 1, 2, 3])})
+        A = MetaNode(
+            "A",
+            Node("1", start.get_node_schema()),
+            Node("2", ProfilingTask.get_node_schema()),
+            config_schema_A,
+        )
+        A.end_node.create_input_adapter()
+        Connection(
+            A.config_node.output_adapter[None].properties["signal"],
+            A.end_node.input_adapter[0].properties["signal_in"],
+        )
+
+        config_params = {"switch1": (int, 1), "switch2": (int, -1)}
+        config_schema_B = MetaNodeConfigSchema(config_params)
+
+        class BPM(TaskExtended):
+            input_variables = {"switch1": int}
+            output_variables = {None: {}}
+
+            def __init__(self, node: Node):
+                super().__init__(node)
+
+            def run(
+                self, inputs: Dict[str, Any]
+            ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+                assert "switch1" in inputs
+                return (
+                    {},
+                    None,
+                    [
+                        KeyResultMapping(
+                            [Key("beat", "galaxy_surfing")], Result("BPM", 95, int)
+                        )
+                    ],
+                )
+
+        class Pitch(TaskExtended):
+            input_variables = {"switch2": int}
+            output_variables = {None: {}}
+
+            def __init__(self, node: Node):
+                super().__init__(node)
+
+            def run(
+                self, inputs: Dict[str, Any]
+            ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+                assert "switch2" in inputs
+                return (
+                    {},
+                    None,
+                    [
+                        KeyResultMapping(
+                            [Key("vocal", "JPEGMafia")], Result("pitch", "c_sharp", str)
+                        )
+                    ],
+                )
+
+        B = MetaNode(
+            "B",
+            Node("1", start.get_node_schema()),
+            Node("2.5", Pitch.get_node_schema()),
+            config_schema_B,
+        )
+        bpm_node = Node("2", BPM.get_node_schema(), B)
+        bpm_node.create_input_adapter()
+        B.end_node.create_input_adapter()
+        Connection(
+            output_property=B.config_node.output_adapter[None].properties["switch1"],
+            input_property=bpm_node.input_adapter[0].properties["switch1"],
+        )
+        Connection(
+            output_property=B.config_node.output_adapter[None].properties["switch2"],
+            input_property=B.end_node.input_adapter[0].properties["switch2"],
+        )
+
+        pipeline = MetaPipeline("pipeline", [A, B])
+        config_instance = pipeline.config_schema.create_default_instance()
+
+        instance = Instance({ExecutorType.BASIC})
+        instance.register_pipeline(pipeline)
+        parsed_pipeline = ParsedPipeline(pipeline)
+        status, result = instance.execute(
+            parsed_pipeline, ExecutorType.BASIC, "pipeline", config_instance
+        )
+        self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
+        result_dict = result.to_dict()
+        self.assertTrue(
+            result_dict["signal"] == ["[0, 1, 2, 3]", "[0, 1, 2, 3]", "[0, 1, 2, 3]"]
+        )
+        self.assertTrue(result_dict["switch1"] == ["1", "1", "1"])
+        self.assertTrue(result_dict["switch2"] == ["-1", "-1", "-1"])
+        self.assertTrue(result_dict["beat"] == [None, "galaxy_surfing", None])
+        self.assertTrue(result_dict["vocal"] == [None, None, "JPEGMafia"])
+        self.assertTrue(result_dict["metric"] == ["mean", "BPM", "pitch"])
+        self.assertTrue(result_dict["result_value"] == [1.5, 95, "c_sharp"])
 
 
 if __name__ == "__main__":

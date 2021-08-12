@@ -9,8 +9,8 @@ from brainlib.pipeline import node as pipeline_node, task as pipeline_task
 class BasicSelectTask(Task):
     input_variables: Dict[str, Type]
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -33,18 +33,16 @@ class BasicSelectNode(NodeSchema):
         input_variables = {"vsa": str, "case": bool}
         super().__init__(output_variables, input_variables)
 
-    def create_task(
-        self, node: Node, result_acceptor: ResultAcceptor
-    ) -> BasicSelectTask:
-        task = BasicSelectTask(node, result_acceptor)
+    def create_task(self, node: Node) -> BasicSelectTask:
+        task = BasicSelectTask(node)
         task.input_variables = self.input_variables
         task.output_variables = self.output_variables
         return task
 
 
 class BasicStartTask(Task):
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -57,15 +55,13 @@ class BasicStartNode(NodeSchema):
         output_variables = {None: {"a": int, "b": bool, "c": str}}
         super().__init__(output_variables)
 
-    def create_task(
-        self, node: Node, result_acceptor: ResultAcceptor
-    ) -> BasicStartTask:
-        return BasicStartTask(node, result_acceptor)
+    def create_task(self, node: Node) -> BasicStartTask:
+        return BasicStartTask(node)
 
 
 class DynamicStartTask(Task):
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -77,18 +73,16 @@ class DynamicStartNodeSchema(NodeSchema):
     def __init__(self):
         super().__init__(output_variables={None: {"x": List}})
 
-    def create_task(
-        self, node: Node, result_acceptor: ResultAcceptor
-    ) -> pipeline_task.Task:
-        return DynamicStartTask(node, result_acceptor)
+    def create_task(self, node: Node) -> pipeline_task.Task:
+        return DynamicStartTask(node)
 
 
 class SumIntsTask(Task):
     input_variables: List[Variable]
     output_variables: Dict[Optional[str], Variable]
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -115,8 +109,8 @@ class SumIntsNodeSchema(NodeSchema):
         output_variables = {None: {"sum": int}}
         super().__init__(output_variables, input_variables)
 
-    def create_task(self, node: Node, result_acceptor: ResultAcceptor) -> SumIntsTask:
-        task = SumIntsTask(node, result_acceptor)
+    def create_task(self, node: Node) -> SumIntsTask:
+        task = SumIntsTask(node)
         task.input_variables = self.input_variables
         task.output_variables = self.output_variables
         return task
@@ -125,8 +119,8 @@ class SumIntsNodeSchema(NodeSchema):
 class PrintIntTask(Task):
     input_is_list: bool
 
-    def __init__(self, node: Node, result_acceptor: ResultAcceptor):
-        super().__init__(node, result_acceptor)
+    def __init__(self, node: Node):
+        super().__init__(node)
 
     def run(
         self, inputs: Dict[str, Any]
@@ -146,10 +140,8 @@ class PrintIntTask(Task):
 class PrintIntNodeSchema(NodeSchema):
     input_is_list: bool
 
-    def create_task(
-        self, node: pipeline_node.Node, result_acceptor: ResultAcceptor
-    ) -> pipeline_task.Task:
-        task = PrintIntTask(node, result_acceptor)
+    def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
+        task = PrintIntTask(node)
         task.input_is_list = self.input_is_list
         return task
 

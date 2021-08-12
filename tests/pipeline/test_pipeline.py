@@ -91,20 +91,12 @@ class Instantiation(unittest.TestCase):
 
     def test_meta_node_config_schema(self):
         """Instantiation of MetaNodeConfigSchema."""
-        m_n_c_s = MetaNodeConfigSchema(
-            {"a": ConfigParam(Variable("c", int), default_value=100)}
-        )
+        m_n_c_s = MetaNodeConfigSchema({"a": (int, 100)})
         self.assertTrue(isinstance(m_n_c_s, MetaNodeConfigSchema))
 
     def test_meta_pipeline_config_schema(self):
         """Instantiation of MetaPipelineConfigSchema."""
-        m_p_c_s = MetaPipelineConfigSchema(
-            [
-                MetaNodeConfigSchema(
-                    {"a": ConfigParam(Variable("s", str), default_value="a")}
-                )
-            ]
-        )
+        m_p_c_s = MetaPipelineConfigSchema([MetaNodeConfigSchema({"a": (str, "a")})])
         self.assertTrue(isinstance(m_p_c_s, MetaPipelineConfigSchema))
 
     def test_meta_pipeline_results(self):
@@ -135,15 +127,13 @@ class Instantiation(unittest.TestCase):
         """First a meta node is instantiated. Based on this meta node, this method ensures that the configuration
         classes can be instantiated correctly. Hence next to MetaNode the instantiation of
         InstanceMetaNodeConfig, MetaPipeline, MetaPipelineConfigInstance, MetaNodeConfig, MetaPipelineConfig,
-        MetaPipelineConfigSet and the ResultAcceptor is tested.
+        MetaPipelineConfigSet.
         """
         node_schema = CustomSchema(
             output_variables={None: {"a": int}},
             input_variables={"a": int},
         )
-        config_schema = MetaNodeConfigSchema(
-            {"d": ConfigParam(Variable("d", int), default_value=100)}
-        )
+        config_schema = MetaNodeConfigSchema({"d": (int, 100)})
         meta_node = MetaNode(
             "A", Node("x", node_schema), Node("y", node_schema), config_schema
         )
@@ -178,10 +168,6 @@ class Instantiation(unittest.TestCase):
         # pipeline config. set
         pipeline_config_set = MetaPipelineConfigSet(pipeline, [meta_pipeline_config])
         self.assertTrue(isinstance(pipeline_config_set, MetaPipelineConfigSet))
-
-        # result acceptor
-        result_acceptor = ResultAcceptor(pipeline_config_instance, meta_node)
-        self.assertTrue(isinstance(result_acceptor, ResultAcceptor))
 
 
 if __name__ == "__main__":
