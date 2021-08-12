@@ -86,7 +86,7 @@ class KeyGenerator:
             assert self.config_key_template[i] == global_key[i].identifier
         assert len(local_key) <= len(self.local_key_schema)
         for i in range(len(local_key)):
-            assert local_key[i] == self.local_key_schema[i]
+            assert local_key[i].identifier == self.local_key_schema[i]
 
         final_key = global_key + local_key
         final_key.append(Key("metric", metric))
@@ -130,7 +130,7 @@ class KeyGenerator:
 
     def unify_keys(
         self, key_result_mappings: List[KeyResultMapping], prefixes: bool = False
-    ):
+    ) -> List[KeyResultMapping]:
         """Unifies the keys in key_result_mappings, ensures that each key of the KeyResultMappings has the same scheme.
 
         Ensures, that each key has following uniform scheme:
@@ -147,17 +147,17 @@ class KeyGenerator:
         Raises:
             - MULTIPLE_KEYS_FOR_ONE_KEY_ID_EXCEPTION
         Returns:
-            - int: The length of all keys after unification
             - List[KeyResultMapping]:
         """
 
-        def lala(
+        def append_key_with_key_id(
             key_id: str,
             keys: List[Key],
             converted_keys: Optional[List[Key]] = None,
             exception_message: str = "",
             key_prefix: str = "",
         ) -> List[Key]:
+            """Appends Key with Key.identifier key_id to converted_keys."""
             if converted_keys is None:
                 converted_keys = []
             if not any(key_id == key.identifier for key in keys):
@@ -187,14 +187,9 @@ class KeyGenerator:
             # append metric key to the end. For an empty reference, use None as Key value
             # for multiple reference, raise MULTIPLE_KEYS_FOR_ONE_KEY_ID_EXCEPTION("multiple keys for metric key id")
             if prefixes:
-                new_keys = lala(
-                    key_id="meta_node",
-                    keys=key_result_mapping.keys,
-                    exception_message="multiple keys for meta_node key id",
-                )
-
+                new_keys = []
                 for config_key_id in self.config_key_template:
-                    new_keys = lala(
+                    new_keys = append_key_with_key_id(
                         key_id=config_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -204,8 +199,15 @@ class KeyGenerator:
                         key_prefix="c:",
                     )
 
+                new_keys = append_key_with_key_id(
+                    key_id="meta_node",
+                    keys=key_result_mapping.keys,
+                    converted_keys=new_keys,
+                    exception_message="multiple keys for meta_node key id",
+                )
+
                 for local_key_id in self.local_key_schema:
-                    new_keys = lala(
+                    new_keys = append_key_with_key_id(
                         key_id=local_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -215,21 +217,16 @@ class KeyGenerator:
                         key_prefix="l:",
                     )
 
-                new_keys = lala(
+                new_keys = append_key_with_key_id(
                     key_id="metric",
                     keys=key_result_mapping.keys,
                     converted_keys=new_keys,
                     exception_message="multiple keys for metric key id",
                 )
             else:
-                new_keys = lala(
-                    key_id="meta_node",
-                    keys=key_result_mapping.keys,
-                    exception_message="multiple keys for meta_node key id",
-                )
-
+                new_keys = []
                 for config_key_id in self.config_key_template:
-                    new_keys = lala(
+                    new_keys = append_key_with_key_id(
                         key_id=config_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -238,8 +235,14 @@ class KeyGenerator:
                         + " key id",
                     )
 
+                new_keys = append_key_with_key_id(
+                    key_id="meta_node",
+                    keys=key_result_mapping.keys,
+                    converted_keys=new_keys,
+                    exception_message="multiple keys for meta_node key id",
+                )
                 for local_key_id in self.local_key_schema:
-                    new_keys = lala(
+                    new_keys = append_key_with_key_id(
                         key_id=local_key_id,
                         keys=key_result_mapping.keys,
                         converted_keys=new_keys,
@@ -248,7 +251,7 @@ class KeyGenerator:
                         + " key id",
                     )
 
-                new_keys = lala(
+                new_keys = append_key_with_key_id(
                     key_id="metric",
                     keys=key_result_mapping.keys,
                     converted_keys=new_keys,

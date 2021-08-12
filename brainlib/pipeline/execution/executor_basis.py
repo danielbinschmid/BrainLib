@@ -118,11 +118,14 @@ class ExecutorBasis(abc.ABC):
         all its inputs are available. Execution is finished,
         when no more nodes to execute are available.
         """
+        if len(self.pipeline.constraint_errors) != 0:
+            print(self.pipeline.constraint_errors[0])
+        if len(self.pipeline.typing_errors) != 0:
+            print(self.pipeline.typing_errors[0])
         assert (
             len(self.pipeline.typing_errors) == 0
             and len(self.pipeline.constraint_errors) == 0
-        ), f"Pipline has errors"
-
+        ), f"Pipeline has errors"
         execution = PipelineExecution(
             self.pipeline, DynamicSplitMarkerStack(), None, None, None, self
         )
@@ -137,7 +140,9 @@ class ExecutorBasis(abc.ABC):
             )
             exec_node = self.tasks.pop(executed_task)
             for profiling_result in profiling_results:
-                local_key = profiling_result.keys
+                local_key = self.meta_pipeline.key_generator.to_local_key(
+                    profiling_result.keys
+                )
                 global_key = self.meta_pipeline.key_generator.to_global_key(
                     self.config, exec_node.node.meta_node
                 )

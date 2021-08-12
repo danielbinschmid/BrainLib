@@ -45,7 +45,9 @@ class MetaPipelineResults:
 
     def to_dict(self, prefixes: bool = False) -> OrderedDict[str, List[Optional[Any]]]:
         """Converts the collected results to an ordered dictionary."""
-        self.pipeline.key_generator.unify_keys(self.results, prefixes=prefixes)
+        self.results = self.pipeline.key_generator.unify_keys(
+            self.results, prefixes=prefixes
+        )
         result_dict = OrderedDict()
 
         # instantiate lists in right order

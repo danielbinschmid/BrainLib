@@ -23,12 +23,21 @@ class Configuration(unittest.TestCase):
         c_2 = ConfigParam(Variable("C_2", float), 0.78)
 
         # config schemes
-        config_schema_a = MetaNodeConfigSchema({a_1.identifier: a_1})
+        config_schema_a = MetaNodeConfigSchema(
+            {a_1.identifier: (a_1.var_type, a_1.default_value)}
+        )
         config_schema_b = MetaNodeConfigSchema(
-            {b_1.identifier: b_1, b_2.identifier: b_2, b_3.identifier: b_3}
+            {
+                b_1.identifier: (b_1.var_type, b_1.default_value),
+                b_2.identifier: (b_2.var_type, b_2.default_value),
+                b_3.identifier: (b_3.var_type, b_3.default_value),
+            }
         )
         config_schema_c = MetaNodeConfigSchema(
-            {c_1.identifier: c_1, c_2.identifier: c_2}
+            {
+                c_1.identifier: (c_1.var_type, c_1.default_value),
+                c_2.identifier: (c_2.var_type, c_2.default_value),
+            }
         )
 
         # meta nodes

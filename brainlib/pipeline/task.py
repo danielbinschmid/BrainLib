@@ -113,7 +113,6 @@ def task_decorator(func):
     else:
         if is_tuple_type(func.__annotations__["return"]):
             for i in range(len(get_args(func.__annotations__["return"]))):
-                print(i)
                 key = "return_" + str(i)
                 output_variable_names.append(key)
                 output_annotations[None][key] = get_args(
