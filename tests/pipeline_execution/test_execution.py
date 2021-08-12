@@ -5,7 +5,6 @@ from .example_node_schemas import (
     SumIntsNodeSchema,
     PrintIntNodeSchema,
 )
-
 from brainlib.pipeline.execution.pipeline_execution_status import (
     PipelineExecutionStatus,
 )

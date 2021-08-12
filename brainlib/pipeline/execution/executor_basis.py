@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import abc
 from typing import Any, List, Dict, Optional, Tuple, Set
-import ray
 from .merge_state import MergeState
 from .execution_input import ExecutionInput
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
@@ -140,12 +139,13 @@ class ExecutorBasis(abc.ABC):
                 local_key = self.meta_pipeline.key_generator.to_local_key(
                     profiling_result.keys
                 )
-                if self.pipeline.nodes[exec_node.node].meta_node is None:
+                meta_node = self.pipeline.nodes[exec_node.node].meta_node
+                if meta_node is None:
                     raise Exception(
                         "Failed to execute node. No meta node assigned to node."
                     )
                 global_key = self.meta_pipeline.key_generator.to_global_key(
-                    self.config, self.pipeline.nodes[exec_node.node].meta_node
+                    self.config, meta_node
                 )
                 final_key = self.meta_pipeline.key_generator.to_final_key(
                     global_key, local_key, profiling_result.result.metric
