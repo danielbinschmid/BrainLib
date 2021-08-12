@@ -248,7 +248,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         A.end_node.create_input_adapter()
         Connection(
             A.config_node.output_adapters[None].properties["signal"],
-            A.end_node.input_adapter[0].properties["signal_in"],
+            A.end_node.input_adapters[0].properties["signal_in"],
         )
 
         config_params = {"switch1": (int, 1), "switch2": (int, -1)}
@@ -302,27 +302,29 @@ class TestExecutionWorkflow(unittest.TestCase):
             Node("2.5", Pitch.get_node_schema()),
             config_schema_B,
         )
-        bpm_node = Node("2", BPM.get_node_schema(), B)
+        bpm_node = Node("2", BPM.get_node_schema())
         bpm_node.create_input_adapter()
         B.end_node.create_input_adapter()
         Connection(
             output_property=B.config_node.output_adapters[None].properties["switch1"],
-            input_property=bpm_node.input_adapter[0].properties["switch1"],
+            input_property=bpm_node.input_adapters[0].properties["switch1"],
         )
         Connection(
             output_property=B.config_node.output_adapters[None].properties["switch2"],
-            input_property=B.end_node.input_adapter[0].properties["switch2"],
+            input_property=B.end_node.input_adapters[0].properties["switch2"],
         )
 
         pipeline = MetaPipeline("pipeline", [A, B])
         config_instance = pipeline.config_schema.create_default_instance()
 
-        instance = Instance({ExecutorType.BASIC})
+        instance = BrainLib()
         instance.register_pipeline(pipeline)
-        parsed_pipeline = ParsedPipeline(pipeline)
-        status, result = instance.execute(
-            parsed_pipeline, ExecutorType.BASIC, "pipeline", config_instance
+        execution_result = instance.execute_pipeline(
+            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
         )
+        status = execution_result.status
+        result = execution_result.result
+
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
         result_dict = result.to_dict()
         self.assertTrue(

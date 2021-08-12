@@ -59,6 +59,7 @@ class ConfigTask(Task):
 class TaskExtended(Task, ABC):
     input_variables: Dict[str, Type] = None
     output_variables: Dict[Optional[str], Dict[str, Type]] = None
+    schema_name: str
 
     def __init__(self, node: pipeline_node.Node):
         super().__init__(node)
@@ -123,6 +124,7 @@ def task_decorator(func):
         output_variables: Dict[Optional[str], Dict[str, Any]] = output_annotations
         input_names: List[str] = input_variable_names
         output_names: List[str] = output_variable_names
+        schema_name = func.__name__
 
         def __init__(self, node: pipeline_node.Node):
             super().__init__(node)

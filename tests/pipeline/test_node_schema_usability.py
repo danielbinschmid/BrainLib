@@ -7,6 +7,7 @@ from brainlib.pipeline import *
 class RandomTask(TaskExtended):
     input_variables: Dict[str, Type] = {"x": int, "y": int, "z": int, "operation": str}
     output_variables: Dict[Optional[str], Dict[str, Type]] = {None: {"result": int}}
+    schema_name = "RandomTask"
 
     def __init__(self, node: Node):
         super().__init__(node)

@@ -50,6 +50,8 @@ class MetaPipeline:
 
         self.id = id_
         self.meta_nodes = meta_nodes
+        for meta_node in meta_nodes:
+            meta_node.pipeline = self
         self.config_schema = MetaPipelineConfigSchema(self,
             [meta_node.config_schema for meta_node in meta_nodes]
         )

@@ -53,7 +53,7 @@ class BasicStartTask(Task):
 class BasicStartNode(NodeSchema):
     def __init__(self):
         output_variables = {None: {"a": int, "b": bool, "c": str}}
-        super().__init__(output_variables)
+        super().__init__("basic_start_node_schema", output_variables)
 
     def create_task(self, node: Node) -> BasicStartTask:
         return BasicStartTask(node)
@@ -71,7 +71,7 @@ class DynamicStartTask(Task):
 
 class DynamicStartNodeSchema(NodeSchema):
     def __init__(self):
-        super().__init__(output_variables={None: {"x": List}})
+        super().__init__("dynamic_start_node_schema", output_variables={None: {"x": List}})
 
     def create_task(self, node: Node) -> pipeline_task.Task:
         return DynamicStartTask(node)
@@ -107,7 +107,7 @@ class SumIntsTask(Task):
 class SumIntsNodeSchema(NodeSchema):
     def __init__(self, input_variables: Dict[str, Type]):
         output_variables = {None: {"sum": int}}
-        super().__init__(output_variables, input_variables)
+        super().__init__("sum_ints_node_schema", output_variables, input_variables)
 
     def create_task(self, node: Node) -> SumIntsTask:
         task = SumIntsTask(node)
@@ -148,10 +148,10 @@ class PrintIntNodeSchema(NodeSchema):
     def __init__(self, input_name: str, list_input: bool = False):
         self.input_is_list = list_input
         if list_input:
-            super(PrintIntNodeSchema, self).__init__(
+            super(PrintIntNodeSchema, self).__init__("print_int_node_schema",
                 output_variables={None: {}}, input_variables={input_name: List}
             )
         else:
-            super(PrintIntNodeSchema, self).__init__(
+            super(PrintIntNodeSchema, self).__init__("print_int_node_schema",
                 output_variables={None: {}}, input_variables={input_name: int}
             )

@@ -17,10 +17,11 @@ class CustomSchema(NodeSchema):
 
     def __init__(
         self,
+        id_: str,
         output_variables: Dict[Optional[str], Dict[str, Type]],
         input_variables: Dict[str, Type],
     ):
-        super().__init__(output_variables, input_variables)
+        super().__init__(id_, output_variables, input_variables)
 
     def create_task(self, node: Node):
         return CustomTask(node)

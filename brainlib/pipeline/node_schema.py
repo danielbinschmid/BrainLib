@@ -93,7 +93,7 @@ class ConfigNodeSchema(NodeSchema):
         Args:
             output_variables:
             input_variables:"""
-        super(ConfigNodeSchema, self).__init__(output_variables, input_variables)
+        super(ConfigNodeSchema, self).__init__("", output_variables, input_variables)
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.ConfigTask:
         """Creates a config task.
@@ -112,6 +112,7 @@ class NodeSchemaFromTask(NodeSchema):
 
     def __init__(self, task_class: Type[pipeline_task.TaskExtended]):
         super().__init__(
+            id_=task_class.schema_name,
             output_variables=task_class.output_variables,
             input_variables=task_class.input_variables,
         )

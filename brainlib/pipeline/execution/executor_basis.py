@@ -140,12 +140,12 @@ class ExecutorBasis(abc.ABC):
                 local_key = self.meta_pipeline.key_generator.to_local_key(
                     profiling_result.keys
                 )
-                if exec_node.node.meta_node is None:
+                if self.pipeline.nodes[exec_node.node].meta_node is None:
                     raise Exception(
                         "Failed to execute node. No meta node assigned to node."
                     )
                 global_key = self.meta_pipeline.key_generator.to_global_key(
-                    self.config, exec_node.node.meta_node
+                    self.config, self.pipeline.nodes[exec_node.node].meta_node
                 )
                 final_key = self.meta_pipeline.key_generator.to_final_key(
                     global_key, local_key, profiling_result.result.metric

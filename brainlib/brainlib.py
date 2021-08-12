@@ -44,6 +44,7 @@ class BrainLib:
             self.start_webserver(False)
         self.node_schemas = {}
         self.pipelines = {}
+        self.pipeline_executions = {}
 
     def start_webserver(self, blocking: bool = True) -> None:
         """Starts the Webserver
