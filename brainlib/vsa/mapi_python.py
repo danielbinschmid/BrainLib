@@ -78,7 +78,7 @@ class MAPIPython(VSAPythonImplementation[T]):
 
     @property
     @abstractmethod
-    def _dsl_types(self) -> dict[DSLType, Callable]:
+    def _dsl_types(self) -> Dict[DSLType, Callable]:
         """Maps DSLType to an internally used type."""
 
     def compile(
@@ -149,7 +149,6 @@ class MAPIPython(VSAPythonImplementation[T]):
         }
         if self._dsl_types is not None:
             dsl_types.update(self._dsl_types)
-        print(dsl_types)
         type_function = dsl_types[type(dsl_type)]
         return type_function()
 
