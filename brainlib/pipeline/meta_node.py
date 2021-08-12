@@ -9,6 +9,7 @@ import brainlib.pipeline.node_schema as pipeline_node_schema
 import copy
 import brainlib.pipeline.task as pipeline_task
 
+
 class MetaNode:
     """
     Bundle of Nodes.
