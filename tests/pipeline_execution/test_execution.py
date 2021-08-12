@@ -3,8 +3,7 @@ from brainlib.pipeline import *
 from .example_node_schemas import (
     BasicStartNode,
     SumIntsNodeSchema,
-    PrintIntNodeSchema,
-    DynamicStartNodeSchema,
+    PrintIntNodeSchema
 )
 from brainlib.pipeline.execution.instance import Instance
 from brainlib.pipeline.execution.instance import ExecutorType
@@ -13,8 +12,6 @@ from brainlib.pipeline.execution.pipeline_execution_status import (
     PipelineExecutionStatus,
 )
 from .example_node_schemas_from_task_extended import *
-import numpy as np
-
 
 class TestExecutionWorkflow(unittest.TestCase):
     def test_simple_acyclic_pipeline(self):
