@@ -28,7 +28,7 @@ class Task(metaclass=abc.ABCMeta):
 
         Args:
             node: The node from which the Task is instantiated.
-            result_acceptor: The result acceptor which intercepts the profiling results of the task."""
+        """
         self.node = node
 
     @classmethod
@@ -59,7 +59,7 @@ class ConfigTask(Task):
 class TaskExtended(Task, ABC):
     input_variables: Dict[str, Type] = None
     output_variables: Dict[Optional[str], Dict[str, Type]] = None
-    schema_name: str
+    schema_name: Optional[str] = None
 
     def __init__(self, node: pipeline_node.Node):
         super().__init__(node)

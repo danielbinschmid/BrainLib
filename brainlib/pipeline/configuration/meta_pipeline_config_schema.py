@@ -17,13 +17,15 @@ class MetaPipelineConfigSchema:
     """List of configuration schemes for each meta node.
     Must have the same number of elements as the number of meta nodes in the associated meta pipeline."""
 
-    def __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline, node_schemes: List[MetaNodeConfigSchema]):
+    def __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline):
         """Creates a new MetaPipelineConfigSchema instance.
 
         Args:
             pipeline: Associated MetaPipeline
-            node_schemes: The configuration schemes for each meta node in the pipeline."""
-        self.node_schemes = node_schemes
+        """
+        self.node_schemes = [
+            meta_node.config_schema for meta_node in pipeline.meta_nodes
+        ]
         self.pipeline = pipeline
         # TODO: order node_schemes such that it has the same order as the meta nodes in meta pipeline
 

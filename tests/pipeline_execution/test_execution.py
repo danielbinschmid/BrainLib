@@ -1,5 +1,5 @@
 import unittest
-from brainlib import BrainLib
+from brainlib import BrainLib, Config
 from .example_node_schemas import (
     BasicStartNode,
     SumIntsNodeSchema,
@@ -71,13 +71,18 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         sum_ints_pipeline = MetaPipeline(id_="sum_ints", meta_nodes=[A, B])
 
-        instance = BrainLib()
+        instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(sum_ints_pipeline)
         result = instance.execute_pipeline(
-            MetaPipelineConfigSet(sum_ints_pipeline, [MetaPipelineConfig(sum_ints_pipeline, [
-                MetaNodeConfig(A, []),
-                MetaNodeConfig(B, [])
-            ])])
+            MetaPipelineConfigSet(
+                sum_ints_pipeline,
+                [
+                    MetaPipelineConfig(
+                        sum_ints_pipeline,
+                        [MetaNodeConfig(A, []), MetaNodeConfig(B, [])],
+                    )
+                ],
+            )
         )
         status = result.status
         results = result.result
@@ -130,12 +135,22 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         pipeline = MetaPipeline("pipeline", [A])
 
-        instance = BrainLib()
+        instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [
-                MetaNodeConfig(A, [ConfigParamValues("signal", {[0, 0, 0, 0, 0]})]),
-            ])])
+            MetaPipelineConfigSet(
+                pipeline,
+                [
+                    MetaPipelineConfig(
+                        pipeline,
+                        [
+                            MetaNodeConfig(
+                                A, [ConfigParamValues("signal", [[0, 0, 0, 0, 0]])]
+                            ),
+                        ],
+                    )
+                ],
+            )
         )
         status = execution_result.status
         result = execution_result.result
@@ -218,12 +233,20 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         pipeline = MetaPipeline("pipeline", [A])
 
-        instance = BrainLib()
+        instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [
-                MetaNodeConfig(A, []),
-            ])])
+            MetaPipelineConfigSet(
+                pipeline,
+                [
+                    MetaPipelineConfig(
+                        pipeline,
+                        [
+                            MetaNodeConfig(A, []),
+                        ],
+                    )
+                ],
+            )
         )
         status = execution_result.status
         result = execution_result.result
@@ -316,7 +339,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         pipeline = MetaPipeline("pipeline", [A, B])
         config_instance = pipeline.config_schema.create_default_instance()
 
-        instance = BrainLib()
+        instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
             MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])

@@ -64,16 +64,14 @@ class Configuration(unittest.TestCase):
         # meta pipeline
         pipeline = MetaPipeline(id_="custom_pipeline_test_1", meta_nodes=[a, b, c])
 
-        pipeline_config_schema = MetaPipelineConfigSchema(pipeline,
-            node_schemes=[config_schema_a, config_schema_b, config_schema_c]
-        )
+        pipeline_config_schema = MetaPipelineConfigSchema(pipeline)
         # TODO: MetaPipelineConfigSchema might be redundant
 
         # config param values
-        a_1_extended = ConfigParamValues(a_1.identifier, {0, 1, 2, 3})
-        b_1_extended = ConfigParamValues(b_1.identifier, {1, 2})
-        b_2_extended = ConfigParamValues(b_2.identifier, {"bsc", "bsdc", "vtb"})
-        b_3_extended = ConfigParamValues(b_3.identifier, {b_3.default_value})
+        a_1_extended = ConfigParamValues(a_1.identifier, [0, 1, 2, 3])
+        b_1_extended = ConfigParamValues(b_1.identifier, [1, 2])
+        b_2_extended = ConfigParamValues(b_2.identifier, ["bsc", "bsdc", "vtb"])
+        b_3_extended = ConfigParamValues(b_3.identifier, [b_3.default_value])
 
         # meta node configs
         a_extended = MetaNodeConfig(a, extended_params=[a_1_extended])

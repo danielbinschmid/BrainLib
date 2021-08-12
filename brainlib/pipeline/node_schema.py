@@ -112,7 +112,7 @@ class NodeSchemaFromTask(NodeSchema):
 
     def __init__(self, task_class: Type[pipeline_task.TaskExtended]):
         super().__init__(
-            id_=task_class.schema_name,
+            id_=task_class.schema_name or task_class.__name__,
             output_variables=task_class.output_variables,
             input_variables=task_class.input_variables,
         )

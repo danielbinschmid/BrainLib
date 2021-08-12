@@ -96,11 +96,6 @@ class Instantiation(unittest.TestCase):
         m_n_c_s = MetaNodeConfigSchema({"a": (int, 100)})
         self.assertTrue(isinstance(m_n_c_s, MetaNodeConfigSchema))
 
-    def test_meta_pipeline_config_schema(self):
-        """Instantiation of MetaPipelineConfigSchema."""
-        m_p_c_s = MetaPipelineConfigSchema(None, [MetaNodeConfigSchema({"a": (str, "a")})])
-        self.assertTrue(isinstance(m_p_c_s, MetaPipelineConfigSchema))
-
     def test_meta_pipeline_results(self):
         """Instantiation of MetaPipelineResults."""
         meta_pipeline_results = MetaPipelineResults(

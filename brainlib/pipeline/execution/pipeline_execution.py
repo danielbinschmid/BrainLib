@@ -21,7 +21,12 @@ class PipelineExecution:
     prefixes: bool
     """Provided to MetaPipelineResults.to_pandas_data_frame"""
 
-    def __init__(self, id_: str, config_set: MetaPipelineConfigSet, prefixes: Optional[bool] = False):
+    def __init__(
+        self,
+        id_: str,
+        config_set: MetaPipelineConfigSet,
+        prefixes: Optional[bool] = False,
+    ):
         """Creates a new PipelineExecution
 
         Does not start the execution on its own
@@ -71,6 +76,7 @@ def execute_pipeline(
     meta_pipeline_config_set = execution.config_set
     execution_result = MetaPipelineResults(meta_pipeline_config_set.pipeline, [])
     instance_configs = meta_pipeline_config_set.create_instances()
+    print(f"instance configs: {len(instance_configs)}")
     pool = ThreadPoolExecutor()
 
     assert all(
@@ -78,12 +84,14 @@ def execute_pipeline(
         for instance_config in instance_configs
     )
     execution.status = PipelineExecutionStatus.RUNNING
-    results = pool.map(
-        lambda args: _execute_pipeline_on_instance(*args),
-        (
-            (executor, parsed_pipeline, instance_config)
-            for instance_config in instance_configs
-        ),
+    results = list(
+        pool.map(
+            lambda args: _execute_pipeline_on_instance(*args),
+            (
+                (executor, parsed_pipeline, instance_config)
+                for instance_config in instance_configs
+            ),
+        )
     )
     has_failures = any(has_failure for has_failure, _ in results)
     execution.status = (
@@ -94,7 +102,7 @@ def execute_pipeline(
     for _, result in results:
         for key_result_mapping in result.results:
             execution_result.add_key_result_mapping(key_result_mapping)
-    execution.result = execution_result.to_pandas_data_frame()
+    execution.result = execution_result
 
 
 def _execute_pipeline_on_instance(
@@ -110,12 +118,12 @@ def _execute_pipeline_on_instance(
         instance_config: config parameters used to execute the pipeline
 
     Returns:
-        First result defines if the execution was successful, second parameter
+        First result defines if the execution has errors, second parameter
         contains execution results
     """
 
     # TODO: better error handling
-    return True, executor.execute_pipeline(
+    return False, executor.execute_pipeline(
         parsed_pipeline, instance_config.pipeline, instance_config
     )
 
