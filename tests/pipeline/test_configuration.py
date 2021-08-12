@@ -45,25 +45,25 @@ class Configuration(unittest.TestCase):
             begin_node=Node(name="begin_a", schema=node_schema),
             end_node=Node("end_a", node_schema),
             config_schema=config_schema_a,
-            id="A",
+            id_="A",
         )
         b = MetaNode(
             begin_node=Node(name="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_b,
-            id="B",
+            id_="B",
         )
         c = MetaNode(
             begin_node=Node(name="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_c,
-            id="C",
+            id_="C",
         )
 
         # meta pipeline
-        pipeline = MetaPipeline(name_id="custom_pipeline_test_1", meta_nodes=[a, b, c])
+        pipeline = MetaPipeline(id_="custom_pipeline_test_1", meta_nodes=[a, b, c])
 
-        pipeline_config_schema = MetaPipelineConfigSchema(
+        pipeline_config_schema = MetaPipelineConfigSchema(pipeline,
             node_schemes=[config_schema_a, config_schema_b, config_schema_c]
         )
         # TODO: MetaPipelineConfigSchema might be redundant

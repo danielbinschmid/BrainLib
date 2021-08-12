@@ -50,7 +50,7 @@ class MetaPipeline:
 
         self.id = id_
         self.meta_nodes = meta_nodes
-        self.config_schema = MetaPipelineConfigSchema(
+        self.config_schema = MetaPipelineConfigSchema(self,
             [meta_node.config_schema for meta_node in meta_nodes]
         )
         self.key_generator = pipeline_key_generator.KeyGenerator(self)

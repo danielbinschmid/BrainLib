@@ -37,7 +37,7 @@ def test_simple_pipeline():
     input_adapter_0 = node_1.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -62,7 +62,7 @@ def test_type_error():
     node_1 = Node("", schema_registry["none_list_1"])
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_1.output_adapter[None].properties["list"],
+        output_property=node_1.output_adapters[None].properties["list"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -87,7 +87,7 @@ def test_error_split_marker_on_end():
     node_1 = Node("", schema_registry["none_list_1"])
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_1.output_adapter[None].properties["list"],
+        output_property=node_1.output_adapters[None].properties["list"],
         connection_type=ConnectionType.SPLIT,
     )
     meta_pipeline = MetaPipeline(
@@ -115,12 +115,12 @@ def test_correct_split_and_merge():
     input_adapter_1 = node_2.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_1.output_adapter[None].properties["list"],
+        output_property=node_1.output_adapters[None].properties["list"],
         connection_type=ConnectionType.SPLIT,
     )
     Connection(
         input_property=input_adapter_1.properties["list"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
         connection_type=ConnectionType.MERGE,
     )
     meta_pipeline = MetaPipeline(
@@ -156,31 +156,31 @@ def test_allowed_double_loop():
     node_5 = Node("", schema_registry["none_int_1"])
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_6.properties["x"],
-        output_property=node_3.output_adapter[None].properties["x"],
+        output_property=node_3.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_3.output_adapter["case1"].properties["x"],
+        output_property=node_3.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_5.output_adapter[None].properties["x"],
+        output_property=node_5.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -210,19 +210,19 @@ def test_simple_correct_loop():
     input_adapter_3 = node_3.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -257,31 +257,31 @@ def test_invalid_double_loop():
     node_5 = Node("", schema_registry["none_int_1"])
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_6.properties["x"],
-        output_property=node_3.output_adapter[None].properties["x"],
+        output_property=node_3.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_3.output_adapter["case1"].properties["x"],
+        output_property=node_3.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_5.output_adapter[None].properties["x"],
+        output_property=node_5.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_3.output_adapter["case1"].properties["x"],
+        output_property=node_3.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -312,26 +312,26 @@ def test_invalid_merge():
     input_adapter_3 = node_4.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["list"],
+        output_property=node_0.output_adapters[None].properties["list"],
         connection_type=ConnectionType.SPLIT,
     )
     Connection(
         input_property=input_adapter_1.properties["list"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
         connection_type=ConnectionType.MERGE,
     )
     Connection(
         input_property=input_adapter_2.properties["list"],
-        output_property=node_1.output_adapter["case1"].properties["x"],
+        output_property=node_1.output_adapters["case1"].properties["x"],
         connection_type=ConnectionType.MERGE,
     )
     Connection(
         input_property=input_adapter_3.properties["list"],
-        output_property=node_3.output_adapter[None].properties["list"],
+        output_property=node_3.output_adapters[None].properties["list"],
     )
     Connection(
         input_property=input_adapter_3.properties["list"],
-        output_property=node_2.output_adapter[None].properties["list"],
+        output_property=node_2.output_adapters[None].properties["list"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -364,31 +364,31 @@ def test_invalid_double_loop_static_split():
     input_adapter_5 = node_4.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_3.output_adapter["case1"].properties["x"],
+        output_property=node_3.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["y"],
-        output_property=node_3.output_adapter[None].properties["x"],
+        output_property=node_3.output_adapters[None].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -423,35 +423,35 @@ def test_valid_parallel_loop():
     input_adapter_6 = node_5.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["y"],
-        output_property=node_5.output_adapter[None].properties["x"],
+        output_property=node_5.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_6.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_5.output_adapter["case1"].properties["x"],
+        output_property=node_5.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["x"],
-        output_property=node_3.output_adapter[None].properties["x"],
+        output_property=node_3.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_3.output_adapter["case1"].properties["x"],
+        output_property=node_3.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "", [MetaNode("1", node_0, node_4, default_meta_node_config_schema)]
@@ -472,20 +472,20 @@ def test_merge_delayed_input():
     input_adapter_2 = node_3.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_1.output_adapter[None].properties["list"],
+        output_property=node_1.output_adapters[None].properties["list"],
         connection_type=ConnectionType.SPLIT,
     )
     Connection(
         input_property=input_adapter_1.properties["y"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["list"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
         connection_type=ConnectionType.MERGE,
     )
     meta_pipeline = MetaPipeline(
@@ -509,31 +509,31 @@ def test_complex_input_overlap():
     input_adapter_3 = node_4.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_1.output_adapter["case1"].properties["x"],
+        output_property=node_1.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_3.output_adapter[None].properties["x"],
+        output_property=node_3.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "", [MetaNode("1", node_0, node_4, default_meta_node_config_schema)]
@@ -552,19 +552,19 @@ def test_complex_valid_select():
     input_adapter_1 = node_2.create_input_adapter()
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_0.output_adapter["case1"].properties["x"],
+        output_property=node_0.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "", [MetaNode("1", node_0, node_1, default_meta_node_config_schema)]
@@ -592,39 +592,39 @@ def test_valid_4select_2loop():
     input_adapter_6 = node_6.create_input_adapter()
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_1.output_adapter["case1"].properties["x"],
+        output_property=node_1.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_3.output_adapter[None].properties["x"],
+        output_property=node_3.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_5.properties["x"],
-        output_property=node_4.output_adapter[None].properties["x"],
+        output_property=node_4.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_6.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_6.properties["x"],
-        output_property=node_3.output_adapter["case1"].properties["x"],
+        output_property=node_3.output_adapters["case1"].properties["x"],
     )
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_5.output_adapter[None].properties["x"],
+        output_property=node_5.output_adapters[None].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "", [MetaNode("1", node_0, node_6, default_meta_node_config_schema)]
@@ -646,16 +646,16 @@ def test_invalid_meta_node_split():
     input_adapter_2 = node_3.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_1.output_adapter[None].properties["list"],
+        output_property=node_1.output_adapters[None].properties["list"],
         connection_type=ConnectionType.SPLIT,
     )
     Connection(
         input_property=input_adapter_2.properties["list"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
         connection_type=ConnectionType.MERGE,
     )
     meta_pipeline = MetaPipeline(
@@ -681,15 +681,15 @@ def test_valid_meta_pipeline():
     input_adapter_2 = node_3.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     meta_node_1 = MetaNode("1", node_0, node_1, default_meta_node_config_schema)
     meta_node_2 = MetaNode("2", node_2, node_3, default_meta_node_config_schema)
@@ -721,16 +721,16 @@ def test_invalid_end_node_split():
     input_adapter_2 = node_3.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["list"],
+        output_property=node_0.output_adapters[None].properties["list"],
         connection_type=ConnectionType.SPLIT,
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["list"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
         connection_type=ConnectionType.MERGE,
     )
     meta_pipeline = MetaPipeline(
@@ -756,19 +756,19 @@ def test_invalid_meta_pipeline_end_node_select():
     input_adapter_2 = node_3.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_1.output_adapter["case1"].properties["x"],
+        output_property=node_1.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",
@@ -796,23 +796,23 @@ def test_invalid_meta_pipeline_begin_node_secondary_input():
     input_adapter_4 = node_4.create_input_adapter()
     Connection(
         input_property=input_adapter_0.properties["x"],
-        output_property=node_0.output_adapter[None].properties["x"],
+        output_property=node_0.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_2.properties["x"],
-        output_property=node_2.output_adapter[None].properties["x"],
+        output_property=node_2.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_3.properties["x"],
-        output_property=node_1.output_adapter[None].properties["x"],
+        output_property=node_1.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_1.properties["x"],
-        output_property=node_4.output_adapter[None].properties["x"],
+        output_property=node_4.output_adapters[None].properties["x"],
     )
     Connection(
         input_property=input_adapter_4.properties["x"],
-        output_property=node_2.output_adapter["case1"].properties["x"],
+        output_property=node_2.output_adapters["case1"].properties["x"],
     )
     meta_pipeline = MetaPipeline(
         "",

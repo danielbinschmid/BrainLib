@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import List, Optional
 from .meta_node_config_schema import MetaNodeConfigSchema
 import brainlib.pipeline.configuration.instance_meta_pipeline_config as pipeline_instance_meta_pipeline_config
+import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 
 
 class MetaPipelineConfigSchema:
@@ -10,16 +11,20 @@ class MetaPipelineConfigSchema:
     Consists of a list of configuration schemes for each meta node of the associated pipeline.
     """
 
+    pipeline: pipeline_meta_pipeline.MetaPipeline
+    """Associated MetaPipeline"""
     node_schemes: List[MetaNodeConfigSchema]
     """List of configuration schemes for each meta node.
     Must have the same number of elements as the number of meta nodes in the associated meta pipeline."""
 
-    def __init__(self, node_schemes: List[MetaNodeConfigSchema]):
+    def __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline, node_schemes: List[MetaNodeConfigSchema]):
         """Creates a new MetaPipelineConfigSchema instance.
 
         Args:
+            pipeline: Associated MetaPipeline
             node_schemes: The configuration schemes for each meta node in the pipeline."""
         self.node_schemes = node_schemes
+        self.pipeline = pipeline
         # TODO: order node_schemes such that it has the same order as the meta nodes in meta pipeline
 
     def create_default_instance(
@@ -28,13 +33,11 @@ class MetaPipelineConfigSchema:
         """Returns None if self.node_schemes is empty List"""
         if len(self.node_schemes) == 0:
             return None
-        pipeline = self.node_schemes[0].meta_node.pipeline
-        if pipeline is None:
-            raise Exception("Meta node not assigned to a meta pipeline")
-        for i in range(len(pipeline.meta_nodes)):
-            assert self.node_schemes[i].meta_node == pipeline.meta_nodes[i]
+
+        for i in range(len(self.pipeline.meta_nodes)):
+            assert self.node_schemes[i].meta_node == self.pipeline.meta_nodes[i]
         return pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig(
-            pipeline,
+            self.pipeline,
             [
                 node_config_scheme.create_default_instance()
                 for node_config_scheme in self.node_schemes

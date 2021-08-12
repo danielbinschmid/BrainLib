@@ -247,7 +247,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         A.end_node.create_input_adapter()
         Connection(
-            A.config_node.output_adapter[None].properties["signal"],
+            A.config_node.output_adapters[None].properties["signal"],
             A.end_node.input_adapter[0].properties["signal_in"],
         )
 
@@ -306,11 +306,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         bpm_node.create_input_adapter()
         B.end_node.create_input_adapter()
         Connection(
-            output_property=B.config_node.output_adapter[None].properties["switch1"],
+            output_property=B.config_node.output_adapters[None].properties["switch1"],
             input_property=bpm_node.input_adapter[0].properties["switch1"],
         )
         Connection(
-            output_property=B.config_node.output_adapter[None].properties["switch2"],
+            output_property=B.config_node.output_adapters[None].properties["switch2"],
             input_property=B.end_node.input_adapter[0].properties["switch2"],
         )
 
