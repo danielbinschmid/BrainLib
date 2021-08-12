@@ -256,6 +256,8 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.assertTrue(result.results[0].result.metric == "int")
 
     def test_profiling_via_execution_black_box(self):
+        print_data_frame = False
+
         @task_decorator
         def start() -> None:
             return
@@ -337,7 +339,6 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
 
         pipeline = MetaPipeline("pipeline", [A, B])
-        config_instance = pipeline.config_schema.create_default_instance()
 
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
@@ -354,10 +355,71 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         self.assertTrue(result_dict["switch1"] == ["1", "1", "1"])
         self.assertTrue(result_dict["switch2"] == ["-1", "-1", "-1"])
+        self.assertTrue(result_dict["meta_node"] == ["A", "B", "B"])
         self.assertTrue(result_dict["beat"] == [None, "galaxy_surfing", None])
         self.assertTrue(result_dict["vocal"] == [None, None, "JPEGMafia"])
         self.assertTrue(result_dict["metric"] == ["mean", "BPM", "pitch"])
         self.assertTrue(result_dict["result_value"] == [1.5, 95, "c_sharp"])
+        keys = list(result_dict.keys())
+        self.assertTrue(keys[0] == "signal")
+        self.assertTrue(keys[1] == "switch1")
+        self.assertTrue(keys[2] == "switch2")
+        self.assertTrue(keys[3] == "meta_node")
+        self.assertTrue(keys[4] == "beat")
+        self.assertTrue(keys[5] == "vocal")
+        self.assertTrue(keys[6] == "metric")
+        self.assertTrue(keys[7] == "result_value")
+        self.assertTrue(len(keys) == 8)
+        df = result.to_pandas_data_frame()
+        if print_data_frame:
+            print(df)
+            self.assertTrue(False)
+
+    def test_connection_between_meta_nodes(self):
+        @task_decorator
+        def a() -> int:
+            return 5
+
+        @task_decorator
+        def b(a: int) -> str:
+            return str(a)
+
+        @task_decorator
+        def c(a: int, b: str):
+            self.assertTrue(str(a) == b)
+
+        node_a = Node("a", a.get_node_schema())
+        node_b = Node("b", b.get_node_schema())
+        node_c = Node("c", c.get_node_schema())
+        A = MetaNode("A", end_node=node_a)
+        B = MetaNode("B", node_b, node_b)
+        C = MetaNode("C", begin_node=node_c)
+        B.begin_node.create_input_adapter()
+        C.begin_node.create_input_adapter()
+        print(len(B.begin_node.input_adapters[0].properties))
+        print(C.begin_node.input_adapters[0].properties)
+        Connection(
+            A.end_node.output_adapters[None].properties["return_0"],
+            B.begin_node.input_adapters[0].properties["a"],
+        )
+        Connection(
+            B.end_node.output_adapters[None].properties["return_0"],
+            C.begin_node.input_adapters[0].properties["b"],
+        )
+        Connection(
+            A.end_node.output_adapters[None].properties["return_0"],
+            C.begin_node.input_adapters[0].properties["a"],
+        )
+
+        pipeline = MetaPipeline("pipeline", [A, B, C])
+
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(
+            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
+        )
+        status = execution_result.status
+        self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
 
 
 if __name__ == "__main__":

@@ -66,6 +66,10 @@ def execute_pipeline(
         int - the number of failed executions
         List[MetaPipelineResults] - the results from the successfully executed executions
     """
+    if len(parsed_pipeline.constraint_errors) != 0:
+        print(parsed_pipeline.constraint_errors[0])
+    if len(parsed_pipeline.typing_errors) != 0:
+        print(parsed_pipeline.typing_errors[0])
     if (
         len(parsed_pipeline.typing_errors) > 0
         or len(parsed_pipeline.constraint_errors) > 0

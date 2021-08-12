@@ -1,6 +1,6 @@
 import unittest
 from brainlib.pipeline import *
-from .custom_classes import CustomTask, CustomSchema
+from tests.pipeline.custom_classes import CustomTask, CustomSchema
 from typing import List
 
 
@@ -179,6 +179,7 @@ class Configuration(unittest.TestCase):
             self.assertTrue(False)
 
     def test_default_instances(self):
+        """Tests if MetaPipelineConfigSchema and MetaNodeConfigSchema works as intended."""
         A = MetaNode("A", config_schema=MetaNodeConfigSchema({"x": (int, 5)}))
         B = MetaNode("B")
         C = MetaNode(

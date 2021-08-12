@@ -96,6 +96,17 @@ class KeyGenTests(unittest.TestCase):
             self.assertTrue(unified_key[7].identifier == "4")
             self.assertTrue(unified_key[8].identifier == "metric")
 
+    def test_adding_same_metric_different_types(self):
+        results = MetaPipelineResults(MetaPipeline("A", []), [])
+        results.add_key_result_mapping(KeyResultMapping([], Result("a", 1, int)))
+        with self.assertRaises(Exception) as context:
+            results.add_key_result_mapping(KeyResultMapping([], Result("a", "yo", str)))
+
+        self.assertTrue(
+            "New profiling result of metric a is not compatible with the intended metric type"
+            in str(context.exception)
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

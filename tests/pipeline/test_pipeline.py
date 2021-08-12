@@ -76,7 +76,7 @@ class Instantiation(unittest.TestCase):
 
     def test_config_param_values(self):
         """Instantiation of ConfigParamValues"""
-        c_p_v = ConfigParamValues("a", values={4, 5, 6})
+        c_p_v = ConfigParamValues("a", values=[4, 5, 6])
         self.assertTrue(isinstance(c_p_v, ConfigParamValues))
 
     def test_key(self):
@@ -155,7 +155,7 @@ class Instantiation(unittest.TestCase):
 
         # meta node configuration
         meta_node_config = MetaNodeConfig(
-            meta_node, extended_params=[ConfigParamValues("d", {1000, 2000})]
+            meta_node, extended_params=[ConfigParamValues("d", [1000, 2000])]
         )
         self.assertTrue(isinstance(meta_node_config, MetaNodeConfig))
 
