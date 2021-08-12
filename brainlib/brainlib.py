@@ -4,9 +4,12 @@ from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
-from .pipeline import NodeSchema, MetaPipeline
-from .pipeline.execution import PipelineExecution
+from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet
+from .pipeline.constraints import ParsedPipeline
+from .pipeline.execution import PipelineExecution, PipelineExecutor
 import uuid
+
+from .pipeline.execution.pipeline_execution import execute_pipeline
 
 
 class BrainLib:
@@ -77,7 +80,25 @@ class BrainLib:
 
         self.pipelines[pipeline.id] = pipeline
 
-
+    def execute_pipeline(
+        self,
+        config_set: MetaPipelineConfigSet,
+        executor: Optional[PipelineExecutor] = None,
+        blocking: bool = True,
+    ) -> None:
+        executor = executor or self._config.default_executor
+        execution = PipelineExecution(uuid.uuid4().hex, config_set)
+        self.pipeline_executions[execution.id] = execution
+        parsed_pipeline = ParsedPipeline(config_set.pipeline)
+        if blocking:
+            execute_pipeline(executor, execution, parsed_pipeline)
+        else:
+            thread = Thread(
+                target=execute_pipeline,
+                args=(executor, execution, parsed_pipeline),
+            )
+            thread.daemon = True
+            thread.start()
 
 
 def _start_webserver(host: str, port: int, app: Flask) -> None:

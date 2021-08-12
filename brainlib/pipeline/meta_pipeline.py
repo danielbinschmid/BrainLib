@@ -42,7 +42,9 @@ class MetaPipeline:
         meta_node_ids: Set[str] = set()
         for meta_node in meta_nodes:
             if meta_node.id in meta_node_ids:
-                raise NonUniqueMetaNodeIdException(f"Multiple MetaNodes with id {meta_node.id}")
+                raise NonUniqueMetaNodeIdException(
+                    f"Multiple MetaNodes with id {meta_node.id}"
+                )
             else:
                 meta_node_ids.add(meta_node.id)
 
