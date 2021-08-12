@@ -178,6 +178,22 @@ class Configuration(unittest.TestCase):
                     print(node_config.values)
             self.assertTrue(False)
 
+    def test_default_instances(self):
+        A = MetaNode("A", config_schema=MetaNodeConfigSchema({"x": (int, 5)}))
+        B = MetaNode("B")
+        C = MetaNode(
+            "C",
+            config_schema=MetaNodeConfigSchema(
+                {"y": (float, 0.5), "z": (str, "default")}
+            ),
+        )
+        pipeline = MetaPipeline("pipeline", [A, B, C])
+        default_instance = MetaPipelineConfigSchema(pipeline).create_default_instance()
+        self.assertTrue(len(default_instance.node_configs) == 3)
+        self.assertTrue(default_instance.node_configs[0].values["x"] == 5)
+        self.assertTrue(default_instance.node_configs[2].values["y"] == 0.5)
+        self.assertTrue(default_instance.node_configs[2].values["z"] == "default")
+
 
 if __name__ == "__main__":
     unittest.main()
