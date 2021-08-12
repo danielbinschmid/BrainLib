@@ -20,8 +20,14 @@
             :x="transformX((d.x1 + d.x2)/2) - radius * 0.7"
             :y="transformY((d.y1 + d.y2)/2) - radius * 0.7"
         >
-            <svg v-if="isMerge" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M17 20.41L18.41 19 15 15.59 13.59 17 17 20.41zM7.5 8H11v5.59L5.59 19 7 20.41l6-6V8h3.5L12 3.5 7.5 8z"/></svg>
-            <svg v-if="isSplit" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4h-6zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3L10 4z"/></svg>
+            <svg v-if="isMerge" viewBox="0 0 24 24" fill="#FFFFFF">
+                <path d="M0 0h24v24H0V0z" fill="none"/>
+                <path d="M17 20.41L18.41 19 15 15.59 13.59 17 17 20.41zM7.5 8H11v5.59L5.59 19 7 20.41l6-6V8h3.5L12 3.5 7.5 8z"/>
+            </svg>
+            <svg v-if="isSplit" viewBox="0 0 24 24" fill="#FFFFFF">
+                <path d="M0 0h24v24H0V0z" fill="none"/>
+                <path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4h-6zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3L10 4z"/>
+            </svg>
         </svg>
     </g>
 </template>
@@ -34,6 +40,11 @@ import { TemporaryConnectionState } from "./connection";
 import resolveDom, { IResolvedDomElements } from "./domResolver";
 import { ConnectionType } from "@/data/ConnectionData";
 const ResizeObserver = (window as any).ResizeObserver || ResizeObserverPolyfill;
+
+/**
+ * Custom Connection component which has a split merge button and 
+ * support for an error-state
+ */
 @Component({
     components: {
         "connection-view": Components.Connection
@@ -57,14 +68,27 @@ export default class ConnectionWrapper extends Vue {
     @Inject("plugin")
     plugin!: ViewPlugin;
 
+    /**
+     * Injected Map of connections, which have a ConnectionType and should be
+     * displayed with a split merge button
+     */
     @InjectReactive()
     connectionConnectionTypes!: Map<string, ConnectionType>
 
+    /**
+     * Injected set of connections, which shoule be marked as error connection
+     */
     @InjectReactive()
     errorConnections!: Set<string>
 
+    /**
+     * Type of this connection
+     */
     private connectionType: ConnectionType = ConnectionType.NO_SPLIT;
 
+    /**
+     * If true, this connection is marked as error connection
+     */
     private isErrorConnection = false;
 
     async mounted() {
@@ -113,6 +137,11 @@ export default class ConnectionWrapper extends Vue {
         return (y + this.plugin.panning.y) * this.plugin.scaling;
     }
 
+    /**
+     * Handles when the split merge button is clicked
+     * Updates the associated connection type depending on the current
+     * state of the connecton
+     */
     private onCircleClick(): void {
         switch (this.connectionType) {
             case ConnectionType.SPLIT: {
@@ -131,15 +160,24 @@ export default class ConnectionWrapper extends Vue {
         this.connectionConnectionTypes.set(this.connection.id, this.connectionType);
     }
 
+    /**
+     * Updates the connectionType after mount from the injected connection types
+     */
     private circleStateUpdated(): void {
         this.connectionType = this.connectionConnectionTypes.get(this.connection.id) ?? ConnectionType.NO_SPLIT;
     }
 
+    /**
+     * Watches for changes on the errorConnections set and updates this connection
+     */
     @Watch("errorConnections", { deep: true })
     private errorConnectionsChanged(): void {
         this.isErrorConnection = this.errorConnections.has(this.connection.id);
     }
 
+    /**
+     * Gets the fill color of the connection type button
+     */
     private get circleFill(): string {
         if (this.connectionType == ConnectionType.NO_SPLIT) {
             return "var(--v-contrast-base)";
@@ -148,18 +186,30 @@ export default class ConnectionWrapper extends Vue {
         }
     }
 
+    /**
+     * True if the connection type button should be displayed
+     */
     private get hasCircle(): boolean {
         return this.connection.from.parent.type == "OutputAdapter" && this.connection.to.parent.type == "InputAdapter"
     }
 
+    /**
+     * True if the split symbol should be displayed in the connection button
+     */
     private get isSplit(): boolean {
         return this.connectionType == ConnectionType.SPLIT;
     }
 
+    /**
+     * True if the merge symbol should be displayed in the connection button
+     */
     private get isMerge(): boolean {
         return this.connectionType == ConnectionType.MERGE;
     }
 
+    /**
+     * Gets the size of the connection button
+     */
     get radius(): number {
         return 13 * this.plugin.scaling;
     }

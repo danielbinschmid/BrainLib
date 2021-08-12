@@ -126,6 +126,13 @@ interface IPosition {
     x: number;
     y: number;
 }
+
+/**
+ * Custom Node component which displays input and output
+ * adapters beside each other, can limitate rename support
+ * and show an additioonal icon in the title bar, also uses
+ * vuetify text classes
+ */
 @Component({
 })
 export default class NodeView extends Vue {

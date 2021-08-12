@@ -26,6 +26,9 @@ export interface IMenuItem {
     disabledFunction?: () => boolean;
 }
 
+/**
+ * Custom ContextMenu which uses vuetify
+ */
 @Component({
 })
 export default class ContextMenu extends Vue {

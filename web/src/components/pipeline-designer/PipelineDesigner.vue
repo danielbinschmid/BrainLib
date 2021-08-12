@@ -27,7 +27,7 @@
             <config-properties-option
                 class="mt-3"
                 :variables="configVariables"
-                @variablesChanged="onConfigVariablesChanged"
+                @update:variables="onConfigVariablesChanged"
             />
         </v-navigation-drawer>
     </div>

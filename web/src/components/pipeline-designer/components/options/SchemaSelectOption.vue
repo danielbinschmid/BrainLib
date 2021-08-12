@@ -13,22 +13,44 @@ import { NodeSchema } from '@/data/NodeSchema';
 import { Component, InjectReactive, Prop, Vue, Watch } from 'vue-property-decorator';
 import { getNodeSchema } from '../../util';
 
+/**
+ * Option which allows selecting a NodeSchema from
+ * an injected list of schemas
+ */
 @Component({})
 export default class SchemaSelectOption extends Vue {
 
+    /**
+     * Node which uses this option, must have an 
+     * onSchemaChanged function which is called when the
+     * schema changes
+     */
     @Prop()
     node!: { onSchemaChanged: (schema: NodeSchema) => void };
 
+    /**
+     * Options for this option, has the current schema id
+     */
     @Prop()
     option!: {
         schema?: string
     }
 
+    /**
+     * Injected list of all schema ids
+     */
     @InjectReactive()
     schemas!: string[];
 
+    /**
+     * The current selected schema id
+     */
     private schema: string | null = null;
 
+    /**
+     * Watches schema and calls onSchemaChanged when the selcted schema
+     * is not null
+     */
     @Watch("schema")
     async selectionChanged(): Promise<void> {
         if (this.schema != null) {
@@ -36,11 +58,18 @@ export default class SchemaSelectOption extends Vue {
         }
     }
 
+    /**
+     * Watches option deep and updates the selected schema
+     * on change
+     */
     @Watch("option", {deep: true}) 
     optionChanged(): void {
         this.schema = this.option.schema!;
     }
 
+    /**
+     * After create, the option has changed
+     */
     created(): void {
         this.optionChanged();
     }
