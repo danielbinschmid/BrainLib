@@ -8,8 +8,17 @@
 				@click.stop="$emit('update:minimized', !minimized)"
 			>
 				<v-card-title>
-					<span>{{ name }}</span>
-					<v-spacer></v-spacer>
+					<v-tooltip top>
+						<template v-slot:activator="{ on, attrs }">
+							<span
+								class="card-title-flex-box"
+								v-bind="attrs"
+								v-on="on"
+								>{{ name }}</span
+							>
+						</template>
+						<span>{{ name }}</span>
+					</v-tooltip>
 					<v-btn icon color="accent">
 						<v-icon v-show="!minimized">mdi-window-minimize</v-icon>
 						<v-icon v-show="minimized">mdi-window-maximize</v-icon>
@@ -33,7 +42,7 @@ import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
 import PlotRenderer from "../components/PlotRenderer.vue";
-import { Plot } from "../data/Plot";
+import { IPlot } from "../data/Plot";
 import { PlotType } from "../components/PlotType";
 
 /**
@@ -59,10 +68,10 @@ export default class PlotCard extends Vue {
 	minimized!: boolean;
 
 	@Prop({ type: Object })
-	plot!: Plot;
+	plot!: IPlot;
 
 	@Prop({ type: Object })
-	activePlot!: Plot;
+	activePlot!: IPlot;
 
 	@Prop({ type: Object })
 	plotType!: PlotType;
@@ -72,5 +81,11 @@ export default class PlotCard extends Vue {
 .plot-no-events {
 	cursor: not-allowed;
 	pointer-events: none;
+}
+.card-title-flex-box {
+	flex: 1 0 0px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 </style>

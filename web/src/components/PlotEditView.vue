@@ -17,7 +17,7 @@
 			<v-fade-transition>
 				<div class="overlay-content">
 					<v-card
-                        :ripple="false"
+						:ripple="false"
 						style="width: 75%"
 						v-if="activePlot != null"
 						@click.stop
@@ -25,11 +25,7 @@
 						<v-card-title class="text-h5 accent white--text">
 							<span>{{ activePlot.name }}</span>
 							<v-spacer></v-spacer>
-							<v-btn
-								icon
-								@click="$emit('update:activePlot', null)"
-								color="white"
-							>
+							<v-btn icon @click="closeEditView" color="white">
 								<v-icon>mdi-close-outline</v-icon>
 							</v-btn>
 						</v-card-title>
@@ -47,7 +43,7 @@ import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
 import PlotRenderer from "../components/PlotRenderer.vue";
-import { Plot } from "../data/Plot";
+import { IPlot } from "../data/Plot";
 import { PlotType } from "../components/PlotType";
 
 /**
@@ -61,9 +57,39 @@ import { PlotType } from "../components/PlotType";
 })
 export default class PlotEditView extends Vue {
 	@Prop({ type: Object })
-	activePlot!: Plot;
+	activePlot!: IPlot;
 
 	@Prop({ type: Object })
 	plotType!: PlotType;
+
+	/**
+	 * Event closes the plots edit view.
+	 */
+	closeEditView(): void {
+		this.$emit("closePlot");
+	}
 }
 </script>
+
+<style>
+.overlay,
+.overlay-background {
+	position: fixed;
+	width: 100%;
+	height: calc(100vh - 64px);
+	top: 64px;
+	left: 0;
+}
+.overlay {
+	display: flex;
+}
+.overlay-content {
+	display: flex;
+	flex-grow: 1;
+	justify-content: center;
+	align-items: center;
+}
+.overlay-background {
+	background-color: rgba(0, 0, 0, 0.5);
+}
+</style>

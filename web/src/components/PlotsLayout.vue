@@ -40,7 +40,7 @@
 		<plot-edit-view
 			v-if="activePlot != null"
 			:activePlot="activePlot"
-			@update:activePlot="activePlot = $event"
+			@closePlot="activePlot = null"
 			:plotType="activePlot.type"
 		/>
 	</div>
@@ -52,9 +52,8 @@ import Component from "vue-class-component";
 import ComputePlotForm from "../components/ComputePlotForm.vue";
 import PlotCard from "../components/PlotCard.vue";
 import PlotEditView from "../components/PlotEditView.vue";
-import { Plot } from "../data/Plot";
+import exampleData, { IPlot } from "../data/Plot";
 import { PlotType } from "../components/PlotType";
-
 /**
  * Main component of the plots' layout for the Web UI.
  */
@@ -67,15 +66,15 @@ import { PlotType } from "../components/PlotType";
 	},
 })
 export default class PlotsLayout extends Vue {
-	private plotsData: Plot[] = [];
-	private activePlot: Plot | null = null;
+	private plotsData: IPlot[] = [];
+	private activePlot: IPlot | null = null;
 	private numberOfDisplayedPlots = 6;
 	private defaultNumberOfPlots = 6;
 
 	/**
 	 * Getter for the plots' data.
 	 */
-	get plots(): Plot[] {
+	get plots(): IPlot[] {
 		return this.plotsData;
 	}
 	/**
@@ -131,81 +130,13 @@ export default class PlotsLayout extends Vue {
 		});
 		this.numberOfDisplayedPlots = this.plotsData.length;
 	}
-	/**
-	 * Add example data to the plots array.
-	 */
-	addPlotsExampleData(): void {
-		this.plotsData.push({
-			name: "language recognition",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-		this.plotsData.push({
-			name: "place recognition",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-		this.plotsData.push({
-			name: "gesture recognition",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-		this.plotsData.push({
-			name: "digit classification",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-		this.plotsData.push({
-			name: "DNA sequencing",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-		this.plotsData.push({
-			name: "MulTa-HDC",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-		this.plotsData.push({
-			name: "image recognition with MANN",
-			type: PlotType.LINE_CHART,
-			minimized: false,
-			columnSize: 4,
-		});
-	}
+
 	/**
 	 * Vue: Run code after an instance is created.
 	 * (Loading the example data into the array before rendering the page.)
 	 */
 	created(): void {
-		this.addPlotsExampleData();
+		this.plotsData = exampleData();
 	}
 }
 </script>
-<style>
-.overlay,
-.overlay-background {
-	position: fixed;
-	width: 100%;
-	height: calc(100vh - 64px);
-	top: 64px;
-	left: 0;
-}
-.overlay {
-	display: flex;
-}
-.overlay-content {
-	display: flex;
-	flex-grow: 1;
-	justify-content: center;
-	align-items: center;
-}
-.overlay-background {
-	background-color: rgba(0, 0, 0, 0.5);
-}
-</style>

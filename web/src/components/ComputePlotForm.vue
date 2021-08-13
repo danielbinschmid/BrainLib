@@ -61,7 +61,7 @@ import Component from "vue-class-component";
 })
 export default class ComputePlotForm extends Vue {
 	@Prop({ type: Function })
-	compute!: any;
+	compute!: void;
 
 	/**
 	 * Getter for the available types of plots.
