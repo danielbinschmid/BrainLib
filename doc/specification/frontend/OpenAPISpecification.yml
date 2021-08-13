@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 11/08/2021
+  version: 13/08/2021
 
 
 paths:
@@ -61,14 +61,14 @@ paths:
     
     put:
       operationId: update_pipeline
-      summary: Updates the specified meta pipeline.
+      summary: Updates the specified meta pipeline and returns the updated pipeline.
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
       requestBody:
         $ref: '#/components/requestBodies/MetaPipelineBody'
       responses:
         '200':
-          description: Updated the meta pipeline.
+          description: The updated meta pipeline is returned.
           content:
             application/json:
               schema:
@@ -95,23 +95,21 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
   
-  /api/meta-pipelines/{metaPipelineID}/validate:
+  /api/meta-pipelines/validation:
     post:
       operationId: validate_pipeline
       summary: Validates the specified meta pipeline.
-      parameters:
-        - $ref: '#/components/parameters/metaPipelineID'
       requestBody:
         $ref: '#/components/requestBodies/MetaPipelineBody'
       responses:
-        '204':
-          description: The meta pipeline is correctly specified.
-        '400':
-          description: The meta pipeline is not correctly specified.
+        '200':
+          description: The meta pipeline is correctly specified. It is returned whether the pipeline is valid and if not it also returns an PipelineValidationError.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PipelineValidationError'
+                $ref: '#/components/schemas/PipelineValidationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -218,6 +216,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfNodeSchemaIDs'
+  
+  /api/node-schemas/{nodeSchemaID}:
+    get:
+      operationId: get_node_schema
+      summary: Returns a node schema by ID.
+      parameters:
+        - $ref: '#/components/parameters/nodeSchemaID'
+      responses:
+        '200':
+          description: A node schema object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeSchema'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -379,6 +391,16 @@ components:
             type: string # metaNodeID
       required:
         - message
+
+    PipelineValidationResult:
+      type: object
+      properties:
+        validationResult:
+          type: boolean
+        pipelineValidationError:
+          $ref: '#/components/schemas/PipelineValidationError'
+      required:
+        - validationResult
     
     ExecutionResponse:
       type: object
