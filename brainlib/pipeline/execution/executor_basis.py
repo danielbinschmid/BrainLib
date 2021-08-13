@@ -147,8 +147,8 @@ class ExecutorBasis(abc.ABC):
         if len(self._pipeline.typing_errors) != 0:
             print(self._pipeline.typing_errors[0])
         assert (
-                len(self._pipeline.typing_errors) == 0
-                and len(self._pipeline.constraint_errors) == 0
+            len(self._pipeline.typing_errors) == 0
+            and len(self._pipeline.constraint_errors) == 0
         ), f"Pipeline has errors"
         execution = _PipelineExecution(
             self._pipeline, DynamicSplitMarkerStack(), None, None, None, self
@@ -278,9 +278,10 @@ class ExecutionNode:
                 for state in execution_input.merge_states.values()
             ):
                 return None
-            # TODO (critique, Daniel): It is not sufficient to only check the length, it should be checked that each
-            #  input property has exactly one corresponding input value (prevent multiple inputs for each property)
-            elif len(execution_input.inputs) != len(self.node.schema.input_variables):
+            elif any(
+                input_variable.identifier not in execution_input.inputs
+                for input_variable in self.node.schema.input_variables
+            ):
                 return None
             else:
                 self.finished = True
