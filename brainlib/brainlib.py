@@ -1,14 +1,13 @@
-from typing import Optional, Dict
+from typing import Optional, Dict, Callable
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
-from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet
+from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet, task_decorator
 from .pipeline.constraints import ParsedPipeline
 from .pipeline.execution import PipelineExecution, PipelineExecutor
 import uuid
-
 from .pipeline.execution.pipeline_execution import execute_pipeline
 
 
@@ -117,6 +116,31 @@ class BrainLib:
             thread.daemon = True
             thread.start()
         return execution
+
+    def task_decorator(self, func: Callable):
+        """Function decorator to convert a function to a TaskExtended class.
+
+        Also registers the NodeSchema
+
+        Args:
+            func: The function to be converted.
+
+        Returns: A class (TaskFromFunction) which implements the abstract class TaskExtended.
+
+        Rules:
+        - Iterable objects must be annotated
+        - No annotation will be handled as Any annotation
+        - Every annotation given is interpreted as the type of the variable
+        - Using this decorator only one output adapter (the default one) is possible
+        - Don't use assert within the function.
+
+        Restrictions:
+        - only one output adapter with default case is possible
+        - no profiling results can be intercepted
+        """
+        task_class = task_decorator(func)
+        self.register_node_schema(task_class.get_node_schema())
+        return task_class
 
 
 def _start_webserver(host: str, port: int, app: Flask) -> None:

@@ -3,7 +3,6 @@ from typing import List, Dict, Optional
 from .node_schema import NodeSchema
 from .property import OutputProperty, InputProperty
 import brainlib.pipeline.adapter as pipeline_adapter
-import brainlib.pipeline.meta_node as pipeline_meta_node
 
 
 class Node:
