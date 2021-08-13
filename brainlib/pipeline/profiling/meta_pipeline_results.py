@@ -85,7 +85,7 @@ class MetaPipelineResults:
             key_result: The KeyResultMapping to be added.
 
         Raises:
-            WrongMetricTypeException if the metric type is wrong."""
+            WrongMetricTypeException: if the metric type is wrong."""
         # check if metric already exist
         if key_result.result.metric in self.metrics:
             # check if new result is type compatible

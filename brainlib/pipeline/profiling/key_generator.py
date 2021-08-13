@@ -116,7 +116,7 @@ class KeyGenerator:
         Returns: The local key as List of Key instances.
 
         Raises:
-            MultipleKeysForOneKeyIdException, if multiple keys are given for the same key id.
+            MultipleKeysForOneKeyIdException: if multiple keys are given for the same key id.
         """
         key_return: List[Key] = []
         # iterate through existing local keys
