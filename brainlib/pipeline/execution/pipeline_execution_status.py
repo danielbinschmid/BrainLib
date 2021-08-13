@@ -2,6 +2,8 @@ from enum import Enum, auto
 
 
 class PipelineExecutionStatus(Enum):
+    """The different possible status of a MetaPipeline execution"""
+
     PENDING = auto()
     """Execution has not started yet"""
     RUNNING = auto()

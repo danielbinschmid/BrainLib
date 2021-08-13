@@ -9,6 +9,10 @@ from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResult
 
 
 class PipelineExecutor(ABC):
+    """Executes a MetaPipeline
+    Must be thread-safe
+    """
+
     @abstractmethod
     def execute_pipeline(
         self,
@@ -17,9 +21,13 @@ class PipelineExecutor(ABC):
         config: InstanceMetaPipelineConfig,
     ) -> MetaPipelineResults:
         """Executes the pipeline
+
+        Must be thread-safe
+
         Args:
             pipeline: The parsed pipeline to be executed.
             config: The configuration with which the pipeline is executed.
             meta_pipeline: The meta pipeline of the pipeline.
         Returns:
-            The results of the execution"""
+            The results of the execution
+        """

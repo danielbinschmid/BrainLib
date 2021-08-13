@@ -14,7 +14,10 @@ from .executor_basis import ExecutorBasis, ExecutionNode
 
 
 class RayPipelineExecutor(PipelineExecutor):
+    """PipelineExecutor which uses ray to execute the Tasks"""
+
     def __init__(self):
+        """Creates a new RayPipelineExecutor and initializes ray"""
         ray.init()
 
     def execute_pipeline(
@@ -29,20 +32,34 @@ class RayPipelineExecutor(PipelineExecutor):
 
 
 class RayExecutor(ExecutorBasis):
-    def execute_task(
+    """Executes tasks using ray"""
+
+    def get_task_result(
         self, tasks_to_execute: Dict[Any, ExecutionNode]
     ) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         finished, _ = ray.wait(list(tasks_to_execute.keys()), num_returns=1)
         output, case, profiling_results = ray.get(finished[0])
         return finished[0], output, case, profiling_results
 
-    def get_task(self, task: Task, inputs: Dict[str, Any]) -> Any:
-        return execute_node.remote(task, inputs)
+    def execute_task(self, task: Task, inputs: Dict[str, Any]) -> Any:
+        return _execute_task.remote(task, inputs)
 
 
 @ray.remote
-def execute_node(
+def _execute_task(
     task: Task, inputs: Dict[str, Any]
 ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+    """Executes a task
+
+    Can be executed with ray using _execute_task.remote
+
+    Args:
+        task: The Task to execute
+        inputs: Inputs with which task is executed
+
+    Returns:
+        The outputs of the task, the case and a list of results
+    """
+
     # TODO defensive check output
     return task.run(inputs)
