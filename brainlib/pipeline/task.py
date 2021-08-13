@@ -173,7 +173,7 @@ def task_decorator(func):
                 inputs: The inputs for the function func.
 
             Raises:
-                MissingInputException, if a required input is missing.
+                MissingInputException: if a required input is missing.
             """
             input_as_list = []
             for input_name in self.input_names:

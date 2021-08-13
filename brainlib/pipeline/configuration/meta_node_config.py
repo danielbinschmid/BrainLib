@@ -56,7 +56,7 @@ class MetaNodeConfig:
                 executed.
 
         Raises:
-            UnsuitableExtendedParamsException, if the extended_params does not fit with the config_params of the
+            UnsuitableExtendedParamsException: if the extended_params does not fit with the config_params of the
                 config schema."""
         # TODO: type checking
         # test if extended params is correct

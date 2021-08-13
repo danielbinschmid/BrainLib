@@ -46,7 +46,7 @@ class InputAdapter(Adapter[InputProperty]):
             properties: Output property elements of the adapter
 
         Raises:
-            NoPropertiesException if no properties are available.
+            NoPropertiesException: if no properties are available.
         """
         if len(properties) == 0:
             raise NoPropertiesException(
