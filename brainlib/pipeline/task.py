@@ -39,7 +39,15 @@ class Task(metaclass=abc.ABCMeta):
     def run(
         self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        """Method to execute the task."""
+        """Method to execute the task.
+
+        Args:
+            inputs: The inputs for the task execution.
+
+        Returns:
+            - Dict[str, Any]: The outputs with the output variable identifier as keys from the node above.
+            - Optional[str]: The output case.
+            - List[KeyResultMapping]: Profiling results generated during task execution."""
         raise NotImplementedError()
 
 
@@ -82,17 +90,29 @@ class TaskExtended(Task, ABC):
 
     @classmethod
     def get_node_schema(cls) -> pipeline_node_schema.NodeSchema:
-        """Dynamically creates a NodeSchema corresponding to this Task."""
+        """Dynamically creates a NodeSchema corresponding to this Task.
+
+        Raises:
+            InputVariablesNotSpecifiedException: if no input variables are specified.
+            OutputVariablesNotSpecifiedException: if no output variables are specified."""
         if cls.input_variables is None:
-            raise Exception(
+            raise InputVariablesNotSpecifiedException(
                 "Please specify input_variables: List[Dict[str, Type]] as class attribute"
             )
         elif cls.output_variables is None:
-            raise Exception(
+            raise OutputVariablesNotSpecifiedException(
                 "Please specify output variables: Dict[Optional[str], Dict[str, Type]] as class attribute"
             )
         else:
             return pipeline_node_schema.NodeSchemaFromTask(cls)
+
+
+class InputVariablesNotSpecifiedException(Exception):
+    """Raised if input variables are not specified but are needed."""
+
+
+class OutputVariablesNotSpecifiedException(Exception):
+    """Raised if input variables are not specified but are needed."""
 
 
 def task_decorator(func):
@@ -101,7 +121,8 @@ def task_decorator(func):
     Args:
         func: The function to be converted.
 
-    Returns: A class (TaskFromFunction) which implements the abstract class TaskExtended.
+    Returns:
+        A class (TaskFromFunction) which implements the abstract class TaskExtended.
 
     Rules:
     - Iterable objects must be annotated
@@ -171,6 +192,11 @@ def task_decorator(func):
 
             Args:
                 inputs: The inputs for the function func.
+
+            Returns:
+                The outputs of the func where the outputs are named via 'return_i' where i is the position of the return
+                value. i begins with 0. The case is always the default None case. Further on, until now, no profiling
+                results returned.
 
             Raises:
                 MissingInputException, if a required input is missing.

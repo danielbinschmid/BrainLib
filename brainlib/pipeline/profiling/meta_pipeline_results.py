@@ -74,9 +74,9 @@ class MetaPipelineResults:
             prefixes: Whether key identifier prefixes should be used.
 
         Returns: A pandas data frame containing the collected profiling results."""
-        d = self.to_dict(prefixes=prefixes)
-        df = pd.DataFrame(data=d)
-        return df
+        dictionary = self.to_dict(prefixes=prefixes)
+        data_frame = pd.DataFrame(data=dictionary)
+        return data_frame
 
     def add_key_result_mapping(self, key_result: KeyResultMapping) -> None:
         """Checks if the metric type is correct and adds it to metrics.

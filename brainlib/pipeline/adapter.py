@@ -67,7 +67,7 @@ class OutputAdapter(Adapter[OutputProperty]):
     case: Optional[str]
     """The case of the output adapter."""
 
-    def __init__(self, properties: List[OutputProperty], case: Optional[str] = None):
+    def __init__(self, properties: List[OutputProperty], case: Optional[str]):
         """Creates a new OutputAdapter instance.
 
         Args:
@@ -90,11 +90,18 @@ class OutputAdapter(Adapter[OutputProperty]):
 
     @property
     def cases(self) -> List[str]:
-        """Returns all cases of the interconnected node."""
+        """Returns all cases of the interconnected node.
+
+        Raises:
+            AdapterNotAssignedToNodeException: If adapter is not assigned to a node."""
         if self.node is None:
-            raise ReferenceError("Non-existing Node accessed.")
+            raise AdapterNotAssignedToNodeException("Non-existing Node accessed.")
         else:
             return self.node.cases
+
+
+class AdapterNotAssignedToNodeException(Exception):
+    """Raised if adapter is not assigned to a node"""
 
 
 class NoPropertiesException(Exception):

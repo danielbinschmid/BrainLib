@@ -31,6 +31,7 @@ setup(
         "typing_utils",
         "ray[default]",
         "typing_inspect",
+        "pandas",
     ],
     classifiers=[
         "Programming Language :: Python :: 3.8",

@@ -181,8 +181,6 @@ class ExecutorBasis(abc.ABC):
                 self.meta_pipeline_results.add_key_result_mapping(
                     KeyResultMapping(final_key, profiling_result.result)
                 )
-            # TODO: return triple tuple, last element local keys + result,
-            #  then add global key (access meta node via meta_node = self.pipeline.nodes[node].meta_node)
             result = output, case
             self._tasks = {
                 **self._tasks,

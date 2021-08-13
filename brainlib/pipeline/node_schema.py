@@ -114,7 +114,11 @@ class NodeSchemaFromTask(NodeSchema):
         """Creates a new NodeSchemaFromTask instance.
 
         The class fields input_variables and output_variables from the associated TaskExtended class are used to
-        initialize the node schema."""
+        initialize the node schema.
+
+        Args:
+            task_class: The Task class from which the node schema is generated, which implements TaskExtended abstract
+                class."""
         super().__init__(
             id_=task_class.schema_name or task_class.__name__,
             output_variables=task_class.output_variables,
@@ -123,5 +127,22 @@ class NodeSchemaFromTask(NodeSchema):
         self.task_class = task_class
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
-        """Creates the Task."""
+        """Creates the Task.
+
+        Args:
+            node: The node for which the task is created.
+
+        Returns:
+            Corresponding Task instance.
+
+        Raises:
+            TaskClassConstructorNotCallableException: if the constructor of the self.task_class class is not callable."""
+        if not callable(self.task_class):
+            raise TaskClassConstructorNotCallableException(
+                "Constructor of self.task_class not callable."
+            )
         return self.task_class(node)
+
+
+class TaskClassConstructorNotCallableException(Exception):
+    """Raised if the constructor of the task_class class is not callable."""

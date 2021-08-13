@@ -352,10 +352,10 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
         result_dict = result.to_dict()
         self.assertTrue(
-            result_dict["signal"] == ["[0, 1, 2, 3]", "[0, 1, 2, 3]", "[0, 1, 2, 3]"]
+            result_dict["signal"] == [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]]
         )
-        self.assertTrue(result_dict["switch1"] == ["1", "1", "1"])
-        self.assertTrue(result_dict["switch2"] == ["-1", "-1", "-1"])
+        self.assertTrue(result_dict["switch1"] == [1, 1, 1])
+        self.assertTrue(result_dict["switch2"] == [-1, -1, -1])
         self.assertTrue(result_dict["meta_node"] == ["A", "B", "B"])
         self.assertTrue(result_dict["beat"] == [None, "galaxy_surfing", None])
         self.assertTrue(result_dict["vocal"] == [None, None, "JPEGMafia"])

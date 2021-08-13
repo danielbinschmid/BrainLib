@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Optional
+from typing import Optional, Any
 
 
 class Key:
@@ -13,10 +13,10 @@ class Key:
     identifier: str
     """The name of the key value. Has to be specified to map the key value
             to a more comprehensive context."""
-    value: Optional[str]
+    value: Optional[Any]
     """The value of the key."""
 
-    def __init__(self, identifier: str, value: Optional[str]):
+    def __init__(self, identifier: str, value: Optional[Any]):
         """Creates a new Key instance.
 
         Args:
