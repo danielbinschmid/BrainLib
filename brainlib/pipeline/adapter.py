@@ -76,7 +76,7 @@ class OutputAdapter(Adapter[OutputProperty]):
                 according node.
 
         Raises:
-            NoPropertiesException if no properties are available.
+            NoPropertiesException: if no properties are available.
         """
         if len(properties) == 0:
             raise NoPropertiesException(
