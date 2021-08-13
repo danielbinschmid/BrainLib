@@ -5,6 +5,7 @@ from brainlib.pipeline import *
 
 class StartTask(TaskExtended):
     """Basic start task. Returns the input."""
+
     input_variables: Dict[str, Type] = {"signal_in": List[int]}
     output_variables: Dict[Optional[str], Dict[str, Type]] = {
         None: {"signal_out": List[int]}
@@ -22,6 +23,7 @@ class StartTask(TaskExtended):
 
 class NoiseTask(TaskExtended):
     """Takes an integer and adds uniform additive noise (U(-0.5, 0.5))"""
+
     input_variables = {"signal_in": int}
     output_variables = {None: {"signal_out": float}}
 
@@ -38,6 +40,7 @@ class NoiseTask(TaskExtended):
 
 class ProfilingTask(TaskExtended):
     """Computes the mean of a list of floats and profiles it as metric 'mean'"""
+
     input_variables = {"signal_in": List[float]}
     output_variables = {}
 

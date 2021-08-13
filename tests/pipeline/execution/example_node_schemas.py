@@ -8,6 +8,7 @@ from brainlib.pipeline import node as pipeline_node, task as pipeline_task
 
 class BasicSelectTask(Task):
     """Basic select Task with two cases, a None case and a case which is referenced by 'case'."""
+
     input_variables: Dict[str, Type]
 
     def __init__(self, node: Node):
@@ -30,6 +31,7 @@ class BasicSelectTask(Task):
 
 class BasicSelectNode(NodeSchema):
     """NodeSchema of BasicSelectTask."""
+
     def __init__(self):
         output_variables = {None: {"a": int, "b": str}, "x": {"a": int, "b": str}}
         input_variables = {"vsa": str, "case": bool}
@@ -44,6 +46,7 @@ class BasicSelectNode(NodeSchema):
 
 class BasicStartTask(Task):
     """Basic start task without inputs and 3 output variables. No profiling results."""
+
     def __init__(self, node: Node):
         super().__init__(node)
 
@@ -55,6 +58,7 @@ class BasicStartTask(Task):
 
 class BasicStartNode(NodeSchema):
     """NodeSchema of BasicStartTask."""
+
     def __init__(self):
         output_variables = {None: {"a": int, "b": bool, "c": str}}
         super().__init__("basic_start_node_schema", output_variables)
@@ -65,6 +69,7 @@ class BasicStartNode(NodeSchema):
 
 class DynamicStartTask(Task):
     """Start task with a list as output variable."""
+
     def __init__(self, node: Node):
         super().__init__(node)
 
@@ -76,6 +81,7 @@ class DynamicStartTask(Task):
 
 class DynamicStartNodeSchema(NodeSchema):
     """NodeSchema of the DynamicStartTask."""
+
     def __init__(self):
         super().__init__(
             "dynamic_start_node_schema", output_variables={None: {"x": List}}
@@ -87,6 +93,7 @@ class DynamicStartNodeSchema(NodeSchema):
 
 class SumIntsTask(Task):
     """Sums ints."""
+
     input_variables: List[Variable]
     output_variables: Dict[Optional[str], Variable]
 
@@ -115,6 +122,7 @@ class SumIntsTask(Task):
 
 class SumIntsNodeSchema(NodeSchema):
     """NodeSchema of SumIntsTask."""
+
     def __init__(self, input_variables: Dict[str, Type]):
         output_variables = {None: {"sum": int}}
         super().__init__("sum_ints_node_schema", output_variables, input_variables)
@@ -128,6 +136,7 @@ class SumIntsNodeSchema(NodeSchema):
 
 class PrintIntTask(Task):
     """Prints an integer and profiles it."""
+
     input_is_list: bool
 
     def __init__(self, node: Node):
@@ -150,6 +159,7 @@ class PrintIntTask(Task):
 
 class PrintIntNodeSchema(NodeSchema):
     """NodeSchema of PrintIntTask."""
+
     input_is_list: bool
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
