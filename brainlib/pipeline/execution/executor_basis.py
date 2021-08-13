@@ -26,6 +26,7 @@ from brainlib.pipeline import (
     InputProperty,
     OutputProperty,
     Task,
+    Connection,
 )
 from collections import defaultdict, deque
 import copy
@@ -448,98 +449,142 @@ class PipelineExecution:
             new_sub_executions: Dict[str, List[PipelineExecution]] = {}
             for connection in output_adapter.connections:
                 if connection.connection_type == ConnectionType.NO_SPLIT:
-                    foreign_node = connection.input_property.adapter.node
-                    foreign_execution_nodes = self.find_execution_nodes_recursive(
-                        foreign_node
-                    )
-                    for foreign_execution_node in foreign_execution_nodes:
-                        foreign_execution_node.update_with_input(
-                            results[connection.output_property.identifier],
-                            connection.input_property,
-                        )
-                        task = foreign_execution_node.execute_if_possible(
-                            connection.input_property.adapter
-                        )
-                        if task is not None:
-                            tasks[task] = foreign_execution_node
-                    if len(foreign_execution_nodes) == 0:
-                        sub_execution_nodes = self.find_sub_nodes_recursive(
-                            foreign_node
-                        )
-                        for sub_execution_node in sub_execution_nodes:
-                            sub_execution_node.update_with_input(
-                                results[connection.output_property.identifier],
-                                connection.input_property,
-                            )
+                    self.update_with_result_no_split(connection, results, tasks)
                 elif connection.connection_type == ConnectionType.MERGE:
-                    foreign_node = connection.input_property.adapter.node
-                    foreign_execution_nodes = (
-                        self.super_execution.find_execution_nodes_recursive(
-                            foreign_node
-                        )
-                    )
-                    for foreign_execution_node in foreign_execution_nodes:
-                        foreign_execution_node.update_with_input(
-                            results[connection.output_property.identifier],
-                            connection.input_property,
-                            self.split_count,
-                            self.index,
-                        )
-                        task = foreign_execution_node.execute_if_possible(
-                            connection.input_property.adapter
-                        )
-                        if task is not None:
-                            tasks[task] = foreign_execution_node
-                    if len(foreign_execution_nodes) == 0:
-                        sub_execution_nodes = (
-                            self.super_execution.find_sub_nodes_recursive(foreign_node)
-                        )
-                        for sub_execution_node in sub_execution_nodes:
-                            sub_execution_node.update_with_input(
-                                results[connection.output_property.identifier],
-                                connection.input_property,
-                            )
+                    self.update_with_result_merge(connection, results, tasks)
                 else:
-                    foreign_node = connection.input_property.adapter.node
-                    iterable_value = list(
-                        results[connection.output_property.identifier]
+                    self.update_with_result_split(
+                        connection, new_sub_executions, node, results, tasks
                     )
-                    if connection.output_property.identifier not in new_sub_executions:
-                        new_dynamic_split_marker_stack = copy.copy(
-                            self.dynamic_split_marker_stack
-                        )
-                        new_dynamic_split_marker_stack.markers.append(
-                            DynamicSplitMarker(connection.output_property)
-                        )
-                        new_sub_executions[connection.output_property.identifier] = [
-                            PipelineExecution(
-                                self.pipeline,
-                                new_dynamic_split_marker_stack,
-                                self,
-                                idx,
-                                len(iterable_value),
-                                self.executor,
-                            )
-                            for idx in range(len(iterable_value))
-                        ]
-                        self.sub_executions[node] += new_sub_executions[
-                            connection.output_property.identifier
-                        ]
-                    executions = new_sub_executions[
-                        connection.output_property.identifier
-                    ]
-                    for i in range(len(executions)):
-                        foreign_execution_node = executions[i].nodes[foreign_node]
-                        foreign_execution_node.update_with_input(
-                            iterable_value[i],
-                            connection.input_property,
-                        )
-                        task = foreign_execution_node.execute_if_possible(
-                            connection.input_property.adapter
-                        )
-                        if task is not None:
-                            tasks[task] = foreign_execution_node
         return tasks
+
+    def update_with_result_split(
+        self,
+        connection: Connection,
+        new_sub_executions: Dict[str, List[PipelineExecution]],
+        node: Node,
+        results: Dict[str, Any],
+        tasks: Dict[Any, ExecutionNode],
+    ) -> None:
+        """Updates a connection with results, in case of no split/merge
+
+        Creates new sub executions if necessary
+
+        Args:
+            connection: The connection which is updated
+            new_sub_executions: A dict with new sub executions, used to register new sub executions
+            node: The Node which was executed
+            results: The results of the execution, used to update the foreign node of connection
+            tasks:
+        """
+
+        foreign_node = connection.input_property.adapter.node
+        iterable_value = list(results[connection.output_property.identifier])
+        if connection.output_property.identifier not in new_sub_executions:
+            new_dynamic_split_marker_stack = copy.copy(self.dynamic_split_marker_stack)
+            new_dynamic_split_marker_stack.markers.append(
+                DynamicSplitMarker(connection.output_property)
+            )
+            new_sub_executions[connection.output_property.identifier] = [
+                PipelineExecution(
+                    self.pipeline,
+                    new_dynamic_split_marker_stack,
+                    self,
+                    idx,
+                    len(iterable_value),
+                    self.executor,
+                )
+                for idx in range(len(iterable_value))
+            ]
+            self.sub_executions[node] += new_sub_executions[
+                connection.output_property.identifier
+            ]
+        executions = new_sub_executions[connection.output_property.identifier]
+        for i in range(len(executions)):
+            foreign_execution_node = executions[i].nodes[foreign_node]
+            foreign_execution_node.update_with_input(
+                iterable_value[i],
+                connection.input_property,
+            )
+            task = foreign_execution_node.execute_if_possible(
+                connection.input_property.adapter
+            )
+            if task is not None:
+                tasks[task] = foreign_execution_node
+
+    def update_with_result_merge(
+        self,
+        connection: Connection,
+        results: Dict[str, Any],
+        tasks: Dict[Any, ExecutionNode],
+    ):
+        """Updates a connection with results, in case of a split
+
+        Args:
+            connection: The connection which is updated
+            results: The results of the execution, used to update the foreign node of connection
+            tasks:
+        """
+
+        foreign_node = connection.input_property.adapter.node
+        foreign_execution_nodes = self.super_execution.find_execution_nodes_recursive(
+            foreign_node
+        )
+        for foreign_execution_node in foreign_execution_nodes:
+            foreign_execution_node.update_with_input(
+                results[connection.output_property.identifier],
+                connection.input_property,
+                self.split_count,
+                self.index,
+            )
+            task = foreign_execution_node.execute_if_possible(
+                connection.input_property.adapter
+            )
+            if task is not None:
+                tasks[task] = foreign_execution_node
+        if len(foreign_execution_nodes) == 0:
+            sub_execution_nodes = self.super_execution.find_sub_nodes_recursive(
+                foreign_node
+            )
+            for sub_execution_node in sub_execution_nodes:
+                sub_execution_node.update_with_input(
+                    results[connection.output_property.identifier],
+                    connection.input_property,
+                )
+
+    def update_with_result_no_split(
+        self,
+        connection: Connection,
+        results: Dict[str, Any],
+        tasks: Dict[Any, ExecutionNode],
+    ):
+        """Updates a connection with results, in case of a merge
+
+        Args:
+            connection: The connection which is updated
+            results: The results of the execution, used to update the foreign node of connection
+            tasks:
+        """
+
+        foreign_node = connection.input_property.adapter.node
+        foreign_execution_nodes = self.find_execution_nodes_recursive(foreign_node)
+        for foreign_execution_node in foreign_execution_nodes:
+            foreign_execution_node.update_with_input(
+                results[connection.output_property.identifier],
+                connection.input_property,
+            )
+            task = foreign_execution_node.execute_if_possible(
+                connection.input_property.adapter
+            )
+            if task is not None:
+                tasks[task] = foreign_execution_node
+        if len(foreign_execution_nodes) == 0:
+            sub_execution_nodes = self.find_sub_nodes_recursive(foreign_node)
+            for sub_execution_node in sub_execution_nodes:
+                sub_execution_node.update_with_input(
+                    results[connection.output_property.identifier],
+                    connection.input_property,
+                )
 
     def find_execution_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
         """Findes ExecutionNodes associated with node
