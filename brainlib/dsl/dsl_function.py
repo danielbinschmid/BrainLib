@@ -19,6 +19,9 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
+    inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]]
+    """Specific inner DSLFunctionDef for compilation usage."""
+
     active_io_configuration: Tuple[DSLType, DSLType]
     """A specific input and output configuration that is set due to outer constraints."""
 
@@ -29,6 +32,7 @@ class DSLFunctionDef:
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
         """
         Behavior:
@@ -36,6 +40,7 @@ class DSLFunctionDef:
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument
+        self.inner_dsl_function_defs = inner_dsl_function_defs
         self.active_io_configuration = None
         self.postponed_methods = []
 
@@ -128,16 +133,8 @@ class DSLFunctionDef:
             self: Altered to apply `key`.
 
         Behavior:
-            Sets the key parameter and adapts the output type.
-            A permutation is created for tuple inputs `len(key) != 1`.
-            This operation will be postponed if `self.active_io_configuration` is not set.
-
-        Raises:
-            ValueError: ArrayType instances cannot be indexed due to their unknown length during compile time.
-            SingularTypeIndexingErrors: It is not possible to apply an index to other outputs than TupleType,
-            in this cases types with no multiplicity.
+            A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        # TODO: Adapt documentation.
         return core_functions.Perm(self, key)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
@@ -233,7 +230,7 @@ class AlreadyPostponedMethodError(PermissionError):
     """Method was already postponed, something most likely went wrong in DSLFunction construction."""
 
 
-def DoubleBranchingError(RecursionError):
+class DoubleBranchingError(RecursionError):
     """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 

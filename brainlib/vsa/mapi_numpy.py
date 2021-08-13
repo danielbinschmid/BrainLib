@@ -7,6 +7,7 @@ from .vsa_implementation import VSAImplementationDef, VSAImplementation
 from .vsa_plugin_registry import VSAPluginRegistry
 from .mapi_python import MAPIConfig, MAPIPython
 from ..dsl import DSLFunctionDef, DSLFunction
+from ..dsl.dsl_types import *
 
 
 class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
@@ -21,17 +22,34 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
         super().__init__(registry, MAPIConfig())
 
 
-class MAPINumpy(MAPIPython):
-    # TODO: Put independent implementations in superclass.
+class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
+    """The documentation for all functions `dsl_function_` following the DSLFunctionDef refomatted in Python convention.
+
+    TODO: Put independent implementations in superclass.
+    """
+
+    @property
+    def _dsl_types(self):
+        dsl_types = {
+            BoolType: lambda: numpy.bool_.__name__,
+            IntType: lambda: numpy.intc.__name__,
+            FloatType: lambda: numpy.single.__name__,
+            VectorType: lambda: numpy.ndarray.__name__,
+            UVectorType: lambda: numpy.ndarray.__name__,
+        }
+        if super()._dsl_types is not None:
+            return super()._dsl_types.update(dsl_types)
+        return dsl_types
+
     def dsl_function_compose_tuple(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        if len(dsl_function_def.template_input_arguments) == 0:
+        if len(dsl_function_def.inner_dsl_function_defs) == 0:
             compiled_dsl_functions = [lambda x: x]
         else:
             compiled_dsl_functions = [
                 self.compile(input_argument)
-                for input_argument in dsl_function_def.template_input_arguments
+                for input_argument in dsl_function_def.inner_dsl_function_defs
             ]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
@@ -49,12 +67,12 @@ class MAPINumpy(MAPIPython):
     def dsl_function_compose_array(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        if len(dsl_function_def.template_input_arguments) == 0:
+        if len(dsl_function_def.inner_dsl_function_defs) == 0:
             compiled_dsl_functions = [lambda x: x]
         else:
             compiled_dsl_functions = [
                 self.compile(input_argument)
-                for input_argument in dsl_function_def.template_input_arguments
+                for input_argument in dsl_function_def.inner_dsl_function_defs
             ]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
@@ -126,12 +144,12 @@ class MAPINumpy(MAPIPython):
     def dsl_function_seq(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        if len(dsl_function_def.template_input_arguments) == 0:
+        if len(dsl_function_def.inner_dsl_function_defs) == 0:
             compiled_dsl_functions = [lambda x: x]
         else:
             compiled_dsl_functions = [
                 self.compile(input_argument)
-                for input_argument in dsl_function_def.template_input_arguments
+                for input_argument in dsl_function_def.inner_dsl_function_defs
             ]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
