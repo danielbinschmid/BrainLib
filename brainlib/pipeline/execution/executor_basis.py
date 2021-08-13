@@ -40,6 +40,7 @@ class ExecutorBasis(abc.ABC):
     pipeline: ParsedPipeline
     """Pipeline after parsing"""
     meta_pipeline: MetaPipeline
+    """MetaPipline associated with pipeline"""
     config: InstanceMetaPipelineConfig
     """The configuration of the pipeline."""
     config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
@@ -61,6 +62,7 @@ class ExecutorBasis(abc.ABC):
         Args:
             pipeline: Parsed MetaPipeline to execute, must be linked to the same pipeline
                 as config
+            meta_pipeline: pipeline before parsing
             config: Config which defines the outputs for all config nodes
         """
         self.tasks = {}
@@ -76,17 +78,36 @@ class ExecutorBasis(abc.ABC):
         )
 
     @abc.abstractmethod
-    def get_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
+    def execute_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
+        """Creates a new execution instance associated with task
+
+        May also start the execution
+
+        Args:
+            task: The Task to execute
+            input_parameters: Inputs with which the task is executed
+
+        Returns:
+            The Task execution instance, later provided to get_task_result
+        """
         raise NotImplementedError()
 
     @abc.abstractmethod
-    def execute_task(
+    def get_task_result(
         self, tasks_to_execute: Dict[Any, ExecutionNode]
     ) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        """
+        """Gets a result from a task execution
+
+        Gets a list of task execution instances, which are executing or should
+        be executed (depending on the implementation), and gets the results of
+        one execution instance and returns these results
+
         Args:
-            tasks_to_execute: Non-empty tasks to execute.
+            tasks_to_execute: List of task execution instances, which are
+                already executing, or should be executed.
+
         Returns:
+            A tuple with the following components:
             Any: key of tasks_to_execute dict of the task executed.
             Dict[str, Any]: The output of the task
             Optional[str]: The output case
@@ -110,7 +131,7 @@ class ExecutorBasis(abc.ABC):
         if node in config_node_lookup:
             assert isinstance(task, ConfigTask)
             task.config = config_node_lookup[node]
-        return self.get_task(task, inputs)
+        return self.execute_task(task, inputs)
 
     def execute(self) -> None:
         """Executes the given parsed pipeline
@@ -137,7 +158,7 @@ class ExecutorBasis(abc.ABC):
             self.tasks[task] = execution_node
 
         while len(self.tasks) > 0:
-            executed_task, output, case, profiling_results = self.execute_task(
+            executed_task, output, case, profiling_results = self.get_task_result(
                 self.tasks
             )
             exec_node = self.tasks.pop(executed_task)

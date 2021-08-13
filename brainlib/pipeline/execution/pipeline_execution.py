@@ -62,14 +62,20 @@ def execute_pipeline(
 ) -> None:
     """Executes a pipeline on a set of configuration instances.
 
+    Args:
+        executor: used to execute the pipeline
+        execution: PipelineExecution instance associated with this exeuction,
+            should be updated with results and status changes
+        parsed_pipeline: parsed version of the pipeline associated with execution
+
     Returns:
         int - the number of failed executions
         List[MetaPipelineResults] - the results from the successfully executed executions
+
+    Raises:
+        InvalidPipelineException: if the pipeline has typing or constraint errors
     """
-    if len(parsed_pipeline.constraint_errors) != 0:
-        print(parsed_pipeline.constraint_errors[0])
-    if len(parsed_pipeline.typing_errors) != 0:
-        print(parsed_pipeline.typing_errors[0])
+
     if (
         len(parsed_pipeline.typing_errors) > 0
         or len(parsed_pipeline.constraint_errors) > 0
