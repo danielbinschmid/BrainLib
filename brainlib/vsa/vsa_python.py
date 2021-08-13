@@ -14,7 +14,14 @@ class VSAPythonImplementation(VSAImplementation[T]):
         """Every Python implementation needs to have a method named `dsl_function_` with `dsl_function_def`s name as a suffix,
         to support the specific DSLFunctionDef.
 
-        Supported DSLFunctionDef are automatically collected."""
+        Supported DSLFunctionDef are automatically collected.
+
+        Args:
+            dsl_function_def: The DSLFunctionDef to check support upon.
+
+        Returns:
+            True when support is given.
+        """
         for atomic_dsl_function_def in dsl_function_def.composition_to_list():
             function_id = "dsl_function" + atomic_dsl_function_def.__name__
             if function_id not in dir(self):
@@ -25,7 +32,14 @@ class VSAPythonImplementation(VSAImplementation[T]):
         """Every Python implementation needs to have a method named `vsa_plugin_` with `plugin_def.plugin_id` as a suffix,
         to support the specific VSAPluginDef.
 
-        Supported PluginDef are automatically collected."""
+        Supported PluginDef are automatically collected.
+
+        Args:
+            plugin_def: The VSAPluginDef to check support upon.
+
+        Returns:
+            True when support is given.
+        """
         plugin_id = "vsa_plugin" + plugin_def.plugin_id
         if plugin_id in dir(self):
             return True

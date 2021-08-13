@@ -23,7 +23,10 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
 
 
 class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
-    # TODO: Put independent implementations in superclass.
+    """The documentation for all functions `dsl_function_` following the DSLFunctionDef refomatted in Python convention.
+
+    TODO: Put independent implementations in superclass.
+    """
 
     @property
     def _dsl_types(self):

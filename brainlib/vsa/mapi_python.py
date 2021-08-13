@@ -32,12 +32,20 @@ class MAPIPython(VSAPythonImplementation[T]):
 
     @property
     def _recursive_implementations(self) -> List[Callable]:
-        """Defines DSLFunction implementations invoke a recursive compile call."""
+        """Defines DSLFunction implementations invoke a recursive compile call.
+
+        Returns:
+            A list of all recursive implementations.
+        """
         return [self.dsl_function_compose_tuple, self.dsl_function_compose_array]
 
     @property
     def _implementations(self) -> Dict[Type[DSLFunctionDef], Callable]:
-        """Maps a DSLFunctionDef type to an internal implementation."""
+        """Maps a DSLFunctionDef type to an internal implementation.
+
+        Returns:
+            A dict that maps a DSLFunctionDef type to an internal implementation.
+        """
         return {
             ComposeTuple: self.dsl_function_compose_tuple,
             ComposeArray: self.dsl_function_compose_array,
@@ -85,6 +93,10 @@ class MAPIPython(VSAPythonImplementation[T]):
         self, dsl_function_def: DSLFunctionDef, supports_recursion: bool = True
     ) -> DSLFunction:
         """
+        Args:
+            dsl_function_def: The DSLFunctionDef that is transformed into an executable function
+            supports_recursion: If the specific call should support a recursive call of `compile`.
+
         Raises:
             DoubleBranchingError
         """

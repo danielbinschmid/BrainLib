@@ -112,7 +112,11 @@ class ComposeArray(DSLFunctionDef):
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
-        """Additionally checks if all input arguments have the same output_type."""
+        """Additionally checks if all input arguments have the same output_type.
+
+        Args:
+            input_argument: DSLFunctionDef that is checked type safety upon.
+        """
         if input_argument.active_io_configuration is not None:
             activated_inner_dsl_function_defs = []
             for inner_dsl_function_def in self.inner_dsl_function_defs:
@@ -251,6 +255,11 @@ class Perm(DSLFunctionDef):
         input_argument: Optional[DSLFunctionDef] = None,
         permutation: Optional[List[int]] = None,
     ):
+        """
+        Behaviour:
+            Sets optional permutation if existing.
+            Otherwise a None-like permutation is applied, hence the output type is of VoidType.
+        """
         super().__init__([(DSLType(), DSLType())], input_argument)
         if permutation is None:
             permutation = []
