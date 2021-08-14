@@ -33,7 +33,7 @@ class DSLCoreFunctionDef(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         """The default implementation of the associated core function.
 
         Args:
@@ -42,6 +42,9 @@ class DSLCoreFunctionDef(DSLFunctionDef):
             dsl_function_def: The DSLFunctionDef to compile.
 
             inner_dsl_functions: Tuple of lambdas given for inner DSLFunction impementation usage.
+
+        Returns:
+            The executable function.
         """
 
 
@@ -105,7 +108,7 @@ class ComposeTuple(DSLCoreFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is None:
             inner_dsl_functions = [lambda x: x]
 
@@ -188,7 +191,7 @@ class ComposeArray(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is None:
             inner_dsl_functions = [lambda x: x]
 
@@ -203,7 +206,7 @@ class ComposeArray(DSLFunctionDef):
         return dsl_function_tmp
 
 
-class UniformElementError(Exception):
+class UniformElementError(ValueError):
     """Array elements should to be of uniform DSLType."""
 
 
@@ -230,7 +233,7 @@ class Const(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         return lambda x: dsl_function(dsl_function_def.value)
@@ -277,7 +280,7 @@ class PythonFunction(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         return lambda x: dsl_function(dsl_function_def.python_function(x))
@@ -328,7 +331,7 @@ class Ident(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         return lambda x: dsl_function(x)
@@ -402,7 +405,7 @@ class Perm(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         if len(dsl_function_def.permutation) == 0:
@@ -487,7 +490,7 @@ class Foreach(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is None:
             inner_dsl_functions = [lambda x: x]
         inner_dsl_function = inner_dsl_functions[0]
@@ -505,7 +508,7 @@ class Foreach(DSLFunctionDef):
         return dsl_function_tmp
 
 
-class InnerDSLFunctionsLengthError(Exception):
+class InnerDSLFunctionsLengthError(ValueError):
     """Length of given inner DSLFunctions is not compatible."""
 
 
@@ -527,7 +530,7 @@ class If(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
 
@@ -603,7 +606,7 @@ class Seq(DSLFunctionDef):
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
-    ):
+    ) -> DSLFunction:
         if inner_dsl_functions is None:
             inner_dsl_functions = [lambda x: x]
 
