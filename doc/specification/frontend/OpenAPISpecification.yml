@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 13/08/2021
+  version: 14/08/2021
 
 
 paths:
@@ -13,10 +13,10 @@ paths:
   /api/meta-pipelines:
     get:
       operationId: get_pipelines
-      summary: Returns a list of meta pipeline IDs with the meta pipeline name and a description.
+      summary: Returns a list of meta pipeline IDs with a description of the meta pipeline.
       responses:
         '200':
-          description: A JSON array of meta pipeline IDs with the meta pipeline name and a description.
+          description: A JSON array of meta pipeline IDs with the meta pipeline description.
           content:
             application/json:
               schema:
@@ -419,14 +419,11 @@ components:
           type: string
         metaPipelineID:
           type: string
-        metaPipelineName:
-          type: string
       required:
         - executionID
         - executionStatus
         - dataFrameID
         - metaPipelineID
-        - metaPipelineName
 
     ArrayOfExecutionResponses:
       type: object
@@ -449,8 +446,6 @@ components:
     MetaPipeline:
       type: object
       properties:
-        name:
-          type: string
         id:
           type: string
         description:
@@ -464,7 +459,6 @@ components:
           items:
             $ref: '#/components/schemas/Connection'
       required:
-        - name
         - id
         - description
         - metaNodes
@@ -475,13 +469,10 @@ components:
       properties:
         metaPipelineID:
           type: string
-        name:
-          type: string
         description:
           type: string
       required:
         - metaPipelineID
-        - name
         - description
 
     ArrayOfMetaPipelineIdentifiers:
@@ -515,12 +506,12 @@ components:
     Property:
       type: object
       properties:
-        id:
+        identifier:
           type: string
         adapterID:
           type: string
       required:
-        - id
+        - identifier
         - adapterID
 
     MetaNode:
@@ -528,25 +519,27 @@ components:
       properties:
         id:
           type: string
-        index:
-          type: integer
         beginNode:
           type: string # nodeID
         endNode:
           type: string # nodeID
-        configOutputAdapter:
+        configAdapter:
           $ref: '#/components/schemas/ConfigAdapter'
         nodes:
           type: array
           items:
             $ref: '#/components/schemas/Node'
+        connections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connection'
       required:
         - id
-        - index
         - beginNode
         - endNode
-        - configOutputAdapter
+        - configAdapter
         - nodes
+        - connections
 
     Node:
       type: object
@@ -567,7 +560,6 @@ components:
             $ref: '#/components/schemas/OutputAdapter'
       required:
         - id
-        - position
         - schema
         - inputAdapters
         - outputAdapters
@@ -599,6 +591,21 @@ components:
       properties:
         id:
           type: string
+        position:
+          $ref: '#/components/schemas/Position'
+        variables:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfigVariable'
+      required:
+        - id
+        - variables
+
+    ConfigVariable:
+      type: object
+      properties:
+        id:
+          type: string
         type: 
           type: string
           enum:
@@ -624,6 +631,7 @@ components:
       required:
         - id
         - type
+        
 
     Position:
       type: object
@@ -641,14 +649,22 @@ components:
       properties:
         id:
           type: string
-        inputVariables: # Dictionary (string to string)
-          type: object
-          additionalProperties:
-            type: string
-        outputVariables: # Dictionary (string to object)
-          type: object
-          additionalProperties:
+        inputVariables:
+          type: array
+          items:
             $ref: '#/components/schemas/Variable'
+        outputVariables:
+          type: array
+          items:
+            type: object
+            properties:
+              case:
+                type: string
+                nullable: true
+              variables:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Variable'
       required:
         - id
         - inputVariables
