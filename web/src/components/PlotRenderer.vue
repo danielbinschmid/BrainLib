@@ -21,7 +21,10 @@ import { PlotType } from "../components/PlotType";
 	},
 })
 export default class PlotRenderer extends Vue {
-	@Prop({ type: Object })
+    /**
+     * Type of plot (e.g. line chart), which should be rendered by the PlotRenderer.
+     */
+	@Prop({ type: String })
 	plotType!: PlotType;
 }
 </script>

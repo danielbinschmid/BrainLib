@@ -1,7 +1,7 @@
 <template>
-	<v-container>
-		<plots-layout />
-	</v-container>
+    <v-container>
+        <plots-layout />
+    </v-container>
 </template>
 
 <script lang="ts">
@@ -10,10 +10,10 @@ import { Component } from "vue-property-decorator";
 import PlotsLayout from "../components/PlotsLayout.vue";
 
 @Component({
-	name: "Plots",
-	components: {
-		PlotsLayout,
-	},
+    name: "Plots",
+    components: {
+        PlotsLayout,
+    },
 })
 export default class Plots extends Vue {}
 </script>
