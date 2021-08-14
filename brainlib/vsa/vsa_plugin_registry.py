@@ -124,9 +124,7 @@ class VSAPluginRegistry:
                 and implementation_def.supports_config(config)
             ]
             if len(supported_defs) == 0:
-                raise NoSupportedImplementationError(
-                    "No supported VSAImplementation"
-                )
+                raise NoSupportedImplementationError("No supported VSAImplementation")
             supported_defs.sort(
                 key=lambda implementation_def: implementation_def.calc_efficiency(
                     config

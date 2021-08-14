@@ -1,8 +1,10 @@
 from __future__ import annotations
-from typing import List, Tuple, Optional, Union
+from typing import List, Tuple, Optional, Union, Any, Iterable
+from abc import abstractmethod
 from collections.abc import Callable
 from .dsl_function import (
     DSLFunctionDef,
+    DSLFunction,
     IncompatibleFunctionInputError,
     IncompatibleCompositionError,
 )
@@ -20,7 +22,30 @@ PythonDSLType = Union[
 ]
 
 
-class ComposeTuple(DSLFunctionDef):
+class DSLCoreFunctionDef(DSLFunctionDef):
+    """Basically a DSLFunctionDef with an additional default implementation.
+
+    This is possible due to its independency from VSA specific part.
+    """
+
+    @abstractmethod
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        """The default implementation of the associated core function.
+
+        Args:
+            dsl_function: Given DSLFunction to compose the compiled function with.
+
+            dsl_function_def: The DSLFunctionDef to compile.
+
+            inner_dsl_functions: Tuple of lambdas given for inner DSLFunction impementation usage.
+        """
+
+
+class ComposeTuple(DSLCoreFunctionDef):
     """Constructed with a list of functions, all functions must be compatible with the same input.
 
     Behavior:
@@ -75,6 +100,26 @@ class ComposeTuple(DSLFunctionDef):
             )
         else:
             self._postpone_method(self.check_composition, input_argument)
+
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is None:
+            inner_dsl_functions = [lambda x: x]
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            return dsl_function(
+                (
+                    *[
+                        inner_dsl_function(input_argument)
+                        for inner_dsl_function in inner_dsl_functions
+                    ],
+                )
+            )
+
+        return dsl_function_tmp
 
 
 class ComposeArray(DSLFunctionDef):
@@ -139,6 +184,24 @@ class ComposeArray(DSLFunctionDef):
         else:
             self._postpone_method(self.check_composition, input_argument)
 
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is None:
+            inner_dsl_functions = [lambda x: x]
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            return dsl_function(
+                [
+                    inner_dsl_function(input_argument)
+                    for inner_dsl_function in inner_dsl_functions
+                ]
+            )
+
+        return dsl_function_tmp
+
 
 class UniformElementError(Exception):
     """Array elements should to be of uniform DSLType."""
@@ -162,6 +225,19 @@ class Const(DSLFunctionDef):
         super().__init__([(VoidType(), DSLType())])
         self.with_input(VoidType())
         self.value = value
+
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+        return lambda x: dsl_function(dsl_function_def.value)
+
+
+class InnerDSLFunctionNotSupportedError(Exception):
+    """Inner DSL functions cannot be used by this DSLFunction implementation."""
 
 
 class PythonFunction(DSLFunctionDef):
@@ -196,6 +272,15 @@ class PythonFunction(DSLFunctionDef):
             self.check_composition(input_argument)
         self.python_function = python_function
         self.io_configuration = io_configuration
+
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+        return lambda x: dsl_function(dsl_function_def.python_function(x))
 
 
 class Ident(DSLFunctionDef):
@@ -238,6 +323,15 @@ class Ident(DSLFunctionDef):
         else:
             raise IncompatibleFunctionInputError()
         return self
+
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+        return lambda x: dsl_function(x)
 
 
 class Perm(DSLFunctionDef):
@@ -304,6 +398,23 @@ class Perm(DSLFunctionDef):
         else:
             self._postpone_method(self.check_composition, (input_argument,))
 
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+        if len(dsl_function_def.permutation) == 0:
+            return lambda x: None
+        elif len(dsl_function_def.permutation) == 1:
+            return lambda x: dsl_function(x[dsl_function_def.permutation[0]])
+        else:
+            l = lambda x: dsl_function(
+                (*[x[key] for key in dsl_function_def.permutation],)
+            )
+            return l
+
 
 class SingularTypeError(ValueError):
     """Operation cannot be applied on singular type. It must support one or more of the following types: TupleType, ArrayType"""
@@ -327,20 +438,26 @@ class Foreach(DSLFunctionDef):
 
     def __init__(
         self,
-        dsl_function_def: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
         parallel: bool = False,
     ):
         """`function` output type is used to set."""
+        if len(inner_dsl_function_defs) != 1:
+            raise InnerDSLFunctionsLengthError()
         if input_argument is None:
-            super().__init__([(ArrayType(DSLType()), DSLType())])
+            super().__init__(
+                [(ArrayType(DSLType()), DSLType())],
+                inner_dsl_function_defs=inner_dsl_function_defs,
+            )
         else:
             super().__init__(
                 [(ArrayType(DSLType()), DSLType())],
                 input_argument,
+                inner_dsl_function_defs,
             )
             self.check_composition(input_argument)
-        self.dsl_function_def = dsl_function_def
+
         self.parallel = parallel
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
@@ -366,6 +483,31 @@ class Foreach(DSLFunctionDef):
         else:
             self._postpone_method(self.check_composition, (input_argument,))
 
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is None:
+            inner_dsl_functions = [lambda x: x]
+        inner_dsl_function = inner_dsl_functions[0]
+
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            results = []
+            for element in input_argument:
+                result = inner_dsl_function(element)
+                if result is not None:
+                    results.append(result)
+            if len(results) == 0:
+                return None
+            return dsl_function(results)
+
+        return dsl_function_tmp
+
+
+class InnerDSLFunctionsLengthError(Exception):
+    """Length of given inner DSLFunctions is not compatible."""
+
 
 class If(DSLFunctionDef):
     """Input is piped into condition, if true the original input is piped into if_function, otherwise piped into else_function.
@@ -380,6 +522,22 @@ class If(DSLFunctionDef):
             [(TupleType(BoolType(), DSLType(), DSLType()), DSLType())], input_argument
         )
         self.check_composition(input_argument)
+
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            if input_argument[0]:
+                return dsl_function(input_argument[1])
+            else:
+                return dsl_function(input_argument[2])
+
+        return dsl_function_tmp
 
 
 class Seq(DSLFunctionDef):
@@ -440,3 +598,18 @@ class Seq(DSLFunctionDef):
             )
         else:
             self._postpone_method(self.check_composition, input_argument)
+
+    def compile(
+        dsl_function: DSLFunction,
+        dsl_function_def: DSLFunctionDef,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ):
+        if inner_dsl_functions is None:
+            inner_dsl_functions = [lambda x: x]
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            for dsl_function_element in inner_dsl_functions[:-1]:
+                dsl_function_element(input_argument)
+            return inner_dsl_functions[-1](input_argument)
+
+        return dsl_function_tmp

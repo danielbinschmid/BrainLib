@@ -23,8 +23,8 @@ class ImplementationFlag(Enum):
 
 
 @dataclass
-class ImplementationElement():
-    """An element in an ImplementationStack.""" 
+class ImplementationElement:
+    """An element in an ImplementationStack."""
 
     supports_dsl_function_def: Callable[DSLFunctionDef, bool]
     """Function to check support."""
@@ -33,7 +33,7 @@ class ImplementationElement():
     """Invokable function for implementation."""
 
 
-class DSLCoreFunctionRegistry():
+class DSLCoreFunctionRegistry:
     """Core DSLFunction implementations can be registered globally to provide fallback implementation for unimplemented DSLFunctionDefs.
 
     Those implementations can be used by any VSAImplementations as fallback, thus they are core functions.
@@ -49,7 +49,9 @@ class DSLCoreFunctionRegistry():
         self,
         dsl_function_def_type: Type[DSLFunctionDef],
         supports_dsl_function_def: Callable[[DSLFunctionDef], bool],
-        compilation_function: Callable[[DSLFunctionDef, List[DSLFunction]], DSLFunction],
+        compilation_function: Callable[
+            [DSLFunctionDef, List[DSLFunction]], DSLFunction
+        ],
     ) -> None:
         """Registers given input parameters in `self`.
 
@@ -60,6 +62,9 @@ class DSLCoreFunctionRegistry():
 
             compilation_function: Invocable compilation function of implementation.
         """
+        self.registered_dsl_functions[dsl_function_def_type] = [
+            ImplementationElement(supports_dsl_function_def, compilation_function)
+        ]
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         """Compiles a DSLFunctionDef

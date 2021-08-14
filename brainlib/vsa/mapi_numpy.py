@@ -116,7 +116,9 @@ class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
     def dsl_function_foreach(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        compiled_dsl_function = self.compile(dsl_function_def.dsl_function_def)
+        compiled_dsl_function = self.compile(
+            dsl_function_def.inner_dsl_function_defs[0]
+        )
 
         def dsl_function_tmp(input_argument: Iterable) -> Any:
             results = []
