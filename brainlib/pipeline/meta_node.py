@@ -1,16 +1,15 @@
 from __future__ import annotations
 from typing import Optional
 from .configuration.meta_node_config_schema import MetaNodeConfigSchema
-from .property import OutputProperty
 import brainlib.pipeline.node as pipeline_node
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
-import brainlib.pipeline.adapter as pipeline_adapter
 import brainlib.pipeline.node_schema as pipeline_node_schema
 import copy
 import brainlib.pipeline.task as pipeline_task
+from .positionable import Positionable
 
 
-class MetaNode:
+class MetaNode(Positionable):
     """
     Bundle of Nodes.
 

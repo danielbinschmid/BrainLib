@@ -21,6 +21,7 @@ from .property import Property, InputProperty, OutputProperty
 from .profiling.result import Result
 from .task import Task, TaskExtended, task_decorator
 from .variable import Variable
+from .positionable import Positionable, Position
 
 __all__ = [
     "Adapter",
@@ -53,4 +54,6 @@ __all__ = [
     "Variable",
     "TaskExtended",
     "task_decorator",
+    "Positionable",
+    "Position",
 ]

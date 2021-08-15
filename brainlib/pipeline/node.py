@@ -1,11 +1,12 @@
 from __future__ import annotations
 from typing import List, Dict, Optional
 from .node_schema import NodeSchema
+from .positionable import Positionable
 from .property import OutputProperty, InputProperty
 import brainlib.pipeline.adapter as pipeline_adapter
 
 
-class Node:
+class Node(Positionable):
     """Describes one specific step in the pipeline.
 
     Is always related to a NodeSchema. Has 0..* OutputAdapter and 0..* InputAdapter.

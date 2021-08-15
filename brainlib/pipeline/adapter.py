@@ -4,11 +4,12 @@ from .property import InputProperty, OutputProperty
 from .connection import Connection
 from .node import Node
 from typing import TypeVar, Generic
+from .positionable import Positionable
 
 T = TypeVar("T", InputProperty, OutputProperty)
 
 
-class Adapter(Generic[T]):
+class Adapter(Positionable, Generic[T]):
     """Interface for input- and output adapter.
 
     Class in between of Nodes and Connections. Consists of Properties, which can be connected to Properties of

@@ -1,9 +1,24 @@
 from __future__ import annotations
-from flask import Flask, make_response
+from flask import Flask, make_response, jsonify
+from flask.json import JSONEncoder
 import brainlib
-from brainlib.pipeline import MetaPipeline
 from typing import Any
-import re
+from enum import Enum
+from .dtos import NodeSchemaDTO
+
+
+class EnumJSONEncoder(JSONEncoder):
+    """Custom JSON encoder, that can also handle Enums with string values"""
+
+    def default(self, o: Any) -> Any:
+        if isinstance(o, Enum):
+            return o.value
+        else:
+            return super().default(o)
+
+
+class TestEnum(Enum):
+    A = "Test"
 
 
 class BrainLibServer:
@@ -23,6 +38,7 @@ class BrainLibServer:
             instance: the associated BrainLib instance
         """
         app = Flask(__name__, static_folder="static", static_url_path="/")
+        app.json_encoder = EnumJSONEncoder
         self.app = app
 
         @app.route("/")
@@ -40,30 +56,8 @@ class BrainLibServer:
                 return make_response("node-schema with requested id was not found", 404)
             else:
                 node_schema = instance.node_schemas[node_schema_id]
-                return {
-                    "id": node_schema.id,
-                    "inputVariables": {
-                        variable.identifier: type_to_str(variable.var_type)
-                        for variable in node_schema.input_variables
-                    },
-                    "outputVariables": {
-                        case: {
-                            variable.identifier: type_to_str(variable.var_type)
-                            for variable in output_variables
-                        }
-                        for case, output_variables in node_schema.output_variables.items()
-                    },
-                }
+                return jsonify(NodeSchemaDTO.from_node_schema(node_schema))
 
         @app.route("/api/meta-pipelines", methods=["POST"])
         def add_pipeline():
             pass
-
-
-def type_to_str(type_: Any) -> str:
-    raw_str = str(type_)
-    return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
-
-
-def parse_meta_pipeline(pipeline: Any) -> MetaPipeline:
-    pass
