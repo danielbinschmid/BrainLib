@@ -29,7 +29,7 @@ class ImplementationElement:
     supports_dsl_function_def: Callable[DSLFunctionDef, bool]
     """Function to check support."""
 
-    compilation_function: Callable[[Any, ...], DSLFunction]
+    compile: Callable[[Any, ...], DSLFunction]
     """Invokable function for implementation."""
 
 
@@ -147,44 +147,37 @@ class DSLFunctionRegistry:
         Args:
             implementation_flag: Assigned compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
         """
-
-        def cut_dsl_function_def_input_argument(
-            dsl_function_def: DSLFunctionDef,
-        ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
-            """Cuts DSLFunctionDef at input argument.
-
-            Args:
-                dsl_function_def: The DSLFunctionDef to cut.
-
-            Returns:
-                A tuple of both DSLFunctionDef pieces
-            """
-            input_argument = dsl_function_def.input_argument
-            dsl_function_def.input_argument = None
-            return (dsl_function_def, input_argument)
-
         if implementation_flag is ImplementationFlag(1):
-            dsl_function_def_slices = list()
-            current_implementation = None
+            dsl_function = lambda x: x
+            current_implementation_element = None
             while dsl_function_def.input_argument is not None:
                 if type(dsl_function_def) in self.registered_dsl_functions:
-                    if current_implementation is None:
-                        current_implementation = self.registered_dsl_functions[
+                    if current_implementation_element is None:
+                        current_implementation_element = self.registered_dsl_functions[
                             type(dsl_function_def)
                         ][0]
                     elif (
-                        current_implementation
+                        current_implementation_element
                         not in self.registered_dsl_functions[type(dsl_function_def)]
                     ):
                         (
                             outer_dsl_function_def,
                             dsl_function_def,
-                        ) = cut_dsl_function_def_input_argument(dsl_function_def)
-                        dsl_function_def_slices.append(outer_dsl_function_def)
-                    dsl_function_def = dsl_function_def.input_argument
+                        ) = _cut_dsl_function_def_input_argument(dsl_function_def)
+                        outer_dsl_function = current_implementation_element.compile(
+                            outer_dsl_function_def
+                        )
+                        dsl_function = lambda x: dsl_function(outer_dsl_function(x))
                 else:
-                    # TODO: Specify further.
-                    raise Exception()
+                    inner_dsl_functions = self._compile_inner_function_defs(
+                        dsl_function_def
+                    )
+                    outer_dsl_function = self.dsl_core_function_registry.compile(
+                        dsl_function_def, inner_dsl_functions
+                    )
+                    dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+                dsl_function_def = dsl_function_def.input_argument
+            return dsl_function
         else:
             raise NotImplementedError()
 
@@ -238,3 +231,35 @@ class DSLFunctionRegistry:
         ):
             return True
         return False
+
+    def _cut_dsl_function_def_input_argument(
+        dsl_function_def: DSLFunctionDef,
+    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
+        """Cuts DSLFunctionDef at input argument.
+
+        Args:
+            dsl_function_def: The DSLFunctionDef to cut.
+
+        Returns:
+            A tuple of both DSLFunctionDef pieces
+        """
+        input_argument = dsl_function_def.input_argument
+        dsl_function_def.input_argument = None
+        return (dsl_function_def, input_argument)
+
+    def _compile_inner_function_defs(
+        dsl_function_def: DSLFunctionDef,
+    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
+        """Compiles each inner DSLFunctionDef of a DSLFunctionDef recursively.
+
+        Args:
+            dsl_function_def: The DSLFunctionDef to apply this operation on.
+
+        Returns:
+            A list of multiple recusively compiled DSLFunction.
+        """
+        inner_dsl_functions = []
+        for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs:
+            inner_dsl_function = self.compile(inner_dsl_function_def)
+            inner_dsl_functions.append(inner_dsl_function)
+        return inner_dsl_functions
