@@ -47,19 +47,14 @@ import SchemaSelectOption from "./components/options/SchemaSelectOption.vue";
 import { OutputAdapter } from "./pipeline/OutputAdapter";
 import { ConfigAdapter } from "./pipeline/ConfigAdapter";
 import { DetailedNode } from "./pipeline/DetailedNode";
-import { MetaNodeData } from "@/data/MetaNodeData";
-import { MetaPipelineData } from "@/data/MetaPipelineData";
 import ConnectionWrapper from "./components/connection/ConnectionWrapper.vue";
 import NodeView from "./components/node/Node.vue";
 import ContextMenu from "./components/contextmenu/ContextMenu.vue";
-import { ConnectionType } from "@/data/ConnectionData";
 import PipelineEditorView, { PipelineDesignerMode } from "./components/PipelineEditor";
 import { NameRegistry, nameToString } from "./pipeline/NameRegistry";
 import { MetaNode } from "./pipeline/MetaNode";
-import { DetailedNodeData } from "@/data/DetailedNodeData";
-import { ConfigAdapterData, ConfigVariables } from "@/data/AdapterData";
 import { positionOfNode, getNodeSchema, partition, fromOutputInterfaceName, toOutputInterfaceName, fromInputInterfaceName, toInputInterfaceName, getKeyByValue } from "./util";
-import { PipelineValidationError } from "@/data/PipelineValidationError";
+import * as api from "@/data/api";
 
 @Component({
     components: {
@@ -98,7 +93,7 @@ export default class App extends Vue {
     /**
      * Current loaded MetaPipeline
      */
-    private pipeline?: MetaPipelineData;
+    private pipeline?: api.MetaPipeline;
 
     /**
      * If in detailed mode, the current loaded MetaNode
@@ -139,20 +134,20 @@ export default class App extends Vue {
     /**
      * List of ConfigVariable displayed in the sidebar
      */
-    private configVariables: ConfigVariables | null = null;
+    private configVariables: api.ConfigVariable[] | null = null;
 
     /**
      * Map with all MetaNodes, represents the current state of the MetaPipeline
      * and should therefore be updated to save changes
      * key is the id of the node, value the data used to create the MetaNode
      */
-    private metaNodes: Map<string, MetaNodeData> = new Map();
+    private metaNodes: Map<string, api.MetaNode> = new Map();
 
     /**
      * Injects the type of the Connections into the ConnectionWrapper
      */
     @ProvideReactive()
-    connectionConnectionTypes: Map<string, ConnectionType> = new Map();
+    connectionConnectionTypes: Map<string, "NoSplit" | "Merge" | "Split"> = new Map();
 
     /**
      * Injects the set connections with errors into the ConnectionWrapper
@@ -174,7 +169,7 @@ export default class App extends Vue {
      * and defaults to null
      */
     @Prop({ default: null })
-    pipelineValidationError!: PipelineValidationError | null;
+    pipelineValidationError!: api.PipelineValidationError | null;
 
     /**
      * Called after this component has been created
@@ -297,13 +292,13 @@ export default class App extends Vue {
      * 
      * @param pipeline the MetaPipeline to load, might be modified
      */
-    public async loadMetaPipeline(pipeline: MetaPipelineData): Promise<void> {
+    public async loadMetaPipeline(pipeline: api.MetaPipeline): Promise<void> {
         this.pipeline = pipeline;
         this.nameRegistry = new NameRegistry();
         for (const metaNodeData of pipeline.metaNodes) {
-            this.nameRegistry.updateName(undefined, metaNodeData.name, true);
+            this.nameRegistry.updateName(undefined, metaNodeData.id, true);
             for (const nodeData of metaNodeData.nodes) {
-                this.nameRegistry.updateName(undefined, nodeData.name, true);
+                this.nameRegistry.updateName(undefined, nodeData.id, true);
             }
         }
         await this.loadMetaView();
@@ -314,7 +309,7 @@ export default class App extends Vue {
      * 
      * @returns the current MetaPipeline, undefined if no MetaPipeline has been loaded
      */
-    public getMetaPipeline(): MetaPipelineData | undefined {
+    public getMetaPipeline(): api.MetaPipeline | undefined {
         if (this.pipeline == undefined) {
             return undefined;
         } else {
@@ -329,9 +324,9 @@ export default class App extends Vue {
      * @param node the Node to add
      * @param position the position on the canvas where to add the Node
      */
-    private addNodeAtPos(node: Node, position: {x: number, y: number}): void {
+    private addNodeAtPos(node: Node, position?: {x: number, y: number}): void {
         this.editor.addNode(node);
-
+        position = position ?? {x: 0, y: 0};
         (node as any).position.x = position.x;
         (node as any).position.y = position.y;
     }
@@ -343,26 +338,26 @@ export default class App extends Vue {
      * @returns the MetaNodeData created from the current loaded pipeline part
      * @throws Error if this component is not in DETAILED mode
      */
-    private getMetaNodeData(): MetaNodeData {
+    private getMetaNodeData(): api.MetaNode {
         if (this.pipelineDesignerMode != PipelineDesignerMode.DETAILED) {
             throw new Error("designer is not in detailed mode");
         }
 
         return {
-            name: this.metaNodes.get(this.metaNode!)!.name,
+            id: this.metaNodes.get(this.metaNode!)!.id,
             nodes: this.editor.nodes.filter(node => node.type == "DetailedNode").map(node => (node as DetailedNode).getData()),
             connections: this.editor.connections
                 .filter(connection => connection.from.parent.type != "DetailedNode" && connection.to.parent.type != "DetailedNode")
                 .map(connection => ({
                     outputProperty: {
                         adapterID: (connection.from.parent as OutputAdapter).nodeId,
-                        name: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
+                        identifier: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
                     },
                     inputProperty: {
                         adapterID: (connection.to.parent as InputAdapter).nodeId,
-                        name: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
+                        identifier: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                     },
-                    connectionType: this.connectionConnectionTypes.get(connection.id)!
+                    type: this.connectionConnectionTypes.get(connection.id)!
                 })),
             beginNode: this.beginNode!.name,
             endNode: this.endNode!.name,
@@ -408,32 +403,32 @@ export default class App extends Vue {
      * for the currently loaded MetaNode is replaced
      */
     private updateData(): void {
-        if (this.pipelineDesignerMode == PipelineDesignerMode.META) {
-            this.pipeline = {
-                metaNodes: this.editor.nodes.map(metaNode => {
+        if (this.pipeline != undefined) {
+            if (this.pipelineDesignerMode == PipelineDesignerMode.META) {
+                this.pipeline.metaNodes = this.editor.nodes.map(metaNode => {
                     const data = this.metaNodes.get(metaNode.id)!;
-                    data.name = metaNode.name;
+                    data.id = metaNode.name;
                     data.position = positionOfNode(metaNode);
                     return data;
-                }),
-                connections: this.editor.connections
+                })
+                this.pipeline.connections = this.editor.connections
                     .map(connection => ({
                         outputProperty: {
                             adapterID: connection.from.parent.name,
-                            name: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
+                            identifier: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
                         },
                         inputProperty: {
                             adapterID: connection.to.parent.name,
-                            name: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
+                            identifier: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                         },
-                        connectionType: this.connectionConnectionTypes.get(connection.id)!
+                        type: this.connectionConnectionTypes.get(connection.id)!
                     }))
-            };
-        } else {
-            const data = this.getMetaNodeData();
-            if (this.metaNode != undefined && this.pipeline != undefined) {
-                this.metaNodes.set(this.metaNode, data);
-                this.pipeline.metaNodes = [...this.metaNodes.values()];
+            } else {
+                const data = this.getMetaNodeData();
+                if (this.metaNode != undefined) {
+                    this.metaNodes.set(this.metaNode, data);
+                    this.pipeline.metaNodes = [...this.metaNodes.values()];
+                }
             }
         }
     }
@@ -463,7 +458,7 @@ export default class App extends Vue {
      * 
      * @param data the MetaNode whis is loaded
      */
-    private async loadDetailedView(data: MetaNodeData): Promise<void> {
+    private async loadDetailedView(data: api.MetaNode): Promise<void> {
         this.pipelineDesignerMode = PipelineDesignerMode.DETAILED;
         this.clearNodes();
 
@@ -474,15 +469,15 @@ export default class App extends Vue {
             const node = new DetailedNode(
                 nodeData.schema != undefined ? await getNodeSchema(nodeData.schema) : undefined, 
                 this.editor,
-                this.nameRegistry.updateName(undefined, nodeData.name, true),
+                this.nameRegistry.updateName(undefined, nodeData.id, true),
                 this.nameRegistry.updateName.bind(this.nameRegistry)
             );
             this.addNodeAtPos(node, nodeData.position);
-            if (nodeData.name == data.beginNode) {
+            if (nodeData.id == data.beginNode) {
                 this.beginNode = node;
                 node.isBeginNode = true;
             }
-            if (nodeData.name == data.endNode) {
+            if (nodeData.id == data.endNode) {
                 this.endNode = node;
                 node.isEndNode = true;
             }
@@ -512,11 +507,11 @@ export default class App extends Vue {
 
         for (const connectionData of data.connections) {
             const connection = this.editor.addConnection(
-                outputAdapterLookup.get(connectionData.outputProperty.adapterID)!.getInterface(toOutputInterfaceName(connectionData.outputProperty.name)),
-                inputAdapterLookup.get(connectionData.inputProperty.adapterID)!.getInterface(toInputInterfaceName(connectionData.inputProperty.name))
+                outputAdapterLookup.get(connectionData.outputProperty.adapterID)!.getInterface(toOutputInterfaceName(connectionData.outputProperty.identifier)),
+                inputAdapterLookup.get(connectionData.inputProperty.adapterID)!.getInterface(toInputInterfaceName(connectionData.inputProperty.identifier))
             );
             if (connection != undefined) {
-                this.connectionConnectionTypes.set(connection.id, connectionData.connectionType);
+                this.connectionConnectionTypes.set(connection.id, connectionData.type);
             }
         }
     }
@@ -534,26 +529,26 @@ export default class App extends Vue {
 
         if (this.pipeline != undefined) {
             for (const metaNodeData of this.pipeline.metaNodes) {
-                const inputSchemaName = metaNodeData.nodes.find(node => node.name == metaNodeData.beginNode)?.schema;
+                const inputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNode)?.schema;
                 const inputSchema = inputSchemaName != undefined ? await getNodeSchema(inputSchemaName) : undefined;
-                const outputSchemaName = metaNodeData.nodes.find(node => node.name == metaNodeData.endNode)?.schema;
+                const outputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.endNode)?.schema;
                 const outputSchema = outputSchemaName != undefined ? await getNodeSchema(outputSchemaName) : undefined;
                 const metaNode = new MetaNode(
                     inputSchema,
                     outputSchema,
-                    this.nameRegistry.updateName(undefined, metaNodeData.name, true),
+                    this.nameRegistry.updateName(undefined, metaNodeData.id, true),
                     this.nameRegistry.updateName.bind(this.nameRegistry),
                     this.showDetails.bind(this)
                 );
                 this.metaNodes.set(metaNode.id, metaNodeData);
-                metaNodeLookup.set(metaNodeData.name, metaNode);
+                metaNodeLookup.set(metaNodeData.id, metaNode);
                 this.addNodeAtPos(metaNode, metaNodeData.position);
             }
 
             for (const connectionData of this.pipeline.connections) {
                 const connection = this.editor.addConnection(
-                    metaNodeLookup.get(connectionData.outputProperty.adapterID)!.getInterface(toOutputInterfaceName(connectionData.outputProperty.name)),
-                    metaNodeLookup.get(connectionData.inputProperty.adapterID)!.getInterface(toInputInterfaceName(connectionData.inputProperty.name))
+                    metaNodeLookup.get(connectionData.outputProperty.adapterID)!.getInterface(toOutputInterfaceName(connectionData.outputProperty.identifier)),
+                    metaNodeLookup.get(connectionData.inputProperty.adapterID)!.getInterface(toInputInterfaceName(connectionData.inputProperty.identifier))
                 );
             }
         }
@@ -583,8 +578,9 @@ export default class App extends Vue {
      */
     private createMetaNode(): MetaNode {
         const name = this.nameRegistry.updateName(undefined, "MetaNode");
-        const beginNodeData: DetailedNodeData = {
-            name: nameToString(this.nameRegistry.updateName(undefined, "Node")),
+        const beginNodeData: api.Node = {
+            id: nameToString(this.nameRegistry.updateName(undefined, "Node")),
+            schema: "",
             position: {
                 x: 200,
                 y: 200
@@ -592,8 +588,9 @@ export default class App extends Vue {
             inputAdapters: [],
             outputAdapters: []
         };
-        const endNodeData: DetailedNodeData = {
-            name: nameToString(this.nameRegistry.updateName(undefined, "Node")),
+        const endNodeData: api.Node = {
+            id: nameToString(this.nameRegistry.updateName(undefined, "Node")),
+            schema: "",
             position: {
                 x: 800,
                 y: 200
@@ -601,20 +598,20 @@ export default class App extends Vue {
             inputAdapters: [],
             outputAdapters: []
         };
-        const configData: ConfigAdapterData = {
-            variables: {},
+        const configData: api.ConfigAdapter = {
+            variables: [],
             position: {
                 x: 200,
                 y: 400
             },
             id: nameToString(name) + "_config"
         };
-        const data: MetaNodeData = {
-            name: nameToString(name),
+        const data: api.MetaNode = {
+            id: nameToString(name),
             nodes: [beginNodeData, endNodeData],
             connections: [],
-            beginNode: beginNodeData.name,
-            endNode: endNodeData.name,
+            beginNode: beginNodeData.id,
+            endNode: endNodeData.id,
             configAdapter: configData,
             position: {
                 x: 0,
@@ -639,7 +636,7 @@ export default class App extends Vue {
      * 
      * @param variables the ConfigVariables to show in the sidebar
      */
-    public showSidebar(variables: ConfigVariables): void {
+    public showSidebar(variables: api.ConfigVariable[]): void {
         this.configVariables = variables;
         this.sidebarActive = true;
     }
@@ -650,7 +647,7 @@ export default class App extends Vue {
      * 
      * @param variables the new ConfigVariables
      */
-    private onConfigVariablesChanged(variables: ConfigVariables): void {
+    private onConfigVariablesChanged(variables: api.ConfigVariable[]): void {
         this.configAdapter?.onConfigVariablesChanged(variables);
     }
 
@@ -677,8 +674,8 @@ export default class App extends Vue {
      */
     private updateNodeErrorMarker(): void {
         if (this.pipelineValidationError != null) {
-            const affectedInputProperties = partition(this.pipelineValidationError.affectedInputProperties, property => property.adapterID);
-            const affectedOutputProperties = partition(this.pipelineValidationError.affectedOutputProperties, property => property.adapterID);
+            const affectedInputProperties = partition(this.pipelineValidationError.affectedInputProperties ?? [], property => property.adapterID);
+            const affectedOutputProperties = partition(this.pipelineValidationError.affectedOutputProperties ?? [], property => property.adapterID);
             if (this.pipelineDesignerMode == PipelineDesignerMode.DETAILED) {
                 const affectedDetailedNodes = new Set(this.pipelineValidationError.affectedNodes);
                 const affectedNodes = new Set([
@@ -690,26 +687,26 @@ export default class App extends Vue {
                 const affectedInputAdapters = new Set(this.pipelineValidationError.affectedInputAdapters);
                 for (const inputAdapter of this.inputAdapters.values()) {
                     (inputAdapter as any).customClasses = affectedInputAdapters.has(inputAdapter.nodeId) ? "error-node" : "";
-                    inputAdapter.errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapter.nodeId)?.map(data => toInputInterfaceName(data.name)) ?? []);
+                    inputAdapter.errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapter.nodeId)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
                 }
                 const affectedOutputAdapters = new Set(this.pipelineValidationError.affectedOutputAdapters);
                 for (const outputAdapter of this.outputAdapters.values()) {
                     (outputAdapter as any).customClasses = affectedOutputAdapters.has(outputAdapter.nodeId) ? "error-node" : "";
-                    outputAdapter.errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapter.nodeId)?.map(data => toOutputInterfaceName(data.name)) ?? []);
+                    outputAdapter.errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapter.nodeId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
                 }
                 const affectedConfigAdapters = new Set(this.pipelineValidationError.affectedConfigAdapters);
                 (this.configAdapter as any).customClasses = affectedConfigAdapters.has(this.configAdapter!.nodeId) ? "error-node" : "";
-                this.configAdapter!.errorOutputInterfaces = new Set(affectedOutputProperties.get(this.configAdapter!.nodeId)?.map(data => toOutputInterfaceName(data.name)) ?? []);
+                this.configAdapter!.errorOutputInterfaces = new Set(affectedOutputProperties.get(this.configAdapter!.nodeId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
             } else {
                 const affectedMetaNodes = new Set(this.pipelineValidationError.affectedMetaNodes);
                 for (const node of this.editor.nodes) {
                     if (node.type == "MetaNode") {
                         const metaNodeData = this.metaNodes.get(node.id)!;
                         (node as any).customClasses = affectedMetaNodes.has((node as MetaNode).name) ? "error-node" : "";
-                        const inputAdapterId = metaNodeData.nodes.find(node => node.name == metaNodeData.beginNode)!.inputAdapters[0].id;
-                        const outputAdapterId = metaNodeData.nodes.find(node => node.name == metaNodeData.endNode)!.outputAdapters[0].id;
-                        (node as MetaNode).errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapterId)?.map(data => toInputInterfaceName(data.name)) ?? []);
-                        (node as MetaNode).errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapterId)?.map(data => toOutputInterfaceName(data.name)) ?? []);
+                        const inputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNode)!.inputAdapters[0].id;
+                        const outputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.endNode)!.outputAdapters[0].id;
+                        (node as MetaNode).errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapterId)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
+                        (node as MetaNode).errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapterId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
                     }
                 }
             }
@@ -728,12 +725,12 @@ export default class App extends Vue {
         if (this.pipelineValidationError != null)
         for (const connection of this.editor.connections) {
             if (connection.to.parent.type == "InputAdapter") {
-                for (const errorConnection of this.pipelineValidationError.affectedConnections) {
+                for (const errorConnection of this.pipelineValidationError.affectedConnections ?? []) {
                     if (
                         connection.to.parent.id == errorConnection.inputProperty.adapterID
                         && connection.from.parent.id == errorConnection.outputProperty.adapterID
-                        && fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!) == errorConnection.inputProperty.name
-                        && fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!) == errorConnection.outputProperty.name
+                        && fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!) == errorConnection.inputProperty.identifier
+                        && fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!) == errorConnection.outputProperty.identifier
                     ) {
                         errorConnections.add(connection.id);
                     }
@@ -752,14 +749,6 @@ body {
 }
 html {
     overflow: hidden !important;
-}
-
-.titlebar {
-    height: 50px;
-    background: var(--v-secondary-base);
-    display:flex;
-    align-items:center;
-    padding-left: 10px;
 }
 
 .error-node .__title {

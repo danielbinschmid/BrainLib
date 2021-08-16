@@ -9,9 +9,9 @@
 </template>
 
 <script lang="ts">
-import { NodeSchema } from '@/data/NodeSchema';
 import { Component, InjectReactive, Prop, Vue, Watch } from 'vue-property-decorator';
 import { getNodeSchema } from '../../util';
+import * as api from "@/data/api";
 
 /**
  * Option which allows selecting a NodeSchema from
@@ -26,7 +26,7 @@ export default class SchemaSelectOption extends Vue {
      * schema changes
      */
     @Prop()
-    node!: { onSchemaChanged: (schema: NodeSchema) => void };
+    node!: { onSchemaChanged: (schema: api.NodeSchema) => void };
 
     /**
      * Options for this option, has the current schema id
@@ -54,7 +54,10 @@ export default class SchemaSelectOption extends Vue {
     @Watch("schema")
     async selectionChanged(): Promise<void> {
         if (this.schema != null) {
-            this.node.onSchemaChanged(await getNodeSchema(this.schema!)!);
+            const nodeSchema = await getNodeSchema(this.schema!);
+            if (nodeSchema != undefined) {
+                this.node.onSchemaChanged(nodeSchema);
+            }
         }
     }
 

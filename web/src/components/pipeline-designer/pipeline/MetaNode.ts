@@ -1,7 +1,7 @@
-import { NodeSchema } from "@/data/NodeSchema";
 import {  NamedNode } from "./BaseNode";
 import { Name } from "./NameRegistry";
 import { toInputInterfaceName, toOutputInterfaceName } from "../util";
+import * as api from "@/data/api"
 
 /**
  * MetaNode used in the MetaGraph
@@ -25,8 +25,8 @@ export class MetaNode extends NamedNode {
      * @param showDetails function used to switch to the detail view
      */
     public constructor(
-        inputSchema: NodeSchema | undefined, 
-        outputSchema: NodeSchema | undefined, 
+        inputSchema: api.NodeSchema | undefined, 
+        outputSchema: api.NodeSchema | undefined, 
         name: Name, 
         updateName: (oldName: Name, newName: string) => Name,
         showDetails: (id: string) => any
@@ -46,9 +46,9 @@ export class MetaNode extends NamedNode {
      * @param inputSchema schema of the InputNode, may be undefined
      * @param outputSchema schema of the OutputNode, may be undefined
      */
-    private initAdapters(inputSchema?: NodeSchema, outputSchema?: NodeSchema): void {
+    private initAdapters(inputSchema?: api.NodeSchema, outputSchema?: api.NodeSchema): void {
         if (inputSchema != undefined) {
-            const inputPropertySet = new Set(Object.keys(inputSchema.inputVariables));
+            const inputPropertySet = new Set(inputSchema.inputVariables.map(variable => variable.identifier));
             for (const newProperty of inputPropertySet) {
                 this.addInputInterface(toInputInterfaceName(newProperty), undefined, undefined, {
                     type: "Property"
@@ -56,7 +56,7 @@ export class MetaNode extends NamedNode {
             }
         }
         if (outputSchema != undefined) {
-            const outputPropertySet = new Set(Object.keys(outputSchema.outputVariables[0].variables));
+            const outputPropertySet = new Set(outputSchema.outputVariables[0].variables?.map(variable => variable.identifier));
             for (const newProperty of outputPropertySet) {
                 this.addOutputInterface(toOutputInterfaceName(newProperty), {
                     type: "Property"

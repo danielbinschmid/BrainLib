@@ -1,7 +1,7 @@
 <template>
     <div>
         <v-card 
-            v-for="property, idx in properties" :key="idx" 
+            v-for="variable, idx in variables" :key="idx" 
             class="mb-3 mx-3"
         >
             <v-container>
@@ -14,13 +14,13 @@
                         <v-text-field
                             label="name"
                             requiered
-                            v-model="property.name"
+                            v-model="variable.name"
                         />
                     </v-flex>
                     <v-flex shrink class="mx-3 mt-4 d-flex flex-nowrap">
                         <v-btn
                             icon
-                            @click="deleteProperty(idx)"
+                            @click="deleteVariable(idx)"
                             title="Delete"
                         >
                             <v-icon color="red"> mdi-delete </v-icon>
@@ -28,14 +28,14 @@
                     </v-flex>
                 </v-row>
                 <v-select
-                    v-model="property.type"
+                    v-model="variable.type"
                     placeholder="type"
                     :items="typeNames"
                 />
                 <!--TODO: improved value UI -->
                 <v-text-field
                     label="default value"
-                    v-model="property.defaultValue"
+                    v-model="variable.defaultValue"
                 />
             </v-container>
         </v-card>
@@ -43,7 +43,7 @@
             title="Add variable"
             icon
             large
-            @click="addProperty"
+            @click="addVariable"
         >
             <v-icon>
                 mdi-plus
@@ -54,7 +54,7 @@
 
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-import { ConfigType, ConfigVariables } from "@/data/AdapterData";
+import * as api from "@/data/api" ;
 
 /**
  * Component which allows adding / removing config properties
@@ -67,42 +67,14 @@ export default class ConfigPropertiesOption extends Vue {
      * Provided object with all ConfigVariables
      */
     @Prop()
-    variables!: ConfigVariables
-
-    /**
-     * ConfigProperties based on variables
-     */
-    properties: ConfigProperty[] = [];
+    variables!: api.ConfigVariable[]
 
     /**
      * Watches variables deep and calculates properties based on it
      */
     @Watch("variables", {deep: true}) 
     variablesChanged(): void {
-        const properties = [];
-        for (const name in this.variables) {
-            properties.push({
-                name: name,
-                type: this.variables[name].type,
-                defaultValue: this.variables[name].defaultValue
-            });
-        }
-        this.properties = properties;
-    }
-
-    /**
-     * Watches properties deep, calculats variables based on it and emits
-     */
-    @Watch("properties", {deep: true}) 
-    propertiesChanged(): void {
-        const vars: ConfigVariables = {};
-        for (const configProperty of this.properties) {
-            vars[configProperty.name] = {
-                type: configProperty.type,
-                defaultValue: configProperty.defaultValue
-            };
-        }
-        this.$emit("update:variables", vars);
+        this.$emit("update:variables", this.variables);
     }
 
     /**
@@ -115,10 +87,10 @@ export default class ConfigPropertiesOption extends Vue {
     /**
      * Called to add a new config property
      */
-    addProperty(): void {
-        this.properties.push({
-            name: "",
-            type: ConfigType.STRING,
+    addVariable(): void {
+        this.variables.push({
+            identifier: "",
+            type: "string",
             defaultValue: ""
         });
     }
@@ -128,29 +100,16 @@ export default class ConfigPropertiesOption extends Vue {
      * 
      * @param index: the index of the config property to delete
      */
-    deleteProperty(index: number): void {
-        this.properties.splice(index, 1)
+    deleteVariable(index: number): void {
+        this.variables.splice(index, 1)
     }
 
     /**
      * Gets a list of strings of all possible ConfigTypes
      */
-    get typeNames(): string[] {
-        return Object.values(ConfigType);
-    }
+    typeNames: string[] = ["string", "int", "float", "bool", "List[string]", "List[int]", "List[float]", "List[bool]"]
 }
 
-/**
- * Interface which defines a 
- */
-interface ConfigProperty {
-    /**The name of the ConfigProperty */
-    name: string,
-    /**The type of the ConfigProperty */
-    type: ConfigType, 
-    /**The string-encoded defaultValue of the property, TODO: should be changed when value UI is available */
-    defaultValue: string
-}
 </script>
 <style>
 .no-underline .v-text-field__details {

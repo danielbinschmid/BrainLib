@@ -38,7 +38,6 @@ import { ResizeObserver as ResizeObserverPolyfill } from "@juggle/resize-observe
 import { Components, ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { TemporaryConnectionState } from "./connection";
 import resolveDom, { IResolvedDomElements } from "./domResolver";
-import { ConnectionType } from "@/data/ConnectionData";
 const ResizeObserver = (window as any).ResizeObserver || ResizeObserverPolyfill;
 
 /**
@@ -73,7 +72,7 @@ export default class ConnectionWrapper extends Vue {
      * displayed with a split merge button
      */
     @InjectReactive()
-    connectionConnectionTypes!: Map<string, ConnectionType>
+    connectionConnectionTypes!: Map<string, "NoSplit" | "Merge" | "Split">
 
     /**
      * Injected set of connections, which shoule be marked as error connection
@@ -84,7 +83,7 @@ export default class ConnectionWrapper extends Vue {
     /**
      * Type of this connection
      */
-    private connectionType: ConnectionType = ConnectionType.NO_SPLIT;
+    private connectionType: "NoSplit" | "Merge" | "Split" = "NoSplit";
 
     /**
      * If true, this connection is marked as error connection
@@ -144,16 +143,16 @@ export default class ConnectionWrapper extends Vue {
      */
     private onCircleClick(): void {
         switch (this.connectionType) {
-            case ConnectionType.SPLIT: {
-                this.connectionType = ConnectionType.MERGE;
+            case "Split": {
+                this.connectionType = "Merge";
                 break;
             }
-            case ConnectionType.MERGE: {
-                this.connectionType = ConnectionType.NO_SPLIT;
+            case "Merge": {
+                this.connectionType = "NoSplit";
                 break;
             }
-            case ConnectionType.NO_SPLIT: {
-                this.connectionType = ConnectionType.SPLIT;
+            case "NoSplit": {
+                this.connectionType = "Split";
                 break;
             }
         }
@@ -164,7 +163,7 @@ export default class ConnectionWrapper extends Vue {
      * Updates the connectionType after mount from the injected connection types
      */
     private circleStateUpdated(): void {
-        this.connectionType = this.connectionConnectionTypes.get(this.connection.id) ?? ConnectionType.NO_SPLIT;
+        this.connectionType = this.connectionConnectionTypes.get(this.connection.id) ?? "NoSplit";
     }
 
     /**
@@ -179,7 +178,7 @@ export default class ConnectionWrapper extends Vue {
      * Gets the fill color of the connection type button
      */
     private get circleFill(): string {
-        if (this.connectionType == ConnectionType.NO_SPLIT) {
+        if (this.connectionType == "NoSplit") {
             return "var(--v-contrast-base)";
         } else {
             return "var(--v-accent-base)";
@@ -197,14 +196,14 @@ export default class ConnectionWrapper extends Vue {
      * True if the split symbol should be displayed in the connection button
      */
     private get isSplit(): boolean {
-        return this.connectionType == ConnectionType.SPLIT;
+        return this.connectionType == "Split";
     }
 
     /**
      * True if the merge symbol should be displayed in the connection button
      */
     private get isMerge(): boolean {
-        return this.connectionType == ConnectionType.MERGE;
+        return this.connectionType == "Merge";
     }
 
     /**

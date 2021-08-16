@@ -3,10 +3,9 @@ import { Editor } from "@baklavajs/core";
 import { InputAdapter } from "./InputAdapter";
 import { OutputAdapter } from "./OutputAdapter";
 import { positionOfNode } from "@/components/pipeline-designer/util";
-import { DetailedNodeData } from "@/data/DetailedNodeData";
-import { NodeSchema } from "@/data/NodeSchema";
 import { NamedNode } from "./BaseNode";
 import { Name } from "./NameRegistry";
+import * as api from "@/data/api" ;
 
 /**
  * DetailedNode representing a Node in the detailed Graph
@@ -22,7 +21,7 @@ export class DetailedNode extends NamedNode {
     /**
      * The current schema
      */
-    schema?: NodeSchema;
+    schema?: api.NodeSchema;
 
     /**
      * True if this node is a beginNode
@@ -54,7 +53,7 @@ export class DetailedNode extends NamedNode {
      * @param name the current name of the node
      * @param updateName function used to update the name of the node
      */
-    public constructor(schema: NodeSchema | undefined, editor: Editor, name: Name, updateName: (oldName: Name, newName: string) => Name) {
+    public constructor(schema: api.NodeSchema | undefined, editor: Editor, name: Name, updateName: (oldName: Name, newName: string) => Name) {
         super("DetailedNode", name, updateName);
         this.editor = editor;
         this.schema = schema;
@@ -68,7 +67,7 @@ export class DetailedNode extends NamedNode {
         });
 
         const typeOption = this.addOption("Schema", "SchemaSelectOption", undefined, undefined, {
-            schema: schema?.name
+            schema: schema?.id
         });
 
         this.addOption("InputButton", "EventButtonOption", undefined, undefined, {
@@ -165,10 +164,10 @@ export class DetailedNode extends NamedNode {
      * Gets the serializable Data for this DetailedNode
      * @returns the state of this DetailedNode
      */
-    public getData(): DetailedNodeData {
+    public getData(): api.Node {
         return {
-            name: this.name,
-            schema: this.schema?.name,
+            id: this.name,
+            schema: this.schema?.id ?? "",
             position: positionOfNode(this),
             inputAdapters: this.findInputAdapters().map(adapter => adapter.getData()),
             outputAdapters: this.findOutputAdapters().map(adapter => adapter.getData())
@@ -180,7 +179,7 @@ export class DetailedNode extends NamedNode {
      * 
      * @param schema the new NodeSchema
      */
-    public onSchemaChanged(schema?: NodeSchema): void {
+    public onSchemaChanged(schema?: api.NodeSchema): void {
         this.schema = schema;
         if (schema) {
             this.createOutputAdapters(schema);
@@ -193,9 +192,9 @@ export class DetailedNode extends NamedNode {
      * 
      * @param schema the current NodeSchema
      */
-    private createOutputAdapters(schema: NodeSchema): void {
+    private createOutputAdapters(schema: api.NodeSchema): void {
         this._isEditOutputAdapter = true;
-        const caseCount = schema.cases.length;
+        const caseCount = schema.outputVariables.length;
         const variableCount = Object.keys(schema.outputVariables).length
         const existingAdapters = this.findOutputAdapters();
         const expectedHeight = variableCount * 30 + 80;
@@ -231,7 +230,7 @@ export class DetailedNode extends NamedNode {
         }
 
         for (let i = 0; i < caseCount; i++) {
-            existingAdapters[i].stateChanged(schema, schema.cases[i]);
+            existingAdapters[i].stateChanged(schema, schema.outputVariables[i].case ?? null);
         }
 
         this._isEditOutputAdapter = false;
@@ -242,7 +241,7 @@ export class DetailedNode extends NamedNode {
      * 
      * @param schema the current NodeSchema
      */
-    public updateInputAdapters(schema: NodeSchema): void {
+    public updateInputAdapters(schema: api.NodeSchema): void {
         for (const inputAdapter of this.findInputAdapters()) {
             inputAdapter.stateChanged(schema);
         }

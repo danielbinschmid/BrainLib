@@ -1,6 +1,6 @@
-import { NodeSchema } from "@/data/NodeSchema";
 import { Node } from "@baklavajs/core"
 import axios from "axios";
+import * as api from "@/data/api";
 
 /**
  * Gets a copy of the position of a Node
@@ -22,10 +22,19 @@ export function positionOfNode(node: Node): { x: number, y: number } {
  * @param name the name/id of the node schema to get
  * @returns the NodeSchema
  */
-export async function getNodeSchema(name: string): Promise<NodeSchema> {
-    const response = await axios.get(`/api/node-schemas/${name}`);
-    return response.data;
+export async function getNodeSchema(name: string): Promise<api.NodeSchema | undefined> {
+    if (name) {
+        try {
+            const response = await axios.get(`/api/node-schemas/${name}`);
+            return response.data;
+        } catch {
+            return undefined;
+        }
+    } else {
+        return undefined;
+    }
 }
+    
 
 /**
  * Helper function to partition an array into a map of subarrays
