@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 14/08/2021
+  version: 16/08/2021
 
 
 paths:
@@ -13,14 +13,14 @@ paths:
   /api/meta-pipelines:
     get:
       operationId: get_pipelines
-      summary: Returns a list of meta pipeline IDs with a description of the meta pipeline.
+      summary: Returns a list of meta pipeline IDs with a description of the meta pipeline and its validation result.
       responses:
         '200':
-          description: A JSON array of meta pipeline IDs with the meta pipeline description.
+          description: A JSON array of meta pipeline IDs with the meta pipeline description and its validation result.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ArrayOfMetaPipelineIdentifiers'
+                $ref: '#/components/schemas/ArrayOfMetaPipelineSummaries'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -101,6 +101,24 @@ paths:
       summary: Validates the specified meta pipeline.
       requestBody:
         $ref: '#/components/requestBodies/MetaPipelineBody'
+      responses:
+        '200':
+          description: The meta pipeline is correctly specified. It is returned whether the pipeline is valid and if not it also returns an PipelineValidationError.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineValidationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  
+  /api/meta-pipelines/{metaPipelineID}/validate:
+    post:
+      operationId: validate_pipeline
+      summary: Validates the specified meta pipeline with the given ID.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
       responses:
         '200':
           description: The meta pipeline is correctly specified. It is returned whether the pipeline is valid and if not it also returns an PipelineValidationError.
@@ -464,24 +482,27 @@ components:
         - metaNodes
         - connections
     
-    MetaPipelineIdentifier:
+    MetaPipelineSummary:
       type: object
       properties:
-        metaPipelineID:
+        id:
           type: string
         description:
           type: string
+        validationResult:
+          $ref: '#/components/schemas/PipelineValidationResult'
       required:
-        - metaPipelineID
+        - id
         - description
+        - validationResult
 
-    ArrayOfMetaPipelineIdentifiers:
+    ArrayOfMetaPipelineSummaries:
       type: object
       properties:
         array:
           type: array
           items:
-            $ref: '#/components/schemas/MetaPipelineIdentifier'
+            $ref: '#/components/schemas/MetaPipelineSummary'
       required:
         - array
     
@@ -533,6 +554,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Connection'
+        position:
+          $ref: '#/components/schemas/Position'
       required:
         - id
         - beginNode
@@ -604,7 +627,7 @@ components:
     ConfigVariable:
       type: object
       properties:
-        id:
+        identifier:
           type: string
         type: 
           type: string
@@ -629,7 +652,7 @@ components:
                   - type: number
                   - type: boolean
       required:
-        - id
+        - identifier
         - type
         
 
