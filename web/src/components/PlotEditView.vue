@@ -1,0 +1,111 @@
+<template>
+    <div>
+        <v-fade-transition>
+            <div class="overlay-background" v-show="activePlot != null"></div>
+        </v-fade-transition>
+        <div
+            class="overlay"
+            :style="activePlot == null ? 'pointer-events: none' : ''"
+        >
+            <v-navigation-drawer
+                hide-overlay
+                stateless
+                :value="activePlot != null"
+            >
+                <v-btn>TEST</v-btn>
+            </v-navigation-drawer>
+            <v-fade-transition>
+                <div v-show="activePlot != null" class="overlay-content">
+                    <v-card
+                        :ripple="false"
+                        style="width: 75%"
+                        v-if="activePlot != null"
+                        @click.stop
+                    >
+                        <v-card-title class="text-h5 accent white--text">
+                            <v-tooltip top>
+                                <template v-slot:activator="{ on, attrs }">
+                                    <span
+                                        class="card-title-flex-box"
+                                        v-bind="attrs"
+                                        v-on="on"
+                                        >{{ activePlot.name }}</span
+                                    >
+                                </template>
+                                <span>{{ activePlot.name }}</span>
+                            </v-tooltip>
+
+                            <v-btn icon @click="closeEditView" color="white">
+                                <v-icon>mdi-close-outline</v-icon>
+                            </v-btn>
+                        </v-card-title>
+
+                        <plot-renderer :plotType="activePlot.type" />
+                    </v-card>
+                </div>
+            </v-fade-transition>
+        </div>
+    </div>
+</template>
+
+<script lang="ts">
+import Vue from "vue";
+import { Prop } from "vue-property-decorator";
+import Component from "vue-class-component";
+import PlotRenderer from "../components/PlotRenderer.vue";
+import { IPlot } from "../data/Plot";
+
+/**
+ * Main component for editing plots on the Web UI.
+ */
+@Component({
+    name: "PlotEditView",
+    components: {
+        PlotRenderer,
+    },
+})
+export default class PlotEditView extends Vue {
+    /**
+     * Active plot, which is shown in the edit view.
+     */
+    @Prop({ type: Object })
+    activePlot!: IPlot;
+
+    /**
+     * Event closes the plots edit view.
+     */
+    closeEditView(): void {
+        this.$emit("closePlot");
+    }
+}
+</script>
+
+<style>
+.overlay,
+.overlay-background {
+    position: fixed;
+    width: 100%;
+    height: calc(100vh - 64px);
+    top: 64px;
+    left: 0;
+}
+.overlay {
+    display: flex;
+}
+.overlay-content {
+    display: flex;
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+}
+.overlay-background {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.card-title-flex-box {
+    flex: 1 0 0px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+</style>
