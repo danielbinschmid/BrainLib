@@ -1,9 +1,27 @@
 from __future__ import annotations
+
+import uuid
 from dataclasses import dataclass
-from typing import List, Optional, Union, Any
+from typing import List, Optional, Union, Any, Dict, Set
 from enum import Enum
-from brainlib.pipeline import Position, ConnectionType, NodeSchema, MetaPipeline, Variable
+from brainlib.pipeline import (
+    Position,
+    ConnectionType,
+    NodeSchema,
+    MetaPipeline,
+    Variable,
+    Node,
+    MetaNode,
+    ConfigParam,
+    task_decorator,
+    InputAdapter,
+    OutputAdapter,
+    MetaNodeConfigSchema,
+    Connection,
+)
+from collections import deque, defaultdict
 import re
+from typing_utils import issubtype
 
 
 @dataclass
@@ -25,6 +43,60 @@ class MetaPipelineDTO(IdentifiableDTO):
     connections: List[ConnectionDTO]
     """connections between MetaNodes"""
 
+    def to_meta_pipeline(self, node_schemas: Dict[str, NodeSchema]) -> MetaPipeline:
+        """Converts this DTO to a MetaPipeline
+
+        Returns:
+            The newly created MetaPipeline
+        """
+        default_node_schema = default_task.get_node_schema()
+        meta_nodes: Dict[str, MetaNode] = {}
+        nodes: Dict[str, Node] = {}
+        input_adapters: Dict[str, InputAdapter] = {}
+        output_adapters: Dict[str, OutputAdapter] = {}
+        for meta_node_dto in self.metaNodes:
+            for node_dto in meta_node_dto.nodes:
+                node_schema = node_schemas[node_dto.schema] or default_node_schema
+                node = Node(node_dto.id, node_schema)
+                nodes[node.id] = node
+                for output_adapter_dto in node_dto.outputAdapters:
+                    output_adapters[output_adapter_dto.id] = node.output_adapters[
+                        output_adapter_dto.case
+                    ]
+                for input_adapter_dto in node_dto.inputAdapters:
+                    input_adapter = node.create_input_adapter()
+                    input_adapters[input_adapter_dto.id] = input_adapter
+            meta_node = MetaNode(
+                id_=meta_node_dto.id,
+                begin_node=nodes[meta_node_dto.beginNode],
+                end_node=nodes[meta_node_dto.endNode],
+                config_schema=meta_node_dto.configAdapter.to_config_schema(),
+            )
+            output_adapters[
+                meta_node_dto.configAdapter.id
+            ] = meta_node.config_node.output_adapters[None]
+            for connection_dto in meta_node_dto.connections:
+                Connection(
+                    output_property=output_adapters[
+                        connection_dto.outputProperty.adapterID
+                    ].properties[connection_dto.outputProperty.identifier],
+                    input_property=input_adapters[
+                        connection_dto.inputProperty.adapterID
+                    ].properties[connection_dto.inputProperty.identifier],
+                    connection_type=connection_dto.type,
+                )
+        for connection_dto in self.connections:
+            Connection(
+                output_property=meta_nodes[connection_dto.outputProperty.adapterID]
+                .end_node.output_adapters[None]
+                .properties[connection_dto.outputProperty.identifier],
+                input_property=meta_nodes[connection_dto.inputProperty.adapterID]
+                .begin_node.input_adapters[0]
+                .properties[connection_dto.inputProperty.identifier],
+                connection_type=connection_dto.type,
+            )
+        return MetaPipeline(self.id, list(meta_nodes.values()), self.description)
+
     @staticmethod
     def from_meta_pipeline(meta_pipeline: MetaPipeline) -> MetaPipelineDTO:
         """Converts a MetaPipeline to a MetaPipelineDTO
@@ -36,6 +108,124 @@ class MetaPipelineDTO(IdentifiableDTO):
             The converted meta_pipeline
         """
 
+        lookup = nodes_by_meta_node(meta_pipeline)
+        meta_nodes_dict: Dict[MetaNode, List[Node]] = defaultdict(lambda: list())
+        for node, meta_node in lookup.items():
+            meta_nodes_dict[meta_node].append(node)
+        meta_node_dtos = []
+        pipeline_connection_dtos = []
+        for meta_node, nodes in meta_nodes_dict.items():
+            connection_dtos = []
+            node_dtos = []
+            input_adapter_ids: Dict[InputAdapter, str] = {}
+            output_adapter_ids: Dict[OutputAdapter, str] = {}
+            for node in nodes:
+                if node != meta_node.config_node:
+                    input_adapter_dtos = []
+                    output_adapter_dtos = []
+                    for input_adapter in node.input_adapters:
+                        id_ = uuid.uuid4().hex
+                        input_adapter_ids[input_adapter] = id_
+                        input_adapter_dtos.append(
+                            InputAdapterDTO(id=id_, position=input_adapter.position)
+                        )
+                    for output_adapter in node.output_adapters.values():
+                        id_ = uuid.uuid4().hex
+                        output_adapter_ids[output_adapter] = id_
+                        output_adapter_dtos.append(
+                            OutputAdapterDTO(
+                                id=id_,
+                                position=output_adapter.position,
+                                case=output_adapter.case,
+                            )
+                        )
+                    node_dtos.append(
+                        NodeDTO(
+                            id=node.id,
+                            position=node.position,
+                            schema=node.schema.id,
+                            inputAdapters=input_adapter_dtos,
+                            outputAdapters=output_adapter_dtos,
+                        )
+                    )
+            for node in nodes:
+                if node != meta_node.config_node:
+                    for output_adapter in node.output_adapters.values():
+                        for connection in output_adapter.connections:
+                            foreign_meta_node = lookup[
+                                connection.input_property.adapter.node
+                            ]
+                            if foreign_meta_node == meta_node:
+                                connection_dtos.append(
+                                    ConnectionDTO(
+                                        type=connection.connection_type,
+                                        inputProperty=PropertyDTO(
+                                            identifier=connection.input_property.identifier,
+                                            adapterID=input_adapter_ids[
+                                                connection.input_property.adapter
+                                            ],
+                                        ),
+                                        outputProperty=PropertyDTO(
+                                            identifier=connection.output_property.identifier,
+                                            adapterID=output_adapter_ids[
+                                                connection.output_property.adapter
+                                            ],
+                                        ),
+                                    )
+                                )
+                            elif (
+                                foreign_meta_node.begin_node
+                                == connection.input_property.adapter.node
+                                and meta_node.end_node == node
+                            ):
+                                pipeline_connection_dtos.append(
+                                    ConnectionDTO(
+                                        type=connection.connection_type,
+                                        inputProperty=PropertyDTO(
+                                            identifier=connection.input_property.identifier,
+                                            adapterID=foreign_meta_node.id,
+                                        ),
+                                        outputProperty=PropertyDTO(
+                                            identifier=connection.output_property.identifier,
+                                            adapterID=meta_node.id,
+                                        ),
+                                    )
+                                )
+            for connection in meta_node.config_node.output_adapters[None].connections:
+                foreign_meta_node = lookup[connection.input_property.adapter.node]
+                if foreign_meta_node == meta_node:
+                    connection_dtos.append(
+                        ConnectionDTO(
+                            type=connection.connection_type,
+                            inputProperty=PropertyDTO(
+                                identifier=connection.input_property.identifier,
+                                adapterID=input_adapter_ids[
+                                    connection.input_property.adapter
+                                ],
+                            ),
+                            outputProperty=PropertyDTO(
+                                identifier=connection.output_property.identifier,
+                                adapterID=meta_node.config_node.id,
+                            ),
+                        )
+                    )
+            meta_node_dtos.append(
+                MetaNodeDTO(
+                    id=meta_node.id,
+                    position=meta_node.position,
+                    nodes=node_dtos,
+                    connections=connection_dtos,
+                    beginNode=meta_node.begin_node.id,
+                    endNode=meta_node.end_node.id,
+                    configAdapter=ConfigAdapterDTO.from_meta_node(meta_node),
+                )
+            )
+        return MetaPipelineDTO(
+            id=meta_pipeline.id,
+            description=meta_pipeline.description,
+            metaNodes=meta_node_dtos,
+            connections=pipeline_connection_dtos,
+        )
 
 
 @dataclass
@@ -117,6 +307,41 @@ class ConfigAdapterDTO(PositionableDTO):
     variables: List[ConfigVariableDTO]
     """variables which make up the config of the MetaNode"""
 
+    def to_config_schema(self) -> MetaNodeConfigSchema:
+        """Creates a new MetaNodeConfigSchema
+
+        Returns:
+            The created MetaNodeConfigSchema
+        """
+
+        return MetaNodeConfigSchema(
+            config_params={
+                variable.identifier: variable.to_config_param()
+                for variable in self.variables
+            }
+        )
+
+    @staticmethod
+    def from_meta_node(meta_node: MetaNode) -> ConfigAdapterDTO:
+        """Converts a MetaNode to a ConfigAdapterDTO
+
+        Args:
+            meta_node: The MetaNode which contains the config schema
+                and the config node
+
+        Returns:
+            The converted meta_node
+        """
+
+        return ConfigAdapterDTO(
+            id=meta_node.config_node.id,
+            position=meta_node.config_node.position,
+            variables=[
+                ConfigVariableDTO.from_config_param(config_param)
+                for id_, config_param in meta_node.config_schema.config_params.items()
+            ],
+        )
+
 
 @dataclass
 class ConfigVariableDTO:
@@ -130,6 +355,39 @@ class ConfigVariableDTO:
         Union[int, str, float, bool, List[int], List[float], List[str], List[bool]]
     ]
     """default value of the config variable, may be None"""
+
+    def to_config_param(self) -> ConfigParam:
+        """Creates a new ConfigParam for this DTO
+
+        Returns:
+            The created config param
+        """
+
+        return ConfigParam(
+            variable=Variable(
+                identifier=self.identifier, var_type=config_type_lookup[self.type]
+            ),
+            default_value=self.defaultValue,
+        )
+
+    @staticmethod
+    def from_config_param(config_param: ConfigParam) -> ConfigVariableDTO:
+        """Creates a ConfigVariableDTO out of a config_param
+
+        Args:
+            config_param: The ConfigParam which has type information and a default value
+
+        Returns:
+            The created ConfigVariableDTO
+        """
+
+        config_type = type_to_config_type(config_param.var_type)
+        default_value = transform_config_value(config_param.default_value, config_type)
+        return ConfigVariableDTO(
+            identifier=config_param.identifier,
+            type=config_type,
+            defaultValue=default_value,
+        )
 
 
 @dataclass
@@ -229,3 +487,124 @@ class NodeSchemaOutputDTO:
 def type_to_str(type_: Any) -> str:
     raw_str = str(type_)
     return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
+
+
+def type_to_config_type(type_: Any) -> ConfigVariableType:
+    """Returns the ConfigVariableType based on a type
+
+    If it is unknown, the type is STRING, if it is a list with unknown
+    content, the type is LIST_STRING
+
+    Args:
+        type_: The type to convert
+
+    Returns:
+        The associated config type
+    """
+
+    if issubtype(type_, List):
+        if issubtype(type_, List[int]):
+            return ConfigVariableType.LIST_INT
+        elif issubtype(type_, List[float]):
+            return ConfigVariableType.LIST_FLOAT
+        elif issubtype(type_, List[bool]):
+            return ConfigVariableType.LIST_BOOL
+        else:
+            return ConfigVariableType.LIST_STRING
+    else:
+        if issubtype(type_, int):
+            return ConfigVariableType.INT
+        elif issubtype(type_, float):
+            return ConfigVariableType.FLOAT
+        elif issubtype(type_, bool):
+            return ConfigVariableType.BOOL
+        else:
+            return ConfigVariableType.STRING
+
+
+config_type_lookup = {
+    ConfigVariableType.STRING: str,
+    ConfigVariableType.INT: int,
+    ConfigVariableType.FLOAT: float,
+    ConfigVariableType.BOOL: bool,
+    ConfigVariableType.LIST_STRING: List[str],
+    ConfigVariableType.LIST_INT: List[int],
+    ConfigVariableType.LIST_FLOAT: List[float],
+    ConfigVariableType.LIST_BOOL: List[bool],
+}
+"""Lookup for ConfigType to type"""
+
+
+def transform_config_value(value: Any, config_type: ConfigVariableType) -> Any:
+    """Transforms a value to a config value
+
+    If value is None, returns None
+    Does only transform if config_type is STRING or
+    LIST_STRING
+
+    Args:
+        value: The value to transform
+        config_type: The config type to transform to
+
+    Returns:
+        Transformed value
+    """
+
+    if value is None:
+        return None
+    elif config_type == ConfigVariableType.STRING:
+        return str(value)
+    elif config_type == ConfigVariableType.LIST_STRING:
+        return [str(item) for item in value]
+    else:
+        return value
+
+
+def nodes_by_meta_node(pipeline: MetaPipeline) -> Dict[Node, MetaNode]:
+    """Gets all Nodes by MetaNode
+
+    If the Pipeline is invalid for the frontend, takes the best guess:
+    The Node is added to the MetaNode to which it is closest
+    If a MetaNode does not have a unique start node or end node,
+    the MetaNode is ignored
+
+    Args:
+        pipeline: The MetaPipeline which should be converted into a
+            MetaPipelineDTO
+
+    Returns:
+        A dict with the associated
+    """
+    lookup: Dict[Node, MetaNode] = {}
+    nodes_to_check: deque[Node] = deque()
+    for meta_node in pipeline.meta_nodes:
+        if not (
+            meta_node.begin_node in lookup
+            or meta_node.end_node in lookup
+            or meta_node.config_node in lookup
+        ):
+            lookup[meta_node.begin_node] = meta_node
+            lookup[meta_node.end_node] = meta_node
+            lookup[meta_node.config_node] = meta_node
+    for node in lookup:
+        nodes_to_check.appendleft(node)
+    while len(nodes_to_check) > 0:
+        current = nodes_to_check.pop()
+        meta_node = lookup[current]
+        adjacents: Set[Node] = set()
+        for output_adapter in current.output_adapters.values():
+            for connection in output_adapter.connections:
+                adjacents.add(connection.input_property.adapter.node)
+        for input_adapter in current.input_adapters:
+            for connection in input_adapter.connections:
+                adjacents.add(connection.output_property.adapter.node)
+        for adjacent in adjacents:
+            if adjacent not in lookup:
+                nodes_to_check.appendleft(adjacent)
+                lookup[adjacent] = meta_node
+    return lookup
+
+
+@task_decorator
+def default_task() -> None:
+    pass
