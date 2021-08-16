@@ -33,6 +33,8 @@ class VSAImplementation(VSABase[T]):
     """If True, bools can be used in DSL functions"""
     supported_profilers: List[Hashable]
     """A list of supported profilers that can be enabled"""
+    supported_atomic_dsl_function_def_types: List[Type[DSLFunctionDef]]
+    """A list of supported atomic DSLFunctionDef"""
 
     def __init__(self, config: vsa.VSAConfig):
         """Create new VSAImplementation
@@ -46,7 +48,6 @@ class VSAImplementation(VSABase[T]):
         self.config = config
         self.supported_profilers = []
 
-    @abstractmethod
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported
 
@@ -56,6 +57,15 @@ class VSAImplementation(VSABase[T]):
         Returns:
             True if dsl_function_def is supported, otherwise False
         """
+        composition = dsl_function_def.composition_to_list()
+        if not all(
+            [
+                type(atomic_dsl_function_def)
+                in self.supported_atomic_dsl_function_def_types
+                for atomic_dsl_function_def in composition
+            ]
+        ):
+            return False
 
     @abstractmethod
     def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:

@@ -1,9 +1,11 @@
 from .vector_ref import VectorRef
 from .vsa_base import VSABase
-from .vsa import VSA, VSAConfig, VSAData, ConfigConflictError, HasPluginsError
-from .vsa_implementation import VSAImplementation, VSAImplementationDef
-from .vsa_plugin_registry import (
-    VSAPluginRegistry,
+from .vsa import (
+    VSA,
+    VSAConfig,
+    VSAData,
+    ConfigConflictError,
+    HasPluginsError,
     ImplementationExistsError,
     ForcedImplementationNotRegisteredError,
     ForcedImplementationNotHardwareSupportedError,
@@ -15,6 +17,7 @@ from .vsa_plugin_registry import (
     ConfigNotForcedPluginImplementationSupportedError,
     NoSupportedPluginImplementationError,
 )
+from .vsa_implementation import VSAImplementation, VSAImplementationDef
 from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,

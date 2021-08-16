@@ -31,20 +31,18 @@ class VSA(VSABase[T]):
         T: The vector type used
     """
 
-    _vsa_plugin_registry: VSAPluginRegistry
-    """Registry used to create plugins"""
-    _implementations: List[VSAImplementation]
+    implementations: List[VSAImplementation]
     """Implementation used to execute DSL functions"""
     config: VSAConfig
     """Config of this VSA"""
     plugins: List[VSAPlugin]
     """Plugins known to this VSA"""
-    _dsl_function_registry: DSLFunctionRegistry
+    dsl_function_registry: DSLFunctionRegistry
     """The associated function registry for fallback implementations"""
 
     def __init__(
         self,
-        vsa_plugin_registry: VSAPluginRegistry,
+        implementations: List[VSAImplementation],
         config: VSAConfig,
         dsl_function_registry: DSLFunctionRegistry = None,
         data: Optional[VSAData] = None,
@@ -60,50 +58,50 @@ class VSA(VSABase[T]):
             dsl_function_registry: The associated function registry for fallback implementations
         """
 
-        self._vsa_plugin_registry = vsa_plugin_registry
         self.config = config
-        self._implementations = vsa_plugin_registry.create_implementation(config)
+        self.implementations = implementations
         self.plugins = []
-        self._dsl_function_registry = dsl_function_registry
+        self.dsl_function_registry = dsl_function_registry
+
         if data is not None:
             self.__setstate__(data)
 
     @property
-    def supported_profilers(self) -> List[Hashable]:
-        return self._implementation.supported_profilers
+    def supported_profilers(self, index: int = 0) -> List[Hashable]:
+        return self.implementations[index].supported_profilers
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
-        return self._dsl_function_registry.compile(dsl_function_def)
+        return self.dsl_function_registry.compile(dsl_function_def)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        return self._dsl_function_registry.supports_function(dsl_function_def)
+        return self.dsl_function_registry.supports_function(dsl_function_def)
 
-    def import_vector(self, vector: T) -> VectorRef:
-        return self._implementation.import_vector(vector)
+    def import_vector(self, vector: T, index: int = 0) -> VectorRef:
+        return self.implementations[index].import_vector(vector)
 
-    def export_vector(self, vector_ref: VectorRef) -> T:
-        return self._implementation.export_vector(vector_ref)
+    def export_vector(self, vector_ref: VectorRef, index: int = 0) -> T:
+        return self.implementations[index].export_vector(vector_ref)
 
-    def delete_vector(self, vector_ref: VectorRef) -> None:
-        self._implementation.delete_vector(vector_ref)
+    def delete_vector(self, vector_ref: VectorRef, index: int = 0) -> None:
+        self.implementations[index].delete_vector(vector_ref)
 
-    def start_profiling(self, *profilers: Hashable) -> None:
-        self._implementation.start_profiling(*profilers)
+    def start_profiling(self, *profilers: Hashable, index: int = 0) -> None:
+        self.implementations[index].start_profiling(*profilers)
 
-    def end_profiling(self) -> Dict[Hashable, Any]:
-        return self._implementation.end_profiling()
+    def end_profiling(self, index: int = 0) -> Dict[Hashable, Any]:
+        return self.implementations[index].end_profiling()
 
     def create_plugin(
-        self, config: VSAPluginConfig, data: Optional[VSAPluginData] = None
+        self,
+        config: VSAPluginConfig,
+        data: Optional[VSAPluginData] = None,
+        index: int = 0,
     ) -> VSAPlugin:
         """Create a VSAPlugin
 
         Creates a VSAPlugin based on the provided config.
         If data is provided, the newly created plugin is initalized, too.
-        The returned plugin is registered internally.
-        If the config does not enforce a specific implementation,
-        it is first check if self._implementation provides an implementation.
-        Otherwise, the VSAPluginRegistry is used to create a new plugin
+        By default the first available implementation is used to provide the plugin.
 
         Args:
             config: The config which defines the plugin
@@ -116,17 +114,21 @@ class VSA(VSABase[T]):
             Exception: If no implementation for the plugin is available
         """
 
-        if (
-            config.force_implementation is None
-            and self._implementation.supports_plugin(config)
-        ):
-            plugin = self._implementation.create_plugin(config)
-        else:
-            plugin = self._vsa_plugin_registry.create_plugin(config, self)
+        if self.implementations[index].supports_plugin(config):
+            plugin = self.implementations[index].create_plugin(config)
         if data is not None:
             plugin.__setstate__(data)
         self.plugins.append(plugin)
         return plugin
+
+    def init_implementation(implementation: VSAImplementation):
+        for (
+            supported_atomic_dsl_function_def
+        ) in implementation.supported_atomic_dsl_function_defs:
+            self.dsl_function_registry.register(
+                supported_atomic_dsl_function_def,
+                lambda x: True,
+            )
 
     def __setstate__(self, state: VSAData) -> None:
         """Initializes the VSA from a predefined VSAData
@@ -189,8 +191,6 @@ class VSAConfig:
     """Id of the VSA that should be used"""
     vector_length: int
     """Length of hyperdimensional vectors"""
-    force_implementation: Optional[Hashable] = None
-    """If set, that implementation must be used"""
 
 
 @dataclass
@@ -205,3 +205,43 @@ class VSAData:
     """Associated config which defines the VSA, vector length and other properties"""
     plugins: List[VSAPluginData]
     """Data for plugins of the VSA"""
+
+
+class ImplementationExistsError(Exception):
+    """Thrown to indicate that a VSAImplementation with the same id is alredy registered"""
+
+
+class ForcedImplementationNotRegisteredError(Exception):
+    """Thrown to indicate that the forced VSAImplementation is not registered"""
+
+
+class ForcedImplementationNotHardwareSupportedError(Exception):
+    """Thrown to indicate that the forced VSAImplementation is not supported by the hardware"""
+
+
+class ConfigNotForcedImplementationSupportedError(Exception):
+    """Thrown to indicate that the forced VSAImplementation does not support the VSAConfig"""
+
+
+class NoSupportedImplementationError(Exception):
+    """Thrown to indicate that no supported VSAImplementation is available"""
+
+
+class PluginImplementationExistsError(Exception):
+    """Thrown to indicate that a VSAPluginImplementation with the same id is alredy registered"""
+
+
+class ForcedPluginImplementationNotRegisteredError(Exception):
+    """Thrown to indicate that the forced VSAPluginImplementation is not registered"""
+
+
+class ForcedPluginImplementationNotHardwareSupportedError(Exception):
+    """Thrown to indicate that the forced VSAPluginImplementation is not supported by the hardware"""
+
+
+class ConfigNotForcedPluginImplementationSupportedError(Exception):
+    """Thrown to indicate that the forced VSAPluginImplementation does not support the VSAConfig"""
+
+
+class NoSupportedPluginImplementationError(Exception):
+    """Thrown to indicate that no supported VSAPluginImplementation is available"""

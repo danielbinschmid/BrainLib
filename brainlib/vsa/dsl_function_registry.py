@@ -7,21 +7,6 @@ from .vsa_plugin_registry import NoSupportedImplementationError
 from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction
 
 
-class ImplementationFlag(Enum):
-    """Defines implementation priority selection during compilation.
-    TODO: Maybe add `PERFORMANCE` for priority queue efficiency.
-    """
-
-    COMPATIBILITY = auto()
-    """Find any suitable implementation."""
-
-    OPTIMIZE_FOR = auto()
-    """Prefer specific implementation before other implementations."""
-
-    FORCE = auto()
-    """Force the use of a specific implementation."""
-
-
 @dataclass
 class ImplementationElement:
     """An element in an ImplementationStack."""
@@ -113,30 +98,29 @@ class DSLFunctionRegistry:
     Passes core function implementations to given DSLCoreFunctionRegistry.
     """
 
-    """Dictionary to associate a name to an ImplementationStack."""
-    registered_dsl_functions: dict[DSLFunctionDef, List[ImplementationElement]]
+    vsa: VSA
+    """The to this registry associated VSA."""
 
     dsl_core_function_registry: DSLCoreFunctionRegistry
     """The associated core function registry."""
 
-    def __init__(self, dsl_core_function_registry: DSLCoreFunctionRegistry):
-        self.registered_dsl_functions = dict()
+    def __init__(self, vsa: VSA, dsl_core_function_registry: DSLCoreFunctionRegistry):
+        self.vsa = VSA
         self.dsl_core_function_registry = dsl_core_function_registry
 
-    def register(
+    @property
+    def registered_dsl_functions(
         self,
-        dsl_function_def_type: Type[DSLFunctionDef],
-        supports_dsl_function_def: Callable[[DSLFunctionDef], bool],
-        compilation_function: Callable[[DSLFunctionDef], DSLFunction],
-    ):
-        if self._is_core_function(dsl_function_def_type):
-            self.dsl_core_function_registry.register(
-                dsl_function_def_type, supports_dsl_function_def, compilation_function
-            )
-        else:
-            self.registered_dsl_functions[dsl_function_def_type] = [
-                ImplementationElement(supports_dsl_function_def, compilation_function)
-            ]
+    ) -> dict[DSLFunctionDef, List[ImplementationElement]]:
+        registered_dsl_functions = dict()
+        for implementation in vsa.implementation:
+            for (
+                supported_atomic_dsl_function_def_type
+            ) in implementation.supported_atomic_dsl_function_def_types:
+                registered_dsl_functions[
+                    supported_atomic_dsl_function_def_types
+                ].append(ImplementationElement(lambda x: True, implementation.compile))
+        return registered_dsl_functions
 
     def compile(
         self,
