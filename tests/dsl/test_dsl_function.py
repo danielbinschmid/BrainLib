@@ -8,7 +8,7 @@ def setup():
     mapi_config = MAPIConfig()
     implementations = [MAPINumpyDef().create_implementation(mapi_config)]
     mapi = MAPI(implementations)
-    return [mapi._implementation, mapi]
+    return [mapi.implementations[0], mapi]
 
 
 def test_dsl_composition_check():

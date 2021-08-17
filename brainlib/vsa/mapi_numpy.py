@@ -4,6 +4,7 @@ from math import sqrt, sin, cos, floor, ceil
 from typing import Iterable, Any, List
 from .vsa import VSA, VSAConfig
 from .vsa_implementation import VSAImplementationDef, VSAImplementation
+from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig
 from .mapi_python import MAPIConfig, MAPIPython
 from ..dsl import DSLFunctionDef, DSLFunction
 from ..dsl.dsl_types import *
@@ -39,6 +40,12 @@ class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
         if super()._dsl_types is not None:
             return super()._dsl_types.update(dsl_types)
         return dsl_types
+
+    def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:
+        return False
+
+    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+        raise NotImplementedError()
 
     def dsl_function_compose_tuple(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef

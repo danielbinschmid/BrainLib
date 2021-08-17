@@ -1,8 +1,5 @@
 from __future__ import annotations
-import numpy
-import numpy.typing
-from typing import List, Tuple, Callable, Any, Optional, Hashable, Type
-from enum import Enum, auto
+from typing import List, Tuple, Callable, Any, Optional, Type
 from dataclasses import dataclass
 import brainlib.vsa.vsa as vsa_core
 from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction
@@ -85,7 +82,35 @@ class DSLCoreFunctionRegistry:
         Returns:
             True if dsl_function_def is supported, otherwise False
         """
-        # TODO: More logic.
+        """Checks if the provided DSLFunctionDef is supported
+
+        Args:
+            dsl_function_def: The DSLFunctionDef that is checked for support
+
+        Returns:
+            True if dsl_function_def is supported, otherwise False
+        """
+        composition = dsl_function_def.composition_to_list()
+        if not all(
+            [
+                type(atomic_dsl_function_def) in self.registered_dsl_functions
+                or isinstance(atomic_dsl_function_def, DSLCoreFunctionDef)
+                for atomic_dsl_function_def in composition
+            ]
+        ):
+            return False
+        for atomic_dsl_function_def in composition:
+            if not isinstance(atomic_dsl_function_def, DSLCoreFunctionDef):
+                if not any(
+                    [
+                        # TODO: Specify input of supports_dsl_function_def.
+                        implementation.supports_dsl_function_def(dsl_function_def)
+                        for implementation in self.registered_dsl_functions[
+                            type(atomic_dsl_function_def)
+                        ]
+                    ]
+                ):
+                    return False
         return True
 
 
@@ -125,13 +150,18 @@ class DSLFunctionRegistry:
                 "VSA needs to be set as class attribute to resolve existing supported atomic DSLFunctionDef types."
             )
         registered_dsl_functions = dict()
-        for implementation in self.vsa.implementation:
+        for implementation in self.vsa.implementations:
             for (
                 supported_atomic_dsl_function_def_type
             ) in implementation.supported_atomic_dsl_function_def_types:
-                registered_dsl_functions[supported_atomic_dsl_function_def_type].append(
-                    ImplementationElement(lambda x: True, implementation.compile)
-                )
+                if supported_atomic_dsl_function_def_type in registered_dsl_functions:
+                    registered_dsl_functions[supported_atomic_dsl_function_def_type].append(
+                        ImplementationElement(lambda x: True, implementation.compile)
+                    )
+                else:
+                    registered_dsl_functions[supported_atomic_dsl_function_def_type] = [
+                        ImplementationElement(lambda x: True, implementation.compile)
+                    ]
         return registered_dsl_functions
 
     def compile(
@@ -207,7 +237,7 @@ class DSLFunctionRegistry:
         """Checks if a DSL function registry is supported either in `self` or `self.dsl_core_function_registry`."""
         return self.dsl_core_function_registry.supports_function(
             dsl_function_def
-        ) or super().supports_function(dsl_function_def)
+        ) or self.dsl_core_function_registry.supports_function(dsl_function_def)
 
     def _is_core_function(self, dsl_function_def_name: str) -> bool:
         """Checks if the DSLFunction is already a core function by name.
@@ -226,6 +256,7 @@ class DSLFunctionRegistry:
         return False
 
     def _cut_dsl_function_def_input_argument(
+        self,
         dsl_function_def: DSLFunctionDef,
     ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
         """Cuts DSLFunctionDef at input argument.

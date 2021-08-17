@@ -53,10 +53,14 @@ class VSA(VSABase[T]):
             dsl_function_registry: The associated function registry for fallback implementations
         """
 
+        if dsl_function_registry is None:
+            dsl_function_registry = DSLFunctionRegistry()
+
         self.config = config
         self.implementations = implementations
         self.plugins = []
         self.dsl_function_registry = dsl_function_registry
+        self.dsl_function_registry.vsa = self
 
         if data is not None:
             self.__setstate__(data)
@@ -111,15 +115,6 @@ class VSA(VSABase[T]):
             plugin.__setstate__(data)
         self.plugins.append(plugin)
         return plugin
-
-    def init_implementation(implementation: VSAImplementation):
-        for (
-            supported_atomic_dsl_function_def
-        ) in implementation.supported_atomic_dsl_function_defs:
-            self.dsl_function_registry.register(
-                supported_atomic_dsl_function_def,
-                lambda x: True,
-            )
 
     def __setstate__(self, state: VSAData) -> None:
         """Initializes the VSA from a predefined VSAData

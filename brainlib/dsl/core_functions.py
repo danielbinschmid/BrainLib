@@ -125,7 +125,7 @@ class ComposeTuple(DSLCoreFunctionDef):
         return dsl_function_tmp
 
 
-class ComposeArray(DSLFunctionDef):
+class ComposeArray(DSLCoreFunctionDef):
     """Similar to ComposeTuple, however returns an array instead of a tuple.
 
     All functions must be compatible with the same input and have the same output.
@@ -210,7 +210,7 @@ class UniformElementError(ValueError):
     """Array elements should to be of uniform DSLType."""
 
 
-class Const(DSLFunctionDef):
+class Const(DSLCoreFunctionDef):
     """Takes a constant value as input.
 
     Returns:
@@ -243,7 +243,7 @@ class InnerDSLFunctionNotSupportedError(Exception):
     """Inner DSL functions cannot be used by this DSLFunction implementation."""
 
 
-class PythonFunction(DSLFunctionDef):
+class PythonFunction(DSLCoreFunctionDef):
     """Can be used to evaluate a Python expression.
 
     Never handeled by the VSAImplementation.
@@ -286,7 +286,7 @@ class PythonFunction(DSLFunctionDef):
         return lambda x: dsl_function(dsl_function_def.python_function(x))
 
 
-class Ident(DSLFunctionDef):
+class Ident(DSLCoreFunctionDef):
     """Identity function.
 
     The `active_io_configuration` is defined by `input_argument`.
@@ -337,7 +337,7 @@ class Ident(DSLFunctionDef):
         return lambda x: dsl_function(x)
 
 
-class Perm(DSLFunctionDef):
+class Perm(DSLCoreFunctionDef):
     """Permutates a TupleType input by applying a specified permutation.
 
     Behavior:
@@ -423,7 +423,7 @@ class SingularTypeError(ValueError):
     """Operation cannot be applied on singular type. It must support one or more of the following types: TupleType, ArrayType"""
 
 
-class Foreach(DSLFunctionDef):
+class Foreach(DSLCoreFunctionDef):
     """Calls a function foreach element of an input array.
 
     Note:
@@ -512,7 +512,7 @@ class InnerDSLFunctionsLengthError(ValueError):
     """Length of given inner DSLFunctions is not compatible."""
 
 
-class If(DSLFunctionDef):
+class If(DSLCoreFunctionDef):
     """Input is piped into condition, if true the original input is piped into if_function, otherwise piped into else_function.
 
     Input type of condition, if_function and else_function have to be compatible.
@@ -543,7 +543,7 @@ class If(DSLFunctionDef):
         return dsl_function_tmp
 
 
-class Seq(DSLFunctionDef):
+class Seq(DSLCoreFunctionDef):
     """Sequentially executes several statements on the same input data.
 
     All but the last subfunction should have the output type VoidType, if not they are wrapped in a Permutate which returns nothing.
