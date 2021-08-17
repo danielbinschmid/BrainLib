@@ -1,10 +1,9 @@
 import numpy
 import numpy.typing
 from math import sqrt, sin, cos, floor, ceil
-from typing import Iterable, Any
+from typing import Iterable, Any, List
 from .vsa import VSA, VSAConfig
 from .vsa_implementation import VSAImplementationDef, VSAImplementation
-from .vsa_plugin_registry import VSAPluginRegistry
 from .mapi_python import MAPIConfig, MAPIPython
 from ..dsl import DSLFunctionDef, DSLFunction
 from ..dsl.dsl_types import *
@@ -18,8 +17,8 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
     Permutation is implemented as rotary shift.
     """
 
-    def __init__(self, registry: VSAPluginRegistry):
-        super().__init__(registry, MAPIConfig())
+    def __init__(self, implementations: List[VSAImplementation]):
+        super().__init__(implementations, MAPIConfig())
 
 
 class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):

@@ -1,6 +1,6 @@
 from .vector_ref import VectorRef
 from .vsa_base import VSABase
-from .vsa_core import (
+from .vsa import (
     VSA,
     VSAConfig,
     VSAData,
@@ -22,9 +22,9 @@ from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
-    ImplementationFlag,
 )
 from .mapi_numpy import MAPINumpyDef, MAPINumpy, MAPI
+from .mapi_python import MAPIConfig, MAPIPython
 
 
 __all__ = [
@@ -41,13 +41,13 @@ __all__ = [
     "VSAPluginDef",
     "VSAPluginConfig",
     "VSAPluginData",
-    "VSAPluginRegistry",
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
-    "ImplementationFlag",
     "MAPINumpyDef",
     "MAPINumpy",
     "MAPI",
+    "MAPIConfig",
+    "MAPIPython",
     "ImplementationExistsError",
     "ForcedImplementationNotRegisteredError",
     "ForcedImplementationNotHardwareSupportedError",

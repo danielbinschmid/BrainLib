@@ -1,9 +1,10 @@
+from __future__ import annotations
 import numpy
 import numpy.typing
 from typing import List, Tuple, Callable, Any, Optional, Hashable, Type
 from enum import Enum, auto
 from dataclasses import dataclass
-import brainlib.vsa.vsa_core as vsa_core
+import brainlib.vsa.vsa as vsa_core
 from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction
 
 

@@ -10,7 +10,7 @@ from ..dsl import *
 from ..dsl.dsl_function import DoubleBranchingError
 
 
-class MAPIConfig(VSAImplementationConfig):
+class MAPIConfig(VSAConfig):
     """Simple config for MAPI
 
     Sets vector length to 10000 by default

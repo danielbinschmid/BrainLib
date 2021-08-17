@@ -2,7 +2,6 @@ from brainlib.dsl import *
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
-    ImplementationFlag,
 )
 import pytest
 

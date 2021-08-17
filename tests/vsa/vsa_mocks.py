@@ -6,8 +6,8 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 
 
-class MockVSAImplementationConfig(VSAImplementationConfig):
-    """Mock VSAImplementationConfig"""
+class MockVSAConfig(VSAConfig):
+    """Mock VSAConfig"""
 
     def __init__(
         self,
@@ -16,8 +16,6 @@ class MockVSAImplementationConfig(VSAImplementationConfig):
     ):
         super().__init__(vsa_id, vector_length)
 
-class MockVSAConfig(VSAConfig):
-    """Mock VSAImplementationConfig"""
 
 @dataclass
 class MockVSAData(VSAData):

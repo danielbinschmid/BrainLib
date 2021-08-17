@@ -6,7 +6,7 @@ import pytest
 def test_create_with_data():
     """Tests creating a VSA with optional data"""
 
-    implementations = [MockVSAImplementation().create_implementation(MockVSAImplementationConfig())]
+    implementations = [MockVSAImplementation().create_implementation(MockVSAConfig())]
     config = MockVSAConfig()
     dsl_function_registry = DSLFunctionRegistry()
     vsa = MockVSA(implementations, config, dsl_function_registry, MockVSAData(config, [], "Test"))
@@ -16,7 +16,7 @@ def test_create_with_data():
 def test_nested_serialization():
     """Tests that a VSA with some data and plugins is serialized correctly"""
 
-    implementations = [MockVSAImplementation().create_implementation(MockVSAImplementationConfig())]
+    implementations = [MockVSAImplementation().create_implementation(MockVSAConfig())]
     config = MockVSAConfig()
     dsl_function_registry = DSLFunctionRegistry()
     vsa = MockVSA(implementations, config, dsl_function_registry)
@@ -40,7 +40,7 @@ def test_nested_serialization():
 def test_setstate_has_plugins():
     """Tests that an Error is raised if setstate is called if the VSA has plugins"""
 
-    implementations = [MockVSAImplementation().create_implementation(MockVSAImplementationConfig())]
+    implementations = [MockVSAImplementation().create_implementation(MockVSAConfig())]
     config = MockVSAConfig()
     dsl_function_registry = DSLFunctionRegistry()
     vsa = MockVSA(implementations, config, dsl_function_registry)
@@ -53,7 +53,7 @@ def test_setstate_has_plugins():
 def test_setstate_wrong_config():
     """Tests that an Error is raised if setstate is called with a conflicting config"""
 
-    implementations = [MockVSAImplementation().create_implementation(MockVSAImplementationConfig())]
+    implementations = [MockVSAImplementation().create_implementation(MockVSAConfig())]
     config = MockVSAConfig()
     dsl_function_registry = DSLFunctionRegistry()
     vsa = MockVSA(implementations, config, dsl_function_registry)
