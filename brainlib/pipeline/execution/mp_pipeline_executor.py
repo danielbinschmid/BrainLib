@@ -32,8 +32,7 @@ class MultiProcessingExecutor(PipelineExecutor):
         meta_pipeline: MetaPipeline,
         config: InstanceMetaPipelineConfig,
     ) -> MetaPipelineResults:
-        executor = MPExecutor(pipeline, meta_pipeline, config)
-        executor.setup(self.process_pool)
+        executor = MPExecutor(pipeline, meta_pipeline, config, self.process_pool)
         executor.execute()
         return executor.meta_pipeline_results
 
@@ -51,7 +50,7 @@ class MPExecutor(ExecutorBasis):
             config: InstanceMetaPipelineConfig,
             process_pool: ProcessPoolExecutor
     ):
-        super().__init__(pipeline,meta_pipeline, config)
+        super().__init__(pipeline, meta_pipeline, config)
         self.process_pool = process_pool
         self.processes = []
 
@@ -82,4 +81,3 @@ class MPProcess:
 
     def submit(self, pool: ProcessPoolExecutor) -> Future:
         return pool.submit(self.task.run, self.inputs)
-
