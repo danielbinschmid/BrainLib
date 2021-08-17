@@ -1,10 +1,7 @@
 from __future__ import annotations
-import numpy
-import pytest
 from typing import List, Tuple, Optional, Any
-import typing
 from collections.abc import Callable
-from .dsl_types import DSLType, TupleType, ArrayType
+from .dsl_types import DSLType
 import brainlib.dsl.core_functions as core_functions
 
 
@@ -22,8 +19,8 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
-    multi_input_argument: Optional[Tuple[DSLFunctionDef, ...]]
-    """Complete set of input arguments, given by constructor."""
+    inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]]
+    """Specific inner DSLFunctionDef for compilation usage."""
 
     active_io_configuration: Tuple[DSLType, DSLType]
     """A specific input and output configuration that is set due to outer constraints."""
@@ -31,14 +28,11 @@ class DSLFunctionDef:
     postponed_methods: List[Callable]
     """Methods that need to be reinvoked later, due to missing information."""
 
-    key: Optional[int]
-    """Tuple output of a DSLFunction can be mapped to a specific element using key as the index."""
-
     def __init__(
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
-        multi_input_argument: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
     ):
         """
         Behavior:
@@ -46,10 +40,9 @@ class DSLFunctionDef:
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument
-        self.multi_input_argument = multi_input_argument
+        self.inner_dsl_function_defs = inner_dsl_function_defs
         self.active_io_configuration = None
         self.postponed_methods = []
-        self.key = None
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
@@ -121,10 +114,9 @@ class DSLFunctionDef:
         Behavior:
             g(x) >> f() is equivalent to f(g(x)).
         """
-        inner = other.traverse_to_inner()
-        for dsl_function_def in inner:
-            dsl_function_def.check_composition(self)
-            dsl_function_def.input_argument = self
+        inner_dsl_function_def = other.traverse_to_inner()
+        inner_dsl_function_def.check_composition(self)
+        inner_dsl_function_def.input_argument = self
         composition = other.composition_to_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
@@ -141,38 +133,9 @@ class DSLFunctionDef:
             self: Altered to apply `key`.
 
         Behavior:
-            Sets the key parameter and adapts the output type.
-            A permutation is created for tuple inputs `len(key) != 1`.
-            This operation will be postponed if `self.active_io_configuration` is not set.
-
-        Raises:
-            ValueError: ArrayType instances cannot be indexed due to their unknown length during compile time.
-            SingularTypeIndexingErrors: It is not possible to apply an index to other outputs than TupleType,
-            in this cases types with no multiplicity.
+            A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        if len(key) == 1:
-            # TODO: Evaluate possibilies to represent this case as a permutation as well.
-            key = key[0]
-            if self.active_io_configuration is not None:
-                if isinstance(self.active_io_configuration[1], TupleType):
-                    if key < 0 or key >= len(self.active_io_configuration[1].dsl_types):
-                        raise IndexError("Index out of bounds.")
-                    io_configuration = (
-                        self.active_io_configuration[0],
-                        self.active_io_configuration[1].dsl_types[key],
-                    )
-                    self.active_io_configuration = io_configuration
-                    self.key = key
-                elif isinstance(self.active_io_configuration[1], ArrayType):
-                    raise ValueError(
-                        "Arrays are not supported. Please use 'TupleType' for indexing."
-                    )
-                else:
-                    raise SingularTypeIndexingError()
-                return self >> core_functions.Ident()
-            self._postpone_method(self.__getitem__, (key,))
-            return self
-        return core_functions.Perm(key, self)
+        return core_functions.Perm(self, key)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -189,7 +152,7 @@ class DSLFunctionDef:
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
         if self.active_io_configuration is not None:
-            return core_functions.Perm(range(lower_bound, upper_bound), self)
+            return core_functions.Perm(self, range(lower_bound, upper_bound))
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
@@ -203,7 +166,9 @@ class DSLFunctionDef:
         Raises:
             AlreadyPostponedMethodError: Method can only be postponed ones to prevent infinite loops.
         """
-        if method in [i[0] for i in self.postponed_methods]:
+        if method in [
+            postponed_method[0] for postponed_method in self.postponed_methods
+        ]:
             raise AlreadyPostponedMethodError()
         else:
             self.postponed_methods.append((method, parameters))
@@ -236,10 +201,8 @@ class DSLFunctionDef:
         """
         dsl_function_def = self
         while dsl_function_def.input_argument is not None:
-            if dsl_function_def.multi_input_argument is not None:
-                return dsl_function_def.multi_input_argument
             dsl_function_def = dsl_function_def.input_argument
-        return (dsl_function_def,)
+        return dsl_function_def
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
         """
@@ -250,10 +213,7 @@ class DSLFunctionDef:
         composition = []
         composition.append(dsl_function_def)
         while dsl_function_def.input_argument is not None:
-            if dsl_function_def.multi_input_argument is not None:
-                composition.extend(dsl_function_def.multi_input_argument)
-            else:
-                composition.append(dsl_function_def.input_argument)
+            composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
 
@@ -266,16 +226,16 @@ class IncompatibleCompositionError(ValueError):
     """Input function output type is not matching up function input type."""
 
 
-class SingularTypeIndexingError(ValueError):
-    """No index needed for singular type. Can be removed in the DSLFunction description."""
-
-
 class AlreadyPostponedMethodError(PermissionError):
     """Method was already postponed, something most likely went wrong in DSLFunction construction."""
+
+
+class DoubleBranchingError(RecursionError):
+    """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 
 class DSLFunction:
     """Executable that is returned after DSLFunctionDef compilation."""
 
-    def __call__(input_argument) -> Any:
+    def __call__(input_argument: Optional[Any] = None) -> Any:
         raise NotImplementedError
