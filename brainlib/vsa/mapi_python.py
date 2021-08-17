@@ -10,7 +10,7 @@ from ..dsl import *
 from ..dsl.dsl_function import DoubleBranchingError
 
 
-class MAPIConfig(VSAConfig):
+class MAPIConfig(VSAImplementationConfig):
     """Simple config for MAPI
 
     Sets vector length to 10000 by default
@@ -19,9 +19,8 @@ class MAPIConfig(VSAConfig):
     def __init__(
         self,
         vector_length: int = 10000,
-        force_implementation: Optional[Hashable] = None,
     ):
-        super().__init__("MAPI", vector_length, force_implementation)
+        super().__init__("MAPI", vector_length)
 
 
 T = TypeVar("T")
@@ -86,6 +85,7 @@ class MAPIPython(VSAPythonImplementation[T]):
 
     @property
     def supported_atomic_dsl_function_def_types(self):
+        """Builds list of supported atomic DSLFunctionDef types from .`self.mplementations` dictionary."""
         return self._implementations.keys()
 
     @property

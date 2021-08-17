@@ -2,14 +2,14 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import sqrt, pi, sin, cos, ceil, floor
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
+from brainlib.vsa import DSLFunctionRegistry, MAPINumpyDef, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MAPINumpyDef())
-    mapi = MAPI(registry)
+    mapi_config = MAPIConfig()
+    implementations = [MAPINumpyDef().create_implementation(mapi_config)]
+    mapi = MAPI(implementations)
     return [mapi._implementation, mapi]
 
 

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TypeVar, Generic, Optional, List
+from typing import TypeVar, List, Type
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vsa_base import VSABase

@@ -1,6 +1,6 @@
 from .vector_ref import VectorRef
 from .vsa_base import VSABase
-from .vsa import (
+from .vsa_core import (
     VSA,
     VSAConfig,
     VSAData,

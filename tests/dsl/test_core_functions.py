@@ -4,14 +4,14 @@ import pytest
 from math import pi
 from brainlib.dsl import *
 from brainlib.dsl.dsl_function import IncompatibleCompositionError
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
+from brainlib.vsa import DSLFunctionRegistry, MAPINumpyDef, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MAPINumpyDef())
-    mapi = MAPI(registry)
+    mapi_config = MAPIConfig()
+    implementations = [MAPINumpyDef().create_implementation(mapi_config)]
+    mapi = MAPI(implementations)
     return [mapi._implementation, mapi]
 
 

@@ -3,7 +3,7 @@ import numpy.typing
 from typing import List, Tuple, Callable, Any, Optional, Hashable, Type
 from enum import Enum, auto
 from dataclasses import dataclass
-from .vsa_plugin_registry import NoSupportedImplementationError
+import brainlib.vsa.vsa_core as vsa_core
 from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction
 
 
@@ -98,72 +98,79 @@ class DSLFunctionRegistry:
     Passes core function implementations to given DSLCoreFunctionRegistry.
     """
 
-    vsa: VSA
+    vsa: vsa_core.VSA
     """The to this registry associated VSA."""
 
     dsl_core_function_registry: DSLCoreFunctionRegistry
     """The associated core function registry."""
 
-    def __init__(self, vsa: VSA, dsl_core_function_registry: DSLCoreFunctionRegistry):
-        self.vsa = VSA
+    def __init__(
+        self,
+        dsl_core_function_registry: Optional[DSLCoreFunctionRegistry] = None,
+        vsa: Optional[vsa_core.VSA] = None,
+    ):
+        self.vsa = vsa
+        if dsl_core_function_registry is None:
+            dsl_core_function_registry = DSLCoreFunctionRegistry()
         self.dsl_core_function_registry = dsl_core_function_registry
 
     @property
     def registered_dsl_functions(
         self,
     ) -> dict[DSLFunctionDef, List[ImplementationElement]]:
+        """Dynamically builds dictionary from given VSA and its implementations."""
+        if self.vsa is None:
+            raise AttributeError(
+                "VSA needs to be set as class attribute to resolve existing supported atomic DSLFunctionDef types."
+            )
         registered_dsl_functions = dict()
-        for implementation in vsa.implementation:
+        for implementation in self.vsa.implementation:
             for (
                 supported_atomic_dsl_function_def_type
             ) in implementation.supported_atomic_dsl_function_def_types:
-                registered_dsl_functions[
-                    supported_atomic_dsl_function_def_types
-                ].append(ImplementationElement(lambda x: True, implementation.compile))
+                registered_dsl_functions[supported_atomic_dsl_function_def_type].append(
+                    ImplementationElement(lambda x: True, implementation.compile)
+                )
         return registered_dsl_functions
 
     def compile(
         self,
         dsl_function_def: DSLFunctionDef,
-        implementation_flag: Optional[ImplementationFlag] = ImplementationFlag(1),
     ) -> DSLFunction:
         """
         Args:
             implementation_flag: Assigned compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
         """
-        if implementation_flag is ImplementationFlag(1):
-            dsl_function = lambda x: x
-            current_implementation_element = None
-            while dsl_function_def.input_argument is not None:
-                if type(dsl_function_def) in self.registered_dsl_functions:
-                    if current_implementation_element is None:
-                        current_implementation_element = self.registered_dsl_functions[
-                            type(dsl_function_def)
-                        ][0]
-                    elif (
-                        current_implementation_element
-                        not in self.registered_dsl_functions[type(dsl_function_def)]
-                    ):
-                        (
-                            outer_dsl_function_def,
-                            dsl_function_def,
-                        ) = _cut_dsl_function_def_input_argument(dsl_function_def)
-                        outer_dsl_function = current_implementation_element.compile(
-                            outer_dsl_function_def
-                        )
-                        dsl_function = lambda x: dsl_function(outer_dsl_function(x))
-                else:
-                    inner_dsl_functions = self._compile_inner_function_defs(
-                        dsl_function_def
-                    )
-                    outer_dsl_function = self.dsl_core_function_registry.compile(
-                        dsl_function_def, inner_dsl_functions
+        dsl_function = lambda x: x
+        current_implementation_element = None
+        while dsl_function_def.input_argument is not None:
+            if type(dsl_function_def) in self.registered_dsl_functions:
+                if current_implementation_element is None:
+                    current_implementation_element = self.registered_dsl_functions[
+                        type(dsl_function_def)
+                    ][0]
+                elif (
+                    current_implementation_element
+                    not in self.registered_dsl_functions[type(dsl_function_def)]
+                ):
+                    (
+                        outer_dsl_function_def,
+                        dsl_function_def,
+                    ) = self._cut_dsl_function_def_input_argument(dsl_function_def)
+                    outer_dsl_function = current_implementation_element.compile(
+                        outer_dsl_function_def
                     )
                     dsl_function = lambda x: dsl_function(outer_dsl_function(x))
-                dsl_function_def = dsl_function_def.input_argument
-            return dsl_function
-        else:
-            raise NotImplementedError()
+            else:
+                inner_dsl_functions = self._compile_inner_function_defs(
+                    dsl_function_def
+                )
+                outer_dsl_function = self.dsl_core_function_registry.compile(
+                    dsl_function_def, inner_dsl_functions
+                )
+                dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+            dsl_function_def = dsl_function_def.input_argument
+        return dsl_function
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported
@@ -196,6 +203,7 @@ class DSLFunctionRegistry:
         return True
 
     def hierarchy_supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
+        """Checks if a DSL function registry is supported either in `self` or `self.dsl_core_function_registry`."""
         return self.dsl_core_function_registry.supports_function(
             dsl_function_def
         ) or super().supports_function(dsl_function_def)
@@ -232,6 +240,7 @@ class DSLFunctionRegistry:
         return (dsl_function_def, input_argument)
 
     def _compile_inner_function_defs(
+        self,
         dsl_function_def: DSLFunctionDef,
     ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
         """Compiles each inner DSLFunctionDef of a DSLFunctionDef recursively.

@@ -6,17 +6,18 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 
 
-class MockVSAConfig(VSAConfig):
-    """Mock VSAConfig"""
+class MockVSAImplementationConfig(VSAImplementationConfig):
+    """Mock VSAImplementationConfig"""
 
     def __init__(
         self,
         vsa_id: Hashable = "MockVSA",
         vector_length: int = 1,
-        force_implementation: Optional[Hashable] = None,
     ):
-        super().__init__(vsa_id, vector_length, force_implementation)
+        super().__init__(vsa_id, vector_length)
 
+class MockVSAConfig(VSAConfig):
+    """Mock VSAImplementationConfig"""
 
 @dataclass
 class MockVSAData(VSAData):
@@ -31,11 +32,12 @@ class MockVSA(VSA[List[int]]):
 
     def __init__(
         self,
-        registry: VSAPluginRegistry,
+        implementations: List[VSAImplementation],
         config: VSAConfig = MockVSAConfig(),
+        dsl_function_registry: DSLFunctionRegistry = None,
         data: Optional[VSAData] = None,
     ):
-        super().__init__(registry, config, data)
+        super().__init__(implementations, config, dsl_function_registry, data)
 
     def __setstate__(self, state: VSAData) -> None:
         super().__setstate__(state)
