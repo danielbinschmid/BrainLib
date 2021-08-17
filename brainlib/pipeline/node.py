@@ -18,18 +18,15 @@ class Node:
     """Name of the Node."""
     schema: NodeSchema
     """Related NodeSchema."""
-    input_adapter: List[pipeline_adapter.InputAdapter]
+    input_adapters: List[pipeline_adapter.InputAdapter]
     """List of input adapter appended to the Node."""
-    output_adapter: Dict[Optional[str], pipeline_adapter.OutputAdapter]
+    output_adapters: Dict[Optional[str], pipeline_adapter.OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
-    meta_node: Optional[pipeline_meta_node.MetaNode]
-    """The meta descriptor of the node."""
 
     def __init__(
         self,
         name: str,
         schema: NodeSchema,
-        meta_node: Optional[pipeline_meta_node.MetaNode] = None,
     ):
         """Creates a new Node instance.
 
@@ -40,13 +37,12 @@ class Node:
                 generated.
             name: The name of the node.
         """
-        self.meta_node = meta_node
         self.name = name
         self.schema = schema
-        self.input_adapter = []
+        self.input_adapters = []
 
         # create output properties from output variables in NodeSchema
-        self.output_adapter = {}
+        self.output_adapters = {}
         if not any(
             len(schema.output_variables[case]) == 0 for case in schema.output_variables
         ):
@@ -59,7 +55,7 @@ class Node:
                     output_properties, output_variable_entry
                 )
                 new_adapter.node = self
-                self.output_adapter[output_variable_entry] = new_adapter
+                self.output_adapters[output_variable_entry] = new_adapter
 
     @property
     def cases(self) -> List[Optional[str]]:
@@ -74,15 +70,12 @@ class Node:
         """
 
         if len(self.schema.input_variables) != 0:
-            # create list of input properties from input variables in NodeSchema
             input_properties = []
             for input_variable in self.schema.input_variables:
                 input_properties.append(InputProperty(variable=input_variable))
         else:
-            # if NodeSchema has no input_variables, raise Exception
             raise ValueError("Can not create input adapter without input variables.")
-        # create InputAdapter
         new_adapter = pipeline_adapter.InputAdapter(properties=input_properties)
         new_adapter.node = self
-        self.input_adapter.append(new_adapter)
+        self.input_adapters.append(new_adapter)
         return new_adapter

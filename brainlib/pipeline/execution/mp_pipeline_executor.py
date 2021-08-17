@@ -43,8 +43,14 @@ class MultiProcessingExecutor(PipelineExecutor):
 
 
 class MPExecutor(ExecutorBasis):
-
+    # TODO: shut ProcessPoolExecutor down once pipeline is done -> needs external command I guess
     process_pool: ProcessPoolExecutor
+    processes: List[MPProcess]
+    """List of all active processes"""
+
+    def __init__(self):
+        self.process_pool = ProcessPoolExecutor()
+        self.processes = []
 
     def get_task(
         self,
@@ -59,8 +65,9 @@ class MPExecutor(ExecutorBasis):
         self,
         tasks_to_execute: Dict[Any, ExecutionNode]
     ) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        # TODO: execute all tasks listed in tasks_to_execute
+
         pass
+
 
 class MPProcess:
     """Represents a process for the pool."""
@@ -90,5 +97,5 @@ class MPProcess:
             task.config = config_node_lookup[node]
 
     def submit(self, pool: ProcessPoolExecutor) -> Future:
-        return pool.submit(self.task.run, inputs)
+        return pool.submit(self.task.run, self.inputs)
 

@@ -14,13 +14,14 @@ package configuration {
   
   
   class MetaNodeConfigSchema {
-    + __init__(dict[str, ConfigParam])
+    + __init__(Dict[str, Tuple[Type, Optional[Any]]])
+    + create_default_instance(self) -> InstanceMetaNodeConfig
   }
-
   MetaNodeConfigSchema "0..*" x--> "0..* : config_params" ConfigParam
 
   class MetaPipelineConfigSchema {
-    + __init__(list[MetaNodeConfigSchema])
+    + __init__(pipeline: MetaPipeline)
+    + create_default_instance(self) -> Optional[InstanceMetaPipelineConfig]
   }
 
   MetaPipelineConfigSchema x--> "0..* : node_config_schemas" MetaNodeConfigSchema
@@ -79,8 +80,9 @@ package profiling {
     --
     + __init__(pipeline: MetaPipeline)
     ..
-    + to_data_frame() -> DataFrame
-    + add_key_to_result(key_to_result: KeyToResult) -> None 
+    + to_dict(prefixes: bool = False): -> OrderedDict[str, List[Optional[Any]]]
+    + to_pandas_data_frame(prefixes: bool = False) -> DataFrame
+    + add_key_result_mapping(key_to_result: KeyToResult) -> None 
   }
   
   MetaPipelineResults "1" --> "0..*: results" KeyResultMapping
@@ -96,7 +98,16 @@ package profiling {
   KeyResultMapping "0..*" --> "1..*: keys" Key
   
   class KeyGenerator {
-    + {static} to_key(metric:str, config: InstanceMetaPipelineConfig, pipeline: MetaPipeline, meta_node: MetaNode) -> list[Key]
+    + local_key_schema: List[str]
+    + config_key_template: List[str]
+    --
+    + __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline)
+    .. 
+    + to_global_key(self, config: InstanceMetaPipelineConfig, meta_node: MetaNode) -> List[Key]
+    + to_final_key(self, global_key: List[Key], local_key: List[Key], metric: str) -> List[Key]
+    + to_local_key(self, local_keys: List[Key]) -> List[Key]
+    + register_local_keys(self, new_local_keys: Set[str]) -> None
+    + unify_keys(self, key_result_mappings: List[KeyResultMapping], prefixes: bool = False) -> List[KeyResultMapping]
   }
   
   class Key {
@@ -115,15 +126,6 @@ package profiling {
     --
     + __init__(metric: str, result: Any)
   }
-  
-   class ResultAcceptor {
-    + __init__(config_instance: InstanceMetaPipelineConfig, meta_node: MetaNode)
-    ..
-    + create_result(keys: list[Key], result: Result) -> None
-  }
-  
-  ResultAcceptor "0..*" x--> "1" InstanceMetaPipelineConfig
-  ResultAcceptor "0..*" --> "1: meta_pipeline_results" MetaPipelineResults
   
 }
 
@@ -161,13 +163,46 @@ package pipeline {
     Connection --> "1 : output_property" OutputProperty
 
     interface NodeSchema {
-      + __init__(input_variables: dict[str, str], output_variables: dict[str, Variable])
-      + create_task(result_acceptor: ResultAcceptor) -> Task
+      + __init__(self, id_: str, output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None, input_variables: Optional[Dict[str, Type]] = None)
+
+      + create_task(node: Node) -> Task
     }
 
     NodeSchema --> "0..* - input_variables" Variable
     NodeSchema --> "0..* - output_variables" Variable
     
+    class ConfigNodeSchema implements NodeSchema{
+      + __init__(self, output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None, input_variables: Optional[Dict[str, Type]] = None)
+      + create_task(self, node: pipeline_node.Node) -> ConfigTask:
+    }
+
+    class NodeSchemaFromTask implements NodeSchema {
+      + task_class: Type[TaskExtended]
+      + __init__(self, task_class: Type[pipeline_task.TaskExtended]):
+    }
+
+    class ConfigTask implements Task {
+      + config: InstanceMetaNodeConfig = None
+      + __init__(self, node: pipeline_node.Node):
+      + run(self, inputs: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+    }
+
+    abstract class TaskExtended implements Task { 
+      + input_variables: Dict[str, Type] = None
+      + output_variables: Dict[Optional[str], Dict[str, Type]] = None
+      + schema_name: Optional[str] = None
+      + __init__(self, node: Node)
+      + def get_node_schema(cls) -> NodeSchema
+    }
+
+    class TaskFromFunc extends TaskExtended{
+      + input_variables: Dict[str, Type]
+      + output_variables: Dict[Optional[str], Dict[str, Any]]
+      + input_names: List[str]
+      + output_names: List[str]
+      + schema_name = func.__name__
+    }
+
     class Node {
         + __init__(schema: NodeSchema)
         + create_input_adapter() -> InputAdapter
@@ -201,13 +236,6 @@ package pipeline {
       ..
       + run(input_properties: list[Any]) -> TaskResult
     }
-
-    interface TaskResult {
-      + results: dict[str, Any]
-      + case: Optional[str]
-    }
-
-    Task x--> ResultAcceptor 
   
     class MetaNode {
       + name: str

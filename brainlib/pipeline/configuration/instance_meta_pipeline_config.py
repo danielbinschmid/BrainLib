@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import List
-from brainlib.pipeline.meta_pipeline import MetaPipeline
+import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 import brainlib.pipeline.configuration.instance_meta_node_config as instance_meta_node_config
 
 
@@ -14,14 +14,14 @@ class InstanceMetaPipelineConfig:
     MetaPipeline.
     """
 
-    pipeline: MetaPipeline
+    pipeline: pipeline_meta_pipeline.MetaPipeline
     """The associated MetaPipeline"""
     node_configs: List[instance_meta_node_config.InstanceMetaNodeConfig]
     """The list of meta node configurations."""
 
     def __init__(
         self,
-        pipeline: MetaPipeline,
+        pipeline: pipeline_meta_pipeline.MetaPipeline,
         node_configs: List[instance_meta_node_config.InstanceMetaNodeConfig],
     ):
         """Creates a new InstanceMetaPipelineConfig instance.
@@ -43,5 +43,5 @@ class InstanceMetaPipelineConfig:
 
     def generate_id(self) -> str:
         # raise NotImplementedError()
-        # TODO: implement !!
+        # TODO: implement or check whether it is used in brainlib class.
         return "not implemented"

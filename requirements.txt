@@ -2,6 +2,7 @@ numpy>=1.21
 flask
 gevent
 ray[default]
+pandas
 typing_utils
 build
-pandas
+typing_inspect

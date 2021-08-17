@@ -24,8 +24,8 @@ class Connection:
 
     def __init__(
         self,
-        input_property: InputProperty,
         output_property: OutputProperty,
+        input_property: InputProperty,
         connection_type: ConnectionType = ConnectionType.NO_SPLIT,
     ):
         """Creates a new Connection instance.

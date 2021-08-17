@@ -1,25 +1,23 @@
 from __future__ import annotations
 from typing import Any, List, Dict, Optional, Tuple
 import ray
-from brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
     InstanceMetaPipelineConfig,
 )
-from brainlib.pipeline.configuration.instance_meta_node_config import (
-    InstanceMetaNodeConfig,
-)
-from brainlib.pipeline.task import ConfigTask
+from brainlib.pipeline.task import Task
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
 from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import ParsedPipeline
-from brainlib.pipeline import Node
 from .executor_basis import ExecutorBasis, ExecutionNode
 
 
 class RayPipelineExecutor(PipelineExecutor):
+    """PipelineExecutor which uses ray to execute the Tasks"""
+
     def __init__(self):
+        """Creates a new RayPipelineExecutor and initializes ray"""
         ray.init()
 
     def execute_pipeline(
@@ -34,35 +32,34 @@ class RayPipelineExecutor(PipelineExecutor):
 
 
 class RayExecutor(ExecutorBasis):
-    def execute_task(
+    """Executes tasks using ray"""
+
+    def get_task_result(
         self, tasks_to_execute: Dict[Any, ExecutionNode]
     ) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         finished, _ = ray.wait(list(tasks_to_execute.keys()), num_returns=1)
         output, case, profiling_results = ray.get(finished[0])
         return finished[0], output, case, profiling_results
 
-    def get_task(
-        self,
-        node: Node,
-        inputs: Dict[str, Any],
-        config: InstanceMetaPipelineConfig,
-        config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
-    ) -> Any:
-        return execute_node.remote(node, inputs, config, config_node_lookup)
+    def execute_task(self, task: Task, inputs: Dict[str, Any]) -> Any:
+        return _execute_task.remote(task, inputs)
 
 
 @ray.remote
-def execute_node(
-    node: Node,
-    inputs: Dict[str, Any],
-    config: InstanceMetaPipelineConfig,
-    config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
+def _execute_task(
+    task: Task, inputs: Dict[str, Any]
 ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-    if node.meta_node is None:
-        raise Exception("Failed to execute node. No meta node assigned to node.")
-    task = node.schema.create_task(node, ResultAcceptor(config, node.meta_node))
-    if node in config_node_lookup:
-        assert isinstance(task, ConfigTask)
-        task.config = config_node_lookup[node]
+    """Executes a task
+
+    Can be executed with ray using _execute_task.remote
+
+    Args:
+        task: The Task to execute
+        inputs: Inputs with which task is executed
+
+    Returns:
+        The outputs of the task, the case and a list of results
+    """
+
     # TODO defensive check output
     return task.run(inputs)

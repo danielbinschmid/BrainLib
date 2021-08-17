@@ -44,8 +44,16 @@ class MetaPipelineResults:
             self.metrics = metrics
 
     def to_dict(self, prefixes: bool = False) -> OrderedDict[str, List[Optional[Any]]]:
-        """Converts the collected results to an ordered dictionary."""
-        self.pipeline.key_generator.unify_keys(self.results, prefixes=prefixes)
+        """Converts the collected results to an ordered dictionary.
+
+        Args:
+            prefixes: Whether key identifier prefixes should be used.
+
+        Returns: An ordered dictionary, where each key identifier is used as key with the corresponding key values as
+            dictionary values.'"""
+        self.results = self.pipeline.key_generator.unify_keys(
+            self.results, prefixes=prefixes
+        )
         result_dict = OrderedDict()
 
         # instantiate lists in right order
@@ -60,18 +68,24 @@ class MetaPipelineResults:
         return result_dict
 
     def to_pandas_data_frame(self, prefixes: bool = False) -> pd.DataFrame:
-        """Exports the collected results into a data frame."""
-        d = self.to_dict(prefixes=prefixes)
-        df = pd.DataFrame(data=d)
-        return df
+        """Converts the collected results to an pandas data frame.
 
-    def pandas_to_csv(self, filepath: str, prefixes: bool = False) -> None:
-        """Exports the collected results into a csv file."""
-        df = self.to_pandas_data_frame(prefixes=prefixes)
-        df.to_csv(filepath)
+        Args:
+            prefixes: Whether key identifier prefixes should be used.
+
+        Returns: A pandas data frame containing the collected profiling results."""
+        dictionary = self.to_dict(prefixes=prefixes)
+        data_frame = pd.DataFrame(data=dictionary)
+        return data_frame
 
     def add_key_result_mapping(self, key_result: KeyResultMapping) -> None:
-        """Checks if the metric type is correct and adds it to metrics."""
+        """Checks if the metric type is correct and adds it to metrics.
+
+        Args:
+            key_result: The KeyResultMapping to be added.
+
+        Raises:
+            WrongMetricTypeException: if the metric type is wrong."""
         # check if metric already exist
         if key_result.result.metric in self.metrics:
             # check if new result is type compatible
@@ -81,7 +95,7 @@ class MetaPipelineResults:
             ):
                 self.results.append(key_result)
             else:
-                raise Exception(
+                raise WrongMetricTypeException(
                     "New profiling result of metric "
                     + key_result.result.metric
                     + " is not compatible "
@@ -91,3 +105,7 @@ class MetaPipelineResults:
         else:
             self.metrics[key_result.result.metric] = key_result.result.var_type
             self.results.append(key_result)
+
+
+class WrongMetricTypeException(Exception):
+    """Raised if a profiling result is passed with the wrong metric."""

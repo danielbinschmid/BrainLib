@@ -53,11 +53,15 @@ class MetaNodeConfig:
 
         Returns:
             list of InstanceMetaNodeConfig, thus a list of configuration compositions for which a meta node can be
-                executed."""
+                executed.
+
+        Raises:
+            UnsuitableExtendedParamsException: if the extended_params does not fit with the config_params of the
+                config schema."""
         # TODO: type checking
         # test if extended params is correct
         if len(self.extended_params) != len(self.meta_node.config_schema.config_params):
-            raise Exception(
+            raise UnsuitableExtendedParamsException(
                 "Field self.extended_params has not same number of elements as the required"
                 "number of config_params"
             )
@@ -75,7 +79,7 @@ class MetaNodeConfig:
                         self.meta_node.config_schema.config_params[config_param_id]
                     ] = extended_param
         if len(extended_param_lookup) != len(self.extended_params):
-            raise Exception(
+            raise UnsuitableExtendedParamsException(
                 "The requirement, that each extended_param corresponds to exactly one config param "
                 "does not hold for every extended param in self.extended_params."
             )
@@ -93,3 +97,7 @@ class MetaNodeConfig:
         for values_dict in values_dict_for_each_instance:
             instances.append(InstanceMetaNodeConfig(self.meta_node, values_dict))
         return instances
+
+
+class UnsuitableExtendedParamsException(Exception):
+    """If the extended_params does not fit with the config_params of the config schema."""

@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import abc
 from typing import Any, List, Dict, Optional, Tuple, Set
-import ray
 from .merge_state import MergeState
 from .execution_input import ExecutionInput
-from brainlib.pipeline.profiling.result_acceptor import ResultAcceptor
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
     InstanceMetaPipelineConfig,
 )
@@ -16,7 +14,6 @@ from brainlib.pipeline.task import ConfigTask
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
 from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from brainlib.pipeline.meta_pipeline import MetaPipeline
-from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import (
     ParsedPipeline,
     DynamicSplitMarkerStack,
@@ -28,6 +25,8 @@ from brainlib.pipeline import (
     InputAdapter,
     InputProperty,
     OutputProperty,
+    Task,
+    Connection,
 )
 from collections import defaultdict, deque
 import copy
@@ -37,16 +36,18 @@ import itertools
 class ExecutorBasis(abc.ABC):
     """Executes a pipeline with Ray assistance."""
 
-    tasks: Dict[Any, ExecutionNode]
+    _tasks: Dict[Any, ExecutionNode]
     """The tasks to be executed"""
-    pipeline: ParsedPipeline
+    _pipeline: ParsedPipeline
     """Pipeline after parsing"""
-    meta_pipeline: MetaPipeline
-    config: InstanceMetaPipelineConfig
+    _meta_pipeline: MetaPipeline
+    """MetaPipeline associated with pipeline"""
+    _config: InstanceMetaPipelineConfig
     """The configuration of the pipeline."""
     config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
     """Maps each configuration node to its configuration values."""
     meta_pipeline_results: MetaPipelineResults
+    """The profiling results of the execution collected in a MetaPipelineResults."""
 
     def __init__(
         self,
@@ -60,46 +61,78 @@ class ExecutorBasis(abc.ABC):
         defaults to an empty Dict.
 
         Args:
-            pipeline: Parsed MetaPipeline to execut, must be linked to the same pipeline
+            pipeline: Parsed MetaPipeline to execute, must be linked to the same pipeline
                 as config
+            meta_pipeline: pipeline before parsing
             config: Config which defines the outputs for all config nodes
         """
-        self.tasks = {}
-        self.pipeline = pipeline
-        self.config = config
+        self._tasks = {}
+        self._pipeline = pipeline
+        self._config = config
         self.config_node_lookup = {
             instance_meta_node_config.meta_node.config_node: instance_meta_node_config
             for instance_meta_node_config in config.node_configs
         }
-        self.meta_pipeline = meta_pipeline
+        self._meta_pipeline = meta_pipeline
         self.meta_pipeline_results = MetaPipelineResults(
             meta_pipeline, results=[], metrics={}
         )
 
     @abc.abstractmethod
-    def get_task(
-        self,
-        node: Node,
-        inputs: Dict[str, Any],
-        config: InstanceMetaPipelineConfig,
-        config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
-    ) -> Any:
+    def execute_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
+        """Creates a new execution instance associated with task
+
+        May also start the execution
+
+        Args:
+            task: The Task to execute
+            input_parameter: Inputs with which the task is executed
+
+        Returns:
+            The Task execution instance, later provided to get_task_result
+        """
         raise NotImplementedError()
 
     @abc.abstractmethod
-    def execute_task(
+    def get_task_result(
         self, tasks_to_execute: Dict[Any, ExecutionNode]
     ) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        """
+        """Gets a result from a task execution
+
+        Gets a list of task execution instances, which are executing or should
+        be executed (depending on the implementation), and gets the results of
+        one execution instance and returns these results
+
         Args:
-            tasks_to_execute: Non-empty tasks to execute.
+            tasks_to_execute: List of task execution instances, which are
+                already executing, or should be executed.
+
         Returns:
+            A tuple with the following components:
             Any: key of tasks_to_execute dict of the task executed.
             Dict[str, Any]: The output of the task
             Optional[str]: The output case
             List[KeyResultMapping]
         """
         raise NotImplementedError()
+
+    def get_task_internal(
+        self,
+        node: Node,
+        inputs: Dict[str, Any],
+        config_node_lookup: Dict[Node, InstanceMetaNodeConfig],
+    ) -> Any:
+        """Creates a task and calls abstract method self.get_task.
+
+        Args:
+            node: Node of the task to be executed.
+            inputs: The inputs of the task to be executed.
+            config_node_lookup: Look-up to check if the associated node is a configuration node."""
+        task = node.schema.create_task(node)
+        if node in config_node_lookup:
+            assert isinstance(task, ConfigTask)
+            task.config = config_node_lookup[node]
+        return self.execute_task(task, inputs)
 
     def execute(self) -> None:
         """Executes the given parsed pipeline
@@ -109,36 +142,48 @@ class ExecutorBasis(abc.ABC):
         all its inputs are available. Execution is finished,
         when no more nodes to execute are available.
         """
-
-        execution = PipelineExecution(
-            self.pipeline, DynamicSplitMarkerStack(), None, None, None, self
+        if len(self._pipeline.constraint_errors) != 0:
+            print(self._pipeline.constraint_errors[0])
+        if len(self._pipeline.typing_errors) != 0:
+            print(self._pipeline.typing_errors[0])
+        assert (
+            len(self._pipeline.typing_errors) == 0
+            and len(self._pipeline.constraint_errors) == 0
+        ), f"Pipeline has errors"
+        execution = _PipelineExecution(
+            self._pipeline, DynamicSplitMarkerStack(), None, None, None, self
         )
-        for start_node in self.pipeline.start_nodes:
+        for start_node in self._pipeline.start_nodes:
             execution_node = execution.nodes[start_node.node]
             task = execution_node.execute_if_possible(None)
-            self.tasks[task] = execution_node
+            self._tasks[task] = execution_node
 
-        while len(self.tasks) > 0:
-            executed_task, output, case, profiling_results = self.execute_task(
-                self.tasks
+        while len(self._tasks) > 0:
+            executed_task, output, case, profiling_results = self.get_task_result(
+                self._tasks
             )
-            exec_node = self.tasks.pop(executed_task)
+            exec_node = self._tasks.pop(executed_task)
             for profiling_result in profiling_results:
-                local_key = profiling_result.keys
-                global_key = self.meta_pipeline.key_generator.to_global_key(
-                    self.config, exec_node.node.meta_node
+                local_key = self._meta_pipeline.key_generator.to_local_key(
+                    profiling_result.keys
                 )
-                final_key = self.meta_pipeline.key_generator.to_final_key(
+                meta_node = self._pipeline.nodes[exec_node.node].meta_node
+                if meta_node is None:
+                    raise Exception(
+                        "Failed to execute node. No meta node assigned to node."
+                    )
+                global_key = self._meta_pipeline.key_generator.to_global_key(
+                    self._config, meta_node
+                )
+                final_key = self._meta_pipeline.key_generator.to_final_key(
                     global_key, local_key, profiling_result.result.metric
                 )
                 self.meta_pipeline_results.add_key_result_mapping(
                     KeyResultMapping(final_key, profiling_result.result)
                 )
-            # TODO: return triple tuple, last element local keys + result,
-            #  then add global key (access meta node via meta_node = self.pipeline.nodes[node].meta_node)
             result = output, case
-            self.tasks = {
-                **self.tasks,
+            self._tasks = {
+                **self._tasks,
                 **exec_node.pipeline_execution.update_with_result(exec_node, result),
             }
 
@@ -148,20 +193,21 @@ class ExecutionNode:
 
     node: Node
     """The according Node."""
-    pipeline_execution: PipelineExecution
+    pipeline_execution: _PipelineExecution
     """The context of the execution, used to save the results of the execution"""
-    output: Optional[Dict[str, Any]] = None
+    _output: Optional[Dict[str, Any]] = None
     """Output of the execution"""
     finished: bool = False
     """Set to true when the node was executed"""
     inputs: Dict[InputAdapter, ExecutionInput]
     """Execution input for (the) input adapter of the Node."""
-    executor: ExecutorBasis
+    _executor: ExecutorBasis
+    """The associated executor."""
 
     def __init__(
         self,
         node: Node,
-        pipeline_execution: PipelineExecution,
+        pipeline_execution: _PipelineExecution,
         executor: ExecutorBasis,
         inputs: Optional[Dict[InputAdapter, ExecutionInput]] = None,
     ):
@@ -173,11 +219,11 @@ class ExecutionNode:
             inputs: The input
             executor: The executor"""
         self.inputs = inputs or {
-            adapter: ExecutionInput({}, {}) for adapter in node.input_adapter
+            adapter: ExecutionInput({}, {}) for adapter in node.input_adapters
         }
         self.node = node
         self.pipeline_execution = pipeline_execution
-        self.executor = executor
+        self._executor = executor
 
     def update_with_input(
         self,
@@ -230,9 +276,10 @@ class ExecutionNode:
                 for state in execution_input.merge_states.values()
             ):
                 return None
-            # TODO (critique, Daniel): It is not sufficient to only check the length, it should be checked that each
-            #  input property has exactly one corresponding input value (prevent multiple inputs for each property)
-            elif len(execution_input.inputs) != len(self.node.schema.input_variables):
+            elif any(
+                input_variable.identifier not in execution_input.inputs
+                for input_variable in self.node.schema.input_variables
+            ):
                 return None
             else:
                 self.finished = True
@@ -245,18 +292,17 @@ class ExecutionNode:
                 ):
                     self.pipeline_execution.remove_loop_inputs(adapter.node)
 
-                return self.executor.get_task(
+                return self._executor.get_task_internal(
                     self.node,
                     task_inputs,
-                    self.executor.config,
-                    self.executor.config_node_lookup,
+                    self._executor.config_node_lookup,
                 )
         else:
-            return self.executor.get_task(
-                self.node, {}, self.executor.config, self.executor.config_node_lookup
+            return self._executor.get_task_internal(
+                self.node, {}, self._executor.config_node_lookup
             )
 
-    def copy(self, new_pipeline_execution: PipelineExecution) -> ExecutionNode:
+    def copy(self, new_pipeline_execution: _PipelineExecution) -> ExecutionNode:
         """Copies an ExecutionNode
 
         Creates a copy of this ExecutionNode with a new context.
@@ -274,7 +320,7 @@ class ExecutionNode:
         return ExecutionNode(
             self.node,
             new_pipeline_execution,
-            self.executor,
+            self._executor,
             {
                 adapter: copy.deepcopy(execution_input)
                 for adapter, execution_input in self.inputs.items()
@@ -282,7 +328,7 @@ class ExecutionNode:
         )
 
 
-class PipelineExecution:
+class _PipelineExecution:
     """Execution context
 
     Handles the inputs and results of a list of ExecutionNodes
@@ -290,21 +336,21 @@ class PipelineExecution:
 
     nodes: Dict[Node, ExecutionNode]
     """A list of nodes which can be executed in this context"""
-    sub_nodes: Dict[Node, ExecutionNode]
+    _sub_nodes: Dict[Node, ExecutionNode]
     """Nodes which alredy have input, but require further splits
     Are later copied into sub PiplineExecutions"""
-    super_execution: Optional[PipelineExecution]
+    _super_execution: Optional[_PipelineExecution]
     """The execution context which contains this PipelineExecution"""
-    index: Optional[int]
+    _index: Optional[int]
     """If there is a super_execution, the index of this PipelineExcution
     in the super execution"""
-    split_count: Optional[int]
+    _split_count: Optional[int]
     """If there is a super_execution, the total amount of subexections"""
-    sub_executions: defaultdict[Node, List[PipelineExecution]]
+    _sub_executions: defaultdict[Node, List[_PipelineExecution]]
     """Sub executions that were created by dynamic splits"""
     pipeline: ParsedPipeline
     """ParsedPipeline which is executed"""
-    dynamic_split_marker_stack: DynamicSplitMarkerStack
+    _dynamic_split_marker_stack: DynamicSplitMarkerStack
     """The split state of this execution context"""
     executor: ExecutorBasis
     """Associated ExecutorBasis"""
@@ -313,7 +359,7 @@ class PipelineExecution:
         self,
         pipeline: ParsedPipeline,
         dynamic_split_marker_stack: DynamicSplitMarkerStack,
-        super_execution: Optional[PipelineExecution],
+        super_execution: Optional[_PipelineExecution],
         index: Optional[int],
         split_count: Optional[int],
         executor: ExecutorBasis,
@@ -336,16 +382,16 @@ class PipelineExecution:
         """
 
         self.executor = executor
-        self.super_execution = super_execution
-        self.index = index
-        self.split_count = split_count
-        self.sub_executions = defaultdict(lambda: [])
+        self._super_execution = super_execution
+        self._index = index
+        self._split_count = split_count
+        self._sub_executions = defaultdict(lambda: [])
         self.nodes = {}
-        self.sub_nodes = {}
+        self._sub_nodes = {}
         self.pipeline = pipeline
-        self.dynamic_split_marker_stack = dynamic_split_marker_stack
+        self._dynamic_split_marker_stack = dynamic_split_marker_stack
         if super_execution is not None:
-            for node, execution_node in super_execution.sub_nodes.items():
+            for node, execution_node in super_execution._sub_nodes.items():
                 parsed_node = pipeline.nodes[node]
                 if parsed_node.select_split_state.dynamic_split_marker_stack.is_sub(
                     dynamic_split_marker_stack
@@ -356,7 +402,7 @@ class PipelineExecution:
                     ):
                         self.nodes[parsed_node.node] = execution_node.copy(self)
                     else:
-                        self.sub_nodes[parsed_node.node] = execution_node.copy(self)
+                        self._sub_nodes[parsed_node.node] = execution_node.copy(self)
         else:
             for parsed_node in pipeline.nodes.values():
                 if parsed_node.select_split_state.dynamic_split_marker_stack.is_sub(
@@ -370,7 +416,7 @@ class PipelineExecution:
                             parsed_node.node, self, self.executor
                         )
                     else:
-                        self.sub_nodes[parsed_node.node] = ExecutionNode(
+                        self._sub_nodes[parsed_node.node] = ExecutionNode(
                             parsed_node.node, self, self.executor
                         )
 
@@ -394,109 +440,153 @@ class PipelineExecution:
             Dictionary with ExecutionNodes as values which can be executed next."""
 
         results, case = result
-        execution_node.output = results
+        execution_node._output = results
         node = execution_node.node
         tasks: Dict[Any, ExecutionNode] = {}
-        if len(node.output_adapter) > 0:
-            output_adapter = node.output_adapter[case]
-            new_sub_executions: Dict[str, List[PipelineExecution]] = {}
+        if len(node.output_adapters) > 0:
+            output_adapter = node.output_adapters[case]
+            new_sub_executions: Dict[str, List[_PipelineExecution]] = {}
             for connection in output_adapter.connections:
                 if connection.connection_type == ConnectionType.NO_SPLIT:
-                    foreign_node = connection.input_property.adapter.node
-                    foreign_execution_nodes = self.find_execution_nodes_recursive(
-                        foreign_node
-                    )
-                    for foreign_execution_node in foreign_execution_nodes:
-                        foreign_execution_node.update_with_input(
-                            results[connection.output_property.identifier],
-                            connection.input_property,
-                        )
-                        task = foreign_execution_node.execute_if_possible(
-                            connection.input_property.adapter
-                        )
-                        if task is not None:
-                            tasks[task] = foreign_execution_node
-                    if len(foreign_execution_nodes) == 0:
-                        sub_execution_nodes = self.find_sub_nodes_recursive(
-                            foreign_node
-                        )
-                        for sub_execution_node in sub_execution_nodes:
-                            sub_execution_node.update_with_input(
-                                results[connection.output_property.identifier],
-                                connection.input_property,
-                            )
+                    self._update_with_result_no_split(connection, results, tasks)
                 elif connection.connection_type == ConnectionType.MERGE:
-                    foreign_node = connection.input_property.adapter.node
-                    foreign_execution_nodes = (
-                        self.super_execution.find_execution_nodes_recursive(
-                            foreign_node
-                        )
-                    )
-                    for foreign_execution_node in foreign_execution_nodes:
-                        foreign_execution_node.update_with_input(
-                            results[connection.output_property.identifier],
-                            connection.input_property,
-                            self.split_count,
-                            self.index,
-                        )
-                        task = foreign_execution_node.execute_if_possible(
-                            connection.input_property.adapter
-                        )
-                        if task is not None:
-                            tasks[task] = foreign_execution_node
-                    if len(foreign_execution_nodes) == 0:
-                        sub_execution_nodes = (
-                            self.super_execution.find_sub_nodes_recursive(foreign_node)
-                        )
-                        for sub_execution_node in sub_execution_nodes:
-                            sub_execution_node.update_with_input(
-                                results[connection.output_property.identifier],
-                                connection.input_property,
-                            )
+                    self._update_with_result_merge(connection, results, tasks)
                 else:
-                    foreign_node = connection.input_property.adapter.node
-                    iterable_value = list(
-                        results[connection.output_property.identifier]
+                    self._update_with_result_split(
+                        connection, new_sub_executions, node, results, tasks
                     )
-                    if connection.output_property.identifier not in new_sub_executions:
-                        new_dynamic_split_marker_stack = copy.copy(
-                            self.dynamic_split_marker_stack
-                        )
-                        new_dynamic_split_marker_stack.markers.append(
-                            DynamicSplitMarker(connection.output_property)
-                        )
-                        new_sub_executions[connection.output_property.identifier] = [
-                            PipelineExecution(
-                                self.pipeline,
-                                new_dynamic_split_marker_stack,
-                                self,
-                                idx,
-                                len(iterable_value),
-                                self.executor,
-                            )
-                            for idx in range(len(iterable_value))
-                        ]
-                        self.sub_executions[node] += new_sub_executions[
-                            connection.output_property.identifier
-                        ]
-                    executions = new_sub_executions[
-                        connection.output_property.identifier
-                    ]
-                    for i in range(len(executions)):
-                        foreign_execution_node = executions[i].nodes[foreign_node]
-                        foreign_execution_node.update_with_input(
-                            iterable_value[i],
-                            connection.input_property,
-                        )
-                        task = foreign_execution_node.execute_if_possible(
-                            connection.input_property.adapter
-                        )
-                        if task is not None:
-                            tasks[task] = foreign_execution_node
         return tasks
 
-    def find_execution_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
-        """Findes ExecutionNodes associated with node
+    def _update_with_result_split(
+        self,
+        connection: Connection,
+        new_sub_executions: Dict[str, List[_PipelineExecution]],
+        node: Node,
+        results: Dict[str, Any],
+        tasks: Dict[Any, ExecutionNode],
+    ) -> None:
+        """Updates a connection with results, in case of no split/merge
+
+        Creates new sub executions if necessary
+
+        Args:
+            connection: The connection which is updated
+            new_sub_executions: A dict with new sub executions, used to register new sub executions
+            node: The Node which was executed
+            results: The results of the execution, used to update the foreign node of connection
+            tasks:
+        """
+
+        foreign_node = connection.input_property.adapter.node
+        iterable_value = list(results[connection.output_property.identifier])
+        if connection.output_property.identifier not in new_sub_executions:
+            new_dynamic_split_marker_stack = copy.copy(self._dynamic_split_marker_stack)
+            new_dynamic_split_marker_stack.markers.append(
+                DynamicSplitMarker(connection.output_property)
+            )
+            new_sub_executions[connection.output_property.identifier] = [
+                _PipelineExecution(
+                    self.pipeline,
+                    new_dynamic_split_marker_stack,
+                    self,
+                    idx,
+                    len(iterable_value),
+                    self.executor,
+                )
+                for idx in range(len(iterable_value))
+            ]
+            self._sub_executions[node] += new_sub_executions[
+                connection.output_property.identifier
+            ]
+        executions = new_sub_executions[connection.output_property.identifier]
+        for i in range(len(executions)):
+            foreign_execution_node = executions[i].nodes[foreign_node]
+            foreign_execution_node.update_with_input(
+                iterable_value[i],
+                connection.input_property,
+            )
+            task = foreign_execution_node.execute_if_possible(
+                connection.input_property.adapter
+            )
+            if task is not None:
+                tasks[task] = foreign_execution_node
+
+    def _update_with_result_merge(
+        self,
+        connection: Connection,
+        results: Dict[str, Any],
+        tasks: Dict[Any, ExecutionNode],
+    ):
+        """Updates a connection with results, in case of a split
+
+        Args:
+            connection: The connection which is updated
+            results: The results of the execution, used to update the foreign node of connection
+            tasks:
+        """
+
+        foreign_node = connection.input_property.adapter.node
+        foreign_execution_nodes = self._super_execution._find_execution_nodes_recursive(
+            foreign_node
+        )
+        for foreign_execution_node in foreign_execution_nodes:
+            foreign_execution_node.update_with_input(
+                results[connection.output_property.identifier],
+                connection.input_property,
+                self._split_count,
+                self._index,
+            )
+            task = foreign_execution_node.execute_if_possible(
+                connection.input_property.adapter
+            )
+            if task is not None:
+                tasks[task] = foreign_execution_node
+        if len(foreign_execution_nodes) == 0:
+            sub_execution_nodes = self._super_execution._find_sub_nodes_recursive(
+                foreign_node
+            )
+            for sub_execution_node in sub_execution_nodes:
+                sub_execution_node.update_with_input(
+                    results[connection.output_property.identifier],
+                    connection.input_property,
+                )
+
+    def _update_with_result_no_split(
+        self,
+        connection: Connection,
+        results: Dict[str, Any],
+        tasks: Dict[Any, ExecutionNode],
+    ):
+        """Updates a connection with results, in case of a merge
+
+        Args:
+            connection: The connection which is updated
+            results: The results of the execution, used to update the foreign node of connection
+            tasks:
+        """
+
+        foreign_node = connection.input_property.adapter.node
+        foreign_execution_nodes = self._find_execution_nodes_recursive(foreign_node)
+        for foreign_execution_node in foreign_execution_nodes:
+            foreign_execution_node.update_with_input(
+                results[connection.output_property.identifier],
+                connection.input_property,
+            )
+            task = foreign_execution_node.execute_if_possible(
+                connection.input_property.adapter
+            )
+            if task is not None:
+                tasks[task] = foreign_execution_node
+        if len(foreign_execution_nodes) == 0:
+            sub_execution_nodes = self._find_sub_nodes_recursive(foreign_node)
+            for sub_execution_node in sub_execution_nodes:
+                sub_execution_node.update_with_input(
+                    results[connection.output_property.identifier],
+                    connection.input_property,
+                )
+
+    def _find_execution_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
+        """Finds ExecutionNodes associated with node
 
         Finds all ExecutionNodes that are associated with node.
         If node has the same split state, ExecutionNodes from
@@ -513,10 +603,10 @@ class PipelineExecution:
         if node in self.nodes:
             return [self.nodes[node]]
         else:
-            for sub_executions in self.sub_executions.values():
+            for sub_executions in self._sub_executions.values():
                 sub_nodes = list(
                     itertools.chain.from_iterable(
-                        sub_execution.find_execution_nodes_recursive(node)
+                        sub_execution._find_execution_nodes_recursive(node)
                         for sub_execution in sub_executions
                     )
                 )
@@ -524,8 +614,8 @@ class PipelineExecution:
                     return sub_nodes
             return []
 
-    def find_sub_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
-        """Findes ExecutionNodes in sub_nodes associated with node
+    def _find_sub_nodes_recursive(self, node: Node) -> List[ExecutionNode]:
+        """Finds ExecutionNodes in sub_nodes associated with node
 
         Finds all ExecutionNodes that are associated with node.
         If node has the same split state, sub_nodes from
@@ -541,13 +631,13 @@ class PipelineExecution:
             All associated ExecutionNodes or an empty list
         """
 
-        if node in self.sub_nodes:
-            return [self.sub_nodes[node]]
+        if node in self._sub_nodes:
+            return [self._sub_nodes[node]]
         else:
-            for sub_executions in self.sub_executions.values():
+            for sub_executions in self._sub_executions.values():
                 sub_nodes = list(
                     itertools.chain.from_iterable(
-                        sub_execution.find_sub_nodes_recursive(node)
+                        sub_execution._find_sub_nodes_recursive(node)
                         for sub_execution in sub_executions
                     )
                 )
@@ -576,11 +666,11 @@ class PipelineExecution:
                 visited_nodes.add(node_to_check)
                 execution_node = self.nodes[node_to_check]
                 if execution_node.finished:
-                    execution_node.output = None
+                    execution_node._output = None
                     execution_node.finished = False
-                    self.sub_executions[node_to_check] = []
+                    self._sub_executions[node_to_check] = []
                     split_properties: Set[OutputProperty] = set()
-                    for output_adapter in node_to_check.output_adapter.values():
+                    for output_adapter in node_to_check.output_adapters.values():
                         for connection in output_adapter.connections:
                             if connection.connection_type == ConnectionType.NO_SPLIT:
                                 execution_input = self.nodes[
@@ -598,7 +688,7 @@ class PipelineExecution:
                             elif connection.connection_type == ConnectionType.SPLIT:
                                 split_properties.add(connection.output_property)
                     for split_property in split_properties:
-                        for input_property in self.find_split_end_properties(
+                        for input_property in self._find_split_end_properties(
                             split_property
                         ):
                             nodes_to_check.append(input_property.adapter.node)
@@ -610,7 +700,7 @@ class PipelineExecution:
                                 input_property.identifier, None
                             )
 
-    def find_split_end_properties(
+    def _find_split_end_properties(
         self, output_property: OutputProperty
     ) -> Set[InputProperty]:
         """Finds the Properties were a dynamic split ends
@@ -627,7 +717,7 @@ class PipelineExecution:
 
         split_marker = DynamicSplitMarker(output_property)
         properties: Set[InputProperty] = set()
-        for node in self.sub_nodes.keys():
+        for node in self._sub_nodes.keys():
             parsed_node = self.pipeline.nodes[node]
             dynamic_split_marker_stack = (
                 parsed_node.select_split_state.dynamic_split_marker_stack
@@ -636,7 +726,7 @@ class PipelineExecution:
                 len(dynamic_split_marker_stack.markers) > 0
                 and dynamic_split_marker_stack.markers[-1] == split_marker
             ):
-                for output_adapter in node.output_adapter.values():
+                for output_adapter in node.output_adapters.values():
                     for connection in output_adapter.connections:
                         if connection.connection_type == ConnectionType.MERGE:
                             properties.add(connection.input_property)

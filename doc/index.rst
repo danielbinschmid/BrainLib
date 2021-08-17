@@ -7,10 +7,14 @@ Welcome to BrainLib's documentation!
 ====================================
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
    :caption: Contents:
    
    modules/brainlib
+
+.. toctree::
+   :maxdepth: 2
+   
    requirements/Requirements
    specification/Specification
    artifacts/Artifacts
