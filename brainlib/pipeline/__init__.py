@@ -16,10 +16,10 @@ from .configuration.meta_pipeline_config_schema import MetaPipelineConfigSchema
 from .configuration.meta_pipeline_config_set import MetaPipelineConfigSet
 from .profiling.meta_pipeline_results import MetaPipelineResults
 from .node import Node
-from .node_schema import NodeSchema
+from .node_schema import NodeSchema, default_node_schema
 from .property import Property, InputProperty, OutputProperty
 from .profiling.result import Result
-from .task import Task, TaskExtended, task_decorator
+from .task import Task, TaskExtended, task_decorator, DefaultTask
 from .variable import Variable
 from .positionable import Positionable, Position
 
@@ -46,6 +46,7 @@ __all__ = [
     "MetaPipelineResults",
     "Node",
     "NodeSchema",
+    "default_node_schema",
     "Property",
     "InputProperty",
     "OutputProperty",
@@ -54,6 +55,7 @@ __all__ = [
     "Variable",
     "TaskExtended",
     "task_decorator",
+    "DefaultTask",
     "Positionable",
     "Position",
 ]

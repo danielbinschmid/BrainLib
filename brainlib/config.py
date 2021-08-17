@@ -20,3 +20,5 @@ class Config:
     """Port on which the ui is started. Defaults to 8080."""
     start_webserver: bool = True
     """Configures if a webserver is started. Defaults to True"""
+    log_webserver: bool = False
+    """Activates / Deactivates webserver log, mainly used for debug during development"""

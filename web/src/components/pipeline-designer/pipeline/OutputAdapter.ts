@@ -8,6 +8,11 @@ import * as api from "@/data/api" ;
 export class OutputAdapter extends Adapter {
 
     /**
+     * The case of the OutputAdapter
+     */
+    public case: string | null = null;
+
+    /**
      * Creates a new OutputAdapter
      * 
      * @param nodeId the override id
@@ -17,7 +22,6 @@ export class OutputAdapter extends Adapter {
         this.addInputInterface("Node", undefined, undefined, {
             type: "OutputAdapter"
         });
-        this.addOption("Case", "TextOption");
     }
 
     /**
@@ -46,7 +50,7 @@ export class OutputAdapter extends Adapter {
                 });
             }
         }
-        this.setOptionValue("Case", caseName ?? "");
+        this.case = caseName ?? null;
     }
 
     /**
@@ -58,7 +62,7 @@ export class OutputAdapter extends Adapter {
         return {
             id: this.nodeId,
             position: positionOfNode(this),
-            case: this.getOptionValue("Case")
+            case: this.case
         }
     }
 

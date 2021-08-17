@@ -20,6 +20,7 @@
                     icon
                     class="mr-2 ml-1"
                     :color="validationResult.validationResult ? undefined : 'error'"
+                    @click="onValidateClick()"
                 >
                     <v-icon>
                         {{ validationResult.validationResult ? "mdi-reload" : "mdi-reload-alert" }}
@@ -32,6 +33,7 @@
             <div style="flex-grow: 1;"/>
             <v-btn 
                 icon
+                @click="onSaveClick()"
             >
                 <v-icon>
                     mdi-content-save
@@ -41,6 +43,7 @@
                 icon
                 color="error"
                 class="mr-3"
+                @click="onDeleteClick()"
             >
                 <v-icon>
                     mdi-delete
@@ -59,7 +62,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component } from "vue-property-decorator";
+import { Component, Watch } from "vue-property-decorator";
 import PipelineDesigner from "@/components/pipeline-designer/PipelineDesigner.vue";
 import axios from "axios";
 import * as api from "@/data/api";
@@ -75,13 +78,12 @@ export default class Pipeline extends Vue {
         pipelineDesigner: PipelineDesigner
     }
 
+    private schemas: string[] = [];
+
     private pipeline: api.MetaPipeline | null = null;
 
     private validationResult: api.PipelineValidationResult = {
-        validationResult: false,
-        pipelineValidationError: {
-            message: "laskdflaskdfhkasdhfksadhfl"
-        }
+        validationResult: true
     }
 
     private get validationError(): api.PipelineValidationError | null {
@@ -92,25 +94,75 @@ export default class Pipeline extends Vue {
         return this.validationError?.message ?? "";
     }
 
-    async created(): Promise<void> {
+    private get pipelineId(): string {
+        return this.$route.params.id;
+    }
+
+    async mounted(): Promise<void> {
         await this.reloadSchemas();
-        this.pipeline = await this.loadMetaPipeline();
+        await this.loadMetaPipeline();
     }
 
     private async reloadSchemas(): Promise<void> {
         this.schemas = (await axios.get("/api/node-schemas")).data.array;
     }
 
-    private async loadMetaPipeline(): Promise<api.MetaPipeline | null> {
+    private async loadMetaPipeline(): Promise<void> {
         try {
-            const result = await axios.get(`/api/meta-pipelines/${this.$route.params.id}`);
-            return result.data as api.MetaPipeline;
-        } catch {
-            return null;
+            const result = await axios.get(`/api/meta-pipelines/${this.pipelineId}`);
+            this.pipeline = result.data as api.MetaPipeline;
+            await this.$nextTick();
+            await this.$refs.pipelineDesigner.loadMetaPipeline(this.pipeline); // TODO support unloading pipeline
+        } catch(e) {
+            console.log(e)
+            // TODO global error handling
         }
     }
 
-    private schemas: string[] = []
+    private async onValidateClick(): Promise<void> {
+        const metaPipeline = this.$refs.pipelineDesigner.getMetaPipeline();
+        if (metaPipeline != undefined) {
+            try {
+                const result = await axios.post("/api/validation", metaPipeline);
+                this.validationResult = result.data as api.PipelineValidationResult;
+            } catch {
+                // TODO global error handling
+            }
+        }
+    }
+
+    private async onSaveClick(): Promise<void> {
+        const metaPipeline = this.$refs.pipelineDesigner.getMetaPipeline();
+        if (metaPipeline != undefined) {
+            if (this.pipeline != undefined) {
+                metaPipeline.id = this.pipeline.id;
+                metaPipeline.description = this.pipeline.description;
+            }
+            try {
+                await axios.put(`/api/meta-pipelines/${this.pipelineId}`, metaPipeline);
+                if (this.pipelineId != metaPipeline.id) {
+                    this.$router.push(`/pipelines/${metaPipeline.id}`);
+                }
+            } catch {
+                // TODO global error handling
+            }
+        }
+    }
+
+    private async onDeleteClick(): Promise<void> {
+        try {
+            await axios.delete(`/api/meta-pipelines/${this.pipelineId}`);
+        } catch {
+            // TODO global error handling
+        }
+    }
+
+    @Watch("$route", { deep: true })
+    private async onRouteChanged(): Promise<void> {
+        if (this.pipeline?.id != this.pipelineId) {
+            await this.loadMetaPipeline();
+        }
+    }
 }
 </script>
 <style scoped>

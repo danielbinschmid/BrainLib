@@ -25,7 +25,7 @@ class Adapter(Positionable, Generic[T]):
     """The corresponding Node."""
     properties: Dict[str, T]
     """Defines the properties of the adapter."""
-    _id: Optional[str]
+    _id: Optional[str] = None
     """Optional id"""
 
     def __init__(self, properties: List[T]):

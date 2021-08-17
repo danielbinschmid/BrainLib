@@ -114,7 +114,7 @@ export interface NodeSchema {
 }
 export interface OutputAdapter {
     id: string;
-    case?: string;
+    case: string | null;
     position?: Position;
 }
 export interface PipelineValidationError {

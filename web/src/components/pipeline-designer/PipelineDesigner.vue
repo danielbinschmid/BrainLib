@@ -357,7 +357,7 @@ export default class App extends Vue {
                         adapterID: (connection.to.parent as InputAdapter).nodeId,
                         identifier: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                     },
-                    type: this.connectionConnectionTypes.get(connection.id)!
+                    type: this.connectionConnectionTypes.get(connection.id) ?? "NoSplit"
                 })),
             beginNode: this.beginNode!.name,
             endNode: this.endNode!.name,
@@ -421,7 +421,7 @@ export default class App extends Vue {
                             adapterID: connection.to.parent.name,
                             identifier: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                         },
-                        type: this.connectionConnectionTypes.get(connection.id)!
+                        type: this.connectionConnectionTypes.get(connection.id) ?? "NoSplit"
                     }))
             } else {
                 const data = this.getMetaNodeData();
@@ -493,7 +493,7 @@ export default class App extends Vue {
                 const outputAdapter = new OutputAdapter(outputAdapterData.id);
                 this.addNodeAtPos(outputAdapter, outputAdapterData.position);
                 outputAdapterLookup.set(outputAdapterData.id, outputAdapter);
-                outputAdapter.setOptionValue("Case", outputAdapterData.case);
+                outputAdapter.case = outputAdapterData.case;
                 this.editor.addConnection(node.getInterface("Output"), outputAdapter.getInterface("Node"));
             }
 

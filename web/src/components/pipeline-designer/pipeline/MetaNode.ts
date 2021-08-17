@@ -55,7 +55,7 @@ export class MetaNode extends NamedNode {
                 });
             }
         }
-        if (outputSchema != undefined) {
+        if (outputSchema != undefined && outputSchema.outputVariables.length > 0) {
             const outputPropertySet = new Set(outputSchema.outputVariables[0].variables?.map(variable => variable.identifier));
             for (const newProperty of outputPropertySet) {
                 this.addOutputInterface(toOutputInterfaceName(newProperty), {

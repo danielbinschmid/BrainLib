@@ -157,7 +157,8 @@ class BrainLibServer:
                 meta_pipeline_dto = dacite.from_dict(
                     MetaPipelineDTO, request.json, dacite.Config(cast=[Enum])
                 )
-            except dacite.DaciteError:
+            except dacite.DaciteError as e:
+                print(e)
                 return make_response("invalid MetaPipeline", 400)
             if (
                 meta_pipeline_dto.id != meta_pipeline_id
@@ -185,9 +186,10 @@ class BrainLibServer:
                 )
             meta_pipeline = instance.pipelines[meta_pipeline_id]
             instance.pipelines.pop(meta_pipeline_id)
-            return jsonify(meta_pipeline)
+            meta_pipeline_dto = MetaPipelineDTO.from_meta_pipeline(meta_pipeline)
+            return jsonify(meta_pipeline_dto)
 
-        @app.route("/api/meta-pipeline/validation", methods=["POST"])
+        @app.route("/api/validation", methods=["POST"])
         def validate_pipeline():
             """Validates a MetaPipeline"""
 
@@ -214,7 +216,9 @@ class BrainLibServer:
                 return make_response(
                     "meta-pipeline with requested id was not found", 404
                 )
-            validation_result = self.get_validation_result(instance.pipelines[meta_pipeline_id], True)
+            validation_result = self.get_validation_result(
+                instance.pipelines[meta_pipeline_id], True
+            )
             return jsonify(validation_result)
 
     def get_validation_result(

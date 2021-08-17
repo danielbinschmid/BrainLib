@@ -51,23 +51,13 @@ class MetaNode(Positionable):
             config_schema: The configuration schema of the meta node.
         """
         if begin_node is None:
-
-            @pipeline_task.task_decorator
-            def start() -> None:
-                return
-
-            self.begin_node = pipeline_node.Node("start", start.get_node_schema())
+            self.begin_node = pipeline_node.Node(f"start_{uuid.uuid4().hex}", pipeline_node_schema.default_node_schema)
         else:
             begin_node.meta_node = self
             self.begin_node = begin_node
 
         if end_node is None:
-
-            @pipeline_task.task_decorator
-            def end() -> None:
-                return
-
-            self.end_node = pipeline_node.Node("end", end.get_node_schema())
+            self.end_node = pipeline_node.Node(f"end_{uuid.uuid4().hex}", pipeline_node_schema.default_node_schema)
         else:
             end_node.meta_node = self
             self.end_node = end_node

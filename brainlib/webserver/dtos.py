@@ -12,13 +12,12 @@ from brainlib.pipeline import (
     Node,
     MetaNode,
     ConfigParam,
-    task_decorator,
     InputAdapter,
     OutputAdapter,
     MetaNodeConfigSchema,
     Connection,
     Adapter,
-    Property,
+    Property, default_node_schema,
 )
 from collections import deque, defaultdict
 import re
@@ -52,33 +51,45 @@ class MetaPipelineDTO(IdentifiableDTO):
         Returns:
             The newly created MetaPipeline
         """
-        default_node_schema = default_task.get_node_schema()
         meta_nodes: Dict[str, MetaNode] = {}
         nodes: Dict[str, Node] = {}
         input_adapters: Dict[str, InputAdapter] = {}
         output_adapters: Dict[str, OutputAdapter] = {}
         for meta_node_dto in self.metaNodes:
             for node_dto in meta_node_dto.nodes:
-                node_schema = node_schemas[node_dto.schema] or default_node_schema
+                node_schema = (
+                    node_schemas[node_dto.schema]
+                    if node_dto.schema in node_schemas
+                    else default_node_schema
+                )
                 node = Node(node_dto.id, node_schema)
+                node.position = node_dto.position
                 nodes[node.id] = node
                 for output_adapter_dto in node_dto.outputAdapters:
                     output_adapter = node.output_adapters[output_adapter_dto.case]
                     output_adapters[output_adapter_dto.id] = output_adapter
                     output_adapter.id = output_adapter_dto.id
+                    output_adapter.position = output_adapter_dto.position
                 for input_adapter_dto in node_dto.inputAdapters:
                     input_adapter = node.create_input_adapter()
                     input_adapters[input_adapter_dto.id] = input_adapter
                     input_adapter.id = input_adapter_dto.id
+                    input_adapter.position = input_adapter_dto.position
             meta_node = MetaNode(
                 id_=meta_node_dto.id,
                 begin_node=nodes[meta_node_dto.beginNode],
                 end_node=nodes[meta_node_dto.endNode],
                 config_schema=meta_node_dto.configAdapter.to_config_schema(),
             )
-            config_output_adapter = meta_node.config_node.output_adapters[None]
-            output_adapters[meta_node_dto.configAdapter.id] = config_output_adapter
-            config_output_adapter.id = meta_node_dto.configAdapter.id
+            meta_node.position = meta_node_dto.position
+            meta_node.config_node.position = meta_node_dto.configAdapter.position
+            meta_nodes[meta_node.id] = meta_node
+            config_output_adapter = meta_node.config_node.output_adapters.get(
+                None, None
+            )
+            if config_output_adapter is not None:
+                output_adapters[meta_node_dto.configAdapter.id] = config_output_adapter
+                config_output_adapter.id = meta_node_dto.configAdapter.id
             for connection_dto in meta_node_dto.connections:
                 Connection(
                     output_property=output_adapters[
@@ -90,12 +101,14 @@ class MetaPipelineDTO(IdentifiableDTO):
                     connection_type=connection_dto.type,
                 )
         for connection_dto in self.connections:
+            begin_node = meta_nodes[connection_dto.inputProperty.adapterID].begin_node
+            if len(begin_node.input_adapters) == 0:
+                begin_node.create_input_adapter()
             Connection(
                 output_property=meta_nodes[connection_dto.outputProperty.adapterID]
                 .end_node.output_adapters[None]
                 .properties[connection_dto.outputProperty.identifier],
-                input_property=meta_nodes[connection_dto.inputProperty.adapterID]
-                .begin_node.input_adapters[0]
+                input_property=begin_node.input_adapters[0]
                 .properties[connection_dto.inputProperty.identifier],
                 connection_type=connection_dto.type,
             )
@@ -161,11 +174,11 @@ class MetaPipelineDTO(IdentifiableDTO):
                                         type=connection.connection_type,
                                         inputProperty=PropertyDTO(
                                             identifier=connection.input_property.identifier,
-                                            adapterID=meta_node.id,
+                                            adapterID=connection.input_property.adapter.id,
                                         ),
                                         outputProperty=PropertyDTO(
                                             identifier=connection.output_property.identifier,
-                                            adapterID=foreign_meta_node.id,
+                                            adapterID=connection.output_property.adapter.id,
                                         ),
                                     )
                                 )
@@ -187,24 +200,25 @@ class MetaPipelineDTO(IdentifiableDTO):
                                         ),
                                     )
                                 )
-            for connection in meta_node.config_node.output_adapters[None].connections:
-                foreign_meta_node = lookup[connection.input_property.adapter.node]
-                if foreign_meta_node == meta_node:
-                    connection_dtos.append(
-                        ConnectionDTO(
-                            type=connection.connection_type,
-                            inputProperty=PropertyDTO(
-                                identifier=connection.input_property.identifier,
-                                adapterID=connection.input_property.adapter.id,
-                            ),
-                            outputProperty=PropertyDTO(
-                                identifier=connection.output_property.identifier,
-                                adapterID=meta_node.config_node.output_adapters[
-                                    None
-                                ].id,
-                            ),
+            for config_output_adapter in meta_node.config_node.output_adapters.values():
+                for connection in config_output_adapter.connections:
+                    foreign_meta_node = lookup[connection.input_property.adapter.node]
+                    if foreign_meta_node == meta_node:
+                        connection_dtos.append(
+                            ConnectionDTO(
+                                type=connection.connection_type,
+                                inputProperty=PropertyDTO(
+                                    identifier=connection.input_property.identifier,
+                                    adapterID=connection.input_property.adapter.id,
+                                ),
+                                outputProperty=PropertyDTO(
+                                    identifier=connection.output_property.identifier,
+                                    adapterID=meta_node.config_node.output_adapters[
+                                        None
+                                    ].id,
+                                ),
+                            )
                         )
-                    )
             meta_node_dtos.append(
                 MetaNodeDTO(
                     id=meta_node.id,
@@ -381,7 +395,9 @@ class ConfigAdapterDTO(PositionableDTO):
         """
 
         return ConfigAdapterDTO(
-            id=meta_node.config_node.output_adapters[None].id,
+            id=meta_node.config_node.output_adapters[None].id
+            if len(meta_node.config_node.output_adapters) > 0
+            else meta_node.config_node.id,
             position=meta_node.config_node.position,
             variables=[
                 ConfigVariableDTO.from_config_param(config_param)
@@ -749,7 +765,3 @@ def nodes_by_meta_node(pipeline: MetaPipeline) -> Dict[Node, MetaNode]:
                 lookup[adjacent] = meta_node
     return lookup
 
-
-@task_decorator
-def default_task() -> None:
-    pass

@@ -144,5 +144,9 @@ class NodeSchemaFromTask(NodeSchema):
         return self.task_class(node)
 
 
+default_node_schema = pipeline_task.DefaultTask.get_node_schema()
+"""Default NodeSchema with a Task that does nothing, no InputAdapters and no OutputAdapters"""
+
+
 class TaskClassConstructorNotCallableException(Exception):
     """Raised if the constructor of the task_class class is not callable."""

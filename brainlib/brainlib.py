@@ -4,7 +4,7 @@ from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
-from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet, task_decorator
+from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet, task_decorator, default_node_schema
 from .pipeline.constraints import ParsedPipeline
 from .pipeline.execution import PipelineExecution, PipelineExecutor
 import uuid
@@ -44,6 +44,7 @@ class BrainLib:
         self.node_schemas = {}
         self.pipelines = {}
         self.pipeline_executions = {}
+        self.register_node_schema(default_node_schema)
 
     def start_webserver(self, blocking: bool = True) -> None:
         """Starts the Webserver
@@ -53,7 +54,12 @@ class BrainLib:
         """
 
         if blocking:
-            _start_webserver(self._config.host, self._config.port, self._server.app)
+            _start_webserver(
+                self._config.host,
+                self._config.port,
+                self._server.app,
+                self._config.log_webserver,
+            )
         else:
             thread = Thread(
                 target=_start_webserver,
@@ -143,7 +149,7 @@ class BrainLib:
         return task_class
 
 
-def _start_webserver(host: str, port: int, app: Flask) -> None:
+def _start_webserver(host: str, port: int, app: Flask, log: bool) -> None:
     """Starts the webserver
 
     Starts the webserver using a gevent WSGIServer
@@ -153,5 +159,9 @@ def _start_webserver(host: str, port: int, app: Flask) -> None:
         port: The port on which the server ist started
         app: the Flask instance to start
     """
-    http_server = WSGIServer((host, port), app, log=None)
+    http_server = (
+        WSGIServer((host, port), app)
+        if log
+        else WSGIServer((host, port), app, log=None)
+    )
     http_server.serve_forever()

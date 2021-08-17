@@ -107,6 +107,16 @@ class TaskExtended(Task, ABC):
             return pipeline_node_schema.NodeSchemaFromTask(cls)
 
 
+class DefaultTask(TaskExtended):
+    """Default task which does nothing, and has no Input or OutputAdapters"""
+    input_variables = {}
+    output_variables = {}
+    schema_name = "default"
+
+    def run(self, inputs: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        return {}, None, []
+
+
 class InputVariablesNotSpecifiedException(Exception):
     """Raised if input variables are not specified but are needed."""
 
