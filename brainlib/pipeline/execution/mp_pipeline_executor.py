@@ -44,11 +44,11 @@ class MPExecutor(ExecutorBasis):
     """List of all active processes"""
 
     def __init__(
-            self,
-            pipeline: ParsedPipeline,
-            meta_pipeline: MetaPipeline,
-            config: InstanceMetaPipelineConfig,
-            process_pool: ProcessPoolExecutor
+        self,
+        pipeline: ParsedPipeline,
+        meta_pipeline: MetaPipeline,
+        config: InstanceMetaPipelineConfig,
+        process_pool: ProcessPoolExecutor,
     ):
         super().__init__(pipeline, meta_pipeline, config)
         self.process_pool = process_pool
