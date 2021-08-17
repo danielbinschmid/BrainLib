@@ -9,8 +9,6 @@
                                 :items="plotTypes"
                                 dense
                                 filled
-                                color="accent"
-                                item-color="accent"
                                 label="Type of Plot"
                             >
                             </v-autocomplete>
@@ -19,8 +17,6 @@
                                 :items="xAxisMetrics"
                                 dense
                                 filled
-                                color="accent"
-                                item-color="accent"
                                 label="x-Axis Metric"
                             >
                             </v-autocomplete>
@@ -29,8 +25,6 @@
                                 :items="yAxisMetrics"
                                 dense
                                 filled
-                                color="accent"
-                                item-color="accent"
                                 label="y-Axis Metric"
                             >
                             </v-autocomplete>

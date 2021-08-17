@@ -10,12 +10,12 @@ export default new Vuetify({
         },
         themes: {
             light: {
-                primary: "#FAFAFA",
+                primary: "#0692FD",
                 accent: "#0692FD",
                 contrast: "#555555"
             },
             dark: {
-                primary: "#424242",
+                primary: "#0692FD",
                 accent: "#0692FD",
                 contrast: "#999999"
             },
