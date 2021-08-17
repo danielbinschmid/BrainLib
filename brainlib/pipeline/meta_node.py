@@ -7,6 +7,7 @@ import brainlib.pipeline.node_schema as pipeline_node_schema
 import copy
 import brainlib.pipeline.task as pipeline_task
 from .positionable import Positionable
+import uuid
 
 
 class MetaNode(Positionable):
@@ -79,7 +80,7 @@ class MetaNode(Positionable):
             config_schema_copy.meta_node = self
             self.config_schema = config_schema_copy
         self.config_node = pipeline_node.Node(
-            name="config node for " + self.id,
+            id_=f"config_{self.id}_{uuid.uuid4().hex}",
             schema=pipeline_node_schema.ConfigNodeSchema(
                 {
                     None: {
