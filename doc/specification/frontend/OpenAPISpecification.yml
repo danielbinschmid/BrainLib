@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 16/08/2021
+  version: 17/08/2021
 
 
 paths:
@@ -90,12 +90,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaPipeline'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
   
-  /api/meta-pipelines/validation:
+  /api/validation:
     post:
       operationId: validate_pipeline
       summary: Validates the specified meta pipeline.
@@ -110,12 +108,10 @@ paths:
                 $ref: '#/components/schemas/PipelineValidationResult'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
   
   /api/meta-pipelines/{metaPipelineID}/validate:
     post:
-      operationId: validate_pipeline
+      operationId: validate_pipeline_by_id
       summary: Validates the specified meta pipeline with the given ID.
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
@@ -126,8 +122,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PipelineValidationResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -594,10 +588,12 @@ components:
           type: string
         case:
           type: string
+          nullable: true
         position:
           $ref: '#/components/schemas/Position'
       required:
         - id
+        - case
 
     InputAdapter:
       type: object
