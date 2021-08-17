@@ -187,6 +187,36 @@ class BrainLibServer:
             instance.pipelines.pop(meta_pipeline_id)
             return jsonify(meta_pipeline)
 
+        @app.route("/api/meta-pipeline/validation", methods=["POST"])
+        def validate_pipeline():
+            """Validates a MetaPipeline"""
+
+            meta_pipeline_dto: MetaPipelineDTO
+            try:
+                meta_pipeline_dto = dacite.from_dict(
+                    MetaPipelineDTO, request.json, dacite.Config(cast=[Enum])
+                )
+            except dacite.DaciteError:
+                return make_response("invalid MetaPipeline", 400)
+            meta_pipeline = meta_pipeline_dto.to_meta_pipeline(instance.node_schemas)
+            validation_result = self.get_validation_result(meta_pipeline, True)
+            return jsonify(validation_result)
+
+        @app.route("/api/meta-pipeline/<meta_pipeline_id>/validation", methods=["POST"])
+        def validate_pipeline_2(meta_pipeline_id: str):
+            """Validates the MetaPipeline associated with the given id
+
+            Args:
+                meta_pipeline_id: The id of the MetaPipeline to revalidate
+            """
+
+            if meta_pipeline_id not in instance.pipelines:
+                return make_response(
+                    "meta-pipeline with requested id was not found", 404
+                )
+            validation_result = self.get_validation_result(instance.pipelines[meta_pipeline_id], True)
+            return jsonify(validation_result)
+
     def get_validation_result(
         self, pipeline: MetaPipeline, force_recalculation: bool = False
     ) -> PipelineValidationResultDTO:

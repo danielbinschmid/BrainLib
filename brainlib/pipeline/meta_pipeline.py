@@ -44,6 +44,7 @@ class MetaPipeline:
             NonUniqueMetaNodeIdException: If multiple MetaNodes have the same id
         """
 
+        self.description = description
         meta_node_ids: Set[str] = set()
         for meta_node in meta_nodes:
             if meta_node.id in meta_node_ids:

@@ -1,6 +1,51 @@
 <template>
-    <div>
+    <div v-if="pipeline">
         <div class="titlebar">
+            <label class="pipeline-id-label text-h6 ml-3">
+                {{ pipeline.id }}
+            </label>
+            <v-btn 
+                icon
+                class="ml-2 mr-4"
+            >
+                <v-icon>
+                    mdi-pencil
+                </v-icon>
+            </v-btn>
+            <v-card 
+                :elevation="validationResult.validationResult ? 0 : undefined" 
+                class="error-card"
+            >
+                <v-btn 
+                    icon
+                    class="mr-2 ml-1"
+                    :color="validationResult.validationResult ? undefined : 'error'"
+                >
+                    <v-icon>
+                        {{ validationResult.validationResult ? "mdi-reload" : "mdi-reload-alert" }}
+                    </v-icon>
+                </v-btn>
+                <label class="mr-3 text-body error-message-label">
+                    {{ errorMessage }}
+                </label>
+            </v-card>
+            <div style="flex-grow: 1;"/>
+            <v-btn 
+                icon
+            >
+                <v-icon>
+                    mdi-content-save
+                </v-icon>
+            </v-btn>
+            <v-btn 
+                icon
+                color="error"
+                class="mr-3"
+            >
+                <v-icon>
+                    mdi-delete
+                </v-icon>
+            </v-btn>
         </div>
         <div class="pipeline-designer">
             <pipeline-designer
@@ -30,14 +75,39 @@ export default class Pipeline extends Vue {
         pipelineDesigner: PipelineDesigner
     }
 
-    private validationError: api.PipelineValidationError | null = null;
+    private pipeline: api.MetaPipeline | null = null;
+
+    private validationResult: api.PipelineValidationResult = {
+        validationResult: false,
+        pipelineValidationError: {
+            message: "laskdflaskdfhkasdhfksadhfl"
+        }
+    }
+
+    private get validationError(): api.PipelineValidationError | null {
+        return this.validationResult.pipelineValidationError ?? null;
+    }
+
+    private get errorMessage(): string {
+        return this.validationError?.message ?? "";
+    }
 
     async created(): Promise<void> {
         await this.reloadSchemas();
+        this.pipeline = await this.loadMetaPipeline();
     }
 
     private async reloadSchemas(): Promise<void> {
         this.schemas = (await axios.get("/api/node-schemas")).data.array;
+    }
+
+    private async loadMetaPipeline(): Promise<api.MetaPipeline | null> {
+        try {
+            const result = await axios.get(`/api/meta-pipelines/${this.$route.params.id}`);
+            return result.data as api.MetaPipeline;
+        } catch {
+            return null;
+        }
     }
 
     private schemas: string[] = []
@@ -53,5 +123,22 @@ export default class Pipeline extends Vue {
 .pipeline-designer {
     width: 100%;
     height: calc(100vh - 64px - 50px);
+}
+.pipeline-id-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40%;
+    flex-shrink: 0;
+}
+.error-message-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.error-card {
+    display: flex;
+    align-items: center;
+    min-width: 0px;
+    min-width: 40px;
 }
 </style>
