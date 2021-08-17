@@ -14,7 +14,7 @@
                         <v-text-field
                             label="name"
                             requiered
-                            v-model="variable.name"
+                            v-model="variable.identifier"
                         />
                     </v-flex>
                     <v-flex shrink class="mx-3 mt-4 d-flex flex-nowrap">
@@ -74,7 +74,11 @@ export default class ConfigPropertiesOption extends Vue {
      */
     @Watch("variables", {deep: true}) 
     variablesChanged(): void {
-        this.$emit("update:variables", this.variables);
+        this.$emit("update:variables", this.variables?.map(variable => ({
+            identifier: variable.identifier,
+            type: variable.type,
+            defaultValue: variable.defaultValue
+        })) ?? null);
     }
 
     /**

@@ -377,7 +377,10 @@ class ConfigAdapterDTO(PositionableDTO):
 
         return MetaNodeConfigSchema(
             config_params={
-                variable.identifier: variable.to_config_param()
+                variable.identifier: (
+                    config_type_lookup[variable.type],
+                    variable.defaultValue
+                )
                 for variable in self.variables
             }
         )
@@ -418,20 +421,6 @@ class ConfigVariableDTO:
         Union[int, str, float, bool, List[int], List[float], List[str], List[bool]]
     ]
     """default value of the config variable, may be None"""
-
-    def to_config_param(self) -> ConfigParam:
-        """Creates a new ConfigParam for this DTO
-
-        Returns:
-            The created config param
-        """
-
-        return ConfigParam(
-            variable=Variable(
-                identifier=self.identifier, var_type=config_type_lookup[self.type]
-            ),
-            default_value=self.defaultValue,
-        )
 
     @staticmethod
     def from_config_param(config_param: ConfigParam) -> ConfigVariableDTO:

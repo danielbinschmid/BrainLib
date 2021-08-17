@@ -79,7 +79,7 @@ export class ConfigAdapter extends Adapter {
                 });
             }
         }
-        this.configVariables = state
+        this.configVariables = state;
     }
 
     /**

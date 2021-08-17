@@ -189,7 +189,7 @@ export default class ConnectionWrapper extends Vue {
      * True if the connection type button should be displayed
      */
     private get hasCircle(): boolean {
-        return this.connection.from.parent.type == "OutputAdapter" && this.connection.to.parent.type == "InputAdapter"
+        return this.connection.to.parent.type == "InputAdapter";
     }
 
     /**
