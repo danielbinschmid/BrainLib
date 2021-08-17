@@ -15,6 +15,12 @@ class ImplementationElement:
     compile: Callable[[Any, ...], DSLFunction]
     """Invokable function for implementation."""
 
+    def __eq__(self, other: ImplementationElement):
+        if isinstance(other, ImplementationElement):
+            return self.compile == other.compile
+        else:
+            return False
+
 
 class DSLCoreFunctionRegistry:
     """Core DSLFunction implementations can be registered globally to provide fallback implementation for unimplemented DSLFunctionDefs.
@@ -155,7 +161,9 @@ class DSLFunctionRegistry:
                 supported_atomic_dsl_function_def_type
             ) in implementation.supported_atomic_dsl_function_def_types:
                 if supported_atomic_dsl_function_def_type in registered_dsl_functions:
-                    registered_dsl_functions[supported_atomic_dsl_function_def_type].append(
+                    registered_dsl_functions[
+                        supported_atomic_dsl_function_def_type
+                    ].append(
                         ImplementationElement(lambda x: True, implementation.compile)
                     )
                 else:
@@ -173,14 +181,12 @@ class DSLFunctionRegistry:
             implementation_flag: Assigned compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
         """
         dsl_function = lambda x: x
-        current_implementation_element = None
-        while dsl_function_def.input_argument is not None:
+        current_implementation_element = self.registered_dsl_functions[
+            type(dsl_function_def)
+        ][0]
+        while True:
             if type(dsl_function_def) in self.registered_dsl_functions:
-                if current_implementation_element is None:
-                    current_implementation_element = self.registered_dsl_functions[
-                        type(dsl_function_def)
-                    ][0]
-                elif (
+                if (
                     current_implementation_element
                     not in self.registered_dsl_functions[type(dsl_function_def)]
                 ):
@@ -188,10 +194,18 @@ class DSLFunctionRegistry:
                         outer_dsl_function_def,
                         dsl_function_def,
                     ) = self._cut_dsl_function_def_input_argument(dsl_function_def)
+                    if dsl_function_def is None:
+                        break
                     outer_dsl_function = current_implementation_element.compile(
                         outer_dsl_function_def
                     )
                     dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+                elif dsl_function_def.input_argument is None:
+                    outer_dsl_function = current_implementation_element.compile(
+                        dsl_function_def
+                    )
+                    dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+                    break
             else:
                 inner_dsl_functions = self._compile_inner_function_defs(
                     dsl_function_def
@@ -200,7 +214,10 @@ class DSLFunctionRegistry:
                     dsl_function_def, inner_dsl_functions
                 )
                 dsl_function = lambda x: dsl_function(outer_dsl_function(x))
-            dsl_function_def = dsl_function_def.input_argument
+            if dsl_function_def.input_argument is not None:
+                dsl_function_def = dsl_function_def.input_argument
+            else:
+                break
         return dsl_function
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
