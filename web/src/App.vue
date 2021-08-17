@@ -1,6 +1,6 @@
 <template>
     <v-app>
-        <v-app-bar app color="primary" height="64px">
+        <v-app-bar app height="64px">
             <div class="brainlib-logo" v-ripple>
                 <v-tooltip bottom>
                     <template v-slot:activator="{ on, attrs }">
@@ -17,7 +17,6 @@
             </div>
             <v-tabs
                 centered
-                color="accent"
                 style="flex: 1 1 10px; min-width: 0"
                 show-arrows
             >
