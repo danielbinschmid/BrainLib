@@ -1,10 +1,12 @@
 from __future__ import annotations
+
 from typing import Optional, List, Dict
 from .property import InputProperty, OutputProperty
 from .connection import Connection
 from .node import Node
 from typing import TypeVar, Generic
 from .positionable import Positionable
+import uuid
 
 T = TypeVar("T", InputProperty, OutputProperty)
 
@@ -23,6 +25,8 @@ class Adapter(Positionable, Generic[T]):
     """The corresponding Node."""
     properties: Dict[str, T]
     """Defines the properties of the adapter."""
+    _id: Optional[str]
+    """Optional id"""
 
     def __init__(self, properties: List[T]):
         """Creates a new Adapter instance.
@@ -31,6 +35,18 @@ class Adapter(Positionable, Generic[T]):
             properties: Properties of which the Adapter consists of."""
         self.connections = []
         self.properties = {prop.identifier: prop for prop in properties}
+
+    @property
+    def id(self) -> str:
+        """Id of the adapter"""
+        if self._id is None:
+            self._id = uuid.uuid4().hex
+        return self._id
+
+    @id.setter
+    def id(self, value: str) -> None:
+        """Setter for id"""
+        self._id = value
 
 
 class InputAdapter(Adapter[InputProperty]):

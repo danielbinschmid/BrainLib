@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import uuid
 from dataclasses import dataclass
 from typing import List, Optional, Union, Any, Dict, Set
 from enum import Enum
@@ -18,10 +17,14 @@ from brainlib.pipeline import (
     OutputAdapter,
     MetaNodeConfigSchema,
     Connection,
+    Adapter,
+    Property,
 )
 from collections import deque, defaultdict
 import re
 from typing_utils import issubtype
+
+from brainlib.pipeline.constraints import PipelineParseError
 
 
 @dataclass
@@ -60,21 +63,22 @@ class MetaPipelineDTO(IdentifiableDTO):
                 node = Node(node_dto.id, node_schema)
                 nodes[node.id] = node
                 for output_adapter_dto in node_dto.outputAdapters:
-                    output_adapters[output_adapter_dto.id] = node.output_adapters[
-                        output_adapter_dto.case
-                    ]
+                    output_adapter = node.output_adapters[output_adapter_dto.case]
+                    output_adapters[output_adapter_dto.id] = output_adapter
+                    output_adapter.id = output_adapter_dto.id
                 for input_adapter_dto in node_dto.inputAdapters:
                     input_adapter = node.create_input_adapter()
                     input_adapters[input_adapter_dto.id] = input_adapter
+                    input_adapter.id = input_adapter_dto.id
             meta_node = MetaNode(
                 id_=meta_node_dto.id,
                 begin_node=nodes[meta_node_dto.beginNode],
                 end_node=nodes[meta_node_dto.endNode],
                 config_schema=meta_node_dto.configAdapter.to_config_schema(),
             )
-            output_adapters[
-                meta_node_dto.configAdapter.id
-            ] = meta_node.config_node.output_adapters[None]
+            config_output_adapter = meta_node.config_node.output_adapters[None]
+            output_adapters[meta_node_dto.configAdapter.id] = config_output_adapter
+            config_output_adapter.id = meta_node_dto.configAdapter.id
             for connection_dto in meta_node_dto.connections:
                 Connection(
                     output_property=output_adapters[
@@ -117,24 +121,20 @@ class MetaPipelineDTO(IdentifiableDTO):
         for meta_node, nodes in meta_nodes_dict.items():
             connection_dtos = []
             node_dtos = []
-            input_adapter_ids: Dict[InputAdapter, str] = {}
-            output_adapter_ids: Dict[OutputAdapter, str] = {}
             for node in nodes:
                 if node != meta_node.config_node:
                     input_adapter_dtos = []
                     output_adapter_dtos = []
                     for input_adapter in node.input_adapters:
-                        id_ = uuid.uuid4().hex
-                        input_adapter_ids[input_adapter] = id_
                         input_adapter_dtos.append(
-                            InputAdapterDTO(id=id_, position=input_adapter.position)
+                            InputAdapterDTO(
+                                id=input_adapter.id, position=input_adapter.position
+                            )
                         )
                     for output_adapter in node.output_adapters.values():
-                        id_ = uuid.uuid4().hex
-                        output_adapter_ids[output_adapter] = id_
                         output_adapter_dtos.append(
                             OutputAdapterDTO(
-                                id=id_,
+                                id=output_adapter.id,
                                 position=output_adapter.position,
                                 case=output_adapter.case,
                             )
@@ -161,15 +161,11 @@ class MetaPipelineDTO(IdentifiableDTO):
                                         type=connection.connection_type,
                                         inputProperty=PropertyDTO(
                                             identifier=connection.input_property.identifier,
-                                            adapterID=input_adapter_ids[
-                                                connection.input_property.adapter
-                                            ],
+                                            adapterID=meta_node.id,
                                         ),
                                         outputProperty=PropertyDTO(
                                             identifier=connection.output_property.identifier,
-                                            adapterID=output_adapter_ids[
-                                                connection.output_property.adapter
-                                            ],
+                                            adapterID=foreign_meta_node.id,
                                         ),
                                     )
                                 )
@@ -199,13 +195,13 @@ class MetaPipelineDTO(IdentifiableDTO):
                             type=connection.connection_type,
                             inputProperty=PropertyDTO(
                                 identifier=connection.input_property.identifier,
-                                adapterID=input_adapter_ids[
-                                    connection.input_property.adapter
-                                ],
+                                adapterID=connection.input_property.adapter.id,
                             ),
                             outputProperty=PropertyDTO(
                                 identifier=connection.output_property.identifier,
-                                adapterID=meta_node.config_node.id,
+                                adapterID=meta_node.config_node.output_adapters[
+                                    None
+                                ].id,
                             ),
                         )
                     )
@@ -289,6 +285,33 @@ class ConnectionDTO:
     outputProperty: PropertyDTO
     """defines the start of the connection"""
 
+    @staticmethod
+    def from_connection(
+        connection: Connection, meta_node_adapters: Dict[Adapter, MetaNode]
+    ) -> ConnectionDTO:
+        """Creates a ConnectionDTO from a connection
+
+        It uses the id of the InputAdapter / OutputAdapter, if the adapter is
+        not in meta_node_adapters, otherwise it uses the id of the MetaNode
+
+        Args:
+            connection: The Connection to covert
+            meta_node_adapters: Defines which Adapters are represented by MetaNodes
+
+        Returns:
+            The created ConnectionDTO
+        """
+
+        return ConnectionDTO(
+            inputProperty=PropertyDTO.from_property(
+                connection.input_property, meta_node_adapters
+            ),
+            outputProperty=PropertyDTO.from_property(
+                connection.output_property, meta_node_adapters
+            ),
+            type=connection.connection_type,
+        )
+
 
 @dataclass
 class PropertyDTO:
@@ -298,6 +321,30 @@ class PropertyDTO:
     """Name of the property"""
     adapterID: str
     """id of the adapter which has the identifier"""
+
+    @staticmethod
+    def from_property(
+        property_: Property, meta_node_adapters: Dict[Adapter, MetaNode]
+    ) -> PropertyDTO:
+        """Creates a PropertyDTO from a Property
+
+        It uses the id of the associated Adapter if the adapter is not in meta_node_adapters,
+        otherwise it uses the id of the MetaNode
+
+        Args:
+            property_: The Property to convert
+            meta_node_adapters: Defines which Adapters are represented by MetaNodes
+
+        Returns:
+            The created PropertyDTO
+        """
+
+        return PropertyDTO(
+            identifier=property_.identifier,
+            adapterID=meta_node_adapters[property_.adapter].id
+            if property_.adapter in meta_node_adapters
+            else property_.adapter.id,
+        )
 
 
 @dataclass
@@ -334,7 +381,7 @@ class ConfigAdapterDTO(PositionableDTO):
         """
 
         return ConfigAdapterDTO(
-            id=meta_node.config_node.id,
+            id=meta_node.config_node.output_adapters[None].id,
             position=meta_node.config_node.position,
             variables=[
                 ConfigVariableDTO.from_config_param(config_param)
@@ -482,6 +529,104 @@ class NodeSchemaOutputDTO:
     """case of the OutputAdapter"""
     variables: List[VariableDTO]
     """output variables"""
+
+
+@dataclass
+class MetaPipelineSummaryDTO(IdentifiableDTO):
+    """Summary which can be used to display a list of MetaPipelines"""
+
+    description: str
+    """the description of the MetaPipeline"""
+    validationResult: PipelineValidationResultDTO
+    """validation result, contains if pipeline is valid"""
+
+
+@dataclass
+class PipelineValidationResultDTO:
+    """The result of a validation of the pipeline"""
+
+    validationResult: bool
+    """True if the MetaPipeline is valid"""
+    pipelineValidationError: Optional[PipelineValidationErrorDTO]
+    """Optional pipeline error"""
+
+
+@dataclass
+class PipelineValidationErrorDTO:
+    """An error which occurred while parsing the pipeline"""
+
+    message: str
+    """Message which tells the user what went wrong"""
+    affectedConnections: List[ConnectionDTO]
+    """affected Connections"""
+    affectedInputAdapters: List[str]
+    """ids of affected InputAdapters"""
+    affectedOutputAdapters: List[str]
+    """ids of affected OutputAdapters"""
+    affectedInputProperties: List[PropertyDTO]
+    """affected input properties"""
+    affectedOutputProperties: List[PropertyDTO]
+    """affected output properties"""
+    affectedConfigAdapters: List[str]
+    """ids of affected config adapters"""
+    affectedNodes: List[str]
+    """ids of affected Nodes"""
+    affectedMetaNodes: List[str]
+    """ids of affected MetaNodes"""
+
+    @staticmethod
+    def from_pipeline_parse_error(
+        pipeline_parse_error: PipelineParseError, pipeline: MetaPipeline
+    ) -> PipelineValidationErrorDTO:
+        """Converts a PipelineParseError to a PipelineValidationErrorDTO
+
+        Uses the pipeline to transform Connections to ConnectionDTOs
+
+        Args:
+            pipeline_parse_error: Defines the parsing error
+            pipeline: MetaPipeline which caused the error
+
+        Returns:
+            A PipelineValidationErrorDTO which represents the provided PipelineParseError
+        """
+
+        part = pipeline_parse_error.affected_pipeline_part
+        meta_node_adapters: Dict[Adapter, MetaNode] = {}
+        config_nodes: Set[Node] = set()
+        for meta_node in pipeline.meta_nodes:
+            for input_adapter in meta_node.begin_node.input_adapters:
+                meta_node_adapters[input_adapter] = meta_node
+            for output_adapter in meta_node.end_node.output_adapters.values():
+                meta_node_adapters[output_adapter] = meta_node
+            config_nodes.add(meta_node.config_node)
+        return PipelineValidationErrorDTO(
+            message=pipeline_parse_error.message,
+            affectedConnections=[
+                ConnectionDTO.from_connection(connection, meta_node_adapters)
+                for connection in part.connections
+            ],
+            affectedInputAdapters=[
+                input_adapter.id for input_adapter in part.input_adapters
+            ],
+            affectedOutputAdapters=[
+                output_adapter.id for output_adapter in part.output_adapters
+            ],
+            affectedInputProperties=[
+                PropertyDTO.from_property(input_property, meta_node_adapters)
+                for input_property in part.input_properties
+            ],
+            affectedOutputProperties=[
+                PropertyDTO.from_property(output_property, meta_node_adapters)
+                for output_property in part.output_properties
+            ],
+            affectedConfigAdapters=[
+                node.output_adapters[None].id
+                for node in part.nodes
+                if node in config_nodes
+            ],
+            affectedNodes=[node.id for node in part.nodes if node not in config_nodes],
+            affectedMetaNodes=[],  # TODO: better implementation in future
+        )
 
 
 def type_to_str(type_: Any) -> str:

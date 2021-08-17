@@ -6,3 +6,4 @@ pandas
 typing_utils
 build
 typing_inspect
+dacite
