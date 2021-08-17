@@ -60,10 +60,6 @@ class MetaPipeline:
         self.config_schema = MetaPipelineConfigSchema(self)
         self.key_generator = pipeline_key_generator.KeyGenerator(self)
 
-        self.pipeline_results = pipeline_meta_pipeline_results.MetaPipelineResults(
-            self, results=[]
-        )
-
 
 class NonUniqueMetaNodeIdException(Exception):
     """Thrown to indicate that multiple MetaNodes have the same id"""

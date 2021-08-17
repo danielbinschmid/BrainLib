@@ -26,9 +26,11 @@ class MetaNodeConfigSchema:
             config_params: A dictionary with ConfigParam identifier as keys, and a Tuple consisting of the Type and
             the optional default value as values."""
         self.config_params = {}
-        for id in config_params:
-            (var_type, default_value) = config_params[id]
-            self.config_params[id] = ConfigParam(Variable(id, var_type), default_value)
+        for id_ in config_params:
+            (var_type, default_value) = config_params[id_]
+            self.config_params[id_] = ConfigParam(
+                Variable(id_, var_type), default_value
+            )
         self.meta_node = None
 
     def create_default_instance(

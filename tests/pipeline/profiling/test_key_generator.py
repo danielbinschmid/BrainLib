@@ -21,9 +21,9 @@ class KeyGenTests(unittest.TestCase):
         for i in range(3):
             self.assertTrue(global_key[i].identifier == str(i + 1))
         self.assertTrue(global_key[3].identifier == "meta_node")
-        self.assertTrue(global_key[0].value == "5")
+        self.assertTrue(global_key[0].value == 5)
         self.assertTrue(global_key[1].value == "brainlib")
-        self.assertTrue(global_key[2].value == "0.5")
+        self.assertTrue(global_key[2].value == 0.5)
         self.assertTrue(global_key[3].value == B.id)
 
     def test_to_local_key(self):
