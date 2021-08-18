@@ -194,17 +194,18 @@ class DSLFunctionRegistry:
                         outer_dsl_function_def,
                         dsl_function_def,
                     ) = self._cut_dsl_function_def_input_argument(dsl_function_def)
-                    if dsl_function_def is None:
-                        break
                     outer_dsl_function = current_implementation_element.compile(
                         outer_dsl_function_def
                     )
-                    dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+                    dsl_function_tmp = dsl_function
+                    dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
+                    continue
                 elif dsl_function_def.input_argument is None:
                     outer_dsl_function = current_implementation_element.compile(
                         dsl_function_def
                     )
-                    dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+                    dsl_function_tmp = dsl_function
+                    dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
                     break
             else:
                 inner_dsl_functions = self._compile_inner_function_defs(
@@ -213,7 +214,8 @@ class DSLFunctionRegistry:
                 outer_dsl_function = self.dsl_core_function_registry.compile(
                     dsl_function_def, inner_dsl_functions
                 )
-                dsl_function = lambda x: dsl_function(outer_dsl_function(x))
+                dsl_function_tmp = dsl_function
+                dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
             if dsl_function_def.input_argument is not None:
                 dsl_function_def = dsl_function_def.input_argument
             else:

@@ -124,8 +124,8 @@ class MAPIPython(VSAPythonImplementation[T]):
             dsl_function_def.traverse_to_inner().active_io_configuration[0]
         )
         output_type = self._match_type(dsl_function_def.active_io_configuration[1])
+        
         dsl_function_tmp = dsl_function
-
         def dsl_function(input_argument: Optional[input_type] = None) -> output_type:
             """Wraps compiled exisiting function for type checking compatibility."""
             return dsl_function_tmp(input_argument)

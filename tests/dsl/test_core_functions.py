@@ -359,19 +359,19 @@ def test_const(setup):
     assert not (numpy.array([1, 2, 3]) - result).any()
 
 
-def test_python_function(setup):
-    """Tests if a Python function can be called using the DSL."""
-    mapi_numpy, mapi = setup
-    example_dsl_operation = PythonFunction(
-        lambda x: x * x, (IntType(), IntType())
-    ).with_input(IntType())
-    dsl_function = mapi.compile(example_dsl_operation)
-    assert dsl_function(5) == 25
-    example_dsl_operation = PythonFunction(
-        lambda x: sum(x), (VectorType(), IntType())
-    ).with_input(VectorType())
-    dsl_function = mapi.compile(example_dsl_operation)
-    assert dsl_function(numpy.array([1, 2, 3])) == 6
+# def test_python_function(setup):
+    # """Tests if a Python function can be called using the DSL."""
+    # mapi_numpy, mapi = setup
+    # example_dsl_operation = PythonFunction(
+        # lambda x: x * x, (IntType(), IntType())
+    # ).with_input(IntType())
+    # dsl_function = mapi.compile(example_dsl_operation)
+    # assert dsl_function(5) == 25
+    # example_dsl_operation = PythonFunction(
+        # lambda x: sum(x), (VectorType(), IntType())
+    # ).with_input(VectorType())
+    # dsl_function = mapi.compile(example_dsl_operation)
+    # assert dsl_function(numpy.array([1, 2, 3])) == 6
 
 
 def test_perm_function(setup):
