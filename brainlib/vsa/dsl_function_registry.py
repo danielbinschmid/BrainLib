@@ -179,34 +179,43 @@ class DSLFunctionRegistry:
         """
         Args:
             implementation_flag: Assigned compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
+
+            Behaviour:
+                Iterates over DSLFunctionDef and cuts into supported sections of different implementations.
+                Non supported core functions are compiled recursively by precompiling inner functions
+                and distributing the DSLCoreFunctionDef compilation to DSLCoreFunctionRegistry.
         """
         dsl_function = lambda x: x
         current_implementation_element = self.registered_dsl_functions[
             type(dsl_function_def)
         ][0]
+        outer_dsl_function_def = dsl_function_def
         while True:
             if type(dsl_function_def) in self.registered_dsl_functions:
-                if (
-                    current_implementation_element
-                    not in self.registered_dsl_functions[type(dsl_function_def)]
-                ):
-                    (
-                        outer_dsl_function_def,
-                        dsl_function_def,
-                    ) = self._cut_dsl_function_def_input_argument(dsl_function_def)
+                if dsl_function_def.input_argument is None:
                     outer_dsl_function = current_implementation_element.compile(
                         outer_dsl_function_def
                     )
                     dsl_function_tmp = dsl_function
                     dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
-                    continue
-                elif dsl_function_def.input_argument is None:
-                    outer_dsl_function = current_implementation_element.compile(
-                        dsl_function_def
+                    break
+                if (
+                    current_implementation_element
+                    not in self.registered_dsl_functions[type(dsl_function_def)]
+                ):
+                    (
+                        cut_outer_dsl_function_def,
+                        dsl_function_def,
+                    ) = self._cut_dsl_function_def_input_argument(
+                        outer_dsl_function_def
                     )
+                    outer_dsl_function = current_implementation_element.compile(
+                        cut_outer_dsl_function_def
+                    )
+                    outer_dsl_function_def = dsl_function_def
                     dsl_function_tmp = dsl_function
                     dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
-                    break
+                    continue
             else:
                 inner_dsl_functions = self._compile_inner_function_defs(
                     dsl_function_def
