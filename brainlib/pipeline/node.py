@@ -3,6 +3,7 @@ from typing import List, Dict, Optional
 from .node_schema import NodeSchema
 from .property import OutputProperty, InputProperty
 import brainlib.pipeline.adapter as pipeline_adapter
+import brainlib.pipeline.meta_node as pipeline_meta_node
 
 
 class Node:
@@ -17,12 +18,16 @@ class Node:
     """Name of the Node."""
     schema: NodeSchema
     """Related NodeSchema."""
-    input_adapter: List[pipeline_adapter.InputAdapter]
+    input_adapters: List[pipeline_adapter.InputAdapter]
     """List of input adapter appended to the Node."""
-    output_adapter: Dict[Optional[str], pipeline_adapter.OutputAdapter]
+    output_adapters: Dict[Optional[str], pipeline_adapter.OutputAdapter]
     """Dictionary of output adapter appended to the Node. Keys are the select cases."""
 
-    def __init__(self, name: str, schema: NodeSchema):
+    def __init__(
+        self,
+        name: str,
+        schema: NodeSchema,
+    ):
         """Creates a new Node instance.
 
         Output adapters are instantly generated from the node scheme. An empty list of input adapter is generated.
@@ -34,20 +39,23 @@ class Node:
         """
         self.name = name
         self.schema = schema
-        self.input_adapter = []
+        self.input_adapters = []
 
         # create output properties from output variables in NodeSchema
-        self.output_adapter = {}
-        for output_variable_entry in schema.output_variables:
-            output_properties = [
-                OutputProperty(var)
-                for var in schema.output_variables[output_variable_entry]
-            ]
-            new_adapter = pipeline_adapter.OutputAdapter(
-                output_properties, output_variable_entry
-            )
-            new_adapter.node = self
-            self.output_adapter[output_variable_entry] = new_adapter
+        self.output_adapters = {}
+        if not any(
+            len(schema.output_variables[case]) == 0 for case in schema.output_variables
+        ):
+            for output_variable_entry in schema.output_variables:
+                output_properties = [
+                    OutputProperty(var)
+                    for var in schema.output_variables[output_variable_entry]
+                ]
+                new_adapter = pipeline_adapter.OutputAdapter(
+                    output_properties, output_variable_entry
+                )
+                new_adapter.node = self
+                self.output_adapters[output_variable_entry] = new_adapter
 
     @property
     def cases(self) -> List[Optional[str]]:
@@ -69,5 +77,5 @@ class Node:
             raise ValueError("Can not create input adapter without input variables.")
         new_adapter = pipeline_adapter.InputAdapter(properties=input_properties)
         new_adapter.node = self
-        self.input_adapter.append(new_adapter)
+        self.input_adapters.append(new_adapter)
         return new_adapter

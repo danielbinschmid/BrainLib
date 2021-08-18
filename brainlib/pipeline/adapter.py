@@ -44,9 +44,12 @@ class InputAdapter(Adapter[InputProperty]):
 
         Args:
             properties: Output property elements of the adapter
+
+        Raises:
+            NoPropertiesException: if no properties are available.
         """
         if len(properties) == 0:
-            raise ValueError(
+            raise NoPropertiesException(
                 "Can not instantiate InputAdapter without input properties"
             )
         for prop in properties:
@@ -71,10 +74,13 @@ class OutputAdapter(Adapter[OutputProperty]):
             properties: Output property elements of the adapter
             case: The output case. Defaults to None, None suggests that no other output adapter exist for an
                 according node.
+
+        Raises:
+            NoPropertiesException: if no properties are available.
         """
         if len(properties) == 0:
-            raise ValueError(
-                "Can not instantiate InputAdapter without input properties"
+            raise NoPropertiesException(
+                "Can not instantiate Output without output properties"
             )
         for prop in properties:
             prop.adapter = self
@@ -84,8 +90,19 @@ class OutputAdapter(Adapter[OutputProperty]):
 
     @property
     def cases(self) -> List[str]:
-        """Returns all cases of the interconnected node."""
+        """Returns all cases of the interconnected node.
+
+        Raises:
+            AdapterNotAssignedToNodeException: If adapter is not assigned to a node."""
         if self.node is None:
-            raise ReferenceError("Non-existing Node accessed.")
+            raise AdapterNotAssignedToNodeException("Non-existing Node accessed.")
         else:
             return self.node.cases
+
+
+class AdapterNotAssignedToNodeException(Exception):
+    """Raised if adapter is not assigned to a node"""
+
+
+class NoPropertiesException(Exception):
+    """Is used if a adapter is instantiated without properties"""

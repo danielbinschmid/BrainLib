@@ -1,9 +1,15 @@
-from typing import Optional, List
+from typing import Optional, Dict
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
+from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet
+from .pipeline.constraints import ParsedPipeline
+from .pipeline.execution import PipelineExecution, PipelineExecutor
+import uuid
+
+from .pipeline.execution.pipeline_execution import execute_pipeline
 
 
 class BrainLib:
@@ -15,9 +21,16 @@ class BrainLib:
     """
 
     _config: Config
-    """The config of this BrainLib intance"""
+    """The config of this BrainLib instance"""
     _server: brainlib.webserver.BrainLibServer = None
     """The server used to serve the website"""
+
+    node_schemas: Dict[str, NodeSchema]
+    """Registered NodeSchemas, used by api"""
+    pipelines: Dict[str, MetaPipeline]
+    """Registered MetaPipelines, used by api"""
+    pipeline_executions: Dict[str, PipelineExecution]
+    """Executions of registered pipelines"""
 
     def __init__(self, config: Optional[Config] = None):
         """Creates a new BrainLib instance
@@ -29,6 +42,9 @@ class BrainLib:
         self._server = brainlib.webserver.BrainLibServer(self)
         if self._config.start_webserver:
             self.start_webserver(False)
+        self.node_schemas = {}
+        self.pipelines = {}
+        self.pipeline_executions = {}
 
     def start_webserver(self, blocking: bool = True) -> None:
         """Starts the Webserver
@@ -46,6 +62,61 @@ class BrainLib:
             )
             thread.daemon = True
             thread.start()
+
+    def register_node_schema(self, node_schema: NodeSchema) -> None:
+        """Registers a NodeSchema
+
+        Args:
+            node_schema: The NodeSchema to register
+        """
+
+        self.node_schemas[node_schema.id] = node_schema
+
+    def register_pipeline(self, pipeline: MetaPipeline) -> None:
+        """Registers a MetaPipeline
+
+        Args:
+            pipeline: The MetaPipeline to register
+        """
+
+        self.pipelines[pipeline.id] = pipeline
+
+    def execute_pipeline(
+        self,
+        config_set: MetaPipelineConfigSet,
+        executor: Optional[PipelineExecutor] = None,
+        blocking: bool = True,
+    ) -> PipelineExecution:
+        """Executes the MetaPipeline associated with config_set and returns the execution
+
+        Args:
+            config_set: Defines the MetaPipeline to execute and config parameters
+            executor: PipelineExecutor used to execute MetaPipeline, defaults to executor defined
+                by config
+            blocking: If true, this method returns after the pipeline has been executed, defaults to True
+
+        Returns:
+            The PipelineExecution created after calling this method. Note that if blocking is False,
+            the results may not be available yet
+
+        Raises:
+            Exception: If the ParsedPipeline has errors
+        """
+
+        executor = executor or self._config.default_executor
+        execution = PipelineExecution(uuid.uuid4().hex, config_set)
+        self.pipeline_executions[execution.id] = execution
+        parsed_pipeline = ParsedPipeline(config_set.pipeline)
+        if blocking:
+            execute_pipeline(executor, execution, parsed_pipeline)
+        else:
+            thread = Thread(
+                target=execute_pipeline,
+                args=(executor, execution, parsed_pipeline),
+            )
+            thread.daemon = True
+            thread.start()
+        return execution
 
 
 def _start_webserver(host: str, port: int, app: Flask) -> None:
