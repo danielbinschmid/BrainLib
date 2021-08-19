@@ -397,11 +397,11 @@ def test_perm_function(setup):
 
 def test_foreach_function(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> Foreach(Ident())
+    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> Foreach(inner_dsl_function_defs=(Ident(),))
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function([0, 1, 2]) == [0, 1, 2]
     example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> Foreach(
-        PythonFunction(lambda x: x * x, (IntType(), IntType()))
+        inner_dsl_function_defs=(PythonFunction(lambda x: x * x, (IntType(), IntType())),)
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function([0, 1, 2]) == [0, 1, 4]
@@ -419,7 +419,7 @@ def test_if_function(setup):
     assert dsl_function((False, 1, 0)) == 0
     example_dsl_operation = Const((True, 1, 0)) >> If()
     dsl_function = mapi.compile(example_dsl_operation)
-    assert dsl_function() == 1
+    assert dsl_function(True) == 1
     example_dsl_operation = Const((True, 1, 0)) >> If()
     dsl_function = mapi.compile(example_dsl_operation)
 

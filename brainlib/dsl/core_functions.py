@@ -468,7 +468,7 @@ class Foreach(DSLCoreFunctionDef):
             if isinstance(input_argument.active_io_configuration[1], ArrayType):
                 input_type = input_argument.active_io_configuration[1].dsl_type
                 dsl_function_def = (
-                    Ident().with_input(input_type) >> self.dsl_function_def
+                    Ident().with_input(input_type) >> self.inner_dsl_function_defs[0]
                 )
                 if dsl_function_def.active_io_configuration[1].is_subtype_of(
                     VoidType()
