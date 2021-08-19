@@ -56,6 +56,11 @@ def test_ident_function_composition_conversion(setup):
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
     assert not (numpy.array([1, 2, 3]) - result).any()
+    composition = [Ident(), Ident()]
+    example_dsl_operation = DSLFunctionDef.from_composition(composition)
+    composition = example_dsl_operation.composition_to_list()
+    assert type(composition[0]) == Ident
+    assert type(composition[1]) == Ident
 
 
 def test_dsl_function_composition_conversion_edge_cases(setup):

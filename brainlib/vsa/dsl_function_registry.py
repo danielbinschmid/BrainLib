@@ -186,61 +186,26 @@ class DSLFunctionRegistry:
                 and distributing the DSLCoreFunctionDef compilation to DSLCoreFunctionRegistry.
         """
         dsl_function = lambda x: x
-        current_implementation_element = None
-        outer_dsl_function_def = dsl_function_def
-        depth = 0
-        while True:
-            if type(dsl_function_def) in self.registered_dsl_functions:
-                current_implementation_element = self.registered_dsl_functions[
-                    type(dsl_function_def)
-                ][0]
-                if dsl_function_def.input_argument is None:
-                    outer_dsl_function = current_implementation_element.compile(
-                        outer_dsl_function_def
-                    )
-                    dsl_function_tmp = dsl_function
-                    dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
-                    break
-                if (
-                    current_implementation_element
-                    not in self.registered_dsl_functions[type(dsl_function_def)]
-                ):
-                    (
-                        cut_outer_dsl_function_def,
-                        dsl_function_def,
-                    ) = self._cut_dsl_function_def(outer_dsl_function_def, depth)
-                    depth = 0
-                    outer_dsl_function = current_implementation_element.compile(
-                        cut_outer_dsl_function_def
-                    )
-                    outer_dsl_function_def = dsl_function_def
-                    dsl_function_tmp = dsl_function
-                    dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
-                    continue
+        dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
+            dsl_function_def
+        )
+        reduced_dsl_function_def_partition = self.reduce_dsl_function_def_partition(
+            dsl_function_def_partition
+        )
+        for (
+            reduced_dsl_function_def_partition_element
+        ) in reduced_dsl_function_def_partition:
+            dsl_function_tmp = dsl_function
+            (
+                dsl_function_def,
+                implementation_element,
+            ) = reduced_dsl_function_def_partition
+            if implementation_element is not None:
+                inner_dsl_function = implementation_element.compile(dsl_function_def)
             else:
-                inner_dsl_functions = self._compile_inner_function_defs(
-                    dsl_function_def
-                )
-                (
-                    cut_outer_dsl_function_def,
-                    dsl_function_def,
-                ) = self._cut_dsl_function_def(outer_dsl_function_def, depth)
-                depth = 0
-                if cut_outer_dsl_function_def is not None:
-                    outer_dsl_function = current_implementation_element.compile(
-                        cut_outer_dsl_function_def
-                    )
-                    dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
-                outer_dsl_function = self.dsl_core_function_registry.compile(
-                    dsl_function_def, inner_dsl_functions
-                )
-                dsl_function_tmp = dsl_function
-                dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
-            if dsl_function_def.input_argument is not None:
-                dsl_function_def = dsl_function_def.input_argument
-                depth += 1
-            else:
-                break
+
+                inner_dsl_function = self.dsl_core_function_registry.compile()
+            dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
         return dsl_function
 
     def dsl_function_def_partition_to_supported(
@@ -270,6 +235,8 @@ class DSLFunctionRegistry:
         Behaviour:
             An additional element is added to `dsl_function_def_partition`
             to be able to complete the reduced list.
+
+        TODO: Do not reduce follow up `None` implementation elements.
         """
         reduced_dsl_function_def_partition = list()
         reduced_dsl_function_def_partition_elements = list()
@@ -280,14 +247,12 @@ class DSLFunctionRegistry:
                 ImplementationElement(lambda x: True, lambda x: x),
             )
         )
-        for dsl_function_def_partition_element in dsl_function_def_partition[1:]:
+        for dsl_function_def_partition_element in dsl_function_def_partition:
             if dsl_function_def_partition_element[1] == current_implementation_element:
-                print(1)
                 reduced_dsl_function_def_partition_elements.append(
                     dsl_function_def_partition_element
                 )
             else:
-                print(1)
                 reduced_dsl_function_def_partition_elements_composition = [
                     reduced_dsl_function_def_partition_element[0]
                     for reduced_dsl_function_def_partition_element in reduced_dsl_function_def_partition_elements
@@ -295,8 +260,9 @@ class DSLFunctionRegistry:
                 dsl_function_def = DSLFunctionDef.from_composition(
                     reduced_dsl_function_def_partition_elements_composition
                 )
-                dsl_function_def_partition.append(dsl_function_def)
+                reduced_dsl_function_def_partition.append(dsl_function_def)
                 reduced_dsl_function_def_partition_elements_composition = []
+        return reduced_dsl_function_def_partition
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported
