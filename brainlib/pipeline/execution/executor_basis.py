@@ -116,6 +116,14 @@ class ExecutorBasis(abc.ABC):
         """
         raise NotImplementedError()
 
+    def shutdown(self) -> None:
+        """Shut down the executor.
+
+        Need depends on the framework used for the executor. Frameworks for parallelization
+        sometimes offer a proper shut down method.
+        """
+        pass
+
     def get_task_internal(
         self,
         node: Node,
@@ -186,6 +194,8 @@ class ExecutorBasis(abc.ABC):
                 **self._tasks,
                 **exec_node.pipeline_execution.update_with_result(exec_node, result),
             }
+
+        self.shutdown()
 
 
 class ExecutionNode:
