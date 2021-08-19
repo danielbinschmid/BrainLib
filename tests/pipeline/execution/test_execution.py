@@ -28,15 +28,16 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_simple_acyclic_pipeline_multiprocessing(self):
         self.run_simple_acyclic_pipeline_test(MultiProcessingExecutor())
 
-    # TODO fix tests (ray -> maybe problematic before it's instantiated before, mp -> pickling of decorator)
-    # def test_acyclic_pipeline_dynamic_split_basic(self):
-    #     self.run_acyclic_pipeline_dynamic_split()
-    #
-    # def test_acyclic_pipeline_dynamic_split_ray(self):
-    #     self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
-    #
+    # TODO fix tests (mp -> pickling of decorator)
+    # TODO ray needs a shut down / ignore several inits
+    def test_acyclic_pipeline_dynamic_split_basic(self):
+        self.run_acyclic_pipeline_dynamic_split()
+
+    def test_acyclic_pipeline_dynamic_split_ray(self):
+        self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
+
     # def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
-    #     self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
+    #    self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
 
     def test_execution_with_loop_basic(self):
         pass
