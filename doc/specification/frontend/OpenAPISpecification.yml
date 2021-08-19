@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 17/08/2021
+  version: 19/08/2021
 
 
 paths:
@@ -185,11 +185,12 @@ paths:
                   status:
                     type: string
                     enum:
-                      - PENDING
-                      - RUNNING
-                      - PAUSED
-                      - FAILED
-                      - SUCCESS
+                      - Initializing
+                      - Pending
+                      - Running
+                      - Paused
+                      - Failed
+                      - Success
                   results:
                     type: string # dataFrameID
                 required:
@@ -285,22 +286,6 @@ components:
       schema:
         type: string
       description: The query meta pipeline ID parameter denotes the ID of a meta pipeline used as optional query.
-    
-    metaNodeID:
-      in: path
-      name: metaNodeID
-      required: true
-      schema:
-        type: string
-      description: The meta node ID parameter denotes the ID of a meta node.
-
-    nodeID:
-      in: path
-      name: nodeID
-      required: true
-      schema:
-        type: string
-      description: The node ID parameter denotes the ID of a specific node.
 
     nodeSchemaID:
       in: path
@@ -325,30 +310,6 @@ components:
       schema:
         type: string
       description: The DataFrame ID parameter denotes the ID of a DataFrame.
-
-    inputAdapterID:
-      in: path
-      name: inputAdapterID
-      required: true
-      schema:
-        type: string
-      description: The input adapter ID parameter denotes the ID of a specified input adapter.
-      
-    outputAdapterID:
-      in: path
-      name: outputAdapterID
-      required: true
-      schema:
-        type: string
-      description: The output adapter ID parameter denotes the ID of a specified output adapter.
-    
-    configAdapterID:
-      in: path
-      name: configAdapterID
-      required: true
-      schema:
-        type: string
-      description: The configuration adapter ID parameter denotes the ID of a specified configuration adapter.
 
 
   schemas:
@@ -417,25 +378,28 @@ components:
     ExecutionResponse:
       type: object
       properties:
-        executionID:
+        id:
           type: string
         executionStatus:
           type: string
           enum:
-            - PENDING
-            - RUNNING
-            - PAUSED
-            - FAILED
-            - SUCCESS
+            - Initializing
+            - Pending
+            - Running
+            - Paused
+            - Failed
+            - Success
         dataFrameID:
           type: string
         metaPipelineID:
           type: string
+        metaPipelineConfigSet:
+          $ref: '#/components/schemas/MetaPipelineConfigSet'
       required:
-        - executionID
+        - id
         - executionStatus
-        - dataFrameID
         - metaPipelineID
+        - metaPipelineConfigSet
 
     ArrayOfExecutionResponses:
       type: object
@@ -628,10 +592,10 @@ components:
         type: 
           type: string
           enum:
-            - string
-            - int
-            - float
-            - bool
+            - String
+            - Int
+            - Float
+            - Bool
             - List[string]
             - List[int]
             - List[float]
@@ -649,8 +613,7 @@ components:
                   - type: boolean
       required:
         - identifier
-        - type
-        
+        - type 
 
     Position:
       type: object
@@ -756,14 +719,11 @@ components:
     MetaPipelineConfigSet:
       type: object
       properties:
-        id:
-          type: string
         metaPipelineConfigs:
           type: array
           items:
             $ref: '#/components/schemas/MetaPipelineConfig'
       required:
-        - id
         - metaPipelineConfigs
       
     MetaPipelineConfig:
@@ -795,18 +755,24 @@ components:
         identifier:
           type: string
         values:
-          type: array
-          items:
-            oneOf:
-            - type: string
-            - type: number
-            - type: boolean
+          oneOf:
             - type: array
               items:
-                oneOf:
-                  - type: string
-                  - type: number
-                  - type: boolean
+                type: string
+            - type: array
+              items:
+                type: number
+            - type: array
+              items:
+                type: boolean
+            - type: array
+              items:
+                type: array
+                items:
+                  oneOf:
+                    - type: string
+                    - type: number
+                    - type: boolean
       required:
         - identifier
         - values
@@ -836,10 +802,10 @@ components:
           additionalProperties:
             type: string
             enum:
-              - string
-              - int
-              - float
-              - bool
+              - String
+              - Int
+              - Float
+              - Bool
               - List[string]
               - List[int]
               - List[float]
@@ -847,6 +813,7 @@ components:
       required:
         - id
         - data
+        - dataType
 
 
   requestBodies:
