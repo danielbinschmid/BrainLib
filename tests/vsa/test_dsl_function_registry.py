@@ -148,7 +148,7 @@ def test_reduce_dsl_function_def_partition(setup):
     )
     assert len(reduced_dsl_function_def_partition) == 1
     composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
-    # First element is a identity permutation. Has to be investigated.
+    # First element is an identity permutation. Has to be investigated.
     assert type(composition[1]) == Ident
     assert type(composition[2]) == Ident
     dsl_function_def_partition = [

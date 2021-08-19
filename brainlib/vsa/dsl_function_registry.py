@@ -199,7 +199,7 @@ class DSLFunctionRegistry:
             (
                 dsl_function_def,
                 implementation_element,
-            ) = reduced_dsl_function_def_partition
+            ) = reduced_dsl_function_def_partition_element
             if implementation_element is not None:
                 inner_dsl_function = implementation_element.compile(dsl_function_def)
             else:
@@ -225,6 +225,7 @@ class DSLFunctionRegistry:
             dsl_function_def_partition.append(
                 (atomic_dsl_function_def, implementation_element)
             )
+        return dsl_function_def_partition
 
     def reduce_dsl_function_def_partition(
         self,
