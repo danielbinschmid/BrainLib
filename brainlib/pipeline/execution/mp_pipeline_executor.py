@@ -68,6 +68,9 @@ class MPExecutor(ExecutorBasis):
     def execute_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
         return MPProcess(task, input_parameter).submit(self.process_pool)
 
+    def shutdown(self) -> None:
+        self.process_pool.shutdown()
+
 
 class MPProcess:
     """Represents a process for the pool."""
