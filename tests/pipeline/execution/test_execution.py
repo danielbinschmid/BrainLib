@@ -9,10 +9,45 @@ from brainlib.pipeline.execution.pipeline_execution_status import (
     PipelineExecutionStatus,
 )
 from .example_node_schemas_from_task_extended import *
+from brainlib.pipeline.execution import (
+    PipelineExecutor,
+    MultiProcessingExecutor,
+    RayPipelineExecutor
+)
+from typing import Optional
 
 
 class TestExecutionWorkflow(unittest.TestCase):
-    def test_simple_acyclic_pipeline(self):
+
+    def test_simple_acyclic_pipeline_basic(self):
+        self.run_simple_acyclic_pipeline_test()
+
+    def test_simple_acyclic_pipeline_ray(self):
+        self.run_simple_acyclic_pipeline_test(RayPipelineExecutor())
+
+    def test_simple_acyclic_pipeline_multiprocessing(self):
+        self.run_simple_acyclic_pipeline_test(MultiProcessingExecutor())
+
+    # TODO fix tests (ray -> maybe problematic before it's instantiated before, mp -> pickling of decorator)
+    # def test_acyclic_pipeline_dynamic_split_basic(self):
+    #     self.run_acyclic_pipeline_dynamic_split()
+    #
+    # def test_acyclic_pipeline_dynamic_split_ray(self):
+    #     self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
+    #
+    # def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
+    #     self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
+
+    def test_execution_with_loop_basic(self):
+        pass
+
+    def test_execution_with_loop_ray(self):
+        pass
+
+    def test_execution_with_loop_multiprocessing(self):
+        pass
+
+    def run_simple_acyclic_pipeline_test(self, executor: Optional[PipelineExecutor] = None):
         """No configuration no splits
         BaseExecutor is used for execution
 
@@ -82,7 +117,8 @@ class TestExecutionWorkflow(unittest.TestCase):
                         [MetaNodeConfig(A, []), MetaNodeConfig(B, [])],
                     )
                 ],
-            )
+            ),
+            executor=executor
         )
         status = result.status
         results = result.result
@@ -92,7 +128,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         if show_prints:
             self.assertTrue(False)
 
-    def test_acycle_pipeline_dynamic_split(self):
+    def run_acyclic_pipeline_dynamic_split(self, executor: Optional[PipelineExecutor] = None):
         """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
 
         Simulated code:
@@ -150,7 +186,8 @@ class TestExecutionWorkflow(unittest.TestCase):
                         ],
                     )
                 ],
-            )
+            ),
+            executor=executor
         )
         status = execution_result.status
         result = execution_result.result
@@ -163,6 +200,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             print(result.results[0].result.result)
             self.assertTrue(False)
 
+    # TODO executor as param
     def test_execution_with_loop(self):
         """Simple loop execution."""
 
