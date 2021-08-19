@@ -44,6 +44,26 @@ class DSLFunctionDef:
         self.active_io_configuration = None
         self.postponed_methods = []
 
+    @staticmethod
+    def from_composition(composition: List[DSLFunctionDef]) -> DSLFunctionDef:
+        """Constructs a composed DSLFunctionDef out of a composition.
+
+        Args:
+            composition: The given composition including functions that need to be atomic.
+
+        Returns:
+            A composed DSLFunctionDef.
+        """
+        if len(composition) == 0:
+            return None
+        dsl_function_def = composition[0]
+        outer_dsl_function_def = dsl_function_def
+        if len(composition) > 1:
+            for atomic_dsl_function_def in composition[1:]:
+                dsl_function_def.input_argument = atomic_dsl_function_def
+                dsl_function_def = dsl_function_def.input_argument
+        return outer_dsl_function_def
+
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
 

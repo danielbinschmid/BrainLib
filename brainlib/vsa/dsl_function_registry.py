@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Callable, Any, Optional, Type
 from dataclasses import dataclass
 import brainlib.vsa.vsa as vsa_core
-from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction
+from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType
 
 
 @dataclass
@@ -186,12 +186,14 @@ class DSLFunctionRegistry:
                 and distributing the DSLCoreFunctionDef compilation to DSLCoreFunctionRegistry.
         """
         dsl_function = lambda x: x
-        current_implementation_element = self.registered_dsl_functions[
-            type(dsl_function_def)
-        ][0]
+        current_implementation_element = None
         outer_dsl_function_def = dsl_function_def
+        depth = 0
         while True:
             if type(dsl_function_def) in self.registered_dsl_functions:
+                current_implementation_element = self.registered_dsl_functions[
+                    type(dsl_function_def)
+                ][0]
                 if dsl_function_def.input_argument is None:
                     outer_dsl_function = current_implementation_element.compile(
                         outer_dsl_function_def
@@ -206,9 +208,8 @@ class DSLFunctionRegistry:
                     (
                         cut_outer_dsl_function_def,
                         dsl_function_def,
-                    ) = self._cut_dsl_function_def_input_argument(
-                        outer_dsl_function_def
-                    )
+                    ) = self._cut_dsl_function_def(outer_dsl_function_def, depth)
+                    depth = 0
                     outer_dsl_function = current_implementation_element.compile(
                         cut_outer_dsl_function_def
                     )
@@ -220,6 +221,16 @@ class DSLFunctionRegistry:
                 inner_dsl_functions = self._compile_inner_function_defs(
                     dsl_function_def
                 )
+                (
+                    cut_outer_dsl_function_def,
+                    dsl_function_def,
+                ) = self._cut_dsl_function_def(outer_dsl_function_def, depth)
+                depth = 0
+                if cut_outer_dsl_function_def is not None:
+                    outer_dsl_function = current_implementation_element.compile(
+                        cut_outer_dsl_function_def
+                    )
+                    dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
                 outer_dsl_function = self.dsl_core_function_registry.compile(
                     dsl_function_def, inner_dsl_functions
                 )
@@ -227,9 +238,65 @@ class DSLFunctionRegistry:
                 dsl_function = lambda x: dsl_function_tmp(outer_dsl_function(x))
             if dsl_function_def.input_argument is not None:
                 dsl_function_def = dsl_function_def.input_argument
+                depth += 1
             else:
                 break
         return dsl_function
+
+    def dsl_function_def_partition_to_supported(
+        self,
+        dsl_function_def: DSLFunctionDef,
+    ) -> List[Tuple[DSLFunctionDef, ImplementationElement]]:
+        """Partitions a given DSLFunctionDef to supported chunks with their corresponding implementation."""
+        composition = dsl_function_def.composition_to_list()
+        dsl_function_def_partition = list()
+        for atomic_dsl_function_def in composition:
+            if type(dsl_function_def) in self.registered_dsl_functions:
+                implementation_element = self.registered_dsl_functions[
+                    type(dsl_function_def)
+                ]
+            else:
+                implementation_element = None
+            dsl_function_def_partition.append(
+                (atomic_dsl_function_def, implementation_element)
+            )
+
+    def reduce_dsl_function_def_partition(
+        self,
+        dsl_function_def_partition: List[Tuple[DSLFunction, ImplementationElement]],
+    ):
+        """Composed DSLFunctionDef with similar implementations.
+
+        Behaviour:
+            An additional element is added to `dsl_function_def_partition`
+            to be able to complete the reduced list.
+        """
+        reduced_dsl_function_def_partition = list()
+        reduced_dsl_function_def_partition_elements = list()
+        current_implementation_element = dsl_function_def_partition[0][1]
+        dsl_function_def_partition.append(
+            (
+                DSLFunctionDef([(VoidType(), VoidType())]),
+                ImplementationElement(lambda x: True, lambda x: x),
+            )
+        )
+        for dsl_function_def_partition_element in dsl_function_def_partition[1:]:
+            if dsl_function_def_partition_element[1] == current_implementation_element:
+                print(1)
+                reduced_dsl_function_def_partition_elements.append(
+                    dsl_function_def_partition_element
+                )
+            else:
+                print(1)
+                reduced_dsl_function_def_partition_elements_composition = [
+                    reduced_dsl_function_def_partition_element[0]
+                    for reduced_dsl_function_def_partition_element in reduced_dsl_function_def_partition_elements
+                ]
+                dsl_function_def = DSLFunctionDef.from_composition(
+                    reduced_dsl_function_def_partition_elements_composition
+                )
+                dsl_function_def_partition.append(dsl_function_def)
+                reduced_dsl_function_def_partition_elements_composition = []
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported
@@ -283,9 +350,10 @@ class DSLFunctionRegistry:
             return True
         return False
 
-    def _cut_dsl_function_def_input_argument(
+    def _cut_dsl_function_def(
         self,
         dsl_function_def: DSLFunctionDef,
+        depth: int,
     ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
         """Cuts DSLFunctionDef at input argument.
 
@@ -295,9 +363,13 @@ class DSLFunctionRegistry:
         Returns:
             A tuple of both DSLFunctionDef pieces
         """
-        input_argument = dsl_function_def.input_argument
+        composition = dsl_function_def.composition_to_list()
+        outer_composition = composition[:depth]
+        inner_composition = composition[depth:]
         dsl_function_def.input_argument = None
-        return (dsl_function_def, input_argument)
+        outer_dsl_function_def = DSLFunctionDef.from_composition(outer_composition)
+        inner_dsl_function_def = DSLFunctionDef.from_composition(inner_composition)
+        return (outer_dsl_function_def, inner_dsl_function_def)
 
     def _compile_inner_function_defs(
         self,
@@ -311,6 +383,8 @@ class DSLFunctionRegistry:
         Returns:
             A list of multiple recusively compiled DSLFunction.
         """
+        if dsl_function_def.inner_dsl_function_defs is None:
+            return None
         inner_dsl_functions = []
         for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs:
             inner_dsl_function = self.compile(inner_dsl_function_def)

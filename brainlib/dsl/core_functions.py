@@ -30,6 +30,7 @@ class DSLCoreFunctionDef(DSLFunctionDef):
 
     @abstractmethod
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -105,6 +106,7 @@ class ComposeTuple(DSLCoreFunctionDef):
             self._postpone_method(self.check_composition, input_argument)
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -188,6 +190,7 @@ class ComposeArray(DSLCoreFunctionDef):
             self._postpone_method(self.check_composition, input_argument)
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -230,6 +233,7 @@ class Const(DSLCoreFunctionDef):
         self.value = value
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -277,6 +281,7 @@ class PythonFunction(DSLCoreFunctionDef):
         self.io_configuration = io_configuration
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -328,6 +333,7 @@ class Ident(DSLCoreFunctionDef):
         return self
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -402,6 +408,7 @@ class Perm(DSLCoreFunctionDef):
             self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -487,6 +494,7 @@ class Foreach(DSLCoreFunctionDef):
             self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -527,6 +535,7 @@ class If(DSLCoreFunctionDef):
         self.check_composition(input_argument)
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -603,6 +612,7 @@ class Seq(DSLCoreFunctionDef):
             self._postpone_method(self.check_composition, input_argument)
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,

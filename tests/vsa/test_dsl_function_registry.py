@@ -2,11 +2,13 @@ from brainlib.dsl import *
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
+    ImplementationElement,
     MAPINumpy,
     MAPINumpyDef,
     MAPIConfig,
     MAPI,
 )
+import numpy
 import pytest
 
 
@@ -61,6 +63,7 @@ class LowerSupportMAPINumpy(MAPINumpy):
         self.supported_atomic_dsl_function_def_types_attribute = (
             supported_atomic_dsl_function_def_types
         )
+        super().__init__(MAPIConfig())
 
     @property
     def supported_atomic_dsl_function_def_types(self):
@@ -85,3 +88,62 @@ def test_dsl_function_does_not_support_distributed_function():
     example_dsl_operation = Const() >> Ident() >> Perm()
     assert not mapi.dsl_function_registry.supports_function(example_dsl_operation)
     assert mapi.dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
+
+
+def test_dsl_function_registry_ident_in_core_function_registry():
+    mapi_numpy = MAPINumpy(MAPIConfig())
+    supported_atomic_dsl_function_def_types = list(
+        mapi_numpy.supported_atomic_dsl_function_def_types
+    )
+    supported_atomic_dsl_function_def_types.remove(Ident)
+    implementations = [
+        LowerSupportMAPINumpy(supported_atomic_dsl_function_def_types),
+    ]
+    mapi = MAPI(implementations)
+    example_dsl_operation = Ident().with_input(VectorType()) >> Ident()
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    assert not (numpy.array([1, 2, 3]) - result).any()
+
+
+def test_cut_dsl_function_def_depth(setup):
+    dsl_core_function_registry, dsl_function_registry = setup
+    example_dsl_operation = Ident() >> Perm()
+    (
+        outer_dsl_function_def,
+        inner_dsl_function_def,
+    ) = dsl_function_registry._cut_dsl_function_def(example_dsl_operation, 0)
+    assert len(inner_dsl_function_def.composition_to_list()) == 2
+    assert outer_dsl_function_def is None
+    example_dsl_operation = Ident() >> Perm()
+    (
+        outer_dsl_function_def,
+        inner_dsl_function_def,
+    ) = dsl_function_registry._cut_dsl_function_def(example_dsl_operation, 1)
+    assert len(inner_dsl_function_def.composition_to_list()) == 1
+    assert len(outer_dsl_function_def.composition_to_list()) == 1
+    example_dsl_operation = Ident() >> Perm()
+    (
+        outer_dsl_function_def,
+        inner_dsl_function_def,
+    ) = dsl_function_registry._cut_dsl_function_def(example_dsl_operation, 2)
+    assert len(outer_dsl_function_def.composition_to_list()) == 2
+    assert inner_dsl_function_def is None
+
+
+def test_reduce_dsl_function_def_partition(setup):
+    dsl_core_function_registry, dsl_function_registry = setup
+    implementation_elements = [
+        ImplementationElement(lambda x: True, lambda x: x),
+        ImplementationElement(lambda x: True, lambda x: x),
+    ]
+    dsl_function_def_partition = [
+        (Ident(), implementation_elements[0]),
+        (Ident(), implementation_elements[0]),
+    ]
+    reduced_dsl_function_def_partition = (
+        dsl_function_registry.reduce_dsl_function_def_partition(
+            dsl_function_def_partition
+        )
+    )
+    assert len(reduced_dsl_function_def_partition) == 1

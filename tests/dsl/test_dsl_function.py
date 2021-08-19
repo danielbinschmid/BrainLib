@@ -1,3 +1,4 @@
+import numpy
 import pytest
 from brainlib.dsl import *
 from brainlib.vsa import DSLFunctionRegistry, MAPINumpyDef, MAPI, MAPIConfig
@@ -38,3 +39,29 @@ def test_dsl_function_def_type_safety(setup):
         ComposeArray(VectorType())
     with pytest.raises(Exception):
         Bundle(TupleType(VectorType(), VectorType()))
+
+
+def test_ident_function_composition_conversion(setup):
+    """Tests if composition conversion works properly."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = (
+        Permutate().with_input(VectorType())
+        >> Ident()
+        >> Permutate()
+        >> Ident()
+        >> Permutate()
+    )
+    composition = example_dsl_operation.composition_to_list()
+    example_dsl_operation = DSLFunctionDef.from_composition(composition)
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    assert not (numpy.array([1, 2, 3]) - result).any()
+
+
+def test_dsl_function_composition_conversion_edge_cases(setup):
+    """Tests if composition conversion works properly."""
+    example_dsl_operation = DSLFunctionDef.from_composition(list())
+    assert example_dsl_operation is None
+    composition = Ident().composition_to_list()
+    example_dsl_operation = DSLFunctionDef.from_composition(composition)
+    assert type(example_dsl_operation) == Ident

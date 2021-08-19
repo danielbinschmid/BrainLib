@@ -22,6 +22,7 @@ from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
+    ImplementationElement,
 )
 from .mapi_numpy import MAPINumpyDef, MAPINumpy, MAPI
 from .mapi_python import MAPIConfig, MAPIPython
@@ -43,6 +44,7 @@ __all__ = [
     "VSAPluginData",
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
+    "ImplementationElement",
     "MAPINumpyDef",
     "MAPINumpy",
     "MAPI",
