@@ -203,7 +203,6 @@ class DSLFunctionRegistry:
             if implementation_element is not None:
                 inner_dsl_function = implementation_element.compile(dsl_function_def)
             else:
-
                 inner_dsl_function = self.dsl_core_function_registry.compile()
             dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
         return dsl_function
@@ -219,7 +218,7 @@ class DSLFunctionRegistry:
             if type(dsl_function_def) in self.registered_dsl_functions:
                 implementation_element = self.registered_dsl_functions[
                     type(dsl_function_def)
-                ]
+                ][0]
             else:
                 implementation_element = None
             dsl_function_def_partition.append(
@@ -261,8 +260,11 @@ class DSLFunctionRegistry:
                 dsl_function_def = DSLFunctionDef.from_composition(
                     reduced_dsl_function_def_partition_elements_composition
                 )
-                reduced_dsl_function_def_partition.append(dsl_function_def)
+                reduced_dsl_function_def_partition.append(
+                    (dsl_function_def, current_implementation_element)
+                )
                 reduced_dsl_function_def_partition_elements_composition = []
+                current_implementation_element = dsl_function_def_partition_element[1]
         return reduced_dsl_function_def_partition
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
