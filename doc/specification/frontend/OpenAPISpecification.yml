@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 19/08/2021
+  version: 20/08/2021
 
 
 paths:
@@ -498,9 +498,9 @@ components:
       properties:
         id:
           type: string
-        beginNode:
+        beginNodeID:
           type: string # nodeID
-        endNode:
+        endNodeID:
           type: string # nodeID
         configAdapter:
           $ref: '#/components/schemas/ConfigAdapter'
@@ -516,8 +516,8 @@ components:
           $ref: '#/components/schemas/Position'
       required:
         - id
-        - beginNode
-        - endNode
+        - beginNodeID
+        - endNodeID
         - configAdapter
         - nodes
         - connections
@@ -529,7 +529,7 @@ components:
           type: string
         position:
           $ref: '#/components/schemas/Position'
-        schema:
+        nodeSchemaID:
           type: string # nodeSchemaID
         inputAdapters:
           type: array
@@ -541,7 +541,7 @@ components:
             $ref: '#/components/schemas/OutputAdapter'
       required:
         - id
-        - schema
+        - nodeSchemaID
         - inputAdapters
         - outputAdapters
 
@@ -579,12 +579,12 @@ components:
         variables:
           type: array
           items:
-            $ref: '#/components/schemas/ConfigVariable'
+            $ref: '#/components/schemas/ConfigParam'
       required:
         - id
         - variables
 
-    ConfigVariable:
+    ConfigParam:
       type: object
       properties:
         identifier:
@@ -607,10 +607,13 @@ components:
             - type: boolean
             - type: array
               items:
-                oneOf:
-                  - type: string
-                  - type: number
-                  - type: boolean
+                type: string
+            - type: array
+              items:
+                type: number
+            - type: array
+              items:
+                type: boolean
       required:
         - identifier
         - type 
@@ -685,26 +688,6 @@ components:
         - id
         - configSchema
 
-    ConfigParam:
-      type: object
-      properties:
-        variable:
-          $ref: '#/components/schemas/Variable'
-        defaultValue:
-          oneOf:
-            - type: string
-            - type: number
-            - type: boolean
-            - type: array
-              items:
-                oneOf:
-                  - type: string
-                  - type: number
-                  - type: boolean
-      required:
-        - variable
-        - defaultValue
-
     Variable:
       type: object
       properties:
@@ -739,14 +722,14 @@ components:
     MetaNodeConfig:
       type: object
       properties:
-        metaNode:
+        metaNodeID:
           type: string # metaNodeID
         extendedParams:
           type: array
           items:
             $ref: '#/components/schemas/ConfigParamValues'
       required:
-        - metaNode
+        - metaNodeID
         - extendedParams
 
     ConfigParamValues:
@@ -756,6 +739,9 @@ components:
           type: string
         values:
           oneOf:
+            - type: string
+            - type: number
+            - type: boolean
             - type: array
               items:
                 type: string
@@ -765,14 +751,6 @@ components:
             - type: array
               items:
                 type: boolean
-            - type: array
-              items:
-                type: array
-                items:
-                  oneOf:
-                    - type: string
-                    - type: number
-                    - type: boolean
       required:
         - identifier
         - values
@@ -782,21 +760,22 @@ components:
       properties:
         id:
           type: integer
-        data: # Array of dictionaries (string to one of the given types)
+        data:
           type: array
           items:
-            type: object
-            additionalProperties:
-              oneOf:
-                - type: string
-                - type: number
-                - type: boolean
-                - type: array
-                  items:
-                    oneOf:
-                      - type: string
-                      - type: number
-                      - type: boolean
+            oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: number
+            - type: array
+              items:
+                type: boolean
         dataType: # Dictionary (string to string (enum values))
           type: object
           additionalProperties:
