@@ -9,6 +9,7 @@
     },
     "dependencies": {
         "@juggle/resize-observer": "^3.3.1",
+        "@mdi/js": "^5.9.55",
         "axios": "^0.21.1",
         "baklavajs": "^1.9.2",
         "chart.js": "^3.4.1",

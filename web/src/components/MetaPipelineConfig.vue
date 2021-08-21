@@ -19,24 +19,37 @@
 <script lang="ts">
 import Vue from "vue";
 import Component from "vue-class-component";
+import { Prop } from "vue-property-decorator";
 
 @Component({
     name: "meta-pipeline-config",
 })
 export default class MetaPipelineConfig extends Vue {
+
+    @Prop()
+    private num2! : number
+
+    @Prop()
+    private offset_!: number
+
     private folded = false
+
+    mounted(): void {
+        this.$emit("yo", 3)
+    }
+    
     fold(): void {
         this.folded = !this.folded;
+        console.log(this.num2);
     }
 
 }
 </script>
 
 <style>
-
-
 .meta-pipeline-configuration{
-    position: relative;
+    min-width: none;
+    display: inline-block;
 }
 
 .fold-symbol {
