@@ -44,6 +44,9 @@ class RayExecutor(ExecutorBasis):
     def execute_task(self, task: Task, inputs: Dict[str, Any]) -> Any:
         return _execute_task.remote(task, inputs)
 
+    def shutdown(self) -> None:
+        ray.shutdown()
+
 
 @ray.remote
 def _execute_task(
