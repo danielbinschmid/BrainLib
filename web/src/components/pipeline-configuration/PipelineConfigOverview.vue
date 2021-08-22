@@ -24,7 +24,12 @@
             <!--
                 configuration columns
             -->
-            <v-row v-for="x in configurations" :key="x + x">
+            <v-row>
+                <v-col>
+                </v-col>
+            </v-row>
+            <v-row v-for="x in configurations" :key="x + x"
+            no-gutters>
                 <v-col class="indent-col">
                     <v-card class="indent">
                         PipelineView
@@ -66,8 +71,8 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import MetaPipelineConfig from "../components/MetaPipelineConfig.vue";
-import MetaPipelineVisualizer from "../components/MetaPipelineVisualizer.vue";
+import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
+import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
 
 @Component({
     name: "pipeline-config-overview",

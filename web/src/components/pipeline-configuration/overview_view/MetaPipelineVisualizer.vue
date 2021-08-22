@@ -83,7 +83,7 @@ export default class MetaPipelineVisualizer extends Vue {
 
 <style>
 .meta-node {
-    border: 2px solid blue !important;
+    border: 2px blue !important;
 }
 
 .horizontal-element {

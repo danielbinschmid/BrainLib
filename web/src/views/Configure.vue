@@ -17,8 +17,8 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component } from "vue-property-decorator";
-import PipelineConfigOverview from "../components/PipelineConfigOverview.vue";
-import DetailedConfigView from "../components/DetailedConfigView.vue";
+import PipelineConfigOverview from "../components/pipeline-configuration/PipelineConfigOverview.vue";
+import DetailedConfigView from "../components/pipeline-configuration/DetailedConfigView.vue";
 @Component({
     name: "Configure",
     components:  {
