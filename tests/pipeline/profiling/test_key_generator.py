@@ -1,16 +1,26 @@
-from brainlib.pipeline import MetaPipeline, MetaNode, MetaNodeConfigSchema, MetaPipelineConfigSchema, KeyResultMapping
+from brainlib.pipeline import (
+    MetaPipeline,
+    MetaNode,
+    MetaNodeConfigSchema,
+    MetaPipelineConfigSchema,
+    KeyResultMapping,
+)
 from brainlib.pipeline.profiling.key_generator import KeyGenerator
 from brainlib.pipeline.profiling.result_entry import ResultEntry
 
 
 def test_to_global_mapping():
-    """3 meta nodes -> [A, B C]. A has one config parameter, B has none and C has two."""
+    """Tests that config parameters are correctly added to the KeyResultMapping"""
+
     meta_node = MetaNode("A", config_schema=MetaNodeConfigSchema({"param_1": (int, 5)}))
     pipeline = MetaPipeline("pipeline", [meta_node])
     pipeline_config_schema = MetaPipelineConfigSchema(pipeline)
     default_instance = pipeline_config_schema.create_default_instance()
     key_generator = KeyGenerator(default_instance)
-    mapping = KeyResultMapping([ResultEntry("local1", None, "test", str)], ResultEntry("value", None, True, bool))
+    mapping = KeyResultMapping(
+        [ResultEntry("local1", None, "test", str)],
+        ResultEntry("value", None, True, bool),
+    )
     global_mapping = key_generator.to_global_mapping(mapping, meta_node)
     assert global_mapping.keys[0].identifier == "A.param_1"
     assert global_mapping.keys[0].var_type == int

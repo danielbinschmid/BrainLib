@@ -2,7 +2,7 @@ from __future__ import annotations
 from flask import Flask, make_response, jsonify, request
 from flask.json import JSONEncoder
 import brainlib
-from typing import Any, Dict, Optional
+from typing import Any
 from enum import Enum
 from .dtos import (
     NodeSchemaDTO,
@@ -10,9 +10,11 @@ from .dtos import (
     PipelineValidationErrorDTO,
     MetaPipelineSummaryDTO,
     MetaPipelineDTO,
+    ExecutionResponseDTO,
+    DataFrameDTO,
 )
 from ..pipeline import MetaPipeline
-from ..pipeline.constraints import ParsedPipeline, PipelineParseError
+from ..pipeline.constraints import ParsedPipeline
 from weakref import WeakKeyDictionary
 import dacite
 
@@ -220,6 +222,76 @@ class BrainLibServer:
                 instance.pipelines[meta_pipeline_id], True
             )
             return jsonify(validation_result)
+
+        @app.route("/api/meta-pipeline/<meta_pipeline_id>/executions", methods=["GET"])
+        def get_pipeline_executions_by_pipeline(meta_pipeline_id: str):
+            """Gets all PipelineExecutions associated with a specific MetaPipeline
+
+            Args:
+                meta_pipeline_id: The id of the executed MetaPipeline
+            """
+
+            if meta_pipeline_id not in instance.pipelines:
+                return make_response(
+                    "meta-pipeline with requested id was not found", 404
+                )
+            return {
+                "array": [
+                    ExecutionResponseDTO.from_pipeline_execution(pipeline_execution)
+                    for pipeline_execution in instance.pipeline_executions.values()
+                    if pipeline_execution.pipeline.id == meta_pipeline_id
+                ]
+            }
+
+        @app.route("/api/pipeline-executions", methods=["GET"])
+        def get_pipeline_executions():
+            """Gets all current PipelineExecutions"""
+
+            return {
+                "array": [
+                    ExecutionResponseDTO.from_pipeline_execution(pipeline_execution)
+                    for pipeline_execution in instance.pipeline_executions.values()
+                ]
+            }
+
+        @app.route("/api/pipeline-executions/<execution_id>", methods=["GET"])
+        def get_execution_status(execution_id: str):
+            """Gets a PipelineExecution by id
+
+            Args:
+                execution_id: The id of the execution to get
+            """
+
+            if execution_id not in instance.pipeline_executions:
+                return make_response(
+                    "pipeline-execution with requested id was not found", 404
+                )
+            else:
+                execution_response = ExecutionResponseDTO.from_pipeline_execution(
+                    instance.pipeline_executions[execution_id]
+                )
+                return jsonify(execution_response)
+
+        @app.route("/api/data-frames/<data_frame_id>", methods=["GET"])
+        def get_data_frame(data_frame_id: str):
+            """Gets a DataFrame by id
+
+            Args:
+                data_frame_id: The id of the DataFrame to get
+            """
+
+            if (
+                data_frame_id not in instance.pipeline_executions
+                or instance.pipeline_executions[data_frame_id].result is None
+            ):
+                return make_response("data-frame with requested id was not found", 404)
+            pipeline_execution = instance.pipeline_executions[data_frame_id]
+            dataframe = DataFrameDTO.from_meta_pipeline_results(
+                data_frame_id,
+                pipeline_execution.result,
+                instance.config.profiling_prefixes,
+            )
+            return jsonify(dataframe)
 
     def get_validation_result(
         self, pipeline: MetaPipeline, force_recalculation: bool = False

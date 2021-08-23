@@ -28,3 +28,5 @@ class Config:
     """If true, type checking on the profiling results of the pipeline is performed"""
     profiling_interfere_types: bool = True
     """If True, profiling types are interfered, otherwise Any is used"""
+    profiling_prefixes: bool = False
+    """if True, prefixes are added to all profiling identifiers"""

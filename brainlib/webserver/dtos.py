@@ -812,9 +812,34 @@ class DataFrameDTO(IdentifiableDTO):
 
     @staticmethod
     def from_meta_pipeline_results(
-        meta_pipeline_results: MetaPipelineResults,
+        execution_id: str, meta_pipeline_results: MetaPipelineResults, prefixes: bool
     ) -> DataFrameDTO:
-        """"""
+        """Creates a DataFrameDTO based on MetaPipelineResults
+
+        Args:
+            execution_id: The id of the execution associated with the dataframe
+            meta_pipeline_results: The pipeline execution results that should be mapped
+                to a dataframe
+            prefixes: Defines if prefixes are added to all identifiers
+
+        Returns:
+            The created DataFrameDTO
+        """
+        data_types = {
+            identifier: type_to_config_type(type_)
+            for identifier, type_ in meta_pipeline_results.types.items()
+        }
+        return DataFrameDTO(
+            id=execution_id,
+            data=[
+                {
+                    identifier: transform_config_value(value, data_types[identifier])
+                    for identifier, value in result_row.items()
+                }
+                for result_row in meta_pipeline_results.to_list(prefixes)
+            ],
+            dataTypes=data_types,
+        )
 
 
 def type_to_str(type_: Any) -> str:

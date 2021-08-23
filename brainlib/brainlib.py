@@ -25,7 +25,7 @@ class BrainLib:
     Starts the Webserver if wanted.
     """
 
-    _config: Config
+    config: Config
     """The config of this BrainLib instance"""
     _server: brainlib.webserver.BrainLibServer = None
     """The server used to serve the website"""
@@ -43,9 +43,9 @@ class BrainLib:
         Args:
             config: The config of this instance, defaults to Config()
         """
-        self._config = config or Config()
+        self.config = config or Config()
         self._server = brainlib.webserver.BrainLibServer(self)
-        if self._config.start_webserver:
+        if self.config.start_webserver:
             self.start_webserver(False)
         self.node_schemas = {}
         self.pipelines = {}
@@ -61,15 +61,15 @@ class BrainLib:
 
         if blocking:
             _start_webserver(
-                self._config.host,
-                self._config.port,
+                self.config.host,
+                self.config.port,
                 self._server.app,
-                self._config.log_webserver,
+                self.config.log_webserver,
             )
         else:
             thread = Thread(
                 target=_start_webserver,
-                args=(self._config.host, self._config.port, self._server.app),
+                args=(self.config.host, self.config.port, self._server.app),
             )
             thread.daemon = True
             thread.start()
@@ -114,16 +114,16 @@ class BrainLib:
             Exception: If the ParsedPipeline has errors
         """
 
-        executor = executor or self._config.default_executor
+        executor = executor or self.config.default_executor
         execution = PipelineExecution(uuid.uuid4().hex, config_set)
         self.pipeline_executions[execution.id] = execution
         parsed_pipeline = ParsedPipeline(config_set.pipeline)
         if blocking:
-            execute_pipeline(executor, execution, parsed_pipeline, self._config)
+            execute_pipeline(executor, execution, parsed_pipeline, self.config)
         else:
             thread = Thread(
                 target=execute_pipeline,
-                args=(executor, execution, parsed_pipeline, self._config),
+                args=(executor, execution, parsed_pipeline, self.config),
             )
             thread.daemon = True
             thread.start()
