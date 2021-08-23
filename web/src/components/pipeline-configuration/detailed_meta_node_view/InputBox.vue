@@ -2,6 +2,7 @@
     <v-container>
         <v-text-field
             :label="param_type"
+            :value="value"
             filled
             dense
             prepend-icon="mdi-checkbox-blank-circle-outline"
@@ -21,5 +22,8 @@ import { mdiPowerOn } from '@mdi/js';
 export default class InputBox extends Vue {
     @Prop()
     private param_type!: string;
+
+    @Prop()
+    private value!: string;
 }
 </script>

@@ -1,17 +1,23 @@
 <template>
     <div>
-        <v-card v-if="!folded" @click="fold()"
-            class="meta-node-configuration"
-            :style="{ height: '50px'}">   
-            <v-icon class="fold-symbol">
-                mdi-arrow-down
-            </v-icon>   
-            <div class="fold-symbol-bottom">
-                <v-icon>
-                    mdi-arrow-up
-                </v-icon>    
-            </div>      
-        </v-card>
+        <v-hover v-slot="{ hover }">
+            <v-btn v-if="!folded" @click="fold()"
+                class="meta-node-configuration"
+                :style="{ height: '50px'}">   
+                <v-row>
+                        <v-col v-for="i in no_arrows" :key="i">
+                            <v-icon 
+                            :large="hover? true : false">
+                                mdi-chevron-down
+                            </v-icon>  
+                            <v-icon 
+                            :large="hover? true : false">
+                                mdi-chevron-up
+                            </v-icon>  
+                        </v-col>
+                </v-row>  
+            </v-btn>
+        </v-hover>
         
         <v-card v-if="folded"
             class="meta-node-configuration">   
@@ -45,7 +51,10 @@
                         :no_values="param_values[index]" 
                         :param_id="param_id"
                         :param_type="param_types[index]"
-                        @new_value="newValue($event, index)"/>
+                        :param_default_value="param_default_values[index]"
+                        :values="values_for_params[index]"
+                        @addedValue="addValue($event, index)"
+                        @removeLastValue="removeLastValue(index)"/>
                     </v-card>
                 </v-col>
             </v-row>
@@ -69,7 +78,6 @@
                 </v-btn>
             </v-hover>
         </v-card>
-        
     </div>
 </template>
 
@@ -88,39 +96,50 @@ import { mdiChevronUp } from '@mdi/js';
 })
 export default class MetaNodeConfig extends Vue {
     private x_offsets!: number[];
-    private param_ids = ["var1", "var2", "var3", "var4", "var5", "var6", "var7"]
-    private param_types = ["string", "int", "float", "List[str]", "List[int]", "List[float]", "okay"]
-    private param_values = [1,1,1,1,1,1,1]
+
+    @Prop()
+    private param_ids!: string[]
+
+    @Prop()
+    private param_types!: string[]
+
+    @Prop()
+    private param_default_values!: string[]
+
+    @Prop()
+    private values_for_params!: any[]
+
+    private param_values: number[] = []
     private folded = false;
-    private debug_folded = false;
     private container_width = 1000;
     private no_arrows = 20;
     mounted(): void {
-        this.$emit("yo", 3)
+        for(var param_id of this.param_ids) {
+            this.param_values.push(1);
+        }
     }
     fold(): void {
-        if (!this.debug_folded){
-            this.folded = !this.folded;
-        }else{
-            this.debug_folded = false;
-        }
-        
+        this.folded = !this.folded;
         this.$emit("folded", this.folded);
         console.log("fold1");
     }
 
     fold2(): void {
         this.folded = !this.folded;
-        this.debug_folded = true;
         console.log("fold2");
         this.$emit("folded", this.folded);
     }
 
-    newValue(no_values: number, index: number): void {
-        this.param_values[index] = no_values;
-        console.log(this.param_values);
+    addValue(new_value: string, param_index: number ): void {
+        console.log("new value: " + new_value);
+        console.log("param index: " + param_index);
+        this.$emit("addValue", [param_index,new_value]);
     }
 
+    removeLastValue(index: number): void {
+        console.log("removing");
+        this.$emit("removeLastValue", index);
+    }
 }
 </script>
 

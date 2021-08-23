@@ -1,7 +1,7 @@
 <template>
     <v-container>
-        <v-row v-for="box in checkboxes" :key="box + param_id">
-            <input-box :param_type="param_type"/>
+        <v-row v-for="(value, index) in values" :key="value + index + param_id">
+            <input-box :param_type="param_type" :value="value"/>
         </v-row>
         <v-row :style="{margin:'0px'}">
             <v-col>
@@ -38,26 +38,16 @@ export default class InputBoxHandler extends Vue {
     @Prop()
     private param_type!: string;
 
-    private no_values_private = 0;
-    private checkboxes: string[] = [];
-    mounted(): void {
-        for (var i = 1; i <= this.no_values; i++) {
-            this.checkboxes.push("checkbox_" + i);
-        }
-        this.no_values_private = this.no_values;
-    }
+    @Prop()
+    private values!: string[]
 
     onAdd(): void {
-        this.no_values_private += 1;
-        this.checkboxes.push("checkbox_" + this.no_values_private);
-        this.$emit("new_value", this.no_values_private);
+        this.$emit("addedValue", "new value");
     }
 
     onRemove(): void {
-        if (this.no_values_private > 1) {
-            this.no_values_private -= 1;
-            this.checkboxes.pop();
-            this.$emit("new_value", this.no_values_private);
+        if (this.values.length > 1) {
+            this.$emit("removeLastValue");
         }
         
     }

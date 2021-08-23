@@ -4,13 +4,11 @@
             <v-row
             no-gutters>
                 <v-col class="indent-col">
-                    <v-card class="indent">
-                        PipelineView
-                    </v-card>
                 </v-col>
                 <v-col class="inline-col">
                     <meta-pipeline-visualizer 
                     id="pipeline"
+                    :meta_node_names="meta_node_ids"
                     @meta_node_card_pressed="onMetaNodeCard"/>
                 </v-col>  
             </v-row>
@@ -28,12 +26,12 @@
                 <v-col>
                 </v-col>
             </v-row>
-            <v-row v-for="x in configurations" :key="x + x"
+            <v-row v-for="(x, index) in no_configs" :key="index + 'id'"
             no-gutters>
                 <v-col class="indent-col">
-                    <v-card class="indent">
-                        PipelineView
-                    </v-card>
+                    <div class="indent">
+                        {{configurations_per_config[index] + " instances"}}
+                    </div>
                 </v-col>
                 <v-col class="inline-col">
                     <div :style="{ width: config_width + 'px'}" :offset_="0">
@@ -91,6 +89,12 @@ export default class PipelineConfigOverview extends Vue {
     @Prop()
     private no_configs!: number;
 
+    @Prop()
+    private meta_node_ids!: string[];
+
+    @Prop()
+    private configurations_per_config!: number[];
+
     mounted(): void {
         Vue.nextTick(() => {
             this.configurations = this.no_configs;
@@ -124,12 +128,14 @@ export default class PipelineConfigOverview extends Vue {
     addConfiguration(): void {
         this.configurations += 1;
         this.config_width = this.getWidth();
+        this.$emit("add_config");
 
     }
 
     removeLastConfiguration(): void {
         if (this.configurations > 0) {
             this.configurations -= 1;
+            this.$emit("removeLastConfig");
         }
     }
 
@@ -154,6 +160,7 @@ export default class PipelineConfigOverview extends Vue {
 
 .indent-col .indent {
     display: inline-block;
+    color: rgb(54, 133, 252);
 }
 
 

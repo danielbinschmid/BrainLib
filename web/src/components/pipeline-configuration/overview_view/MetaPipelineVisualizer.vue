@@ -51,7 +51,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component } from "vue-property-decorator";
+import { Component, Prop } from "vue-property-decorator";
 
 @Component({
     name: "pipeline-config-overview",
@@ -60,12 +60,8 @@ import { Component } from "vue-property-decorator";
 
 
 export default class MetaPipelineVisualizer extends Vue {
-    meta_node_names: string[] = [
-        "Hello1",
-        "world2",
-        "Hello",
-        "yo"
-    ]
+    @Prop()
+    meta_node_names!: string[]
 
     mounted(): void {
         this.$emit("offset-width_", document.getElementById(this.meta_node_names[0] + '-arrow'));

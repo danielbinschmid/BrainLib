@@ -23,7 +23,7 @@
                     </div>
                 </v-col>
             </v-row>
-            <v-row v-for="(config_state, index) in config_states" :key="index + 'id'" 
+            <v-row v-for="(no, index) in no_configs" :key="index + 'id'" 
             no-gutters>  
                 
                 <v-col class="col">
@@ -32,7 +32,13 @@
                         class="divider"></v-divider>
                     </div>
                     <div :style="{width : config_param_width + 'px'}">
-                        <meta-node-config @folded="onFoldChange($event, index)"/>
+                        <meta-node-config
+                        :param_ids="param_ids"
+                        :param_types="param_types"
+                        :param_default_values="default_param_values"
+                        :values_for_params="values_for_params_for_configs[index]"
+                        @addValue="addValue(...$event, index)"
+                        @removeLastValue="removeLastValue($event, index)"/>
                     </div>
                 </v-col>
             </v-row>
@@ -49,13 +55,11 @@
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
-import ConfigParamVisualizer from "./detailed_meta_node_view/ConfigParamVisualizer.vue"
 
 @Component({
     name: "detailed-config-view",
     components:  {
-        MetaNodeConfig,
-        ConfigParamVisualizer
+        MetaNodeConfig
     },
 })
 
@@ -63,33 +67,41 @@ import ConfigParamVisualizer from "./detailed_meta_node_view/ConfigParamVisualiz
 export default class DetailedConfigView extends Vue {
     private config_param_width = 0;
     private param_proportion = 0.3;
-    private param_ids = ["var1", "var2", "var3", "var4", "var5", "var6", "var7"]
-    private param_types = ["string", "int", "float", "List[str]", "List[int]", "List[float]", "okay"]
-    private default_param_values = ["bsc", "6", "0.6", "[mane, immer, ready]", "[6,6,8]", "[0.5, 0.8, 0.6]", ","]
-    private config_states: boolean[] = []
+
+    @Prop()
+    private param_ids!: string[]
+
+    @Prop()
+    private param_types!: string[]
+
+    @Prop()
+    private default_param_values!: string[]
+
     @Prop() 
     private no_configs!: number;
 
     @Prop()
     private meta_node_id!: string;
 
+    @Prop()
+    private meta_node_index!: number;
+
+    @Prop()
+    private values_for_params_for_configs!: any[]
 
     getWidth(): number {
         var summed_width = Math.ceil(this.param_ids.length * this.param_proportion * window.innerWidth);
-        return summed_width;
+        if (summed_width > window.innerWidth) {
+            return summed_width;
+        }else{
+            return window.innerWidth;
+        }
+        
     }
 
-    onFoldChange(folded: boolean, config: number): void {
-        this.config_states[config] = folded;
-        console.log(this.config_states)
-    }
     mounted(): void {
         this.$nextTick(() => {
             this.config_param_width = this.getWidth();
-            this.config_states = []
-            for (var x = 0; x < this.no_configs; x++ ){
-                this.config_states[x] = false;
-            }
         })
     }
 
@@ -105,6 +117,17 @@ export default class DetailedConfigView extends Vue {
     }
     goBack(): void {
         this.$emit("goBack", true);
+    }
+
+    addValue(param_index: number, new_value: string, config_index: number): void {
+        console.log("new value: " + new_value);
+        console.log("param index: " + param_index);
+        console.log("config index:" + config_index);
+        this.$emit("addValue", param_index, config_index, this.meta_node_index, new_value);
+    }
+
+    removeLastValue(param_index: number, config_index: number): void {
+        this.$emit("removeLastValue", param_index, config_index, this.meta_node_index);
     }
 }
 </script>
