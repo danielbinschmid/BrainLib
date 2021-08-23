@@ -32,10 +32,6 @@ class EnumJSONEncoder(JSONEncoder):
             return super().default(o)
 
 
-class TestEnum(Enum):
-    A = "Test"
-
-
 class BrainLibServer:
     """HTTP Server which serves api and web UI
 
