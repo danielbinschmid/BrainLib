@@ -24,6 +24,7 @@ from brainlib.pipeline import (
     MetaNodeConfig,
     ConfigParamValues,
     MetaPipelineResults,
+    MetaPipelineConfigSchema,
 )
 from collections import deque, defaultdict
 import re
@@ -643,7 +644,7 @@ class PipelineValidationErrorDTO:
 
 
 @dataclass
-class ExecutionResponseDTO(IdentifiableDTO):
+class PipelineExecutionStatusDTO(IdentifiableDTO):
     """Current state of a MetaPipeline execution"""
 
     executionStatus: PipelineExecutionStatus
@@ -652,13 +653,11 @@ class ExecutionResponseDTO(IdentifiableDTO):
     """Id of the DataFrame with the results"""
     metaPipelineID: str
     """Id of the MetaPipeline which is executed"""
-    config: MetaPipelineConfigSetDTO
-    """Config on which the Pipeline was executed"""
 
     @staticmethod
     def from_pipeline_execution(
         pipeline_execution: PipelineExecution,
-    ) -> ExecutionResponseDTO:
+    ) -> PipelineExecutionStatusDTO:
         """Converts a PipelineExecution to a ExecutionResponseDTO
 
         Args:
@@ -668,10 +667,42 @@ class ExecutionResponseDTO(IdentifiableDTO):
             The newly created ExecutionResponseDTO
         """
 
-        return ExecutionResponseDTO(
+        return PipelineExecutionStatusDTO(
             id=pipeline_execution.id,
             executionStatus=pipeline_execution.status,
-            dataFrameID=pipeline_execution.id,
+            dataFrameID=pipeline_execution.id
+            if pipeline_execution.result is not None
+            else None,
+            metaPipelineID=pipeline_execution.pipeline.id,
+        )
+
+
+@dataclass
+class PipelineExecutionDTO(PipelineExecutionStatusDTO):
+    """Execution state with config used for execution"""
+
+    config: MetaPipelineConfigSetDTO
+    """Config on which the Pipeline was executed"""
+
+    @staticmethod
+    def from_pipeline_execution(
+        pipeline_execution: PipelineExecution,
+    ) -> PipelineExecutionDTO:
+        """Converts a PipelineExecution to a ExecutionResponseDTO
+
+        Args:
+            pipeline_execution: The PipelineExecution to convert
+
+        Returns:
+            The newly created ExecutionResponseDTO
+        """
+
+        return PipelineExecutionDTO(
+            id=pipeline_execution.id,
+            executionStatus=pipeline_execution.status,
+            dataFrameID=pipeline_execution.id
+            if pipeline_execution.result is not None
+            else None,
             metaPipelineID=pipeline_execution.pipeline.id,
             config=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
                 pipeline_execution.config_set
@@ -706,6 +737,85 @@ class MetaPipelineConfigSetDTO:
             ]
         )
 
+    def to_meta_pipeline_config_set(
+        self, meta_pipeline: MetaPipeline
+    ) -> MetaPipelineConfigSet:
+        """Converts this DTO to a MetaPipelineConfigSet
+
+        Args:
+            meta_pipeline: Associated MetaPipeline
+
+        Returns:
+            The created MetaPipelineConfigSet
+        """
+
+        return MetaPipelineConfigSet(
+            meta_pipeline,
+            [
+                meta_pipeline_config.to_meta_pipeline_config(meta_pipeline)
+                for meta_pipeline_config in self.metaPipelineConfigs
+            ],
+        )
+
+
+@dataclass
+class MetaPipelineConfigSchemaDTO:
+    """Config schema of a MetaPipeline"""
+
+    metaNodeConfigSchemas: List[MetaNodeConfigSchemaDTO]
+    """Config schema of each MetaNode"""
+
+    @staticmethod
+    def from_meta_pipeline_config_schema(
+        meta_pipeline_config_schema: MetaPipelineConfigSchema,
+    ) -> MetaPipelineConfigSchemaDTO:
+        """Converts a MetaPipelineConfigSchema to a MetaPipelineConfigSchemaDTO
+
+        Args:
+            meta_pipeline_config_schema: The MetaPipelineConfigSchema to convert
+
+        Returns:
+            The newly created MetaPipelineConfigSchemaDTO
+        """
+
+        return MetaPipelineConfigSchemaDTO(
+            metaNodeConfigSchemas=[
+                MetaNodeConfigSchemaDTO.from_meta_node_config_schema(
+                    meta_node_config_schema
+                )
+                for meta_node_config_schema in meta_pipeline_config_schema.node_schemes
+            ]
+        )
+
+
+@dataclass
+class MetaNodeConfigSchemaDTO(IdentifiableDTO):
+    """Config schema of a MetaNode"""
+
+    configSchema: Dict[str, ConfigParamDTO]
+    """Config parameters associated with this MetaNode"""
+
+    @staticmethod
+    def from_meta_node_config_schema(
+        meta_node_config_schema: MetaNodeConfigSchema,
+    ) -> MetaNodeConfigSchemaDTO:
+        """Converts a MetaNodeConfigSchema to a MetaNodeConfigSchemaDTO
+
+        Args:
+            meta_node_config_schema: The MetaNodeConfigSchema to convert
+
+        Returns:
+            The newly created MetaNodeConfigSchemaDTO
+        """
+
+        return MetaNodeConfigSchemaDTO(
+            id=meta_node_config_schema.meta_node.id,
+            configSchema={
+                identifier: ConfigParamDTO.from_config_param(config_param)
+                for identifier, config_param in meta_node_config_schema.config_params.items()
+            },
+        )
+
 
 @dataclass
 class MetaPipelineConfigDTO:
@@ -734,13 +844,36 @@ class MetaPipelineConfigDTO:
             ]
         )
 
+    def to_meta_pipeline_config(
+        self, meta_pipeline: MetaPipeline
+    ) -> MetaPipelineConfig:
+        """Converts this DTO to a MetaPipelineConfig
+
+        Args:
+            meta_pipeline: Associated MetaPipeline
+
+        Returns:
+            The created MetaPipelineConfig
+        """
+
+        meta_node_lookup = {
+            meta_node.id: meta_node for meta_node in meta_pipeline.meta_nodes
+        }
+        return MetaPipelineConfig(
+            meta_pipeline,
+            [
+                meta_node_config.to_meta_node_config(
+                    meta_node_lookup[meta_node_config.id]
+                )
+                for meta_node_config in self.extendedConfigs
+            ],
+        )
+
 
 @dataclass
-class MetaNodeConfigDTO:
+class MetaNodeConfigDTO(IdentifiableDTO):
     """Config for a single MetaNode"""
 
-    metaNodeID: str
-    """The MetaNode for which this config is for"""
     extendedParams: List[ConfigParamValuesDTO]
     """Values for config parameters of this MetaNodeConfig"""
 
@@ -756,10 +889,28 @@ class MetaNodeConfigDTO:
         """
 
         return MetaNodeConfigDTO(
-            metaNodeID=meta_node_config.meta_node.id,
+            id=meta_node_config.meta_node.id,
             extendedParams=[
                 ConfigParamValuesDTO.from_config_param_values(config_param_values)
                 for config_param_values in meta_node_config.extended_params
+            ],
+        )
+
+    def to_meta_node_config(self, meta_node: MetaNode) -> MetaNodeConfig:
+        """Converts this DTO to a MetaNodeConfig
+
+        Args:
+            meta_node: Associated MetaNode
+
+        Returns:
+            The created MetaNodeConfig
+        """
+
+        return MetaNodeConfig(
+            meta_node,
+            [
+                config_param_values.to_config_param_values()
+                for config_param_values in self.extendedParams
             ],
         )
 
@@ -794,6 +945,15 @@ class ConfigParamValuesDTO:
         return ConfigParamValuesDTO(
             identifier=config_param_values.identifier, values=config_param_values.values
         )
+
+    def to_config_param_values(self) -> ConfigParamValues:
+        """Converts this DTO to a ConfigParamValues
+
+        Returns:
+            The created ConfigParamValues
+        """
+
+        return ConfigParamValues(self.identifier, self.values)
 
 
 @dataclass

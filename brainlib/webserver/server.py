@@ -10,8 +10,11 @@ from .dtos import (
     PipelineValidationErrorDTO,
     MetaPipelineSummaryDTO,
     MetaPipelineDTO,
-    ExecutionResponseDTO,
+    PipelineExecutionStatusDTO,
     DataFrameDTO,
+    PipelineExecutionDTO,
+    MetaPipelineConfigSchemaDTO,
+    MetaPipelineConfigSetDTO,
 )
 from ..pipeline import MetaPipeline
 from ..pipeline.constraints import ParsedPipeline
@@ -159,8 +162,7 @@ class BrainLibServer:
                 meta_pipeline_dto = dacite.from_dict(
                     MetaPipelineDTO, request.json, dacite.Config(cast=[Enum])
                 )
-            except dacite.DaciteError as e:
-                print(e)
+            except dacite.DaciteError:
                 return make_response("invalid MetaPipeline", 400)
             if (
                 meta_pipeline_dto.id != meta_pipeline_id
@@ -237,11 +239,61 @@ class BrainLibServer:
                 )
             return {
                 "array": [
-                    ExecutionResponseDTO.from_pipeline_execution(pipeline_execution)
+                    PipelineExecutionStatusDTO.from_pipeline_execution(
+                        pipeline_execution
+                    )
                     for pipeline_execution in instance.pipeline_executions.values()
                     if pipeline_execution.pipeline.id == meta_pipeline_id
                 ]
             }
+
+        @app.route("/api/meta-pipeline/<meta_pipeline_id>/executions", methods=["POST"])
+        def execute_pipeline(meta_pipeline_id: str):
+            """Gets all PipelineExecutions associated with a specific MetaPipeline
+
+            Args:
+                meta_pipeline_id: The id of the executed MetaPipeline
+            """
+
+            if meta_pipeline_id not in instance.pipelines:
+                return make_response(
+                    "meta-pipeline with requested id was not found", 404
+                )
+            meta_pipeline = instance.pipelines[meta_pipeline_id]
+            meta_pipeline_config_set_dto: MetaPipelineConfigSetDTO
+            try:
+                meta_pipeline_config_set_dto = dacite.from_dict(
+                    MetaPipelineConfigSetDTO, request.json, dacite.Config(cast=[Enum])
+                )
+            except dacite.DaciteError:
+                return make_response("invalid MetaPipelineConfigSetDTO", 400)
+            pipeline_execution = instance.execute_pipeline(
+                meta_pipeline_config_set_dto.to_meta_pipeline_config_set(meta_pipeline),
+                None,
+                False,
+            )
+            return {"id": pipeline_execution.id}
+
+        @app.route(
+            "/api/meta-pipeline/<meta_pipeline_id>/config-schema", methods=["GET"]
+        )
+        def get_config_schema(meta_pipeline_id: str):
+            """Gets the ConfigSchema of a specific MetaPipeline
+
+            Args:
+                meta_pipeline_id: The id of the MetaPipeline
+            """
+
+            if meta_pipeline_id not in instance.pipelines:
+                return make_response(
+                    "meta-pipeline with requested id was not found", 404
+                )
+            config_schema = (
+                MetaPipelineConfigSchemaDTO.from_meta_pipeline_config_schema(
+                    instance.pipelines[meta_pipeline_id].config_schema
+                )
+            )
+            return jsonify(config_schema)
 
         @app.route("/api/pipeline-executions", methods=["GET"])
         def get_pipeline_executions():
@@ -249,7 +301,9 @@ class BrainLibServer:
 
             return {
                 "array": [
-                    ExecutionResponseDTO.from_pipeline_execution(pipeline_execution)
+                    PipelineExecutionStatusDTO.from_pipeline_execution(
+                        pipeline_execution
+                    )
                     for pipeline_execution in instance.pipeline_executions.values()
                 ]
             }
@@ -267,7 +321,7 @@ class BrainLibServer:
                     "pipeline-execution with requested id was not found", 404
                 )
             else:
-                execution_response = ExecutionResponseDTO.from_pipeline_execution(
+                execution_response = PipelineExecutionDTO.from_pipeline_execution(
                     instance.pipeline_executions[execution_id]
                 )
                 return jsonify(execution_response)
