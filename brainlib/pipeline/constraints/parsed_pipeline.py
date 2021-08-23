@@ -1,12 +1,21 @@
 from __future__ import annotations
 from typing import List, Dict, Tuple, Optional, Set, Iterable
-from .dynamic_split_marker import *
-from .select_marker import *
-from .parse_error import *
+from .dynamic_split_marker import DynamicSplitMarkerStack, DynamicSplitMarker
+from .select_marker import SelectMarker, SelectMarkerSetCollection, SelectMarkerSet
+from .parse_error import PipelineParseError, PipelinePart, PipelineParseErrorType
 from .parsed_node import ParsedNode
 from collections import deque
 import typing_utils
-from brainlib.pipeline import ConnectionType, Node, MetaPipeline, MetaNode
+from brainlib.pipeline import (
+    ConnectionType,
+    Node,
+    MetaPipeline,
+    MetaNode,
+    InputAdapter,
+    InputProperty,
+    Connection,
+)
+import copy
 
 
 class ParsedPipeline:

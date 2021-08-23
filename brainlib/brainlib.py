@@ -4,7 +4,13 @@ from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
-from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet, task_decorator, default_node_schema
+from .pipeline import (
+    NodeSchema,
+    MetaPipeline,
+    MetaPipelineConfigSet,
+    task_decorator,
+    default_node_schema,
+)
 from .pipeline.constraints import ParsedPipeline
 from .pipeline.execution import PipelineExecution, PipelineExecutor
 import uuid
@@ -113,11 +119,11 @@ class BrainLib:
         self.pipeline_executions[execution.id] = execution
         parsed_pipeline = ParsedPipeline(config_set.pipeline)
         if blocking:
-            execute_pipeline(executor, execution, parsed_pipeline)
+            execute_pipeline(executor, execution, parsed_pipeline, self._config)
         else:
             thread = Thread(
                 target=execute_pipeline,
-                args=(executor, execution, parsed_pipeline),
+                args=(executor, execution, parsed_pipeline, self._config),
             )
             thread.daemon = True
             thread.start()

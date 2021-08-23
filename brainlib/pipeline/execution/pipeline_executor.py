@@ -1,5 +1,6 @@
+from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import Any
+import brainlib
 from brainlib.pipeline.constraints import ParsedPipeline
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
@@ -18,7 +19,8 @@ class PipelineExecutor(ABC):
         self,
         pipeline: ParsedPipeline,
         meta_pipeline: MetaPipeline,
-        config: InstanceMetaPipelineConfig,
+        pipeline_config: InstanceMetaPipelineConfig,
+        config: brainlib.Config,
     ) -> MetaPipelineResults:
         """Executes the pipeline
 
@@ -26,8 +28,9 @@ class PipelineExecutor(ABC):
 
         Args:
             pipeline: The parsed pipeline to be executed.
-            config: The configuration with which the pipeline is executed.
+            pipeline_config: The configuration with which the pipeline is executed.
             meta_pipeline: The meta pipeline of the pipeline.
+            config: Defines profiling type interference and checks
         Returns:
             The results of the execution
         """

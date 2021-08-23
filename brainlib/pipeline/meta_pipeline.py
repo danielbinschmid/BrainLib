@@ -21,9 +21,6 @@ class MetaPipeline:
     """Describes what the MetaPipeline is for"""
     meta_nodes: List[pipeline_meta_node.MetaNode]
     """The list of MetaNodes out of which the meta pipeline consists of."""
-    key_generator: pipeline_key_generator.KeyGenerator
-    """The key generator of a meta node. Is used to collect local keys of profiling results collected within the meta 
-    node."""
     config_schema: MetaPipelineConfigSchema
     """Contains the config schemas for all MetaNodes"""
 
@@ -59,7 +56,6 @@ class MetaPipeline:
         for meta_node in meta_nodes:
             meta_node.pipeline = self
         self.config_schema = MetaPipelineConfigSchema(self)
-        self.key_generator = pipeline_key_generator.KeyGenerator(self)
 
 
 class NonUniqueMetaNodeIdException(Exception):

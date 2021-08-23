@@ -205,7 +205,7 @@ class BrainLibServer:
             return jsonify(validation_result)
 
         @app.route("/api/meta-pipeline/<meta_pipeline_id>/validation", methods=["POST"])
-        def validate_pipeline_2(meta_pipeline_id: str):
+        def validate_pipeline_by_id(meta_pipeline_id: str):
             """Validates the MetaPipeline associated with the given id
 
             Args:

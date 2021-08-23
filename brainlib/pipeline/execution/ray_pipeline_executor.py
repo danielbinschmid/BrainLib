@@ -11,6 +11,8 @@ from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import ParsedPipeline
 from .executor_basis import ExecutorBasis, ExecutionNode
+from ..profiling.result_acceptor import BaseResultAcceptor
+import brainlib
 
 
 class RayPipelineExecutor(PipelineExecutor):
@@ -24,11 +26,11 @@ class RayPipelineExecutor(PipelineExecutor):
         self,
         pipeline: ParsedPipeline,
         meta_pipeline: MetaPipeline,
-        config: InstanceMetaPipelineConfig,
+        pipeline_config: InstanceMetaPipelineConfig,
+        config: brainlib.Config,
     ) -> MetaPipelineResults:
-        executor = RayExecutor(pipeline, meta_pipeline, config)
-        executor.execute()
-        return executor.meta_pipeline_results
+        executor = RayExecutor(pipeline, meta_pipeline, pipeline_config, config)
+        return executor.execute()
 
 
 class RayExecutor(ExecutorBasis):
@@ -62,4 +64,6 @@ def _execute_task(
     """
 
     # TODO defensive check output
-    return task.run(inputs)
+    result_acceptor = BaseResultAcceptor()
+    outputs, case = task.run(inputs, result_acceptor)
+    return outputs, case, result_acceptor.results

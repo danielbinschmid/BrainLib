@@ -1,10 +1,10 @@
 from __future__ import annotations
-
 from abc import ABC
 from typing import List, Any, Tuple, Dict, Optional, Type
 import abc
 import brainlib.pipeline.node as pipeline_node
 import brainlib.pipeline.node_schema as pipeline_node_schema
+from .profiling.result_acceptor import ResultAcceptor
 from brainlib.pipeline.configuration.instance_meta_node_config import (
     InstanceMetaNodeConfig,
 )
@@ -37,17 +37,18 @@ class Task(metaclass=abc.ABCMeta):
 
     @abc.abstractmethod
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         """Method to execute the task.
 
         Args:
             inputs: The inputs for the task execution.
+            result_acceptor: Can be used to add results
 
         Returns:
             - Dict[str, Any]: The outputs with the output variable identifier as keys from the node above.
             - Optional[str]: The output case.
-            - List[KeyResultMapping]: Profiling results generated during task execution."""
+        """
         raise NotImplementedError()
 
 
@@ -64,11 +65,11 @@ class ConfigTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         """Run method to distribute the configuration values."""
         assert isinstance(self.config, InstanceMetaNodeConfig)
-        return self.config.values, None, []
+        return self.config.values, None
 
 
 class TaskExtended(Task, ABC):
@@ -109,12 +110,15 @@ class TaskExtended(Task, ABC):
 
 class DefaultTask(TaskExtended):
     """Default task which does nothing, and has no Input or OutputAdapters"""
+
     input_variables = {}
     output_variables = {}
     schema_name = "default"
 
-    def run(self, inputs: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        return {}, None, []
+    def run(
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
+        return {}, None
 
 
 class InputVariablesNotSpecifiedException(Exception):
@@ -196,12 +200,13 @@ def task_decorator(func):
             super().__init__(node)
 
         def run(
-            self, inputs: Dict[str, Any]
-        ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+            self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+        ) -> Tuple[Dict[str, Any], Optional[str]]:
             """Runs the function, from which the TaskFromFunc class is created.
 
             Args:
                 inputs: The inputs for the function func.
+                result_acceptor: Injected into the function to add results
 
             Returns:
                 The outputs of the func where the outputs are named via 'return_i' where i is the position of the return
@@ -229,7 +234,7 @@ def task_decorator(func):
                     output_dict[self.output_names[j]] = outputs[j]
             else:
                 output_dict[self.output_names[0]] = outputs
-            return output_dict, None, []
+            return output_dict, None
 
     return TaskFromFunc
 

@@ -17,13 +17,20 @@ from brainlib.pipeline import (
     MetaNodeConfigSchema,
     Connection,
     Adapter,
-    Property, default_node_schema,
+    Property,
+    default_node_schema,
+    MetaPipelineConfigSet,
+    MetaPipelineConfig,
+    MetaNodeConfig,
+    ConfigParamValues,
+    MetaPipelineResults,
 )
 from collections import deque, defaultdict
 import re
 from typing_utils import issubtype
 
 from brainlib.pipeline.constraints import PipelineParseError
+from brainlib.pipeline.execution import PipelineExecutionStatus, PipelineExecution
 
 
 @dataclass
@@ -108,8 +115,9 @@ class MetaPipelineDTO(IdentifiableDTO):
                 output_property=meta_nodes[connection_dto.outputProperty.adapterID]
                 .end_node.output_adapters[None]
                 .properties[connection_dto.outputProperty.identifier],
-                input_property=begin_node.input_adapters[0]
-                .properties[connection_dto.inputProperty.identifier],
+                input_property=begin_node.input_adapters[0].properties[
+                    connection_dto.inputProperty.identifier
+                ],
                 connection_type=connection_dto.type,
             )
         return MetaPipeline(self.id, list(meta_nodes.values()), self.description)
@@ -365,7 +373,7 @@ class PropertyDTO:
 class ConfigAdapterDTO(PositionableDTO):
     """DTO which represents a ConfigAdapter"""
 
-    variables: List[ConfigVariableDTO]
+    variables: List[ConfigParamDTO]
     """variables which make up the config of the MetaNode"""
 
     def to_config_schema(self) -> MetaNodeConfigSchema:
@@ -379,7 +387,7 @@ class ConfigAdapterDTO(PositionableDTO):
             config_params={
                 variable.identifier: (
                     config_type_lookup[variable.type],
-                    variable.defaultValue
+                    variable.defaultValue,
                 )
                 for variable in self.variables
             }
@@ -403,14 +411,14 @@ class ConfigAdapterDTO(PositionableDTO):
             else meta_node.config_node.id,
             position=meta_node.config_node.position,
             variables=[
-                ConfigVariableDTO.from_config_param(config_param)
+                ConfigParamDTO.from_config_param(config_param)
                 for id_, config_param in meta_node.config_schema.config_params.items()
             ],
         )
 
 
 @dataclass
-class ConfigVariableDTO:
+class ConfigParamDTO:
     """DTO which represents a variable used for the configuration of a MetaNode"""
 
     identifier: str
@@ -423,19 +431,19 @@ class ConfigVariableDTO:
     """default value of the config variable, may be None"""
 
     @staticmethod
-    def from_config_param(config_param: ConfigParam) -> ConfigVariableDTO:
-        """Creates a ConfigVariableDTO out of a config_param
+    def from_config_param(config_param: ConfigParam) -> ConfigParamDTO:
+        """Creates a ConfigParamDTO out of a config_param
 
         Args:
             config_param: The ConfigParam which has type information and a default value
 
         Returns:
-            The created ConfigVariableDTO
+            The created ConfigParamDTO
         """
 
         config_type = type_to_config_type(config_param.var_type)
         default_value = transform_config_value(config_param.default_value, config_type)
-        return ConfigVariableDTO(
+        return ConfigParamDTO(
             identifier=config_param.identifier,
             type=config_type,
             defaultValue=default_value,
@@ -634,6 +642,181 @@ class PipelineValidationErrorDTO:
         )
 
 
+@dataclass
+class ExecutionResponseDTO(IdentifiableDTO):
+    """Current state of a MetaPipeline execution"""
+
+    executionStatus: PipelineExecutionStatus
+    """Status of the execution"""
+    dataFrameID: Optional[str]
+    """Id of the DataFrame with the results"""
+    metaPipelineID: str
+    """Id of the MetaPipeline which is executed"""
+    config: MetaPipelineConfigSetDTO
+    """Config on which the Pipeline was executed"""
+
+    @staticmethod
+    def from_pipeline_execution(
+        pipeline_execution: PipelineExecution,
+    ) -> ExecutionResponseDTO:
+        """Converts a PipelineExecution to a ExecutionResponseDTO
+
+        Args:
+            pipeline_execution: The PipelineExecution to convert
+
+        Returns:
+            The newly created ExecutionResponseDTO
+        """
+
+        return ExecutionResponseDTO(
+            id=pipeline_execution.id,
+            executionStatus=pipeline_execution.status,
+            dataFrameID=pipeline_execution.id,
+            metaPipelineID=pipeline_execution.pipeline.id,
+            config=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
+                pipeline_execution.config_set
+            ),
+        )
+
+
+@dataclass
+class MetaPipelineConfigSetDTO:
+    """Set of MetaPipelineConfigs"""
+
+    metaPipelineConfigs: List[MetaPipelineConfigDTO]
+    """PipelineConfigs which make up this config set"""
+
+    @staticmethod
+    def from_meta_pipeline_config_set(
+        meta_pipeline_config_set: MetaPipelineConfigSet,
+    ) -> MetaPipelineConfigSetDTO:
+        """Converts a MetaPipelineConfigSet to a MetaPipelineConfigSetDTO
+
+        Args:
+            meta_pipeline_config_set: The MetaPipelineConfigSet to convert
+
+        Returns:
+            The newly created MetaPipelineConfigSetDTO
+        """
+
+        return MetaPipelineConfigSetDTO(
+            metaPipelineConfigs=[
+                MetaPipelineConfigDTO.from_meta_pipeline_config(meta_pipeline_config)
+                for meta_pipeline_config in meta_pipeline_config_set.configs
+            ]
+        )
+
+
+@dataclass
+class MetaPipelineConfigDTO:
+    """Config on which a Pipeline can be executed"""
+
+    extendedConfigs: List[MetaNodeConfigDTO]
+    """MetaNodeConfigs which make up """
+
+    @staticmethod
+    def from_meta_pipeline_config(
+        meta_pipeline_config: MetaPipelineConfig,
+    ) -> MetaPipelineConfigDTO:
+        """Converts a MetaPipelineConfig to a MetaPipelineConfigDTO
+
+        Args:
+            meta_pipeline_config: The MetaPipelineConfig to convert
+
+        Returns:
+            The newly created MetaPipelineConfigDTO
+        """
+
+        return MetaPipelineConfigDTO(
+            extendedConfigs=[
+                MetaNodeConfigDTO.from_meta_node_config(meta_node_config)
+                for meta_node_config in meta_pipeline_config.extended_configs
+            ]
+        )
+
+
+@dataclass
+class MetaNodeConfigDTO:
+    """Config for a single MetaNode"""
+
+    metaNodeID: str
+    """The MetaNode for which this config is for"""
+    extendedParams: List[ConfigParamValuesDTO]
+    """Values for config parameters of this MetaNodeConfig"""
+
+    @staticmethod
+    def from_meta_node_config(meta_node_config: MetaNodeConfig) -> MetaNodeConfigDTO:
+        """Converts a MetaNodeConfig to a MetaNodeConfigDTO
+
+        Args:
+            meta_node_config: The MetaNodeConfig to convert
+
+        Returns:
+            The newly created MetaNodeConfigDTO
+        """
+
+        return MetaNodeConfigDTO(
+            metaNodeID=meta_node_config.meta_node.id,
+            extendedParams=[
+                ConfigParamValuesDTO.from_config_param_values(config_param_values)
+                for config_param_values in meta_node_config.extended_params
+            ],
+        )
+
+
+@dataclass
+class ConfigParamValuesDTO:
+    """A list of config parameters for a specific value"""
+
+    identifier: str
+    """For which ConfigParam are the values"""
+    values: List[
+        Dict[
+            str,
+            Union[str, int, float, bool, List[str], List[int], List[float], List[bool]],
+        ]
+    ]
+    """Values for a single ConfigParam"""
+
+    @staticmethod
+    def from_config_param_values(
+        config_param_values: ConfigParamValues,
+    ) -> ConfigParamValuesDTO:
+        """Converts a ConfigParamValues to a ConfigParamValuesDTO
+
+        Args:
+            config_param_values: The ConfigParamValues to convert
+
+        Returns:
+            The newly created ConfigParamValuesDTO
+        """
+
+        return ConfigParamValuesDTO(
+            identifier=config_param_values.identifier, values=config_param_values.values
+        )
+
+
+@dataclass
+class DataFrameDTO(IdentifiableDTO):
+    """Result of a PipelineExecution"""
+
+    data: List[
+        Dict[
+            str,
+            Union[str, int, float, bool, List[str], List[int], List[float], List[bool]],
+        ]
+    ]
+    """Data of the DataFrame"""
+    dataTypes: Dict[str, ConfigVariableType]
+    """Static types for each column"""
+
+    @staticmethod
+    def from_meta_pipeline_results(
+        meta_pipeline_results: MetaPipelineResults,
+    ) -> DataFrameDTO:
+        """"""
+
+
 def type_to_str(type_: Any) -> str:
     raw_str = str(type_)
     return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
@@ -753,4 +936,3 @@ def nodes_by_meta_node(pipeline: MetaPipeline) -> Dict[Node, MetaNode]:
                 nodes_to_check.appendleft(adjacent)
                 lookup[adjacent] = meta_node
     return lookup
-
