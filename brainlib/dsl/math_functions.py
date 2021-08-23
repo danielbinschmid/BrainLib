@@ -1,7 +1,4 @@
-import numpy
-import pytest
-from typing import List, Tuple, Optional
-import typing
+from typing import Optional
 from .dsl_function import DSLFunctionDef
 from .dsl_types import BoolType, TupleType, ArrayType, IntType, FloatType, DSLType
 
@@ -101,7 +98,7 @@ class Xor(DSLFunctionDef):
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(TupleType(IntType(), IntType()), BoolType())], input_argument
+            [(TupleType(BoolType(), BoolType()), BoolType())], input_argument
         )
         self.check_composition(input_argument)
 

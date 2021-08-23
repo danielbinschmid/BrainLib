@@ -1,6 +1,6 @@
 import unittest
 from brainlib.pipeline import *
-from tests.pipeline.custom_classes import CustomSchema
+from tests.pipeline.mockup_classes import CustomSchema
 
 
 class Configuration(unittest.TestCase):
