@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 20/08/2021
+  version: 24/08/2021
 
 
 paths:
@@ -21,8 +21,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfMetaPipelineSummaries'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -39,8 +37,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaPipeline'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -127,23 +123,32 @@ paths:
 
   /api/pipeline-executions:
     get:
-      operationId: get_pipeline_executions
+      operationId: get_all_pipeline_executions
       summary: Returns a list of executions of all meta pipelines.
-      parameters:
-        - $ref: '#/components/parameters/queryMetaPipelineID'
       responses:
         '200':
-          description: A JSON array of executionIDs of all meta pipelines.
+          description: A JSON array of PipelineExecution of all meta pipelines.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ArrayOfExecutionResponses'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                $ref: '#/components/schemas/ArrayOfPipelineExecutions'
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/meta-pipelines/{metaPipelineID}/execution:
+  /api/meta-pipelines/{metaPipelineID}/executions:
+    get:
+      operationId: get_pipeline_executions
+      summary: Returns a list of executions of a specified pipeline.
+      responses:
+        '200':
+          description: A JSON array of PipelineExecution is returned for a specified meta meta pipeline.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfPipelineExecutions'
+        '404':
+          $ref: '#/components/responses/NotFound'
+                
     post:
       operationId: execute_pipeline
       summary: Executes a meta pipeline.
@@ -180,23 +185,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    enum:
-                      - Initializing
-                      - Pending
-                      - Running
-                      - Paused
-                      - Failed
-                      - Success
-                  results:
-                    type: string # dataFrameID
-                required:
-                  - status
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                $ref: '#/components/schemas/PipelineExecutionStatus'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -213,8 +202,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaPipelineConfigSchema'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -243,14 +230,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NodeSchema'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
   /api/data-frames/{dataFrameID}:
     get:
-      operationId: get_dataFrame
+      operationId: get_data_frame
       summary: Returns a DataFrame by ID.
       parameters:
         - $ref: '#/components/parameters/dataFrameID'
@@ -261,8 +246,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DataFrame'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -375,7 +358,7 @@ components:
       required:
         - validationResult
     
-    ExecutionResponse:
+    PipelineExecution:
       type: object
       properties:
         id:
@@ -401,15 +384,38 @@ components:
         - metaPipelineID
         - metaPipelineConfigSet
 
-    ArrayOfExecutionResponses:
+    ArrayOfPipelineExecutions:
       type: object
       properties:
         array:
           type: array
           items:
-            $ref: '#/components/schemas/ExecutionResponse'
+            $ref: '#/components/schemas/PipelineExecution'
       required:
         - array
+    
+    PipelineExecutionStatus:
+      type: object
+      properties:
+        id:
+          type: string
+        executionStatus:
+          type: string
+          enum:
+            - Initializing
+            - Pending
+            - Running
+            - Paused
+            - Failed
+            - Success
+        dataFrameID:
+          type: string
+        metaPipelineID:
+          type: string
+      required:
+        - id
+        - executionStatus
+        - metaPipelineID
     
     ExecutionID:
       type: object
@@ -722,14 +728,14 @@ components:
     MetaNodeConfig:
       type: object
       properties:
-        metaNodeID:
+        id:
           type: string # metaNodeID
         extendedParams:
           type: array
           items:
             $ref: '#/components/schemas/ConfigParamValues'
       required:
-        - metaNodeID
+        - id
         - extendedParams
 
     ConfigParamValues:
