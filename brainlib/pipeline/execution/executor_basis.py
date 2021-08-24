@@ -173,6 +173,7 @@ class ExecutorBasis(abc.ABC):
             exec_node = self._tasks.pop(executed_task)
             for profiling_result in profiling_results:
                 meta_node = self._pipeline.nodes[exec_node.node].meta_node
+                assert meta_node is not None
                 global_key_result_mappings.append(
                     self._key_generator.to_global_mapping(profiling_result, meta_node)
                 )
