@@ -56,6 +56,7 @@ class DSLCoreFunctionRegistry:
         ]
 
     def compile(
+        self,
         dsl_function: DSLFunction,
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
@@ -202,9 +203,14 @@ class DSLFunctionRegistry:
             ) = reduced_dsl_function_def_partition_element
             if implementation_element is not None:
                 inner_dsl_function = implementation_element.compile(dsl_function_def)
+                dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
             else:
-                inner_dsl_function = self.dsl_core_function_registry.compile()
-            dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
+                inner_dsl_functions = self._compile_inner_function_defs(
+                    dsl_function_def
+                )
+                dsl_function = self.dsl_core_function_registry.compile(
+                    dsl_function, dsl_function_def, inner_dsl_functions
+                )
         return dsl_function
 
     def dsl_function_def_partition_to_supported(
