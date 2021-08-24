@@ -66,8 +66,8 @@ class MetaPipelineDTO(IdentifiableDTO):
         for meta_node_dto in self.metaNodes:
             for node_dto in meta_node_dto.nodes:
                 node_schema = (
-                    node_schemas[node_dto.schema]
-                    if node_dto.schema in node_schemas
+                    node_schemas[node_dto.nodeSchemaID]
+                    if node_dto.nodeSchemaID in node_schemas
                     else default_node_schema
                 )
                 node = Node(node_dto.id, node_schema)
@@ -85,8 +85,8 @@ class MetaPipelineDTO(IdentifiableDTO):
                     input_adapter.position = input_adapter_dto.position
             meta_node = MetaNode(
                 id_=meta_node_dto.id,
-                begin_node=nodes[meta_node_dto.beginNode],
-                end_node=nodes[meta_node_dto.endNode],
+                begin_node=nodes[meta_node_dto.beginNodeID],
+                end_node=nodes[meta_node_dto.endNodeID],
                 config_schema=meta_node_dto.configAdapter.to_config_schema(),
             )
             meta_node.position = meta_node_dto.position
@@ -165,7 +165,7 @@ class MetaPipelineDTO(IdentifiableDTO):
                         NodeDTO(
                             id=node.id,
                             position=node.position,
-                            schema=node.schema.id,
+                            nodeSchemaID=node.schema.id,
                             inputAdapters=input_adapter_dtos,
                             outputAdapters=output_adapter_dtos,
                         )
@@ -234,8 +234,8 @@ class MetaPipelineDTO(IdentifiableDTO):
                     position=meta_node.position,
                     nodes=node_dtos,
                     connections=connection_dtos,
-                    beginNode=meta_node.begin_node.id,
-                    endNode=meta_node.end_node.id,
+                    beginNodeID=meta_node.begin_node.id,
+                    endNodeID=meta_node.end_node.id,
                     configAdapter=ConfigAdapterDTO.from_meta_node(meta_node),
                 )
             )
@@ -259,9 +259,9 @@ class PositionableDTO(IdentifiableDTO):
 class MetaNodeDTO(PositionableDTO):
     """DTO which represents a MetaNode"""
 
-    beginNode: str
+    beginNodeID: str
     """id of the beginNode"""
-    endNode: str
+    endNodeID: str
     """id of the endNode"""
     configAdapter: ConfigAdapterDTO
     """adapter used for configuration"""
@@ -275,7 +275,7 @@ class MetaNodeDTO(PositionableDTO):
 class NodeDTO(PositionableDTO):
     """DTO which represents a Node"""
 
-    schema: str
+    nodeSchemaID: str
     """id of the schema"""
     inputAdapters: List[InputAdapterDTO]
     """input adapters used to connect the node"""

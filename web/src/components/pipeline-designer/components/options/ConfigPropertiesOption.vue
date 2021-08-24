@@ -67,7 +67,7 @@ export default class ConfigPropertiesOption extends Vue {
      * Provided object with all ConfigVariables
      */
     @Prop()
-    variables!: api.ConfigVariable[]
+    variables!: api.ConfigParam[]
 
     /**
      * Watches variables deep and calculates properties based on it
@@ -94,7 +94,7 @@ export default class ConfigPropertiesOption extends Vue {
     addVariable(): void {
         this.variables.push({
             identifier: "",
-            type: "string",
+            type: "String",
             defaultValue: ""
         });
     }

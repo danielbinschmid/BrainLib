@@ -10,12 +10,12 @@ export class ConfigAdapter extends Adapter {
     /**
      * ConfigVariables, displayed as OutputAdapters
      */
-    private configVariables: api.ConfigVariable[] = [];
+    private configVariables: api.ConfigParam[] = [];
     /**
      * Function which can be called to open the sidebar
      * Takes the ConfigVariables as input
      */
-    private openSidebar: (variables: api.ConfigVariable[]) => any;
+    private openSidebar: (variables: api.ConfigParam[]) => any;
 
     /**
      * Creates a new ConfigAdapter
@@ -23,7 +23,7 @@ export class ConfigAdapter extends Adapter {
      * @param data if existing, the data which contains the ConfigVariables
      * @param openSidebar function to open the sidebar
      */
-    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigVariable[]) => any) {
+    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigParam[]) => any) {
         super("ConfigAdapter", "Config", data?.id);
 
         this.openSidebar = openSidebar;
@@ -50,7 +50,7 @@ export class ConfigAdapter extends Adapter {
      * 
      * @param variables the new ConfigVariables
      */
-    public onConfigVariablesChanged(variables: api.ConfigVariable[]): void {
+    public onConfigVariablesChanged(variables: api.ConfigParam[]): void {
         this.stateChanged(variables);
     }
 
@@ -61,7 +61,7 @@ export class ConfigAdapter extends Adapter {
      * 
      * @param state the new ConfigVariables
      */
-    public stateChanged(state: api.ConfigVariable[]): void {
+    public stateChanged(state: api.ConfigParam[]): void {
         const newPropertySet = new Set<string>(state.map(variable => variable.identifier));
         const oldPropertySet = new Set<string>(this.configVariables.map(variable => variable.identifier));
         for (const adapter in this.outputInterfaces) {

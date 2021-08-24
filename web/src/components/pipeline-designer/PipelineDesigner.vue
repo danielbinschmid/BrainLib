@@ -134,7 +134,7 @@ export default class App extends Vue {
     /**
      * List of ConfigVariable displayed in the sidebar
      */
-    private configVariables: api.ConfigVariable[] | null = null;
+    private configVariables: api.ConfigParam[] | null = null;
 
     /**
      * Map with all MetaNodes, represents the current state of the MetaPipeline
@@ -359,8 +359,8 @@ export default class App extends Vue {
                     },
                     type: this.connectionConnectionTypes.get(connection.id) ?? "NoSplit"
                 })),
-            beginNode: this.beginNode!.name,
-            endNode: this.endNode!.name,
+            beginNodeID: this.beginNode!.name,
+            endNodeID: this.endNode!.name,
             configAdapter: this.configAdapter!.getData(),
             position: this.metaNodes.get(this.metaNode!)!.position
         }
@@ -467,17 +467,17 @@ export default class App extends Vue {
 
         for (const nodeData of data.nodes) {
             const node = new DetailedNode(
-                nodeData.schema != undefined ? await getNodeSchema(nodeData.schema) : undefined, 
+                nodeData.nodeSchemaID != undefined ? await getNodeSchema(nodeData.nodeSchemaID) : undefined, 
                 this.editor,
                 this.nameRegistry.updateName(undefined, nodeData.id, true),
                 this.nameRegistry.updateName.bind(this.nameRegistry)
             );
             this.addNodeAtPos(node, nodeData.position);
-            if (nodeData.id == data.beginNode) {
+            if (nodeData.id == data.beginNodeID) {
                 this.beginNode = node;
                 node.isBeginNode = true;
             }
-            if (nodeData.id == data.endNode) {
+            if (nodeData.id == data.endNodeID) {
                 this.endNode = node;
                 node.isEndNode = true;
             }
@@ -529,9 +529,9 @@ export default class App extends Vue {
 
         if (this.pipeline != undefined) {
             for (const metaNodeData of this.pipeline.metaNodes) {
-                const inputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNode)?.schema;
+                const inputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNodeID)?.nodeSchemaID;
                 const inputSchema = inputSchemaName != undefined ? await getNodeSchema(inputSchemaName) : undefined;
-                const outputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.endNode)?.schema;
+                const outputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.endNodeID)?.nodeSchemaID;
                 const outputSchema = outputSchemaName != undefined ? await getNodeSchema(outputSchemaName) : undefined;
                 const metaNode = new MetaNode(
                     inputSchema,
@@ -580,7 +580,7 @@ export default class App extends Vue {
         const name = this.nameRegistry.updateName(undefined, "MetaNode");
         const beginNodeData: api.Node = {
             id: nameToString(this.nameRegistry.updateName(undefined, "Node")),
-            schema: "",
+            nodeSchemaID: "",
             position: {
                 x: 200,
                 y: 200
@@ -590,7 +590,7 @@ export default class App extends Vue {
         };
         const endNodeData: api.Node = {
             id: nameToString(this.nameRegistry.updateName(undefined, "Node")),
-            schema: "",
+            nodeSchemaID: "",
             position: {
                 x: 800,
                 y: 200
@@ -610,8 +610,8 @@ export default class App extends Vue {
             id: nameToString(name),
             nodes: [beginNodeData, endNodeData],
             connections: [],
-            beginNode: beginNodeData.id,
-            endNode: endNodeData.id,
+            beginNodeID: beginNodeData.id,
+            endNodeID: endNodeData.id,
             configAdapter: configData,
             position: {
                 x: 0,
@@ -636,7 +636,7 @@ export default class App extends Vue {
      * 
      * @param variables the ConfigVariables to show in the sidebar
      */
-    public showSidebar(variables: api.ConfigVariable[]): void {
+    public showSidebar(variables: api.ConfigParam[]): void {
         this.configVariables = variables;
         this.sidebarActive = true;
     }
@@ -647,7 +647,7 @@ export default class App extends Vue {
      * 
      * @param variables the new ConfigVariables
      */
-    private onConfigVariablesChanged(variables: api.ConfigVariable[]): void {
+    private onConfigVariablesChanged(variables: api.ConfigParam[]): void {
         this.configAdapter?.onConfigVariablesChanged(variables);
     }
 
@@ -703,8 +703,8 @@ export default class App extends Vue {
                     if (node.type == "MetaNode") {
                         const metaNodeData = this.metaNodes.get(node.id)!;
                         (node as any).customClasses = affectedMetaNodes.has((node as MetaNode).name) ? "error-node" : "";
-                        const inputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNode)!.inputAdapters[0].id;
-                        const outputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.endNode)!.outputAdapters[0].id;
+                        const inputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNodeID)!.inputAdapters[0].id;
+                        const outputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.endNodeID)!.outputAdapters[0].id;
                         (node as MetaNode).errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapterId)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
                         (node as MetaNode).errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapterId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
                     }

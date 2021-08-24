@@ -58,15 +58,15 @@ export class DetailedNode extends NamedNode {
         this.editor = editor;
         this.schema = schema;
 
-        const inputInterface = this.addInputInterface("Input", undefined, undefined, {
+        this.addInputInterface("Input", undefined, undefined, {
             type: "InputAdapter"
         });
 
-        const outputInterface = this.addOutputInterface("Output", {
+        this.addOutputInterface("Output", {
             type: "OutputAdapter"
         });
 
-        const typeOption = this.addOption("Schema", "SchemaSelectOption", undefined, undefined, {
+        this.addOption("Schema", "SchemaSelectOption", undefined, undefined, {
             schema: schema?.id
         });
 
@@ -167,7 +167,7 @@ export class DetailedNode extends NamedNode {
     public getData(): api.Node {
         return {
             id: this.name,
-            schema: this.schema?.id ?? "",
+            nodeSchemaID: this.schema?.id ?? "",
             position: positionOfNode(this),
             inputAdapters: this.findInputAdapters().map(adapter => adapter.getData()),
             outputAdapters: this.findOutputAdapters().map(adapter => adapter.getData())
