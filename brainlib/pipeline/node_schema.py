@@ -144,5 +144,17 @@ class NodeSchemaFromTask(NodeSchema):
         return self.task_class(node)
 
 
+class RawNodeSchema(NodeSchema):
+    """
+    NodeSchema created from generate_node_schema_decorator
+    """
+    task_function = None
+    # TODO: annotate / type hint this as the function the task will execute
+
+    def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
+
+        return pipeline_task.RawTask(node, self)
+
+
 class TaskClassConstructorNotCallableException(Exception):
     """Raised if the constructor of the task_class class is not callable."""

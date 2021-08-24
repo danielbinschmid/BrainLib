@@ -19,7 +19,7 @@ from .node import Node
 from .node_schema import NodeSchema
 from .property import Property, InputProperty, OutputProperty
 from .profiling.result import Result
-from .task import Task, TaskExtended, task_decorator
+from .task import Task, TaskExtended, task_decorator, generate_node_schema
 from .variable import Variable
 
 __all__ = [
@@ -53,4 +53,5 @@ __all__ = [
     "Variable",
     "TaskExtended",
     "task_decorator",
+    "generate_node_schema"
 ]
