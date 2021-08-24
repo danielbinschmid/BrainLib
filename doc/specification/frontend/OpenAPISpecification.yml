@@ -21,8 +21,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfMetaPipelineSummaries'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
   /api/meta-pipelines/{metaPipelineID}:
     get:
@@ -177,7 +175,6 @@ paths:
       operationId: get_execution_status # get_execution_status and get_execution_result in one operation
       summary: Returns the meta pipeline execution status and an optional meta pipeline result.
       parameters:
-        - $ref: '#/components/parameters/queryMetaPipelineID'
         - $ref: '#/components/parameters/executionID'
       responses:
         '200':
@@ -261,14 +258,6 @@ components:
       schema:
         type: string
       description: The path meta pipeline ID parameter denotes the ID of a meta pipeline used in a path.
-
-    queryMetaPipelineID:
-      in: query
-      name: queryMetaPipelineID
-      required: false
-      schema:
-        type: string
-      description: The query meta pipeline ID parameter denotes the ID of a meta pipeline used as optional query.
 
     nodeSchemaID:
       in: path
