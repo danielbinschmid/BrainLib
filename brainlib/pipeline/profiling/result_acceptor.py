@@ -1,6 +1,6 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import Union, Any, List
+from typing import Union, Any, List, Optional
 from .param import Param
 from .result_entry import ResultEntry
 from .key_result_mapping import KeyResultMapping
@@ -54,14 +54,17 @@ class BaseResultAcceptor(ResultAcceptor):
 
     def with_key(self, **keys: Union[Any, Param]) -> ResultAcceptor:
         return _KeyResultAcceptor(
-            [_parse_result_entry(key, identifier) for identifier, key in keys.items()],
+            [
+                _parse_result_entry(key, identifier, "l")
+                for identifier, key in keys.items()
+            ],
             self,
         )
 
     def add_result(self, **results: Union[Any, Param]) -> None:
         for identifier, result in results.items():
             self.add_key_result_mapping(
-                KeyResultMapping([], _parse_result_entry(result, identifier))
+                KeyResultMapping([], _parse_result_entry(result, identifier, None))
             )
 
 
@@ -90,7 +93,8 @@ class _KeyResultAcceptor(ResultAcceptor):
         return _KeyResultAcceptor(
             self.keys
             + [
-                _parse_result_entry(key, identifier) for identifier, key in keys.items()
+                _parse_result_entry(key, identifier, "l")
+                for identifier, key in keys.items()
             ],
             self.base_result_acceptor,
         )
@@ -98,11 +102,15 @@ class _KeyResultAcceptor(ResultAcceptor):
     def add_result(self, **results: Union[Any, Param]) -> None:
         for identifier, result in results.items():
             self.base_result_acceptor.add_key_result_mapping(
-                KeyResultMapping(self.keys, _parse_result_entry(result, identifier))
+                KeyResultMapping(
+                    self.keys, _parse_result_entry(result, identifier, None)
+                )
             )
 
 
-def _parse_result_entry(entry: Union[Any, Param], identifier: str) -> ResultEntry:
+def _parse_result_entry(
+    entry: Union[Any, Param], identifier: str, prefix: Optional[str]
+) -> ResultEntry:
     """Parses a ResultEntry if necessary
 
     If a Param is provided, static typing is used
@@ -116,6 +124,6 @@ def _parse_result_entry(entry: Union[Any, Param], identifier: str) -> ResultEntr
     """
 
     if isinstance(entry, Param):
-        return ResultEntry(identifier, "l", entry.value, entry.var_type)
+        return ResultEntry(identifier, prefix, entry.value, entry.var_type)
     else:
-        return ResultEntry(identifier, "l", entry, None)
+        return ResultEntry(identifier, prefix, entry, None)

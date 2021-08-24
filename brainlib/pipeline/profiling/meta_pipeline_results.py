@@ -23,6 +23,8 @@ class MetaPipelineResults:
     """This attribute contains the collected results."""
     types: Dict[str, Type]
     """Maps a metric identifier to exactly one metric type."""
+    prefix_identifier_lookup: Dict[str, str]
+    """Lookup for names with prefix identifiers"""
     _type_checking: bool
     """If true, type checking on the profiling results of the pipeline is performed"""
     _interfere_types: bool
@@ -48,6 +50,7 @@ class MetaPipelineResults:
         self._type_checking = type_checking
         self._interfere_types = interfere_types
         self.types = {}
+        self.prefix_identifier_lookup = {}
         self._init_types()
 
     def _init_types(self) -> None:
@@ -79,6 +82,9 @@ class MetaPipelineResults:
                 self.types[identifier] = type(result_entry.value)
             else:
                 self.types[identifier] = Any
+            self.prefix_identifier_lookup[identifier] = result_entry.full_identifier(
+                True
+            )
         if self._type_checking:
             if not typing_utils.issubtype(
                 result_entry.var_type or type(result_entry.value),
@@ -105,7 +111,14 @@ class MetaPipelineResults:
             environment.add_result(result)
         return list(
             environment.get_results(
-                [], {identifier: None for identifier in self.types}, prefixes
+                [],
+                {
+                    identifier
+                    if not prefixes
+                    else self.prefix_identifier_lookup[identifier]: None
+                    for identifier in self.types
+                },
+                prefixes,
             )
         )
 
