@@ -36,6 +36,14 @@ def hello_world(switch: int) -> str:
         return "bigger than 0"
 
 
+@generate_node_schema
+def gen_hello_world_schema(switch: int) -> str:
+    if switch <= 0:
+        return "smaller than 0"
+    else:
+        return "bigger than 0"
+
+
 @task_decorator
 def multiple_outputs(switch: int) -> Tuple[str, int]:
     if switch <= 0:
@@ -101,9 +109,41 @@ class Usability(unittest.TestCase):
         self.assertTrue(case is None)
         self.assertTrue(profiling == [])
 
+    def test_node_schema_decorator_hello_world(self):
+        print(f"{gen_hello_world_schema.id}\n {gen_hello_world_schema.input_variables}\n {gen_hello_world_schema.output_variables}")
+        self.assertTrue(len(gen_hello_world_schema.input_variables) == 1)
+        self.assertTrue(len(gen_hello_world_schema.output_variables) == 1)
+        self.assertTrue(None in gen_hello_world_schema.output_variables)
+        self.assertTrue(len(gen_hello_world_schema.output_variables[None]) == 1)
+        self.assertTrue(gen_hello_world_schema.input_variables[0].identifier == "switch")
+        self.assertTrue(gen_hello_world_schema.input_variables[0].var_type == int)
+        print(gen_hello_world_schema.output_variables[None][0].var_type)
+        self.assertTrue(
+            gen_hello_world_schema.output_variables[None][0].identifier == "return_0"
+        )
+        self.assertTrue(gen_hello_world_schema.output_variables[None][0].var_type == str)
+
+        random_node = Node("a", gen_hello_world_schema)
+        meta_node = MetaNode("A", random_node, random_node, MetaNodeConfigSchema({}))
+        meta_pipeline = MetaPipeline("pipeline_A", [meta_node])
+        config_instance = InstanceMetaPipelineConfig(
+            meta_pipeline, [InstanceMetaNodeConfig(meta_node, {})]
+        )
+        random_task = gen_hello_world_schema.create_task(random_node)
+        self.assertTrue(isinstance(random_task, Task))
+        outputs, case, profiling = random_task.run({"switch": -1})
+        print(outputs)
+        self.assertTrue(outputs["return_0"] == "smaller than 0")
+        self.assertTrue(len(outputs) == 1)
+        self.assertTrue(case is None)
+        self.assertTrue(profiling == [])
+        outputs, case, profiling = random_task.run({"switch": 1})
+        self.assertTrue(outputs["return_0"] == "bigger than 0")
+
     def test_task_decorator_hello_world(self):
         """Tests whether the task_decorator can be used in the intended way for a simple case."""
         hello_world_schema = hello_world.get_node_schema()
+        print(f"{hello_world_schema.id}\n {hello_world_schema.input_variables}\n {hello_world_schema.output_variables}")
         self.assertTrue(len(hello_world_schema.input_variables) == 1)
         self.assertTrue(len(hello_world_schema.output_variables) == 1)
         self.assertTrue(None in hello_world_schema.output_variables)
