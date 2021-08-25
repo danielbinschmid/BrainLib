@@ -22,10 +22,10 @@ class DSLFunctionDef:
     inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]]
     """Specific inner DSLFunctionDef for compilation usage."""
 
-    active_io_configuration: Tuple[DSLType, DSLType]
+    active_io_configuration: Optional[Tuple[DSLType, DSLType]]
     """A specific input and output configuration that is set due to outer constraints."""
 
-    postponed_methods: List[Callable]
+    postponed_methods: List[Tuple[Callable, Tuple]]
     """Methods that need to be reinvoked later, due to missing information."""
 
     def __init__(
@@ -45,7 +45,7 @@ class DSLFunctionDef:
         self.postponed_methods = []
 
     @staticmethod
-    def from_composition(composition: List[DSLFunctionDef]) -> DSLFunctionDef:
+    def from_composition(composition: List[DSLFunctionDef]) -> Optional[DSLFunctionDef]:
         """Constructs a composed DSLFunctionDef out of a composition.
 
         Args:
@@ -155,7 +155,7 @@ class DSLFunctionDef:
         Behavior:
             A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        return core_functions.Perm(self, key)
+        return core_functions.Perm(self, permutation=list(key))
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -172,7 +172,7 @@ class DSLFunctionDef:
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
         if self.active_io_configuration is not None:
-            return core_functions.Perm(self, range(lower_bound, upper_bound))
+            return core_functions.Perm(self, list(range(lower_bound, upper_bound)))
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
@@ -214,7 +214,7 @@ class DSLFunctionDef:
             self.postponed_methods.remove((method, parameters))
             method(*parameters)
 
-    def traverse_to_inner(self) -> Tuple[DSLFunctionDef, ...]:
+    def traverse_to_inner(self) -> DSLFunctionDef:
         """
         Returns:
             Tuple of most inner atomic `dsl_function_def`.
@@ -254,8 +254,5 @@ class DoubleBranchingError(RecursionError):
     """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 
-class DSLFunction:
-    """Executable that is returned after DSLFunctionDef compilation."""
-
-    def __call__(input_argument: Optional[Any] = None) -> Any:
-        raise NotImplementedError
+DSLFunction = Callable[Any, Any]
+"""Executable that is returned after DSLFunctionDef compilation."""

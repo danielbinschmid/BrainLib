@@ -9,7 +9,7 @@ from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType
 class ImplementationElement:
     """An element in an ImplementationStack."""
 
-    supports_dsl_function_def: Callable[DSLFunctionDef, bool]
+    supports_dsl_function_def: Callable[[DSLFunctionDef], bool]
     """Function to check support."""
 
     compile: Callable[[Any, ...], DSLFunction]
@@ -29,7 +29,7 @@ class DSLCoreFunctionRegistry:
     """
 
     """Dictionary to associate a name to an ImplementationStack."""
-    registered_dsl_functions: dict[DSLFunctionDef, List[ImplementationElement]]
+    registered_dsl_functions: dict[Type[DSLFunctionDef], List[ImplementationElement]]
 
     def __init__(self):
         self.registered_dsl_functions = dict()
@@ -150,7 +150,7 @@ class DSLFunctionRegistry:
     @property
     def registered_dsl_functions(
         self,
-    ) -> dict[DSLFunctionDef, List[ImplementationElement]]:
+    ) -> dict[Type[DSLFunctionDef], List[ImplementationElement]]:
         """Dynamically builds dictionary from given VSA and its implementations."""
         if self.vsa is None:
             raise AttributeError(
@@ -181,10 +181,10 @@ class DSLFunctionRegistry:
         Args:
             implementation_flag: Assigned compilation flag that is used in combination with VSAConfig to determine implementation prioritisation.
 
-            Behaviour:
-                Iterates over DSLFunctionDef and cuts into supported sections of different implementations.
-                Non supported core functions are compiled recursively by precompiling inner functions
-                and distributing the DSLCoreFunctionDef compilation to DSLCoreFunctionRegistry.
+        Behaviour:
+            Iterates over DSLFunctionDef and cuts into supported sections of different implementations.
+            Non supported core functions are compiled recursively by precompiling inner functions
+            and distributing the DSLCoreFunctionDef compilation to DSLCoreFunctionRegistry.
         """
         dsl_function = lambda x: x
         dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
@@ -234,7 +234,7 @@ class DSLFunctionRegistry:
 
     def reduce_dsl_function_def_partition(
         self,
-        dsl_function_def_partition: List[Tuple[DSLFunction, ImplementationElement]],
+        dsl_function_def_partition: List[Tuple[DSLFunctionDef, ImplementationElement]],
     ):
         """Composed DSLFunctionDef with similar implementations.
 
@@ -349,7 +349,7 @@ class DSLFunctionRegistry:
     def _compile_inner_function_defs(
         self,
         dsl_function_def: DSLFunctionDef,
-    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
+    ) -> Optional[List[DSLFunction]]:
         """Compiles each inner DSLFunctionDef of a DSLFunctionDef recursively.
 
         Args:
