@@ -52,6 +52,14 @@ def multiple_outputs(switch: int) -> Tuple[str, int]:
         return "bigger than 0", switch
 
 
+@generate_node_schema
+def gen_multiple_outputs(switch: int) -> Tuple[str, int]:
+    if switch <= 0:
+        return "smaller than 0", switch
+    else:
+        return "bigger than 0", switch
+
+
 @task_decorator
 def multiple_inputs(switch: int, case: int) -> Tuple[str, int]:
     if switch <= 0:
@@ -60,8 +68,24 @@ def multiple_inputs(switch: int, case: int) -> Tuple[str, int]:
         return "bigger than 0", case
 
 
+@generate_node_schema
+def gen_multiple_inputs(switch: int, case: int) -> Tuple[str, int]:
+    if switch <= 0:
+        return "smaller than 0", case
+    else:
+        return "bigger than 0", case
+
+
 @task_decorator
 def no_annotations(switch, case):
+    if switch <= 0:
+        return "smaller than 0", case
+    else:
+        return "bigger than 0", case
+
+
+@generate_node_schema
+def gen_no_annotations(switch, case):
     if switch <= 0:
         return "smaller than 0", case
     else:
@@ -184,6 +208,16 @@ class Usability(unittest.TestCase):
         self.assertTrue(schema.output_variables[None][0].var_type == str)
         self.assertTrue(schema.output_variables[None][1].var_type == int)
 
+    def test_node_schema_decorator_multiple_outputs(self):
+        schema = gen_multiple_outputs
+        print(schema.output_variables[None][0].var_type)
+        self.assertTrue(len(schema.output_variables) == 1)
+        self.assertTrue(len(schema.output_variables[None]) == 2)
+        self.assertTrue(schema.output_variables[None][0].identifier == "return_0")
+        self.assertTrue(schema.output_variables[None][1].identifier == "return_1")
+        self.assertTrue(schema.output_variables[None][0].var_type == str)
+        self.assertTrue(schema.output_variables[None][1].var_type == int)
+
     def test_multiple_task_decorators(self):
         """Tests whether the task_decorator can be used in the intended way if used two times."""
         schema = multiple_outputs.get_node_schema()
@@ -193,9 +227,23 @@ class Usability(unittest.TestCase):
         self.assertTrue(len(schema.output_variables[None]) == 2)
         self.assertTrue(len(schema.input_variables) == 1)
 
+    def test_multiple_generate_node_schema(self):
+        """Tests whether the task_decorator can be used in the intended way if used two times."""
+        schema = gen_multiple_outputs
+        hello_world_schema = gen_hello_world_schema
+        self.assertTrue(len(hello_world_schema.input_variables) == 1)
+        self.assertTrue(len(hello_world_schema.output_variables[None]) == 1)
+        self.assertTrue(len(schema.output_variables[None]) == 2)
+        self.assertTrue(len(schema.input_variables) == 1)
+
     def test_task_decorator_multiple_inputs(self):
         """Tests whether the task_decorator can be used in the intended way for a function with multiple inputs."""
         schema = multiple_inputs.get_node_schema()
+        self.assertTrue(len(schema.input_variables) == 2)
+
+    def test_generate_node_schema_multiple_inputs(self):
+        """Tests whether the task_decorator can be used in the intended way for a function with multiple inputs."""
+        schema = gen_multiple_inputs
         self.assertTrue(len(schema.input_variables) == 2)
 
     def task_decorator_no_annotations(self):
@@ -213,6 +261,20 @@ class Usability(unittest.TestCase):
         self.assertTrue(no_annotations_schema.input_variables[1].var_type == Any)
         self.assertTrue(no_annotations_schema.output_variables[None][0].var_type == Any)
 
+    def test_generate_node_schema_no_annotations(self):
+        """Tests whether the task_decorator can be used in the intended way for a function without annotations."""
+        no_annotations_schema = gen_no_annotations
+        self.assertTrue(len(no_annotations_schema.input_variables) == 2)
+        self.assertTrue(len(no_annotations_schema.output_variables[None]) == 1)
+        self.assertTrue(len(no_annotations_schema.output_variables) == 1)
+        self.assertTrue(
+            no_annotations_schema.output_variables[None][0].identifier == "return_0"
+        )
+        self.assertTrue(no_annotations_schema.input_variables[0].identifier == "switch")
+        self.assertTrue(no_annotations_schema.input_variables[1].identifier == "case")
+        self.assertTrue(no_annotations_schema.input_variables[0].var_type == Any)
+        self.assertTrue(no_annotations_schema.input_variables[1].var_type == Any)
+        self.assertTrue(no_annotations_schema.output_variables[None][0].var_type == Any)
 
 if __name__ == "__main__":
     unittest.main()
