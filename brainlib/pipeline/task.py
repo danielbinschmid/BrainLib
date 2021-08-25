@@ -136,7 +136,7 @@ class RawTask(Task):
             for i, output_var in enumerate(self.schema.output_variables[case]):
                 result[output_var.identifier] = outputs[i]
         else:
-            result[self.schema.output_variables[case][0]] = outputs
+            result[self.schema.output_variables[case][0].identifier] = outputs
         return result, None, []
 
 
