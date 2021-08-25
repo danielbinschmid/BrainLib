@@ -246,7 +246,7 @@ class Usability(unittest.TestCase):
         schema = gen_multiple_inputs
         self.assertTrue(len(schema.input_variables) == 2)
 
-    def task_decorator_no_annotations(self):
+    def test_task_decorator_no_annotations(self):
         """Tests whether the task_decorator can be used in the intended way for a function without annotations."""
         no_annotations_schema = no_annotations.get_node_schema()
         self.assertTrue(len(no_annotations_schema.input_variables) == 2)
