@@ -2,13 +2,13 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import sqrt, pi, sin, cos, ceil, floor
 from brainlib.dsl import *
-from brainlib.vsa import DSLFunctionRegistry, MAPINumpyDef, MAPI, MAPIConfig
+from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
     mapi_config = MAPIConfig()
-    implementations = [MAPINumpyDef().create_implementation(mapi_config)]
+    implementations = [MAPINumpy(mapi_config)]
     mapi = MAPI(implementations)
     return [mapi.implementations[0], mapi]
 

@@ -1,19 +1,20 @@
 from __future__ import annotations
-from typing import TypeVar, List, Optional, Dict, Any
+from typing import TypeVar, List, Optional, Dict, Any, Callable, Tuple
 from dataclasses import dataclass
 from collections.abc import Hashable
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
-from .vector_ref import VectorRef
+from .vector_ref import VectorRef, InternalVectorRef
 from .vsa_plugin import VSAPluginConfig, VSAPlugin, VSAPluginData
-from .dsl_function_registry import DSLFunctionRegistry
+from .dsl_function_registry import DSLFunctionRegistry, DSLCoreFunctionRegistry
 from ..dsl import DSLFunctionDef, DSLFunction
+from weakref import WeakValueDictionary
 
 
 T = TypeVar("T")
 
 
-class VSA(VSABase[T]):
+class VSA(VSABase[T, VectorRef]):
     """Implementation of a Vector Symbolic Architecture
     A VSA is an implementation of a Vector Symbolic Architecture an can be used to
     perform Hyperdimensional Computing (HDC). The type of vector used by the specific VSA
@@ -36,31 +37,44 @@ class VSA(VSABase[T]):
     """Plugins known to this VSA"""
     dsl_function_registry: DSLFunctionRegistry
     """The associated function registry for fallback implementations"""
+    _internal_vector_ref_lookup: Dict[Hashable, InternalVectorRef]
+    """Lookup from VectorRef id to internal VectorRef"""
+    _vector_ref_lookup: WeakValueDictionary[Hashable, VectorRef]
 
     def __init__(
         self,
         implementations: List[VSAImplementation],
         config: VSAConfig,
-        dsl_function_registry: DSLFunctionRegistry = None,
+        dsl_core_function_registry: DSLCoreFunctionRegistry = None,
         data: Optional[VSAData] = None,
     ):
         """Create new VSA with defined implementation
         Creates a new VSA with a defined implementation, config and data
+
         Args:
-            implementation: The VSAImplementation used to perform Hyperdimensional Computing
+            implementations: The VSAImplementation used to perform Hyperdimensional Computing
             config: Defines vector length and other HDC properties
             data: Serialized data of a VSA, including vectors and HDC stores
-            dsl_function_registry: The associated function registry for fallback implementations
+
+        Raises:
+            VSAImplementationHasVSAError: If any of the provided VSAImplementations
+                already has a VSA
         """
 
-        if dsl_function_registry is None:
-            dsl_function_registry = DSLFunctionRegistry()
-
+        for implementation in implementations:
+            if implementation.vsa is None:
+                implementation.vsa = self
+            else:
+                raise VSAImplementationHasVSAError(
+                    f"{implementation} already has a VSA"
+                )
         self.config = config
         self.implementations = implementations
         self.plugins = []
-        self.dsl_function_registry = dsl_function_registry
+        self.dsl_function_registry = DSLFunctionRegistry(dsl_core_function_registry)
         self.dsl_function_registry.vsa = self
+        self._vector_ref_lookup = WeakValueDictionary()
+        self._internal_vector_ref_lookup = {}
 
         if data is not None:
             self.__setstate__(data)
@@ -72,29 +86,183 @@ class VSA(VSABase[T]):
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         return self.dsl_function_registry.compile(dsl_function_def)
 
+    def _dsl_function_wrapper(self, dsl_function: DSLFunction) -> DSLFunction:
+        """Replaces input VectorRefs with their internal counterpart
+        and replaces output InternalVectorRefs with their non-internal counterpart
+
+        Args:
+            dsl_function: The function which is escaped
+
+        Returns:
+            A new created function including the escapes
+        """
+
+    def _escape_internal(self, internal: Any) -> Any:
+        """Escapes an internal object
+
+        Args:
+            internal: The object to escape
+
+        Returns:
+            The escaped object, has the same structure, except for replaced InternalVectorRefs
+        """
+
+        if isinstance(internal, list):
+            return self._escape_internal_list(internal)
+        elif isinstance(internal, tuple):
+            return self._escape_internal_tuple(internal)
+        elif isinstance(internal, InternalVectorRef):
+            return self._escape_internal_vector(internal)
+        else:
+            return internal
+
+    def _escape_internal_list(self, internal_list: List[Any]) -> List[Any]:
+        """Escapes an internal list
+
+        Args:
+            internal_list: The list to escape
+
+        Returns:
+            The escaped list, has the same structure, except for replaced InternalVectorRefs
+        """
+
+        return [self._escape_internal(list_element) for list_element in internal_list]
+
+    def _escape_internal_tuple(self, internal_tuple: Tuple[Any, ...]) -> Tuple[Any, ...]:
+        """Escapes an internal tuple
+
+        Args:
+            internal_tuple: The tuple to escape
+
+        Returns:
+            The escaped tuple, has the same structure, except for replaced InternalVectorRefs
+        """
+
+        return tuple(self._escape_internal(tuple_element) for tuple_element in internal_tuple)
+
+    def _escape_internal_vector(self, internal_vector: InternalVectorRef) -> VectorRef:
+        """Escapes an InternalVectorRef
+
+        Args:
+            internal_vector: The InternalVectorRef to escape
+
+        Returns:
+            A VectorRef representing the InternalVectorRef
+        """
+
+        vector_ref = self._vector_ref_lookup.get(internal_vector.id)
+        if vector_ref is None:
+
+
+    def _escape_external(self, external: Any) -> Any:
+        pass
+
+    def _escape_external_list(self, external_list: List[Any]) -> List[Any]:
+        pass
+
+    def _escape_external_tuple(self, external_tuple: Tuple[Any, ...]) -> Tuple[Any, ...]:
+        pass
+
+    def _escape_external_vector(self, external_vector: VectorRef) -> InternalVectorRef:
+        pass
+
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         return self.dsl_function_registry.supports_function(dsl_function_def)
 
     def import_vector(self, vector: T, index: int = 0) -> VectorRef:
         return self.implementations[index].import_vector(vector)
 
-    def export_vector(self, vector_ref: VectorRef, index: int = 0) -> T:
+    def export_vector(self, vector_ref: VectorRef) -> T:
         return self.implementations[index].export_vector(vector_ref)
 
-    def delete_vector(self, vector_ref: VectorRef, index: int = 0) -> None:
-        self.implementations[index].delete_vector(vector_ref)
+    def delete_vector(self, vector_ref: VectorRef) -> None:
+        self._delete_vector(vector_ref.id)
 
-    def start_profiling(self, *profilers: Hashable, index: int = 0) -> None:
-        self.implementations[index].start_profiling(*profilers)
+    def _delete_vector(self, vector_ref_id: Hashable) -> None:
+        """Actually deletes vector internally on all implementations
 
-    def end_profiling(self, index: int = 0) -> Dict[Hashable, Any]:
-        return self.implementations[index].end_profiling()
+        Args:
+            vector_ref_id: The id of the VectorRef which should be deleted
+        """
+
+        if vector_ref_id in self._vector_ref_lookup:
+            internal_vector_ref = self._vector_ref_lookup.pop(vector_ref_id)
+            for implementation in self.implementations:
+                implementation.delete_vector(internal_vector_ref)
+
+    def start_profiling(
+        self,
+        *profilers: List[Hashable],
+        implementations: Optional[List[VSAImplementation]] = None,
+    ) -> None:
+        """Starts profiling
+
+        Starts profiling of specified profilers.
+        Profiling continues until :func:`~brainlib.vsa.VSA.end_profiling`
+        has been called
+
+        Args:
+            profilers: The id of the profilers to profile
+            implementations: List of implementations to start profiling. If not provided, profiling is
+                started on all supported implementations
+
+        Raises:
+            UnknownVSAImplementationError: If a implementation is provided, which is not registered
+            ProfilerNotSupportedError: If implementations are specified, and at least one of the specified
+                implementations does not support any of the specified profilers
+        """
+
+        if implementations is not None:
+            for implementation in implementations:
+                if implementation.vsa is not self:
+                    raise UnknownVSAImplementationError(f"{implementation} is unknown")
+                for profiler in profilers:
+                    if profiler not in implementation.supported_profilers:
+                        raise ProfilerNotSupportedError(
+                            f"{implementation} does not support {profiler}"
+                        )
+            for implementation in implementations:
+                implementation.start_profiling(*profilers)
+        else:
+            for implementation in self.implementations:
+                implementation.start_profiling(
+                    list(set(profilers) & set(implementation.supported_profilers))
+                )
+
+    def end_profiling(
+        self, implementations: Optional[List[VSAImplementation]] = None
+    ) -> Dict[VSAImplementation, Dict[Hashable, Any]]:
+        """Ends all profiling
+
+        Ends all profiling and returns the collected results
+
+        Args:
+            implementations: List of implementations to end profiling. If not provided, profiling is
+                ended on all supported implementations
+
+        Returns:
+            The results of all profilers that were previously
+            started by profiler
+
+        Raises:
+            UnknownVSAImplementationError: If a implementation is provided, which is not registered
+        """
+
+        if implementations is not None:
+            for implementation in implementations:
+                if implementation.vsa is not self:
+                    raise UnknownVSAImplementationError(f"{implementation} is unknown")
+        else:
+            implementations = self.implementations
+        return {
+            implementation: implementation.end_profiling()
+            for implementation in implementations
+        }
 
     def create_plugin(
         self,
         config: VSAPluginConfig,
         data: Optional[VSAPluginData] = None,
-        index: int = 0,
     ) -> VSAPlugin:
         """Create a VSAPlugin
         Creates a VSAPlugin based on the provided config.
@@ -109,12 +277,13 @@ class VSA(VSABase[T]):
             Exception: If no implementation for the plugin is available
         """
 
-        if self.implementations[index].supports_plugin(config):
-            plugin = self.implementations[index].create_plugin(config)
-        if data is not None:
-            plugin.__setstate__(data)
-        self.plugins.append(plugin)
-        return plugin
+        for implementation in self.implementations:
+            if implementation.supports_plugin(config):
+                plugin = implementation.create_plugin(config)
+                if data is not None:
+                    plugin.__setstate__(data)
+                self.plugins.append(plugin)
+                return plugin
 
     def __setstate__(self, state: VSAData) -> None:
         """Initializes the VSA from a predefined VSAData
@@ -187,41 +356,13 @@ class VSAData:
     """Data for plugins of the VSA"""
 
 
-class ImplementationExistsError(Exception):
-    """Thrown to indicate that a VSAImplementation with the same id is alredy registered"""
+class VSAImplementationHasVSAError(Exception):
+    """Thrown when a provided VSAImplementation already has a registered VSA"""
 
 
-class ForcedImplementationNotRegisteredError(Exception):
-    """Thrown to indicate that the forced VSAImplementation is not registered"""
+class ProfilerNotSupportedError(Exception):
+    """Thrown if a VSAImplementation does not support a profiler"""
 
 
-class ForcedImplementationNotHardwareSupportedError(Exception):
-    """Thrown to indicate that the forced VSAImplementation is not supported by the hardware"""
-
-
-class ConfigNotForcedImplementationSupportedError(Exception):
-    """Thrown to indicate that the forced VSAImplementation does not support the VSAConfig"""
-
-
-class NoSupportedImplementationError(Exception):
-    """Thrown to indicate that no supported VSAImplementation is available"""
-
-
-class PluginImplementationExistsError(Exception):
-    """Thrown to indicate that a VSAPluginImplementation with the same id is alredy registered"""
-
-
-class ForcedPluginImplementationNotRegisteredError(Exception):
-    """Thrown to indicate that the forced VSAPluginImplementation is not registered"""
-
-
-class ForcedPluginImplementationNotHardwareSupportedError(Exception):
-    """Thrown to indicate that the forced VSAPluginImplementation is not supported by the hardware"""
-
-
-class ConfigNotForcedPluginImplementationSupportedError(Exception):
-    """Thrown to indicate that the forced VSAPluginImplementation does not support the VSAConfig"""
-
-
-class NoSupportedPluginImplementationError(Exception):
-    """Thrown to indicate that no supported VSAPluginImplementation is available"""
+class UnknownVSAImplementationError(Exception):
+    """Thrown if a VSAImplementation is unknown"""

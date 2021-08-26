@@ -17,14 +17,14 @@ from .vsa import (
     ConfigNotForcedPluginImplementationSupportedError,
     NoSupportedPluginImplementationError,
 )
-from .vsa_implementation import VSAImplementation, VSAImplementationDef
-from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
+from .vsa_implementation import VSAImplementation
+from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
     ImplementationElement,
 )
-from .mapi_numpy import MAPINumpyDef, MAPINumpy, MAPI
+from .mapi_numpy import MAPINumpy, MAPI
 from .mapi_python import MAPIConfig, MAPIPython
 
 
@@ -37,15 +37,12 @@ __all__ = [
     "ConfigConflictError",
     "HasPluginsError",
     "VSAImplementation",
-    "VSAImplementationDef",
     "VSAPlugin",
-    "VSAPluginDef",
     "VSAPluginConfig",
     "VSAPluginData",
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
     "ImplementationElement",
-    "MAPINumpyDef",
     "MAPINumpy",
     "MAPI",
     "MAPIConfig",

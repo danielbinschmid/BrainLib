@@ -1,13 +1,13 @@
 import numpy
 import pytest
 from brainlib.dsl import *
-from brainlib.vsa import DSLFunctionRegistry, MAPINumpyDef, MAPI, MAPIConfig
+from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
     mapi_config = MAPIConfig()
-    implementations = [MAPINumpyDef().create_implementation(mapi_config)]
+    implementations = [MAPINumpy(mapi_config)]
     mapi = MAPI(implementations)
     return [mapi.implementations[0], mapi]
 

@@ -3,13 +3,14 @@ from abc import ABC, abstractmethod
 from typing import Generic, TypeVar, Dict, List, Any
 from collections.abc import Hashable
 from ..dsl import DSLFunctionDef, DSLFunction
-from .vector_ref import VectorRef
+from .vector_ref import VectorRef, InternalVectorRef
 
 
 T = TypeVar("T")
+VectorRefType = TypeVar("VectorRefType", VectorRef, InternalVectorRef)
 
 
-class VSABase(ABC, Generic[T]):
+class VSABase(ABC, Generic[T, VectorRefType]):
     """Abstract base class for VSA and VSAImplementation
 
     Defines common methods that both VSA and VSAImplementation define.
@@ -32,7 +33,7 @@ class VSABase(ABC, Generic[T]):
         """
 
     @abstractmethod
-    def import_vector(self, vector: T) -> VectorRef:
+    def import_vector(self, vector: T) -> VectorRefType:
         """Imports a vector
 
         Imports a vector and saves it in an internal representation.
@@ -47,7 +48,7 @@ class VSABase(ABC, Generic[T]):
         """
 
     @abstractmethod
-    def export_vector(self, vector_ref: VectorRef) -> T:
+    def export_vector(self, vector_ref: VectorRefType) -> T:
         """Exports a VectorRef
 
         Exports the vector associated with ref.
@@ -62,7 +63,7 @@ class VSABase(ABC, Generic[T]):
         """
 
     @abstractmethod
-    def delete_vector(self, vector_ref: VectorRef) -> None:
+    def delete_vector(self, vector_ref: VectorRefType) -> None:
         """Deletes the vector represented by ref
 
         Deletes the internal vector associated with ref and
@@ -74,27 +75,4 @@ class VSABase(ABC, Generic[T]):
         Note:
             ref is no legal VectorRef afterwards and therefore cannot
             be used any longer
-        """
-
-    @abstractmethod
-    def start_profiling(*profilers: List[Hashable]) -> None:
-        """Starts profiling
-
-        Starts profiling of specified profilers.
-        Profiling continues until :func:`~brainlib.lowlevel.vsa.VSABase.end_profiling`
-        has been called
-
-        Args:
-            profilers: The id of the profilers to profile
-        """
-
-    @abstractmethod
-    def end_profiling() -> Dict[Hashable, Any]:
-        """Ends all profiling
-
-        Ends all profiling and returns the collected results
-
-        Returns:
-            The results of all profilers that were previously
-            started by profiler
         """

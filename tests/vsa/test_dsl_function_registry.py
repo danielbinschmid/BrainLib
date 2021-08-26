@@ -4,7 +4,6 @@ from brainlib.vsa import (
     DSLFunctionRegistry,
     ImplementationElement,
     MAPINumpy,
-    MAPINumpyDef,
     MAPIConfig,
     MAPI,
 )
@@ -15,7 +14,7 @@ import pytest
 @pytest.fixture
 def setup():
     mapi_config = MAPIConfig()
-    implementations = [MAPINumpyDef().create_implementation(mapi_config)]
+    implementations = [MAPINumpy(mapi_config)]
     mapi = MAPI(implementations)
     return [
         mapi.dsl_function_registry.dsl_core_function_registry,
