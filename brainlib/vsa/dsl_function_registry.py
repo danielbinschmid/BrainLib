@@ -194,9 +194,12 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
             dsl_function_def
         )
+        #print(dsl_function_def_partition)
         reduced_dsl_function_def_partition = self.reduce_dsl_function_def_partition(
             dsl_function_def_partition
         )
+        #print("-----")
+        #print(reduced_dsl_function_def_partition)
         for (
             reduced_dsl_function_def_partition_element
         ) in reduced_dsl_function_def_partition:
@@ -205,6 +208,7 @@ class DSLFunctionRegistry:
                 dsl_function_def,
                 implementation_element,
             ) = reduced_dsl_function_def_partition_element
+            print(dsl_function_def.composition_to_list())
             if implementation_element is not None:
                 if not isinstance(implementation_element, MissingImplementationElement):
                     inner_dsl_function = implementation_element.compile(dsl_function_def)
@@ -228,7 +232,7 @@ class DSLFunctionRegistry:
         composition = dsl_function_def.composition_to_list()
         dsl_function_def_partition = list()
         for atomic_dsl_function_def in composition:
-            if type(dsl_function_def) in self.registered_dsl_functions:
+            if type(atomic_dsl_function_def) in self.registered_dsl_functions:
                 implementation_element = self.registered_dsl_functions[
                     type(dsl_function_def)
                 ][0]
@@ -255,26 +259,26 @@ class DSLFunctionRegistry:
         dsl_function_def_partition.append(
             (
                 DSLFunctionDef([(VoidType(), VoidType())]),
-                ImplementationElement(lambda x: True, lambda x: x),
-            )
+                MissingImplementationElement(),
+            ),
         )
         for dsl_function_def_partition_element in dsl_function_def_partition:
-            if (
-                dsl_function_def_partition_element[1] != current_implementation_element
-            ):
+            if dsl_function_def_partition_element[1] != current_implementation_element:
                 reduced_dsl_function_def_partition_elements_composition = [
                     reduced_dsl_function_def_partition_element[0]
                     for reduced_dsl_function_def_partition_element in reduced_dsl_function_def_partition_elements
                 ]
+                print(reduced_dsl_function_def_partition_elements_composition)
                 dsl_function_def = DSLFunctionDef.from_composition(
                     reduced_dsl_function_def_partition_elements_composition
                 )
                 reduced_dsl_function_def_partition.append(
                     (dsl_function_def, current_implementation_element)
                 )
+                reduced_dsl_function_def_partition_elements = []
                 reduced_dsl_function_def_partition_elements_composition = []
                 current_implementation_element = dsl_function_def_partition_element[1]
-            else:
+            if dsl_function_def_partition_element != dsl_function_def_partition[-1]:
                 reduced_dsl_function_def_partition_elements.append(
                     dsl_function_def_partition_element
                 )
