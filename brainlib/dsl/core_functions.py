@@ -103,7 +103,7 @@ class ComposeTuple(DSLCoreFunctionDef):
                 TupleType(*output_argument_types),
             )
         else:
-            self._postpone_method(self.check_composition, input_argument)
+            self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -187,7 +187,7 @@ class ComposeArray(DSLCoreFunctionDef):
                 TupleType(*output_argument_types),
             )
         else:
-            self._postpone_method(self.check_composition, input_argument)
+            self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -609,7 +609,7 @@ class Seq(DSLCoreFunctionDef):
                 output_argument_types[-1],
             )
         else:
-            self._postpone_method(self.check_composition, input_argument)
+            self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
