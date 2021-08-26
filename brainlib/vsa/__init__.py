@@ -23,6 +23,7 @@ from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
     ImplementationElement,
+    MissingImplementationElement,
 )
 from .mapi_numpy import MAPINumpyDef, MAPINumpy, MAPI
 from .mapi_python import MAPIConfig, MAPIPython
@@ -45,6 +46,7 @@ __all__ = [
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
     "ImplementationElement",
+    "MissingImplementationElement",
     "MAPINumpyDef",
     "MAPINumpy",
     "MAPI",

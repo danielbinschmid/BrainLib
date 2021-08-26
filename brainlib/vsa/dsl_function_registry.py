@@ -22,6 +22,10 @@ class ImplementationElement:
             return False
 
 
+class MissingImplementationElement():
+    """Represents a missing implementation. Pairwise difference in comparison to simple None."""
+
+
 class DSLCoreFunctionRegistry:
     """Core DSLFunction implementations can be registered globally to provide fallback implementation for unimplemented DSLFunctionDefs.
 
@@ -202,15 +206,18 @@ class DSLFunctionRegistry:
                 implementation_element,
             ) = reduced_dsl_function_def_partition_element
             if implementation_element is not None:
-                inner_dsl_function = implementation_element.compile(dsl_function_def)
-                dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
+                if not isinstance(implementation_element, MissingImplementationElement):
+                    inner_dsl_function = implementation_element.compile(dsl_function_def)
+                    dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
+                else:
+                    inner_dsl_functions = self._compile_inner_function_defs(
+                        dsl_function_def
+                    )
+                    dsl_function = self.dsl_core_function_registry.compile(
+                        dsl_function, dsl_function_def, inner_dsl_functions
+                    )
             else:
-                inner_dsl_functions = self._compile_inner_function_defs(
-                    dsl_function_def
-                )
-                dsl_function = self.dsl_core_function_registry.compile(
-                    dsl_function, dsl_function_def, inner_dsl_functions
-                )
+                raise MissingImplementationIsNoneTypeError()
         return dsl_function
 
     def dsl_function_def_partition_to_supported(
@@ -226,7 +233,7 @@ class DSLFunctionRegistry:
                     type(dsl_function_def)
                 ][0]
             else:
-                implementation_element = None
+                implementation_element = MissingImplementationElement()
             dsl_function_def_partition.append(
                 (atomic_dsl_function_def, implementation_element)
             )
@@ -241,8 +248,6 @@ class DSLFunctionRegistry:
         Behaviour:
             An additional element is added to `dsl_function_def_partition`
             to be able to complete the reduced list.
-
-        TODO: Do not reduce follow up `None` implementation elements.
         """
         reduced_dsl_function_def_partition = list()
         reduced_dsl_function_def_partition_elements = list()
@@ -254,11 +259,9 @@ class DSLFunctionRegistry:
             )
         )
         for dsl_function_def_partition_element in dsl_function_def_partition:
-            if dsl_function_def_partition_element[1] == current_implementation_element:
-                reduced_dsl_function_def_partition_elements.append(
-                    dsl_function_def_partition_element
-                )
-            else:
+            if (
+                dsl_function_def_partition_element[1] != current_implementation_element
+            ):
                 reduced_dsl_function_def_partition_elements_composition = [
                     reduced_dsl_function_def_partition_element[0]
                     for reduced_dsl_function_def_partition_element in reduced_dsl_function_def_partition_elements
@@ -271,6 +274,10 @@ class DSLFunctionRegistry:
                 )
                 reduced_dsl_function_def_partition_elements_composition = []
                 current_implementation_element = dsl_function_def_partition_element[1]
+            else:
+                reduced_dsl_function_def_partition_elements.append(
+                    dsl_function_def_partition_element
+                )
         return reduced_dsl_function_def_partition
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
@@ -365,3 +372,7 @@ class DSLFunctionRegistry:
             inner_dsl_function = self.compile(inner_dsl_function_def)
             inner_dsl_functions.append(inner_dsl_function)
         return inner_dsl_functions
+
+
+class MissingImplementationIsNoneTypeError(ValueError):
+    """Missing implementations should be represented as MissingImplementationElement objects. A None was found instead."""
