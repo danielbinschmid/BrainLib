@@ -138,7 +138,7 @@ class DSLFunctionDef:
         inner_dsl_function_def = other.traverse_to_inner()
         inner_dsl_function_def.check_composition(self)
         inner_dsl_function_def.input_argument = self
-        composition = other.composition_to_list()
+        composition = other.composition_to_non_atomic_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
         other._continue_method(other.__getitem__)
@@ -239,6 +239,19 @@ class DSLFunctionDef:
                 dsl_function_def.input_argument.to_atomic_dsl_function_def()
             )
             composition.append(atomic_dsl_function_def)
+            dsl_function_def = dsl_function_def.input_argument
+        return composition
+
+    def composition_to_non_atomic_list(self) -> List[DSLFunctionDef]:
+        """
+        Returns:
+            Composition of non-atomic `dsl_function_def`.
+        """
+        dsl_function_def = self
+        composition = []
+        composition.append(dsl_function_def)
+        while dsl_function_def.input_argument is not None:
+            composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
 
