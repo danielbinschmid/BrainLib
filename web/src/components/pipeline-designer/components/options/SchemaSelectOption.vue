@@ -1,5 +1,5 @@
 <template>
-    <v-combobox 
+    <v-autocomplete 
         dense 
         v-model="schema" 
         :items="schemas" 
