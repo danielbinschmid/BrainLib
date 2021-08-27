@@ -10,7 +10,7 @@ from ..dsl import DSLFunctionDef, DSLFunction
 from ..dsl.dsl_types import *
 
 
-class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
+class MAPI(VSA[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc]]):
     """VSA using Multiply add permutate with intergers
 
     Bind is defined using elementwise multiplication.
@@ -22,7 +22,9 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
         super().__init__(implementations, MAPIConfig())
 
 
-class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
+class MAPINumpy(
+    MAPIPython[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc]]
+):
     """The documentation for all functions `dsl_function_` following the DSLFunctionDef refomatted in Python convention.
 
     TODO: Put independent implementations in superclass.

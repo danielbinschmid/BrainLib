@@ -254,5 +254,5 @@ class DoubleBranchingError(RecursionError):
     """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 
-DSLFunction = Callable[Any, Any]
+DSLFunction = Callable[[Any], Any]
 """Executable that is returned after DSLFunctionDef compilation."""

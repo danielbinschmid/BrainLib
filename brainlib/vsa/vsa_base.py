@@ -1,16 +1,17 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, Dict, List, Any
-from collections.abc import Hashable
+from typing import Generic, TypeVar, Union, List, Hashable
+import brainlib.vsa.vector_ref as vsa_vector_ref
 from ..dsl import DSLFunctionDef, DSLFunction
-from .vector_ref import VectorRef, InternalVectorRef
+
+TVector = TypeVar("TVector")
+TUnnormalizedVector = TypeVar("TUnnormalizedVector")
+TVectorRef = TypeVar(
+    "TVectorRef", vsa_vector_ref.VectorRef, vsa_vector_ref.InternalVectorRef
+)
 
 
-T = TypeVar("T")
-VectorRefType = TypeVar("VectorRefType", VectorRef, InternalVectorRef)
-
-
-class VSABase(ABC, Generic[T, VectorRefType]):
+class VSABase(ABC, Generic[TVector, TUnnormalizedVector, TVectorRef]):
     """Abstract base class for VSA and VSAImplementation
 
     Defines common methods that both VSA and VSAImplementation define.
@@ -33,7 +34,7 @@ class VSABase(ABC, Generic[T, VectorRefType]):
         """
 
     @abstractmethod
-    def import_vector(self, vector: T) -> VectorRefType:
+    def import_vector(self, vector: TVector) -> TVectorRef:
         """Imports a vector
 
         Imports a vector and saves it in an internal representation.
@@ -48,7 +49,24 @@ class VSABase(ABC, Generic[T, VectorRefType]):
         """
 
     @abstractmethod
-    def export_vector(self, vector_ref: VectorRefType) -> T:
+    def import_unnormalized_vector(self, vector: TUnnormalizedVector) -> TVectorRef:
+        """Imports an unnormalized vector
+
+        Imports an unnormalized vector and saves it in an internal representation.
+        The returned VectorRef is valid until it is deleted using
+        delete_vector
+
+        Args:
+            vector: The vector to import
+
+        Returns:
+            A reference to the imported vector
+        """
+
+    @abstractmethod
+    def export_vector(
+        self, vector_ref: TVectorRef
+    ) -> Union[TVector, TUnnormalizedVector]:
         """Exports a VectorRef
 
         Exports the vector associated with ref.
@@ -63,7 +81,7 @@ class VSABase(ABC, Generic[T, VectorRefType]):
         """
 
     @abstractmethod
-    def delete_vector(self, vector_ref: VectorRefType) -> None:
+    def delete_vector(self, vector_ref: TVectorRef) -> None:
         """Deletes the vector represented by ref
 
         Deletes the internal vector associated with ref and
@@ -75,4 +93,19 @@ class VSABase(ABC, Generic[T, VectorRefType]):
         Note:
             ref is no legal VectorRef afterwards and therefore cannot
             be used any longer
+        """
+
+    @abstractmethod
+    def start_profiling(
+        self,
+        *profilers: List[Hashable],
+    ) -> None:
+        """Starts profiling
+
+        Starts profiling of specified profilers.
+        Profiling continues until :func:`~brainlib.vsa.VSA.end_profiling`
+        has been called
+
+        Args:
+            profilers: The id of the profilers to profile
         """

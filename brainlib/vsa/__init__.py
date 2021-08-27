@@ -1,23 +1,13 @@
-from .vector_ref import VectorRef
-from .vsa_base import VSABase
+from .vector_ref import VectorRef, InternalVectorRef
+from .vsa_implementation import VSAImplementation
 from .vsa import (
     VSA,
     VSAConfig,
     VSAData,
     ConfigConflictError,
     HasPluginsError,
-    ImplementationExistsError,
-    ForcedImplementationNotRegisteredError,
-    ForcedImplementationNotHardwareSupportedError,
-    ConfigNotForcedImplementationSupportedError,
-    NoSupportedImplementationError,
-    PluginImplementationExistsError,
-    ForcedPluginImplementationNotRegisteredError,
-    ForcedPluginImplementationNotHardwareSupportedError,
-    ConfigNotForcedPluginImplementationSupportedError,
-    NoSupportedPluginImplementationError,
 )
-from .vsa_implementation import VSAImplementation
+from .vsa_base import VSABase
 from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
@@ -30,6 +20,7 @@ from .mapi_python import MAPIConfig, MAPIPython
 
 __all__ = [
     "VectorRef",
+    "InternalVectorRef",
     "VSABase",
     "VSA",
     "VSAConfig",
@@ -47,14 +38,4 @@ __all__ = [
     "MAPI",
     "MAPIConfig",
     "MAPIPython",
-    "ImplementationExistsError",
-    "ForcedImplementationNotRegisteredError",
-    "ForcedImplementationNotHardwareSupportedError",
-    "ConfigNotForcedImplementationSupportedError",
-    "NoSupportedImplementationError",
-    "PluginImplementationExistsError",
-    "ForcedPluginImplementationNotRegisteredError",
-    "ForcedPluginImplementationNotHardwareSupportedError",
-    "ConfigNotForcedPluginImplementationSupportedError",
-    "NoSupportedPluginImplementationError",
 ]

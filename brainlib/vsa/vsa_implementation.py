@@ -6,14 +6,18 @@ from .vector_ref import InternalVectorRef
 from .vsa_base import VSABase
 from .vsa_plugin import VSAPlugin, VSAPluginConfig
 import brainlib.vsa as brainlib_vsa
+import brainlib.vsa.vector_ref as vector_ref
 from brainlib.dsl import DSLFunctionDef
 import uuid
 
 
-T = TypeVar("T")
+TVector = TypeVar("TVector")
+TUnnormalizedVector = TypeVar("TUnnormalizedVector")
 
 
-class VSAImplementation(VSABase[T, InternalVectorRef]):
+class VSAImplementation(
+    VSABase[TVector, TUnnormalizedVector, vector_ref.InternalVectorRef], ABC
+):
     """Implementation of a VSA
 
     Defines the low-level behaviour of a VSA.

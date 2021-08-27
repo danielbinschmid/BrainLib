@@ -9,14 +9,14 @@ from .dsl_function import (
     IncompatibleCompositionError,
 )
 from .dsl_types import DSLType, TupleType, ArrayType, BoolType, VoidType
-from ..vsa import VectorRef
+from ..vsa import InternalVectorRef
 
 PythonDSLType = Union[
     None,
     int,
     float,
     bool,
-    VectorRef,
+    InternalVectorRef,
     List["PythonDSLType"],
     Tuple["PythonDSLType", ...],
 ]

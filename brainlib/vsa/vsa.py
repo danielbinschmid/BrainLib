@@ -1,29 +1,29 @@
 from __future__ import annotations
-from typing import TypeVar, List, Optional, Dict, Any, Callable, Tuple
+from .vector_ref import VectorRef, InternalVectorRef
+from typing import TypeVar, List, Optional, Dict, Any, Union, Tuple
 from dataclasses import dataclass
 from collections.abc import Hashable
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
-from .vector_ref import VectorRef, InternalVectorRef
 from .vsa_plugin import VSAPluginConfig, VSAPlugin, VSAPluginData
 from .dsl_function_registry import DSLFunctionRegistry, DSLCoreFunctionRegistry
-from ..dsl import DSLFunctionDef, DSLFunction
-from weakref import WeakValueDictionary
+import brainlib.dsl as dsl
 
 
-T = TypeVar("T")
+TVector = TypeVar("TVector")
+TUnnormalizedVector = TypeVar("TUnnormalizedVector")
 
 
-class VSA(VSABase[T, VectorRef]):
+class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
     """Implementation of a Vector Symbolic Architecture
     A VSA is an implementation of a Vector Symbolic Architecture an can be used to
     perform Hyperdimensional Computing (HDC). The type of vector used by the specific VSA
     is defined by the generic type ``T``, methods to import and export vectors are
     provided.
     If a vector is imported, a VectorRef is returned, the vector is internally saved
-    until the vector is deleted using :func:`~brainlib.lowlevel.vsa.VSABase.delete_vector`.
+    until the vector is deleted using :func:`~brainlib.vsa.VSABase.delete_vector`.
     HDC methods are executed by first compiling a DSLFunction using
-    :func:`~brainlib.lowlevel.vsa.VSABase.compile`, and then calling the returned function.
+    :func:`~brainlib.vsa.VSABase.compile`, and then calling the returned function.
     All HDC functionality is implemented by the provided VSAImplementation
     Inputs:
         T: The vector type used
@@ -37,9 +37,9 @@ class VSA(VSABase[T, VectorRef]):
     """Plugins known to this VSA"""
     dsl_function_registry: DSLFunctionRegistry
     """The associated function registry for fallback implementations"""
-    _internal_vector_ref_lookup: Dict[Hashable, InternalVectorRef]
-    """Lookup from VectorRef id to internal VectorRef"""
-    _vector_ref_lookup: WeakValueDictionary[Hashable, VectorRef]
+    vector_refs: Dict[Hashable, Tuple[VectorRef, InternalVectorRef]]
+    """All VectorRefs-InternalVectorRef pairs which are known to the outside by id
+    May not contain all InternalVectorRefs"""
 
     def __init__(
         self,
@@ -73,8 +73,7 @@ class VSA(VSABase[T, VectorRef]):
         self.plugins = []
         self.dsl_function_registry = DSLFunctionRegistry(dsl_core_function_registry)
         self.dsl_function_registry.vsa = self
-        self._vector_ref_lookup = WeakValueDictionary()
-        self._internal_vector_ref_lookup = {}
+        self.vector_refs = {}
 
         if data is not None:
             self.__setstate__(data)
@@ -83,10 +82,10 @@ class VSA(VSABase[T, VectorRef]):
     def supported_profilers(self, index: int = 0) -> List[Hashable]:
         return self.implementations[index].supported_profilers
 
-    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
+    def compile(self, dsl_function_def: dsl.DSLFunctionDef) -> dsl.DSLFunction:
         return self.dsl_function_registry.compile(dsl_function_def)
 
-    def _dsl_function_wrapper(self, dsl_function: DSLFunction) -> DSLFunction:
+    def _dsl_function_wrapper(self, dsl_function: dsl.DSLFunction) -> dsl.DSLFunction:
         """Replaces input VectorRefs with their internal counterpart
         and replaces output InternalVectorRefs with their non-internal counterpart
 
@@ -96,6 +95,10 @@ class VSA(VSABase[T, VectorRef]):
         Returns:
             A new created function including the escapes
         """
+
+        return lambda input_: self._escape_internal(
+            dsl_function(self._escape_external(input_))
+        )
 
     def _escape_internal(self, internal: Any) -> Any:
         """Escapes an internal object
@@ -128,7 +131,9 @@ class VSA(VSABase[T, VectorRef]):
 
         return [self._escape_internal(list_element) for list_element in internal_list]
 
-    def _escape_internal_tuple(self, internal_tuple: Tuple[Any, ...]) -> Tuple[Any, ...]:
+    def _escape_internal_tuple(
+        self, internal_tuple: Tuple[Any, ...]
+    ) -> Tuple[Any, ...]:
         """Escapes an internal tuple
 
         Args:
@@ -138,7 +143,9 @@ class VSA(VSABase[T, VectorRef]):
             The escaped tuple, has the same structure, except for replaced InternalVectorRefs
         """
 
-        return tuple(self._escape_internal(tuple_element) for tuple_element in internal_tuple)
+        return tuple(
+            self._escape_internal(tuple_element) for tuple_element in internal_tuple
+        )
 
     def _escape_internal_vector(self, internal_vector: InternalVectorRef) -> VectorRef:
         """Escapes an InternalVectorRef
@@ -150,45 +157,147 @@ class VSA(VSABase[T, VectorRef]):
             A VectorRef representing the InternalVectorRef
         """
 
-        vector_ref = self._vector_ref_lookup.get(internal_vector.id)
+        vector_ref, _ = self.vector_refs.get(internal_vector.id)
         if vector_ref is None:
-
+            vector_ref = VectorRef(internal_vector.id, internal_vector.unnormalized)
+            self.vector_refs[internal_vector.id] = (vector_ref, internal_vector)
+        return vector_ref
 
     def _escape_external(self, external: Any) -> Any:
-        pass
-
-    def _escape_external_list(self, external_list: List[Any]) -> List[Any]:
-        pass
-
-    def _escape_external_tuple(self, external_tuple: Tuple[Any, ...]) -> Tuple[Any, ...]:
-        pass
-
-    def _escape_external_vector(self, external_vector: VectorRef) -> InternalVectorRef:
-        pass
-
-    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        return self.dsl_function_registry.supports_function(dsl_function_def)
-
-    def import_vector(self, vector: T, index: int = 0) -> VectorRef:
-        return self.implementations[index].import_vector(vector)
-
-    def export_vector(self, vector_ref: VectorRef) -> T:
-        return self.implementations[index].export_vector(vector_ref)
-
-    def delete_vector(self, vector_ref: VectorRef) -> None:
-        self._delete_vector(vector_ref.id)
-
-    def _delete_vector(self, vector_ref_id: Hashable) -> None:
-        """Actually deletes vector internally on all implementations
+        """Escapes an external object
 
         Args:
-            vector_ref_id: The id of the VectorRef which should be deleted
+            external: The object to escape
+
+        Returns:
+            The escaped object, has the same structure, except for replaced VectorRefs
         """
 
-        if vector_ref_id in self._vector_ref_lookup:
-            internal_vector_ref = self._vector_ref_lookup.pop(vector_ref_id)
+        if isinstance(external, list):
+            return self._escape_external_list(external)
+        elif isinstance(external, tuple):
+            return self._escape_external_tuple(external)
+        elif isinstance(external, VectorRef):
+            return self._escape_external_vector(external)
+        else:
+            return external
+
+    def _escape_external_list(self, external_list: List[Any]) -> List[Any]:
+        """Escapes an external list
+
+        Args:
+            external_list: The list to escape
+
+        Returns:
+            The escaped list, has the same structure, except for replaced VectorRefs
+        """
+
+        return [self._escape_external(list_element) for list_element in external_list]
+
+    def _escape_external_tuple(
+        self, external_tuple: Tuple[Any, ...]
+    ) -> Tuple[Any, ...]:
+        """Escapes an external tuple
+
+        Args:
+            external_tuple: The tuple to escape
+
+        Returns:
+            The escaped tuple, has the same structure, except for replaced VectorRefs
+        """
+
+        return tuple(
+            self._escape_external(tuple_element) for tuple_element in external_tuple
+        )
+
+    def _escape_external_vector(self, external_vector: VectorRef) -> VectorRef:
+        """Escapes an VectorRef
+
+        Args:
+            external_vector: The VectorRef to escape
+
+        Returns:
+            A VectorRef representing the VectorRef
+        """
+
+        _, internal_vector_ref = self.vector_refs.get(external_vector.id)
+        if internal_vector_ref is None:
+            raise UnknownVectorRefError(f"{external_vector} is unknown")
+        return internal_vector_ref
+
+    def supports_function(self, dsl_function_def: dsl.DSLFunctionDef) -> bool:
+        return self.dsl_function_registry.supports_function(dsl_function_def)
+
+    def import_vector(
+        self, vector: TVector, implementation: Optional[VSAImplementation] = None
+    ) -> VectorRef:
+        """Imports a vector
+
+        Imports a vector and saves it in an internal representation.
+        The returned VectorRef is valid until it is deleted using
+        delete_vector
+
+        Args:
+            vector: The vector to import
+            implementation: If provided, the vector is imported into this VSAImplementation
+                Defaults to the first implementation
+
+        Note:
+            VSAImplementations, which the vector is not imported in still have access
+            to the vector
+
+        Returns:
+            A reference to the imported vector
+        """
+
+        implementation = implementation or self.implementations[0]
+        vector_ref = implementation.import_vector(vector)
+        return self._escape_internal_vector(vector_ref)
+
+    def import_unnormalized_vector(
+        self,
+        vector: TUnnormalizedVector,
+        implementation: Optional[VSAImplementation] = None,
+    ) -> VectorRef:
+        """Imports an unnormalized vector
+
+        Imports an unnormalized vector and saves it in an internal representation.
+        The returned VectorRef is valid until it is deleted using
+        delete_vector
+
+        Args:
+            vector: The vector to import
+            implementation: If provided, the vector is imported into this VSAImplementation
+                Defaults to the first implementation
+
+        Note:
+            VSAImplementations, which the vector is not imported in still have access
+            to the vector
+
+        Returns:
+            A reference to the imported vector
+        """
+
+        implementation = implementation or self.implementations[0]
+        vector_ref = implementation.import_unnormalized_vector(vector)
+        return self._escape_internal_vector(vector_ref)
+
+    def export_vector(
+        self, vector_ref: VectorRef
+    ) -> Union[TVector, TUnnormalizedVector]:
+        vector_ref, _ = self.vector_refs.get(vector_ref.id)
+        if vector_ref is None:
+            raise UnknownVectorRefError()
+        else:
+            return vector_ref.owning_implementation.export_vector(vector_ref)
+
+    def delete_vector(self, vector_ref: VectorRef) -> None:
+        vector_ref, _ = self.vector_refs.pop(vector_ref.id, None)
+        if vector_ref is None:
+            raise UnknownVectorRefError()
+        elif vector_ref.reference_counter == 0:
             for implementation in self.implementations:
-                implementation.delete_vector(internal_vector_ref)
+                implementation.delete_vector(vector_ref)
 
     def start_profiling(
         self,
@@ -304,9 +413,7 @@ class VSA(VSABase[T, VectorRef]):
                 "Optional data argument cannot be applied due to already existent plugins."
             )
         for plugin_data in state.plugins:
-            plugin = self._vsa_plugin_registry.create_plugin(plugin_data.config, self)
-            plugin.__setstate__(plugin_data)
-            self.plugins.append(plugin)
+            self.create_plugin(plugin_data.config, plugin_data)
 
     def __getstate__(self) -> VSAData:
         """Gets the state of the VSA
@@ -366,3 +473,7 @@ class ProfilerNotSupportedError(Exception):
 
 class UnknownVSAImplementationError(Exception):
     """Thrown if a VSAImplementation is unknown"""
+
+
+class UnknownVectorRefError(Exception):
+    """Thrown if a VectorRef is internally unknown and was probably deleted"""
