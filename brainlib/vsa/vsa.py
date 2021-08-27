@@ -1,6 +1,9 @@
 from __future__ import annotations
+
+import itertools
+
 from .vector_ref import VectorRef, InternalVectorRef
-from typing import TypeVar, List, Optional, Dict, Any, Union, Tuple
+from typing import TypeVar, List, Optional, Dict, Any, Union, Tuple, Generic, Set
 from dataclasses import dataclass
 from collections.abc import Hashable
 from .vsa_base import VSABase
@@ -46,7 +49,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         implementations: List[VSAImplementation],
         config: VSAConfig,
         dsl_core_function_registry: DSLCoreFunctionRegistry = None,
-        data: Optional[VSAData] = None,
+        data: Optional[VSAData[TVector, TUnnormalizedVector]] = None,
     ):
         """Create new VSA with defined implementation
         Creates a new VSA with a defined implementation, config and data
@@ -76,7 +79,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         self.vector_refs = {}
 
         if data is not None:
-            self.__setstate__(data)
+            self.setstate(data)
 
     @property
     def supported_profilers(self, index: int = 0) -> List[Hashable]:
@@ -371,7 +374,6 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
     def create_plugin(
         self,
         config: VSAPluginConfig,
-        data: Optional[VSAPluginData] = None,
     ) -> VSAPlugin:
         """Create a VSAPlugin
         Creates a VSAPlugin based on the provided config.
@@ -379,50 +381,81 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         By default the first available implementation is used to provide the plugin.
         Args:
             config: The config which defines the plugin
-            data: If provided used to initialize the created plugin
         Returns:
             The created VSAPlugin
         Raises:
-            Exception: If no implementation for the plugin is available
+            PluginNotSupportedError: If no implementation for the plugin is available
         """
 
         for implementation in self.implementations:
             if implementation.supports_plugin(config):
                 plugin = implementation.create_plugin(config)
-                if data is not None:
-                    plugin.__setstate__(data)
                 self.plugins.append(plugin)
                 return plugin
+        raise PluginNotSupportedError(f"Plugin {config} is not supported")
 
-    def __setstate__(self, state: VSAData) -> None:
+    def setstate(self, state: VSAData[TVector, TUnnormalizedVector]) -> None:
         """Initializes the VSA from a predefined VSAData
         Also imports the plugins
         Args:
             state: The serializable internal state of the VSA
         Raises:
-            ConfigConflictException: If this VSA has a different config than the provided state
-            HasPluginsException: If this VSA already has plugins
+            ConfigConflictError: If this VSA has a different config than the provided state
+            HasPluginsError: If this VSA already has plugins
         """
         if state.config != self.config:
             raise ConfigConflictError(
-                "The config associated with the provided state does not match "
-                + "the config of this VSA. Please Provide a VSAData with the correct config."
+                f"The config associated with the provided state {state.config} does not match "
+                + f"the config of this VSA {self.config}. Please Provide a VSAData with the correct config."
             )
         if len(self.plugins) > 0:
             raise HasPluginsError(
                 "Optional data argument cannot be applied due to already existent plugins."
             )
-        for plugin_data in state.plugins:
-            self.create_plugin(plugin_data.config, plugin_data)
 
-    def __getstate__(self) -> VSAData:
+        default_implementation = self.implementations[0]
+        deserialized_vector_refs: Dict[Hashable, InternalVectorRef] = {
+            **{
+                id_: default_implementation.import_vector(vector)
+                for id_, vector in state.vector_datas.items()
+            },
+            **{
+                id_: default_implementation.import_unnormalized_vector(vector)
+                for id_, vector in state.unnormalized_vector_datas.items()
+            },
+        }
+        for vector_id in state.vector_refs:
+            internal_vector_ref = deserialized_vector_refs[vector_id]
+            self.vector_refs[vector_id] = (
+                VectorRef(internal_vector_ref.id, internal_vector_ref.unnormalized),
+                internal_vector_ref,
+            )
+        for plugin_data in state.plugins:
+            plugin = self.create_plugin(plugin_data.config)
+            plugin.setstate(plugin_data, deserialized_vector_refs)
+
+    def getstate(self) -> VSAData[TVector, TUnnormalizedVector]:
         """Gets the state of the VSA
         Returns:
             A VSAData which also includes the state of all plugins
         """
+        vector_refs: Set[InternalVectorRef] = set(
+            itertools.chain(*[plugin.get_vectors() for plugin in self.plugins])
+        )
         return VSAData(
             config=self.config,
-            plugins=[plugin.__getstate__() for plugin in self.plugins],
+            plugins=[plugin.getstate() for plugin in self.plugins],
+            vector_refs=list(self.vector_refs.keys()),
+            vector_datas={
+                vector.id: vector.owning_implementation.export_vector(vector)
+                for vector in vector_refs
+                if not vector.unnormalized
+            },
+            unnormalized_vector_datas={
+                vector.id: vector.owning_implementation.export_vector(vector)
+                for vector in vector_refs
+                if vector.unnormalized
+            },
         )
 
 
@@ -451,7 +484,7 @@ class VSAConfig:
 
 
 @dataclass
-class VSAData:
+class VSAData(Generic[TVector, TUnnormalizedVector]):
     """Serializable data of a VSA
     Contains the used config, and all vectors and stores.
     Can be used to create a new VSA
@@ -461,6 +494,13 @@ class VSAData:
     """Associated config which defines the VSA, vector length and other properties"""
     plugins: List[VSAPluginData]
     """Data for plugins of the VSA"""
+    vector_refs: List[Hashable]
+    """VectorRefs which are known to the outside, and therefore have to be kept even if present
+    in no plugin"""
+    vector_datas: Dict[Hashable, TVector]
+    """Data of normalized vectors"""
+    unnormalized_vector_datas: Dict[Hashable, TUnnormalizedVector]
+    """Data of unnormalized vectors"""
 
 
 class VSAImplementationHasVSAError(Exception):
@@ -477,3 +517,7 @@ class UnknownVSAImplementationError(Exception):
 
 class UnknownVectorRefError(Exception):
     """Thrown if a VectorRef is internally unknown and was probably deleted"""
+
+
+class PluginNotSupportedError(Exception):
+    """Thrown if a plugin is not supported by any implementation"""

@@ -2,8 +2,9 @@ from __future__ import annotations
 from collections.abc import Hashable
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
-from typing import Optional
+from typing import Optional, List, Dict
 import brainlib.vsa as vsa
+from brainlib.vsa import InternalVectorRef
 
 
 class VSAPlugin(ABC):
@@ -31,20 +32,29 @@ class VSAPlugin(ABC):
         self.config = config
 
     @abstractmethod
-    def __setstate__(self, state: VSAPluginData) -> None:
+    def setstate(
+        self, state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]
+    ) -> None:
         """Initializes the plugin from a predefined VSAPluginData
 
         Args:
             state: The serializable internal state of the VSAPlugin
+            vector_refs: InternalVectorRefs that may be used by this VSAPlugin
+                Must include all InternalVectorRefs returned by get_vectors before serialization
         """
 
     @abstractmethod
-    def __getstate__(self) -> VSAPluginData:
+    def getstate(self) -> VSAPluginData:
         """Gets the state of the plugin
 
         Returns:
             A VSAPluginData containing the entire state of the VSAPlugin
         """
+
+    @abstractmethod
+    def get_vectors(self) -> List[InternalVectorRef]:
+        """Gets all vectors this plugin internally saves
+        It is guaranteed that these"""
 
 
 @dataclass

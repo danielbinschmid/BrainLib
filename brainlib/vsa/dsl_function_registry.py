@@ -22,7 +22,7 @@ class ImplementationElement:
             return False
 
 
-class MissingImplementationElement():
+class MissingImplementationElement:
     """Represents a missing implementation. Pairwise difference in comparison to simple None."""
 
 
@@ -194,12 +194,12 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
             dsl_function_def
         )
-        #print(dsl_function_def_partition)
+        # print(dsl_function_def_partition)
         reduced_dsl_function_def_partition = self.reduce_dsl_function_def_partition(
             dsl_function_def_partition
         )
-        #print("-----")
-        #print(reduced_dsl_function_def_partition)
+        # print("-----")
+        # print(reduced_dsl_function_def_partition)
         for (
             reduced_dsl_function_def_partition_element
         ) in reduced_dsl_function_def_partition:
@@ -211,7 +211,9 @@ class DSLFunctionRegistry:
             print(dsl_function_def.composition_to_list())
             if implementation_element is not None:
                 if not isinstance(implementation_element, MissingImplementationElement):
-                    inner_dsl_function = implementation_element.compile(dsl_function_def)
+                    inner_dsl_function = implementation_element.compile(
+                        dsl_function_def
+                    )
                     dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
                 else:
                     inner_dsl_functions = self._compile_inner_function_defs(

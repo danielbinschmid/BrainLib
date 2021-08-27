@@ -43,17 +43,21 @@ class MockVSA(VSA[List[int], List[int]]):
         config: VSAConfig = MockVSAConfig(),
         data: Optional[VSAData] = None,
     ):
-        super().__init__(implementations, config, data)
+        super().__init__(implementations, config, None, data)
 
-    def __setstate__(self, state: VSAData) -> None:
-        super().__setstate__(state)
+    def setstate(self, state: VSAData) -> None:
+        super().setstate(state)
         assert isinstance(state, MockVSAData)
         self.value = state.value
 
-    def __getstate__(self) -> MockVSAData:
+    def getstate(self) -> MockVSAData:
+        super_state = super().getstate()
         return MockVSAData(
-            config=self.config,
-            plugins=[plugin.__getstate__() for plugin in self.plugins],
+            config=super_state.config,
+            plugins=super_state.plugins,
+            vector_refs=super_state.vector_refs,
+            vector_datas=super_state.vector_datas,
+            unnormalized_vector_datas=super_state.unnormalized_vector_datas,
             value=self.value,
         )
 
@@ -68,10 +72,10 @@ class MockVSAImplementation(VSAImplementation[List[int], List[int]]):
         return True
 
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
-        return False
+        return True
 
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
-        raise NotImplementedError()
+        return MockVSAPlugin(config)
 
     def export_vector(self, ref: InternalVectorRef) -> List[int]:
         raise NotImplementedError()
@@ -115,11 +119,14 @@ class MockVSAPlugin(VSAPlugin):
     value: str = "Value"
     """A simple value used to test serialization"""
 
+    def get_vectors(self) -> List[InternalVectorRef]:
+        return []
+
     def __init__(self, config: VSAPluginConfig):
         super().__init__(config)
 
-    def __setstate__(self, state: MockVSAPluginData) -> None:
+    def setstate(self, state: MockVSAPluginData, _) -> None:
         self.value = state.value
 
-    def __getstate__(self) -> MockVSAPluginData:
+    def getstate(self) -> MockVSAPluginData:
         return MockVSAPluginData(config=self.config, value=self.value)

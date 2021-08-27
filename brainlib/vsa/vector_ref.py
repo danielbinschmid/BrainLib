@@ -10,7 +10,7 @@ class VectorRef:
     combination with a VSA / VSAImplementation.
     """
 
-    vector_id: Hashable
+    id: Hashable
     """The unique identifier used for serialization"""
     unnormalized: bool
     """If True, the vector represents an unnormalized vector"""
@@ -36,7 +36,7 @@ class VectorRef:
             return False
 
     def __hash__(self) -> int:
-        return hash(self.vector_id)
+        return hash(self.id)
 
 
 class InternalVectorRef(VectorRef):

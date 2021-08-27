@@ -8,7 +8,7 @@ def test_create_with_data():
 
     implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    vsa = MockVSA(implementations, config, MockVSAData(config, [], "Test"))
+    vsa = MockVSA(implementations, config, MockVSAData(config, [], value="Test", vector_refs=[], vector_datas={}, unnormalized_vector_datas={}))
     assert vsa.value == "Test"
 
 
@@ -22,9 +22,10 @@ def test_nested_serialization():
     plugin = vsa.create_plugin(MockVSAPluginConfig())
     plugin.value = "TestPlugin"
 
-    data = vsa.__getstate__()
+    data = vsa.getstate()
 
-    new_vsa = MockVSA(implementations, data.config, data)
+    new_implementations = [MockVSAImplementation(MockVSAConfig())]
+    new_vsa = MockVSA(new_implementations, data.config, data)
 
     assert data.value == "TestVSA"
     assert len(data.plugins) == 1
@@ -44,7 +45,7 @@ def test_setstate_has_plugins():
     plugin = vsa.create_plugin(MockVSAPluginConfig())
 
     with pytest.raises(HasPluginsError):
-        vsa.__setstate__(vsa.__getstate__())
+        vsa.setstate(vsa.getstate())
 
 
 def test_setstate_wrong_config():
@@ -55,6 +56,6 @@ def test_setstate_wrong_config():
     vsa = MockVSA(implementations, config)
 
     with pytest.raises(ConfigConflictError):
-        vsa.__setstate__(
-            MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="")
+        vsa.setstate(
+            MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="", vector_refs=[], vector_datas={}, unnormalized_vector_datas={})
         )
