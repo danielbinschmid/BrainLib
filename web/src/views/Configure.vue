@@ -5,6 +5,7 @@
             :no_configs="no_configs"
             :meta_node_ids="meta_node_ids"
             :configurations_per_config="configurations_per_config"
+            :param_value_info="param_values_info"
             @meta_node_card_clicked="onMetaNodeCardClicked"
             @add_config="addNewDefaultConfig"
             @removeLastConfig="removeLastConfig"/>

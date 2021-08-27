@@ -35,7 +35,9 @@
                 </v-col>
                 <v-col class="inline-col">
                     <div :style="{ width: config_width + 'px'}" :offset_="0">
-                        <meta-pipeline-config :num2="num + 2" />
+                        <meta-pipeline-config :canvasWidth="config_width" 
+                        :config_param_value_info="param_value_info[index]"
+                        :config_index="index"/>
                     </div>
                 </v-col>
                 
@@ -84,7 +86,6 @@ import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
 export default class PipelineConfigOverview extends Vue {
     private config_width = 0;
     private configurations = 0;
-    private num = 30;
     
     @Prop()
     private no_configs!: number;
@@ -94,6 +95,9 @@ export default class PipelineConfigOverview extends Vue {
 
     @Prop()
     private configurations_per_config!: number[];
+
+    @Prop()
+    private param_value_info!: any[];
 
     mounted(): void {
         Vue.nextTick(() => {

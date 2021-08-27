@@ -41,7 +41,10 @@
             </v-row>
             <!-- Insert here what is inside
             -->
-
+            <!--  <canvas id="canvas" :width="canvasWidth" height="500" /> -->
+            <canvas-pipeline-overview :canvasWidth="canvasWidth" class="canvas"
+            :param_values_info_config_specific="config_param_value_info"
+            :config_index="config_index"/>
             <v-row>
                 <v-col>
                 </v-col>
@@ -73,8 +76,12 @@ import Vue from "vue";
 import Component from "vue-class-component";
 import { Prop } from "vue-property-decorator";
 import { mdiChevronUp } from '@mdi/js';
+import CanvasPipelineOverview from "./CanvasPipelineOverview.vue";
 @Component({
     name: "meta-pipeline-config",
+    components:  {
+        CanvasPipelineOverview,
+    },
 })
 export default class MetaPipelineConfig extends Vue {
     private no_arrows = 20;
@@ -85,11 +92,16 @@ export default class MetaPipelineConfig extends Vue {
     @Prop()
     private offset_!: number
 
-    private folded = false
+    @Prop()
+    private canvasWidth!: number;
 
-    mounted(): void {
-        this.$emit("yo", 3)
-    }
+    @Prop()
+    private config_param_value_info!: any[];
+
+    @Prop()
+    private config_index!: number;
+
+    private folded = false
     
     fold(): void {
         this.folded = !this.folded;
@@ -115,5 +127,13 @@ export default class MetaPipelineConfig extends Vue {
     position: absolute;
     left: 50%;
     bottom: 0;
+}
+
+.canvas {
+    margin-left: 0%;
+    margin-right: 0%;
+    padding-left: 0%;
+    padding-right: 0%;
+
 }
 </style>

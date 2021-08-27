@@ -33,6 +33,7 @@
                         </v-card>
                     </v-hover>
                 </div>
+               <!-- 
                 <div
                     class="horizontal-element m-3"
                     :id= "element + '-arrow'"
@@ -42,6 +43,7 @@
                         mdi-arrow-right
                     </v-icon>
                 </div>
+                -->
             </div>
         </div>
     </v-container>
@@ -87,7 +89,8 @@ export default class MetaPipelineVisualizer extends Vue {
     width: 30%;
 }
 .horizontal-element .horizontal-element-inline {
-    width: 50%;
+    margin: auto;
+    width: 90%;
     display: inline-block;
 }
 </style>
