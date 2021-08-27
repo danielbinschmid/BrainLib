@@ -3,6 +3,19 @@ import numpy as np
 from brainlib.pipeline import *
 
 
+class RawStart(TaskExtended):
+    input_variables = {}
+    output_variables = {None: {"return_0": None}}
+
+    def __init__(self, node: Node):
+        super().__init__(node)
+
+    def run(
+            self, inputs: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        return {"return_0": None}, None, []
+
+
 class StartTask(TaskExtended):
     """Basic start task. Returns the input."""
 
