@@ -119,7 +119,6 @@ export default class PlotsLayout extends Vue {
             name: "Test: " + this.plotsData.length,
             type: PlotType.LINE_CHART,
             minimized: false,
-            columnSize: 4,
         });
         this.numberOfDisplayedPlots = this.plotsData.length;
     }

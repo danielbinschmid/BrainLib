@@ -3,31 +3,22 @@
         <v-form>
             <v-container fluid>
                 <v-card class="pa-md-4 mx-auto">
-                    <v-row>
-                        <v-col cols="12" md="4">
+                    <v-row v-for="(input, index) in inputs" :key="index">
+                        <v-col
+                            class="shrink"
+                            xl="3"
+                            lg="4"
+                            md="6"
+                            sm="12"
+                            xs="12"
+                        >
                             <v-autocomplete
-                                :items="plotTypes"
+                                v-if="input.type == 'autocomplete'"
+                                :items="input.items"
                                 dense
                                 filled
-                                label="Type of Plot"
-                            >
-                            </v-autocomplete>
-
-                            <v-autocomplete
-                                :items="xAxisMetrics"
-                                dense
-                                filled
-                                label="x-Axis Metric"
-                            >
-                            </v-autocomplete>
-
-                            <v-autocomplete
-                                :items="yAxisMetrics"
-                                dense
-                                filled
-                                label="y-Axis Metric"
-                            >
-                            </v-autocomplete>
+                                :label="input.label"
+                            ></v-autocomplete>
                         </v-col>
                     </v-row>
                     <v-row>
@@ -47,6 +38,8 @@
 import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
+import { IFormInput } from "../data/FormInput";
+import { FormType } from "../components/FormType";
 /**
  * Main component of the plots' form for the users input in Web UI.
  */
@@ -60,6 +53,15 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop({ type: Function })
     compute!: void;
+
+    private formInputs: IFormInput[] = [];
+
+    /**
+     * Getter for the available form inputs and controls.
+     */
+    get inputs(): IFormInput[] {
+        return this.formInputs;
+    }
 
     /**
      * Getter for the available types of plots.
@@ -78,6 +80,28 @@ export default class ComputePlotForm extends Vue {
      */
     get yAxisMetrics(): string[] {
         return ["Accuracy", "Similarity", "Probability (%)"];
+    }
+
+    /**
+     * Vue: Run code after an instance is created.
+     * (Loading the example data into the array before rendering the page.)
+     */
+    created(): void {
+        this.inputs.push({
+            type: FormType.AUTOCOMPLETE,
+            label: "Type of Plot",
+            items: ["Line Chart", "Bar-Chart", "Scatter", "Pie"],
+        });
+        this.inputs.push({
+            type: FormType.AUTOCOMPLETE,
+            label: "x-Axis Metric",
+            items: ["Dimension", "Training Size", "n"],
+        });
+        this.inputs.push({
+            type: FormType.AUTOCOMPLETE,
+            label: "y-Axis Metric",
+            items: ["Accuracy", "Similarity", "Probability (%)"],
+        });
     }
 }
 </script>
