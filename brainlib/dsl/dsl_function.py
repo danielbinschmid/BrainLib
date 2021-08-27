@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Optional, Any
 from collections.abc import Callable
 from .dsl_types import DSLType
+from copy import deepcopy
 import brainlib.dsl.core_functions as core_functions
 
 
@@ -231,11 +232,41 @@ class DSLFunctionDef:
         """
         dsl_function_def = self
         composition = []
-        composition.append(dsl_function_def)
+        atomic_dsl_function_def = dsl_function_def.to_atomic_dsl_function_def()
+        composition.append(atomic_dsl_function_def)
         while dsl_function_def.input_argument is not None:
-            composition.append(dsl_function_def.input_argument)
+            atomic_dsl_function_def = (
+                dsl_function_def.input_argument.to_atomic_dsl_function_def()
+            )
+            composition.append(atomic_dsl_function_def)
             dsl_function_def = dsl_function_def.input_argument
         return composition
+
+    def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
+        """
+        Returns:
+            An atomic version of `self`
+        """
+        atomic_dsl_function_def = deepcopy(self)
+        atomic_dsl_function_def.input_argument = None
+        return atomic_dsl_function_def
+
+    def cut_dsl_function_def(
+        self,
+        depth: int,
+    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
+        """Cuts DSLFunctionDef at input argument.
+
+        Returns:
+            A tuple of both DSLFunctionDef pieces
+        """
+        composition = self.composition_to_list()
+        outer_composition = composition[:depth]
+        inner_composition = composition[depth:]
+        self.input_argument = None
+        outer_dsl_function_def = DSLFunctionDef.from_composition(outer_composition)
+        inner_dsl_function_def = DSLFunctionDef.from_composition(inner_composition)
+        return (outer_dsl_function_def, inner_dsl_function_def)
 
 
 class IncompatibleFunctionInputError(ValueError):
