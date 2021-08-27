@@ -6,7 +6,8 @@ from brainlib.vsa import (
     VSA,
     VSAData,
     VSAPluginConfig,
-    VectorRef,
+    VSAPluginData,
+    InternalVectorRef,
 )
 from brainlib.dsl import DSLFunctionDef, DSLFunction
 from typing import List, Optional, Dict, Any
@@ -31,7 +32,7 @@ class MockVSAData(VSAData):
     value: str = "Value"
 
 
-class MockVSA(VSA[List[int]]):
+class MockVSA(VSA[List[int], List[int]]):
     """Mock VSA for testing"""
 
     value: str = "Value"
@@ -57,7 +58,7 @@ class MockVSA(VSA[List[int]]):
         )
 
 
-class MockVSAImplementation(VSAImplementation[List[int]]):
+class MockVSAImplementation(VSAImplementation[List[int], List[int]]):
     """Mock VSAImplementation for testing"""
 
     def __init__(self, config: VSAConfig):
@@ -72,13 +73,16 @@ class MockVSAImplementation(VSAImplementation[List[int]]):
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
         raise NotImplementedError()
 
-    def export_vector(self, ref: VectorRef) -> List[int]:
+    def export_vector(self, ref: InternalVectorRef) -> List[int]:
         raise NotImplementedError()
 
-    def import_vector(self, vector: List[int]) -> VectorRef:
+    def import_vector(self, vector: List[int]) -> InternalVectorRef:
         raise NotImplementedError()
 
-    def delete_vector(self, ref: VectorRef) -> None:
+    def import_unnormalized_vector(self, vector: List[int]) -> InternalVectorRef:
+        raise NotImplementedError()
+
+    def delete_vector(self, ref: InternalVectorRef) -> None:
         raise NotImplementedError()
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
