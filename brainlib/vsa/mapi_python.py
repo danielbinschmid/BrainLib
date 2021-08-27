@@ -37,7 +37,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         Returns:
             A list of all recursive implementations.
         """
-        return [self.dsl_function_compose_tuple, self.dsl_function_compose_array]
+        return list()
 
     @property
     def _implementations(self) -> Dict[Type[DSLFunctionDef], Callable]:
@@ -47,15 +47,6 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
             A dict that maps a DSLFunctionDef type to an internal implementation.
         """
         return {
-            ComposeTuple: self.dsl_function_compose_tuple,
-            ComposeArray: self.dsl_function_compose_array,
-            Const: self.dsl_function_const,
-            PythonFunction: self.dsl_function_python_function,
-            Ident: self.dsl_function_ident,
-            Perm: self.dsl_function_perm,
-            Foreach: self.dsl_function_foreach,
-            If: self.dsl_function_if,
-            Seq: self.dsl_function_seq,
             Xor: self.dsl_function_xor,
             Not: self.dsl_function_not,
             LesserThan: self.dsl_function_lesser_than,
@@ -191,60 +182,6 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
 
     def end_profiling(self) -> Dict[Hashable, Any]:
         raise NotImplementedError()
-
-    @abstractmethod
-    def dsl_function_compose_tuple(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_compose_array(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_const(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_python_function(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_ident(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_perm(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_foreach(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_if(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_seq(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
 
     @abstractmethod
     def dsl_function_xor(

@@ -3,6 +3,7 @@ from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
     ImplementationElement,
+    MissingImplementationElement,
     MAPINumpy,
     MAPIConfig,
     MAPI,
@@ -147,7 +148,6 @@ def test_reduce_dsl_function_def_partition(setup):
     )
     assert len(reduced_dsl_function_def_partition) == 1
     composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
-    # First element is an identity permutation. Has to be investigated.
     assert type(composition[0]) == Ident
     assert type(composition[1]) == Ident
     dsl_function_def_partition = [
@@ -160,3 +160,61 @@ def test_reduce_dsl_function_def_partition(setup):
         )
     )
     assert len(reduced_dsl_function_def_partition) == 2
+    composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
+    assert len(composition) == 1
+
+
+def test_reduce_dsl_function_def_partition_edge_cases(setup):
+    dsl_core_function_registry, dsl_function_registry = setup
+    implementation_elements = [
+        ImplementationElement(lambda x: True, lambda x: x),
+        ImplementationElement(lambda x: True, lambda x: x),
+    ]
+    dsl_function_def_partition = [
+        (Ident(), MissingImplementationElement()),
+        (Ident(), MissingImplementationElement()),
+    ]
+    reduced_dsl_function_def_partition = (
+        dsl_function_registry.reduce_dsl_function_def_partition(
+            dsl_function_def_partition
+        )
+    )
+    assert len(reduced_dsl_function_def_partition) == 2
+    composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
+    assert len(composition) == 1
+    dsl_function_def_partition = [
+        (Ident(), MissingImplementationElement()),
+        (Ident(), MissingImplementationElement()),
+        (Ident(), implementation_elements[0]),
+    ]
+    reduced_dsl_function_def_partition = (
+        dsl_function_registry.reduce_dsl_function_def_partition(
+            dsl_function_def_partition
+        )
+    )
+    assert len(reduced_dsl_function_def_partition) == 3
+    composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
+    assert len(composition) == 1
+
+
+def test_reduce_dsl_function_def_partition_alternating_implementation(setup):
+    dsl_core_function_registry, dsl_function_registry = setup
+    implementation_elements = [
+        ImplementationElement(lambda x: True, lambda x: x),
+        ImplementationElement(lambda x: True, lambda x: x),
+    ]
+    dsl_function_def_partition = [
+        (Ident(), implementation_elements[0]),
+        (Ident(), implementation_elements[1]),
+        (Ident(), implementation_elements[0]),
+        (Ident(), implementation_elements[1]),
+        (Ident(), implementation_elements[0]),
+    ]
+    reduced_dsl_function_def_partition = (
+        dsl_function_registry.reduce_dsl_function_def_partition(
+            dsl_function_def_partition
+        )
+    )
+    assert len(reduced_dsl_function_def_partition) == 5
+    composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
+    assert len(composition) == 1

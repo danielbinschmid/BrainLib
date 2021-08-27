@@ -103,7 +103,7 @@ class ComposeTuple(DSLCoreFunctionDef):
                 TupleType(*output_argument_types),
             )
         else:
-            self._postpone_method(self.check_composition, input_argument)
+            self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -187,7 +187,7 @@ class ComposeArray(DSLCoreFunctionDef):
                 TupleType(*output_argument_types),
             )
         else:
-            self._postpone_method(self.check_composition, input_argument)
+            self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -238,6 +238,7 @@ class Const(DSLCoreFunctionDef):
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
+        assert isinstance(dsl_function_def, Const)
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         return lambda x: dsl_function(dsl_function_def.value)
@@ -286,6 +287,7 @@ class PythonFunction(DSLCoreFunctionDef):
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
+        assert isinstance(dsl_function_def, PythonFunction)
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         return lambda x: dsl_function(dsl_function_def.python_function(x))
@@ -373,6 +375,7 @@ class Perm(DSLCoreFunctionDef):
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         if input_argument.active_io_configuration is not None:
             if isinstance(input_argument.active_io_configuration[1], TupleType):
+                assert isinstance(input_argument.active_io_configuration[1], TupleType)
                 for key in self.permutation:
                     if key < 0 or key >= len(
                         input_argument.active_io_configuration[1].dsl_types
@@ -413,6 +416,7 @@ class Perm(DSLCoreFunctionDef):
         dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
+        assert isinstance(dsl_function_def, Perm)
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
         if len(dsl_function_def.permutation) == 0:
@@ -609,7 +613,7 @@ class Seq(DSLCoreFunctionDef):
                 output_argument_types[-1],
             )
         else:
-            self._postpone_method(self.check_composition, input_argument)
+            self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
