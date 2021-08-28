@@ -36,8 +36,8 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_acyclic_pipeline_dynamic_split_ray(self):
         self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
 
-    # def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
-    #    self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
+    def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
+        self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
 
     def test_execution_with_loop_basic(self):
         pass
