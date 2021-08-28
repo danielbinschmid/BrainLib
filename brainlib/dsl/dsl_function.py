@@ -227,6 +227,9 @@ class DSLFunctionDef:
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
         """
+        Behaviour:
+            Creates a deepcopy for each atomic DSLFunctionDef.
+
         Returns:
             Composition of atomic `dsl_function_def`.
         """
@@ -257,6 +260,9 @@ class DSLFunctionDef:
 
     def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
         """
+        Behaviour:
+            Creates a deepcopy for each atomic DSLFunctionDef.
+
         Returns:
             An atomic version of `self`
         """

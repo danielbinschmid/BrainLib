@@ -93,14 +93,6 @@ class DSLCoreFunctionRegistry:
         Returns:
             True if dsl_function_def is supported, otherwise False
         """
-        """Checks if the provided DSLFunctionDef is supported
-
-        Args:
-            dsl_function_def: The DSLFunctionDef that is checked for support
-
-        Returns:
-            True if dsl_function_def is supported, otherwise False
-        """
         composition = dsl_function_def.composition_to_list()
         if not all(
             [
@@ -199,7 +191,6 @@ class DSLFunctionRegistry:
             dsl_function_def_partition
         )
         # print("-----")
-        # print(reduced_dsl_function_def_partition)
         for (
             reduced_dsl_function_def_partition_element
         ) in reduced_dsl_function_def_partition:
@@ -221,6 +212,7 @@ class DSLFunctionRegistry:
                     dsl_function = self.dsl_core_function_registry.compile(
                         dsl_function, dsl_function_def, inner_dsl_functions
                     )
+                print(reduced_dsl_function_def_partition_element[0])
             else:
                 raise MissingImplementationIsNoneTypeError()
         return dsl_function

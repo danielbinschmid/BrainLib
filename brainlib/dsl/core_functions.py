@@ -342,7 +342,7 @@ class Ident(DSLCoreFunctionDef):
     ) -> DSLFunction:
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
-        return lambda x: dsl_function(x)
+        return dsl_function
 
 
 class Perm(DSLCoreFunctionDef):
