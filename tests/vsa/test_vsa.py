@@ -8,7 +8,18 @@ def test_create_with_data():
 
     implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    vsa = MockVSA(implementations, config, MockVSAData(config, [], value="Test", vector_refs=[], vector_datas={}, unnormalized_vector_datas={}))
+    vsa = MockVSA(
+        implementations,
+        config,
+        MockVSAData(
+            config,
+            [],
+            value="Test",
+            vector_refs=[],
+            vector_datas={},
+            unnormalized_vector_datas={},
+        ),
+    )
     assert vsa.value == "Test"
 
 
@@ -57,5 +68,12 @@ def test_setstate_wrong_config():
 
     with pytest.raises(ConfigConflictError):
         vsa.setstate(
-            MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="", vector_refs=[], vector_datas={}, unnormalized_vector_datas={})
+            MockVSAData(
+                config=MockVSAConfig(vsa_id="OtherVSA"),
+                plugins=[],
+                value="",
+                vector_refs=[],
+                vector_datas={},
+                unnormalized_vector_datas={},
+            )
         )

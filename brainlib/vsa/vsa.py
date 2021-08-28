@@ -114,41 +114,15 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         """
 
         if isinstance(internal, list):
-            return self._escape_internal_list(internal)
+            return [self._escape_internal(list_element) for list_element in internal]
         elif isinstance(internal, tuple):
-            return self._escape_internal_tuple(internal)
+            return tuple(
+                self._escape_internal(tuple_element) for tuple_element in internal
+            )
         elif isinstance(internal, InternalVectorRef):
             return self._escape_internal_vector(internal)
         else:
             return internal
-
-    def _escape_internal_list(self, internal_list: List[Any]) -> List[Any]:
-        """Escapes an internal list
-
-        Args:
-            internal_list: The list to escape
-
-        Returns:
-            The escaped list, has the same structure, except for replaced InternalVectorRefs
-        """
-
-        return [self._escape_internal(list_element) for list_element in internal_list]
-
-    def _escape_internal_tuple(
-        self, internal_tuple: Tuple[Any, ...]
-    ) -> Tuple[Any, ...]:
-        """Escapes an internal tuple
-
-        Args:
-            internal_tuple: The tuple to escape
-
-        Returns:
-            The escaped tuple, has the same structure, except for replaced InternalVectorRefs
-        """
-
-        return tuple(
-            self._escape_internal(tuple_element) for tuple_element in internal_tuple
-        )
 
     def _escape_internal_vector(self, internal_vector: InternalVectorRef) -> VectorRef:
         """Escapes an InternalVectorRef
@@ -177,41 +151,15 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         """
 
         if isinstance(external, list):
-            return self._escape_external_list(external)
+            return [self._escape_external(list_element) for list_element in external]
         elif isinstance(external, tuple):
-            return self._escape_external_tuple(external)
+            return tuple(
+                self._escape_external(tuple_element) for tuple_element in external
+            )
         elif isinstance(external, VectorRef):
             return self._escape_external_vector(external)
         else:
             return external
-
-    def _escape_external_list(self, external_list: List[Any]) -> List[Any]:
-        """Escapes an external list
-
-        Args:
-            external_list: The list to escape
-
-        Returns:
-            The escaped list, has the same structure, except for replaced VectorRefs
-        """
-
-        return [self._escape_external(list_element) for list_element in external_list]
-
-    def _escape_external_tuple(
-        self, external_tuple: Tuple[Any, ...]
-    ) -> Tuple[Any, ...]:
-        """Escapes an external tuple
-
-        Args:
-            external_tuple: The tuple to escape
-
-        Returns:
-            The escaped tuple, has the same structure, except for replaced VectorRefs
-        """
-
-        return tuple(
-            self._escape_external(tuple_element) for tuple_element in external_tuple
-        )
 
     def _escape_external_vector(self, external_vector: VectorRef) -> VectorRef:
         """Escapes an VectorRef
@@ -288,11 +236,8 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
     def export_vector(
         self, vector_ref: VectorRef
     ) -> Union[TVector, TUnnormalizedVector]:
-        vector_ref, _ = self.vector_refs.get(vector_ref.id)
-        if vector_ref is None:
-            raise UnknownVectorRefError()
-        else:
-            return vector_ref.owning_implementation.export_vector(vector_ref)
+        internal_vector_ref = self._escape_external_vector(vector_ref)
+        return vector_ref.owning_implementation.export_vector(internal_vector_ref)
 
     def delete_vector(self, vector_ref: VectorRef) -> None:
         vector_ref, _ = self.vector_refs.pop(vector_ref.id, None)
