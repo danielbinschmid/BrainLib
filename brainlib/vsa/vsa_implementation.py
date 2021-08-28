@@ -132,11 +132,19 @@ class VSAImplementation(
             started by profiler
         """
 
-    def next_vector_ref_id(self) -> Hashable:
-        """Gets a new id for a VectorRef
+    def next_vector_ref(self, unnormalized: bool) -> InternalVectorRef:
+        """Gets a new InternalVectorRef with a new id
+
+        Args:
+            unnormalized: True if the vector this InternalVectorRef will be used for
+                is unnormalized, otherwise false
 
         Returns:
-             A new unique hashable id
+             A new InternalVectorRef with a new unique id
         """
         self._vector_ref_id_counter += 1
-        return self._vsa_implementation_id, self._vector_ref_id_counter
+        return InternalVectorRef(
+            (self._vsa_implementation_id, self._vector_ref_id_counter),
+            unnormalized,
+            self,
+        )
