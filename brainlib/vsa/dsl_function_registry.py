@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Callable, Any, Optional, Type
 from dataclasses import dataclass
 import brainlib.vsa.vsa as vsa_core
-from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType
+from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType, Sin, Ident
 
 
 @dataclass
@@ -80,9 +80,8 @@ class DSLCoreFunctionRegistry:
         # TODO: Add access to own registry to overload.
         if not isinstance(dsl_function_def, DSLCoreFunctionDef):
             NotACoreFunctionDefError()
-        return dsl_function_def.compile(
-            dsl_function, dsl_function_def, inner_dsl_functions
-        )
+        print(dsl_function_def)
+        return dsl_function_def.compile(dsl_function, inner_dsl_functions)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported
@@ -212,7 +211,6 @@ class DSLFunctionRegistry:
                     dsl_function = self.dsl_core_function_registry.compile(
                         dsl_function, dsl_function_def, inner_dsl_functions
                     )
-                print(reduced_dsl_function_def_partition_element[0])
             else:
                 raise MissingImplementationIsNoneTypeError()
         return dsl_function
