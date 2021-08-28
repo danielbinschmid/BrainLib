@@ -53,7 +53,9 @@ import ContextMenu from "./components/contextmenu/ContextMenu.vue";
 import PipelineEditorView, { PipelineDesignerMode } from "./components/PipelineEditor";
 import { NameRegistry, nameToString } from "./pipeline/NameRegistry";
 import { MetaNode } from "./pipeline/MetaNode";
-import { positionOfNode, getNodeSchema, partition, fromOutputInterfaceName, toOutputInterfaceName, fromInputInterfaceName, toInputInterfaceName, getKeyByValue } from "./util";
+import { positionOfNode, fromOutputInterfaceName, toOutputInterfaceName, fromInputInterfaceName, toInputInterfaceName } from "./util";
+import { partition, getKeyByValue } from "@/util";
+import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
 
 @Component({
@@ -467,7 +469,7 @@ export default class App extends Vue {
 
         for (const nodeData of data.nodes) {
             const node = new DetailedNode(
-                nodeData.nodeSchemaID != undefined ? await getNodeSchema(nodeData.nodeSchemaID) : undefined, 
+                nodeData.nodeSchemaID ? await getNodeSchema(nodeData.nodeSchemaID) : undefined, 
                 this.editor,
                 this.nameRegistry.updateName(undefined, nodeData.id, true),
                 this.nameRegistry.updateName.bind(this.nameRegistry)
@@ -530,9 +532,9 @@ export default class App extends Vue {
         if (this.pipeline != undefined) {
             for (const metaNodeData of this.pipeline.metaNodes) {
                 const inputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNodeID)?.nodeSchemaID;
-                const inputSchema = inputSchemaName != undefined ? await getNodeSchema(inputSchemaName) : undefined;
+                const inputSchema = inputSchemaName ? await getNodeSchema(inputSchemaName) : undefined;
                 const outputSchemaName = metaNodeData.nodes.find(node => node.id == metaNodeData.endNodeID)?.nodeSchemaID;
-                const outputSchema = outputSchemaName != undefined ? await getNodeSchema(outputSchemaName) : undefined;
+                const outputSchema = outputSchemaName ? await getNodeSchema(outputSchemaName) : undefined;
                 const metaNode = new MetaNode(
                     inputSchema,
                     outputSchema,
