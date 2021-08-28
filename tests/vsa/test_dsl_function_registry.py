@@ -112,21 +112,24 @@ def test_cut_dsl_function_def_depth(setup):
     (
         outer_dsl_function_def,
         inner_dsl_function_def,
-    ) = dsl_function_registry._cut_dsl_function_def(example_dsl_operation, 0)
+    ) = example_dsl_operation.cut_dsl_function_def(0)
+    print(inner_dsl_function_def.composition_to_list())
     assert len(inner_dsl_function_def.composition_to_list()) == 2
     assert outer_dsl_function_def is None
     example_dsl_operation = Ident() >> Perm()
     (
         outer_dsl_function_def,
         inner_dsl_function_def,
-    ) = dsl_function_registry._cut_dsl_function_def(example_dsl_operation, 1)
+    ) = example_dsl_operation.cut_dsl_function_def(1)
     assert len(inner_dsl_function_def.composition_to_list()) == 1
+    assert isinstance(inner_dsl_function_def, Ident)
     assert len(outer_dsl_function_def.composition_to_list()) == 1
+    assert isinstance(outer_dsl_function_def, Perm)
     example_dsl_operation = Ident() >> Perm()
     (
         outer_dsl_function_def,
         inner_dsl_function_def,
-    ) = dsl_function_registry._cut_dsl_function_def(example_dsl_operation, 2)
+    ) = example_dsl_operation.cut_dsl_function_def(2)
     assert len(outer_dsl_function_def.composition_to_list()) == 2
     assert inner_dsl_function_def is None
 

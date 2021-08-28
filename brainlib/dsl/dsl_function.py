@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Optional, Any
 from collections.abc import Callable
 from .dsl_types import DSLType
+from copy import deepcopy
 import brainlib.dsl.core_functions as core_functions
 
 
@@ -137,7 +138,7 @@ class DSLFunctionDef:
         inner_dsl_function_def = other.traverse_to_inner()
         inner_dsl_function_def.check_composition(self)
         inner_dsl_function_def.input_argument = self
-        composition = other.composition_to_list()
+        composition = other.composition_to_non_atomic_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
         other._continue_method(other.__getitem__)
@@ -226,8 +227,28 @@ class DSLFunctionDef:
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
         """
+        Behaviour:
+            Creates a deepcopy for each atomic DSLFunctionDef.
+
         Returns:
             Composition of atomic `dsl_function_def`.
+        """
+        dsl_function_def = self
+        composition = []
+        atomic_dsl_function_def = dsl_function_def.to_atomic_dsl_function_def()
+        composition.append(atomic_dsl_function_def)
+        while dsl_function_def.input_argument is not None:
+            atomic_dsl_function_def = (
+                dsl_function_def.input_argument.to_atomic_dsl_function_def()
+            )
+            composition.append(atomic_dsl_function_def)
+            dsl_function_def = dsl_function_def.input_argument
+        return composition
+
+    def composition_to_non_atomic_list(self) -> List[DSLFunctionDef]:
+        """
+        Returns:
+            Composition of non-atomic `dsl_function_def`.
         """
         dsl_function_def = self
         composition = []
@@ -236,6 +257,35 @@ class DSLFunctionDef:
             composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
+
+    def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
+        """
+        Behaviour:
+            Creates a deepcopy for each atomic DSLFunctionDef.
+
+        Returns:
+            An atomic version of `self`
+        """
+        atomic_dsl_function_def = deepcopy(self)
+        atomic_dsl_function_def.input_argument = None
+        return atomic_dsl_function_def
+
+    def cut_dsl_function_def(
+        self,
+        depth: int,
+    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
+        """Cuts DSLFunctionDef at input argument.
+
+        Returns:
+            A tuple of both DSLFunctionDef pieces
+        """
+        composition = self.composition_to_list()
+        outer_composition = composition[:depth]
+        inner_composition = composition[depth:]
+        self.input_argument = None
+        outer_dsl_function_def = DSLFunctionDef.from_composition(outer_composition)
+        inner_dsl_function_def = DSLFunctionDef.from_composition(inner_composition)
+        return (outer_dsl_function_def, inner_dsl_function_def)
 
 
 class IncompatibleFunctionInputError(ValueError):

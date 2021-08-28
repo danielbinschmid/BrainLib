@@ -93,14 +93,6 @@ class DSLCoreFunctionRegistry:
         Returns:
             True if dsl_function_def is supported, otherwise False
         """
-        """Checks if the provided DSLFunctionDef is supported
-
-        Args:
-            dsl_function_def: The DSLFunctionDef that is checked for support
-
-        Returns:
-            True if dsl_function_def is supported, otherwise False
-        """
         composition = dsl_function_def.composition_to_list()
         if not all(
             [
@@ -194,12 +186,9 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
             dsl_function_def
         )
-        # print(dsl_function_def_partition)
         reduced_dsl_function_def_partition = self.reduce_dsl_function_def_partition(
             dsl_function_def_partition
         )
-        # print("-----")
-        # print(reduced_dsl_function_def_partition)
         for (
             reduced_dsl_function_def_partition_element
         ) in reduced_dsl_function_def_partition:
@@ -208,7 +197,6 @@ class DSLFunctionRegistry:
                 dsl_function_def,
                 implementation_element,
             ) = reduced_dsl_function_def_partition_element
-            print(dsl_function_def.composition_to_list())
             if implementation_element is not None:
                 if not isinstance(implementation_element, MissingImplementationElement):
                     inner_dsl_function = implementation_element.compile(
@@ -222,6 +210,7 @@ class DSLFunctionRegistry:
                     dsl_function = self.dsl_core_function_registry.compile(
                         dsl_function, dsl_function_def, inner_dsl_functions
                     )
+                print(reduced_dsl_function_def_partition_element[0])
             else:
                 raise MissingImplementationIsNoneTypeError()
         return dsl_function
@@ -270,7 +259,6 @@ class DSLFunctionRegistry:
                     reduced_dsl_function_def_partition_element[0]
                     for reduced_dsl_function_def_partition_element in reduced_dsl_function_def_partition_elements
                 ]
-                print(reduced_dsl_function_def_partition_elements_composition)
                 dsl_function_def = DSLFunctionDef.from_composition(
                     reduced_dsl_function_def_partition_elements_composition
                 )
@@ -338,27 +326,6 @@ class DSLFunctionRegistry:
             return True
         return False
 
-    def _cut_dsl_function_def(
-        self,
-        dsl_function_def: DSLFunctionDef,
-        depth: int,
-    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
-        """Cuts DSLFunctionDef at input argument.
-
-        Args:
-            dsl_function_def: The DSLFunctionDef to cut.
-
-        Returns:
-            A tuple of both DSLFunctionDef pieces
-        """
-        composition = dsl_function_def.composition_to_list()
-        outer_composition = composition[:depth]
-        inner_composition = composition[depth:]
-        dsl_function_def.input_argument = None
-        outer_dsl_function_def = DSLFunctionDef.from_composition(outer_composition)
-        inner_dsl_function_def = DSLFunctionDef.from_composition(inner_composition)
-        return (outer_dsl_function_def, inner_dsl_function_def)
-
     def _compile_inner_function_defs(
         self,
         dsl_function_def: DSLFunctionDef,
@@ -371,7 +338,10 @@ class DSLFunctionRegistry:
         Returns:
             A list of multiple recusively compiled DSLFunction.
         """
-        if dsl_function_def.inner_dsl_function_defs is None:
+        if (
+            dsl_function_def.inner_dsl_function_defs is None
+            or len(dsl_function_def.inner_dsl_function_defs) == 0
+        ):
             return None
         inner_dsl_functions = []
         for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs:

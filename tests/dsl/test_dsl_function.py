@@ -70,3 +70,23 @@ def test_dsl_function_composition_conversion_edge_cases(setup):
     composition = Ident().composition_to_list()
     example_dsl_operation = DSLFunctionDef.from_composition(composition)
     assert type(example_dsl_operation) == Ident
+
+
+def test_dsl_function_atomicity_conversion(setup):
+    example_dsl_operation = Ident() >> Ident()
+    atomic_dsl_function_def = example_dsl_operation.to_atomic_dsl_function_def()
+    assert atomic_dsl_function_def.input_argument is None
+
+
+def test_dsl_function_composition_conversion_atomicity(setup):
+    example_dsl_operation = (
+        Permutate().with_input(VectorType())
+        >> Ident()
+        >> Permutate()
+        >> Ident()
+        >> Permutate()
+    )
+    composition = example_dsl_operation.composition_to_list()
+    assert len(composition) == 5
+    for atomic_dsl_function_def in composition:
+        assert len(atomic_dsl_function_def.composition_to_list()) == 1
