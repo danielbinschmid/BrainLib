@@ -14,7 +14,16 @@ from brainlib.pipeline.execution import (
     MultiProcessingExecutor,
     RayPipelineExecutor
 )
+from brainlib.pipeline.task import (
+    task_decorator,
+    generate_node_schema
+)
 from typing import Optional
+
+
+@generate_node_schema
+def raw_start() -> None:
+    return
 
 
 class TestExecutionWorkflow(unittest.TestCase):
@@ -28,8 +37,6 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_simple_acyclic_pipeline_multiprocessing(self):
         self.run_simple_acyclic_pipeline_test(MultiProcessingExecutor())
 
-    # TODO fix tests (mp -> pickling of decorator)
-    # TODO ray needs a shut down / ignore several inits
     def test_acyclic_pipeline_dynamic_split_basic(self):
         self.run_acyclic_pipeline_dynamic_split()
 
@@ -40,13 +47,13 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
 
     def test_execution_with_loop_basic(self):
-        pass
+        self.run_execution_with_loop()
 
     def test_execution_with_loop_ray(self):
-        pass
+        self.run_execution_with_loop(RayPipelineExecutor())
 
     def test_execution_with_loop_multiprocessing(self):
-        pass
+        self.run_execution_with_loop(MultiProcessingExecutor())
 
     def run_simple_acyclic_pipeline_test(self, executor: Optional[PipelineExecutor] = None):
         """No configuration no splits
@@ -201,8 +208,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             print(result.results[0].result.result)
             self.assertTrue(False)
 
-    # TODO executor as param
-    def test_execution_with_loop(self):
+    def run_execution_with_loop(self, executor: Optional[PipelineExecutor] = None):
         """Simple loop execution."""
 
         @task_decorator
@@ -285,7 +291,8 @@ class TestExecutionWorkflow(unittest.TestCase):
                         ],
                     )
                 ],
-            )
+            ),
+            executor=executor
         )
         status = execution_result.status
         result = execution_result.result

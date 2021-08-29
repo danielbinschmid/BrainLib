@@ -130,7 +130,7 @@ class RawTask(Task):
                 task_input.append(inputs[input_var.identifier])
         outputs = self.schema.task_function(*task_input)
         result = {}
-        case = None # default case TODO: Question: compared with task_decorator >> is that right?
+        case = None
         if isinstance(outputs, tuple):
             assert len(outputs) == len(self.schema.output_variables)
             for i, output_var in enumerate(self.schema.output_variables[case]):
@@ -168,8 +168,6 @@ def generate_node_schema(func):
         else:
             output_annotations[None]["return_0"] = func.__annotations__["return"]
             output_variable_names.append("return_0")
-
-    print(f"{schema_name}\n{input_annotations}\n{output_annotations}")
 
     raw_schema = pipeline_node_schema.RawNodeSchema(
         schema_name,
