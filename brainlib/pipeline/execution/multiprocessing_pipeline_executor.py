@@ -12,6 +12,8 @@ from brainlib.pipeline.constraints import ParsedPipeline
 from .executor_basis import ExecutorBasis, ExecutionNode
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import Future
+import pickle
+import cloudpickle
 
 
 class MultiProcessingExecutor(PipelineExecutor):
@@ -22,9 +24,13 @@ class MultiProcessingExecutor(PipelineExecutor):
 
     process_pool: ProcessPoolExecutor
     """The process pool keeping track of all processes"""
+    use_cloudpickle: bool
+    """If true, cloudpickle is used to pickle all arguments before passing
+    it to the executor. This allows for the usage of lambdas and other otherwise unpicklable objects"""
 
-    def __init__(self, max_workers: Optional[int] = None):
+    def __init__(self, max_workers: Optional[int] = None, use_cloudpickle: bool = True):
         self.process_pool = ProcessPoolExecutor(max_workers=max_workers)
+        self.use_cloudpickle = use_cloudpickle
 
     def execute_pipeline(
         self,
@@ -32,16 +38,18 @@ class MultiProcessingExecutor(PipelineExecutor):
         meta_pipeline: MetaPipeline,
         config: InstanceMetaPipelineConfig,
     ) -> MetaPipelineResults:
-        executor = MPExecutor(pipeline, meta_pipeline, config, self.process_pool)
+        executor = MultiprocessingExecutor(
+            pipeline, meta_pipeline, config, self.process_pool, self.use_cloudpickle
+        )
         executor.execute()
         return executor.meta_pipeline_results
 
 
-class MPExecutor(ExecutorBasis):
-    # TODO: shut ProcessPoolExecutor down once pipeline is done -> needs external command I guess
+class MultiprocessingExecutor(ExecutorBasis):
     process_pool: ProcessPoolExecutor
-    processes: List[MPProcess]
-    """List of all active processes"""
+    use_cloudpickle: bool
+    """If true, cloudpickle is used to pickle all arguments before passing
+    it to the executor. This allows for the usage of lambdas and other otherwise unpicklable objects"""
 
     def __init__(
         self,
@@ -49,10 +57,11 @@ class MPExecutor(ExecutorBasis):
         meta_pipeline: MetaPipeline,
         config: InstanceMetaPipelineConfig,
         process_pool: ProcessPoolExecutor,
+        use_cloudpickle: bool,
     ):
         super().__init__(pipeline, meta_pipeline, config)
         self.process_pool = process_pool
-        self.processes = []
+        self.use_cloudpickle = use_cloudpickle
 
     def get_task_result(
         self, tasks_to_execute: Dict[Any, ExecutionNode]
@@ -66,21 +75,27 @@ class MPExecutor(ExecutorBasis):
         return finished_task, output, case, profiling_results
 
     def execute_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
-        return MPProcess(task, input_parameter).submit(self.process_pool)
+        if self.use_cloudpickle:
+            return self.process_pool.submit(
+                unpickle_and_execute,
+                cloudpickle.dumps(task.run),
+                cloudpickle.dumps(input_parameter),
+            )
+        else:
+            return self.process_pool.submit(task.run, input_parameter)
 
     def shutdown(self) -> None:
         self.process_pool.shutdown()
 
 
-class MPProcess:
-    """Represents a process for the pool."""
+def unpickle_and_execute(task_run_function: Any, input_parameter: Any) -> Any:
+    """Unpickles a function and input_parameters, and executes that function with the provided input_parameters
 
-    task: Task
-    inputs: Dict[str, Any]
+    Args:
+        task_run_function: Cloudpickled version of the function to execute
+        input_parameter: The input of the function
 
-    def __init__(self, task: Task, inputs: Dict[str, Any]):
-        self.task = task
-        self.inputs = inputs
-
-    def submit(self, pool: ProcessPoolExecutor) -> Future:
-        return pool.submit(self.task.run, self.inputs)
+    Returns:
+        The result of the function
+    """
+    return pickle.loads(task_run_function)(pickle.loads(input_parameter))

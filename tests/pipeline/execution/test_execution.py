@@ -44,72 +44,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
 
     def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
-        """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
-
-        Simulated code:
-        config = [0,0,0,0,0]
-        for value in config:
-            value = value + noise
-        compute_mean(config)
-        """
-
-        print_mean = False
-        config_schema = MetaNodeConfigSchema({"signal": (List[int], None)})
-        A = MetaNode(
-            "A",
-            Node("1", raw_start),
-            Node("4", ProfilingTask.get_node_schema()),
-            config_schema,
-        )
-        start_node = Node("2", StartTask.get_node_schema())
-        start_node.create_input_adapter()
-        node_2 = Node("3", NoiseTask.get_node_schema())
-        node_2.create_input_adapter()
-        A.end_node.create_input_adapter()
-        Connection(
-            A.config_node.output_adapters[None].properties["signal"],
-            start_node.input_adapters[0].properties["signal_in"],
-        )
-        Connection(
-            start_node.output_adapters[None].properties["signal_out"],
-            node_2.input_adapters[0].properties["signal_in"],
-            ConnectionType.SPLIT,
-        )
-        Connection(
-            node_2.output_adapters[None].properties["signal_out"],
-            A.end_node.input_adapters[0].properties["signal_in"],
-            ConnectionType.MERGE,
-        )
-        pipeline = MetaPipeline("pipeline", [A])
-
-        instance = BrainLib(Config(start_webserver=False))
-        instance.register_pipeline(pipeline)
-        execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(
-                pipeline,
-                [
-                    MetaPipelineConfig(
-                        pipeline,
-                        [
-                            MetaNodeConfig(
-                                A, [ConfigParamValues("signal", [[0, 0, 0, 0, 0]])]
-                            ),
-                        ],
-                    )
-                ],
-            ),
-            executor=MultiProcessingExecutor()
-        )
-        status = execution_result.status
-        result = execution_result.result
-
-        self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
-        self.assertTrue(result.results[0].result.result <= 0.5)
-        self.assertTrue(result.results[0].result.result >= -0.5)
-        self.assertTrue(result.results[0].result.metric == "mean")
-        if print_mean:
-            print(result.results[0].result.result)
-            self.assertTrue(False)
+        self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
 
     def test_execution_with_loop_basic(self):
         self.run_execution_with_loop()
@@ -118,63 +53,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.run_execution_with_loop(RayPipelineExecutor())
 
     def test_execution_with_loop_multiprocessing(self):
-        """Simple loop execution."""
-
-        A = MetaNode(
-            "A",
-            Node("1", MultiProcessingStart.get_node_schema()),
-            Node("4", MultiProcessingEndNode.get_node_schema()),
-            MetaNodeConfigSchema({}),
-        )
-        start_of_loop_node = Node("2", MultiProcessingStartOfLoop.get_node_schema())
-        start_of_loop_node.create_input_adapter()
-        start_of_loop_node.create_input_adapter()
-        loop_exit_node = Node("3", MultiProcessingLoopExit.get_node_schema())
-        loop_exit_node.create_input_adapter()
-        A.end_node.create_input_adapter()
-
-        print(start_of_loop_node.input_adapters[0].properties)
-        print(start_of_loop_node.input_adapters[1].properties)
-        Connection(
-            A.begin_node.output_adapters[None].properties["return_0"],
-            start_of_loop_node.input_adapters[0].properties["x"],
-        )
-        Connection(
-            start_of_loop_node.output_adapters[None].properties["return_0"], #TODO fix KeyError / Invalid pipeline execution if "return_0"
-            loop_exit_node.input_adapters[0].properties["x"],
-        )
-        Connection(
-            loop_exit_node.output_adapters[None].properties["x"],
-            start_of_loop_node.input_adapters[1].properties["x"],
-        )
-        Connection(
-            loop_exit_node.output_adapters["break"].properties["x"],
-            A.end_node.input_adapters[0].properties["x"],
-        )
-        pipeline = MetaPipeline("pipeline", [A])
-
-        instance = BrainLib(Config(start_webserver=False))
-        instance.register_pipeline(pipeline)
-        execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(
-                pipeline,
-                [
-                    MetaPipelineConfig(
-                        pipeline,
-                        [
-                            MetaNodeConfig(A, []),
-                        ],
-                    )
-                ],
-            ),
-            executor=MultiProcessingExecutor()
-        )
-        status = execution_result.status
-        result = execution_result.result
-
-        self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
-        self.assertTrue(result.results[0].result.result == 10)
-        self.assertTrue(result.results[0].result.metric == "int")
+        self.run_execution_with_loop(MultiProcessingExecutor())
 
     def run_simple_acyclic_pipeline_test(self, executor: Optional[PipelineExecutor] = None):
         """No configuration no splits
