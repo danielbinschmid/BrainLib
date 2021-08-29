@@ -147,7 +147,9 @@ class NodeSchemaFromTask(NodeSchema):
 
 class RawNodeSchema(NodeSchema):
     """
-    NodeSchema created from generate_node_schema_decorator
+    NodeSchema created from generate_node_schema_decorator.
+
+    Additionally holds a task_function representing the task to be carried out.
     """
 
     task_function: Callable
