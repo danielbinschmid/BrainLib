@@ -21,8 +21,8 @@ from brainlib.pipeline.task import (
 from typing import Optional
 
 
-@task_decorator
-def start() -> None:
+@generate_node_schema
+def raw_start() -> None:
     return
 
 
@@ -57,7 +57,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         config_schema = MetaNodeConfigSchema({"signal": (List[int], None)})
         A = MetaNode(
             "A",
-            Node("1", RawStart.get_node_schema()),
+            Node("1", raw_start),
             Node("4", ProfilingTask.get_node_schema()),
             config_schema,
         )
@@ -112,13 +112,69 @@ class TestExecutionWorkflow(unittest.TestCase):
             self.assertTrue(False)
 
     def test_execution_with_loop_basic(self):
-        pass
+        self.run_execution_with_loop()
 
     def test_execution_with_loop_ray(self):
-        pass
+        self.run_execution_with_loop(RayPipelineExecutor())
 
     def test_execution_with_loop_multiprocessing(self):
-        pass
+        """Simple loop execution."""
+
+        A = MetaNode(
+            "A",
+            Node("1", MultiProcessingStart.get_node_schema()),
+            Node("4", MultiProcessingEndNode.get_node_schema()),
+            MetaNodeConfigSchema({}),
+        )
+        start_of_loop_node = Node("2", MultiProcessingStartOfLoop.get_node_schema())
+        start_of_loop_node.create_input_adapter()
+        start_of_loop_node.create_input_adapter()
+        loop_exit_node = Node("3", MultiProcessingLoopExit.get_node_schema())
+        loop_exit_node.create_input_adapter()
+        A.end_node.create_input_adapter()
+
+        print(start_of_loop_node.input_adapters[0].properties)
+        print(start_of_loop_node.input_adapters[1].properties)
+        Connection(
+            A.begin_node.output_adapters[None].properties["return_0"],
+            start_of_loop_node.input_adapters[0].properties["x"],
+        )
+        Connection(
+            start_of_loop_node.output_adapters[None].properties["return_0"], #TODO fix KeyError / Invalid pipeline execution if "return_0"
+            loop_exit_node.input_adapters[0].properties["x"],
+        )
+        Connection(
+            loop_exit_node.output_adapters[None].properties["x"],
+            start_of_loop_node.input_adapters[1].properties["x"],
+        )
+        Connection(
+            loop_exit_node.output_adapters["break"].properties["x"],
+            A.end_node.input_adapters[0].properties["x"],
+        )
+        pipeline = MetaPipeline("pipeline", [A])
+
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(
+            MetaPipelineConfigSet(
+                pipeline,
+                [
+                    MetaPipelineConfig(
+                        pipeline,
+                        [
+                            MetaNodeConfig(A, []),
+                        ],
+                    )
+                ],
+            ),
+            executor=MultiProcessingExecutor()
+        )
+        status = execution_result.status
+        result = execution_result.result
+
+        self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
+        self.assertTrue(result.results[0].result.result == 10)
+        self.assertTrue(result.results[0].result.metric == "int")
 
     def run_simple_acyclic_pipeline_test(self, executor: Optional[PipelineExecutor] = None):
         """No configuration no splits
@@ -211,6 +267,10 @@ class TestExecutionWorkflow(unittest.TestCase):
         compute_mean(config)
         """
 
+        @task_decorator
+        def start() -> None:
+            return
+
         print_mean = False
         config_schema = MetaNodeConfigSchema({"signal": (List[int], None)})
         A = MetaNode(
@@ -269,8 +329,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             print(result.results[0].result.result)
             self.assertTrue(False)
 
-    # TODO executor as param
-    def test_execution_with_loop(self):
+    def run_execution_with_loop(self, executor: Optional[PipelineExecutor] = None):
         """Simple loop execution."""
 
         @task_decorator
@@ -353,7 +412,8 @@ class TestExecutionWorkflow(unittest.TestCase):
                         ],
                     )
                 ],
-            )
+            ),
+            executor=executor
         )
         status = execution_result.status
         result = execution_result.result

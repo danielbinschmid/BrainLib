@@ -152,8 +152,10 @@ class RawNodeSchema(NodeSchema):
     # TODO: annotate / type hint this as the function the task will execute
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
-
         return pipeline_task.RawTask(node, self)
+
+    def __getstate__(self):
+        self.task_function = self.task_function
 
 
 class TaskClassConstructorNotCallableException(Exception):
