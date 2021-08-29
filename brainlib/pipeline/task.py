@@ -141,6 +141,15 @@ class RawTask(Task):
 
 
 def generate_node_schema(func):
+    """Function decorator to convert a function into a RawNodeSchema.
+    Args:
+        func: The function to be converted.
+    Returns:
+        A class (RawNodeSchema) which is a subclass of NodeSchema including the function
+        the task will carry out.
+    Restrictions:
+    - needs to be at top level of file and not nested into any functions or classes
+    """
     input_variable_names: List[str] = func.__code__.co_varnames
     input_annotations: Dict[str, Type] = {}
     output_annotations: Dict[Optional[str], Dict[str, Any]] = {None: {}}
