@@ -32,6 +32,7 @@ setup(
         "ray[default]",
         "typing_inspect",
         "pandas",
+        "cloudpickle",
     ],
     classifiers=[
         "Programming Language :: Python :: 3.8",

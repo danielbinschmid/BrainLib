@@ -4,7 +4,7 @@ from .pipeline_executor import PipelineExecutor
 from .ray_pipeline_executor import RayPipelineExecutor
 from .pipeline_execution import PipelineExecution
 from .pipeline_execution_status import PipelineExecutionStatus
-from .mp_pipeline_executor import MultiProcessingExecutor
+from .multiprocessing_pipeline_executor import MultiProcessingExecutor
 
 __all__ = [
     "BasePipelineExecutor",
