@@ -47,16 +47,16 @@ class VSAImplementation(VSABase[T]):
         self.supported_profilers = []
 
     @abstractmethod
-    def supports_function(self, function_def: DSLFunctionDef) -> bool:
+    def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if a DSLFunctionDef is supported
 
         Checks if the provided DSLFunctionDef is supported
 
         Args:
-            function_def: The DSLFunctionDef that is checked for support
+            dsl_function_def: The DSLFunctionDef that is checked for support
 
         Returns:
-            True if function_def is supported, otherwise False
+            True if dsl_function_def is supported, otherwise False
         """
 
     @abstractmethod

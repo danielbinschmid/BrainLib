@@ -1,6 +1,6 @@
 import unittest
 from brainlib.pipeline import *
-from tests.pipeline.custom_classes import CustomTask, CustomSchema
+from tests.pipeline.mockup_classes import CustomTask, CustomSchema
 from typing import List
 
 

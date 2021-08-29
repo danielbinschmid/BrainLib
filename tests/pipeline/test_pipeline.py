@@ -1,6 +1,6 @@
 import unittest
 from brainlib.pipeline import *
-from .custom_classes import CustomTask, CustomSchema
+from .mockup_classes import CustomTask, CustomSchema
 
 
 class Interfaces(unittest.TestCase):

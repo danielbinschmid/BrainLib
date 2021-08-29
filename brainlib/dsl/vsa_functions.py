@@ -1,7 +1,4 @@
-import numpy
-import pytest
-from typing import List, Tuple, Optional
-import typing
+from typing import Optional
 from .dsl_function import DSLFunctionDef
 from .dsl_types import (
     ArrayType,
