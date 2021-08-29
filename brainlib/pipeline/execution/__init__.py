@@ -13,5 +13,5 @@ __all__ = [
     "RayPipelineExecutor",
     "PipelineExecution",
     "PipelineExecutionStatus",
-    "MultiProcessingExecutor"
+    "MultiProcessingExecutor",
 ]

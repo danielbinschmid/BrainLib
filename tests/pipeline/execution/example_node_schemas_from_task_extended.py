@@ -11,7 +11,7 @@ class RawStart(TaskExtended):
         super().__init__(node)
 
     def run(
-            self, inputs: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         return {"return_0": None}, None, []
 
@@ -24,7 +24,7 @@ class MultiProcessingStart(TaskExtended):
         super().__init__(node)
 
     def run(
-            self, inputs: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         return {"return_0": 3}, None, []
 
@@ -37,7 +37,7 @@ class MultiProcessingStartOfLoop(TaskExtended):
         super().__init__(node)
 
     def run(
-            self, inputs: Dict[str, Any]
+        self, inputs: Dict[str, Any]
     ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         assert "x" in inputs
         return {"return_0": inputs["x"]}, None, []

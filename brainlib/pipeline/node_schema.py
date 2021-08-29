@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Dict, List, Type
+from typing import Dict, List, Type, Callable
 import abc
 import brainlib.pipeline.node as pipeline_node
 from typing import Optional
@@ -36,6 +36,7 @@ class NodeSchema(abc.ABC):
         """Creates a new NodeSchema instance.
 
         Args:
+            id_: The id of the NodeSchema
             output_variables: The resulting output variables. For different select cases different keys are used.
                 Defaults to an empty dictionary.
             input_variables: The required input variables of the task."""
@@ -150,14 +151,31 @@ class RawNodeSchema(NodeSchema):
 
     Additionally holds a task_function representing the task to be carried out.
     """
-    task_function = None
-    # TODO: annotate / type hint this as the function the task will execute
+
+    task_function: Callable
+
+    def __init__(
+        self,
+        id_: str,
+        task_function: Callable,
+        output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None,
+        input_variables: Optional[Dict[str, Type]] = None,
+    ):
+        """Creates a new NodeSchema instance.
+
+        Args:
+            id_: The id of the NodeSchema
+            task_function: The function that is executed in the task
+            output_variables: The resulting output variables. For different select cases different keys are used.
+                Defaults to an empty dictionary.
+            input_variables: The required input variables of the task.
+        """
+
+        super().__init__(id_, output_variables, input_variables)
+        self.task_function = task_function
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
         return pipeline_task.RawTask(node, self)
-
-    def __getstate__(self):
-        self.task_function = self.task_function
 
 
 class TaskClassConstructorNotCallableException(Exception):

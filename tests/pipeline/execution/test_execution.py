@@ -12,12 +12,9 @@ from .example_node_schemas_from_task_extended import *
 from brainlib.pipeline.execution import (
     PipelineExecutor,
     MultiProcessingExecutor,
-    RayPipelineExecutor
+    RayPipelineExecutor,
 )
-from brainlib.pipeline.task import (
-    task_decorator,
-    generate_node_schema
-)
+from brainlib.pipeline.task import generate_node_schema, generate_node_schema
 from typing import Optional
 
 
@@ -27,7 +24,6 @@ def raw_start() -> None:
 
 
 class TestExecutionWorkflow(unittest.TestCase):
-
     def test_simple_acyclic_pipeline_basic(self):
         self.run_simple_acyclic_pipeline_test()
 
@@ -55,7 +51,9 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_execution_with_loop_multiprocessing(self):
         self.run_execution_with_loop(MultiProcessingExecutor())
 
-    def run_simple_acyclic_pipeline_test(self, executor: Optional[PipelineExecutor] = None):
+    def run_simple_acyclic_pipeline_test(
+        self, executor: Optional[PipelineExecutor] = None
+    ):
         """No configuration no splits
         BaseExecutor is used for execution
 
@@ -126,7 +124,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                     )
                 ],
             ),
-            executor=executor
+            executor=executor,
         )
         status = result.status
         results = result.result
@@ -136,7 +134,9 @@ class TestExecutionWorkflow(unittest.TestCase):
         if show_prints:
             self.assertTrue(False)
 
-    def run_acyclic_pipeline_dynamic_split(self, executor: Optional[PipelineExecutor] = None):
+    def run_acyclic_pipeline_dynamic_split(
+        self, executor: Optional[PipelineExecutor] = None
+    ):
         """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
 
         Simulated code:
@@ -146,7 +146,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         compute_mean(config)
         """
 
-        @task_decorator
+        @generate_node_schema
         def start() -> None:
             return
 
@@ -154,7 +154,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         config_schema = MetaNodeConfigSchema({"signal": (List[int], None)})
         A = MetaNode(
             "A",
-            Node("1", start.get_node_schema()),
+            Node("1", start),
             Node("4", ProfilingTask.get_node_schema()),
             config_schema,
         )
@@ -195,7 +195,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                     )
                 ],
             ),
-            executor=executor
+            executor=executor,
         )
         status = execution_result.status
         result = execution_result.result
@@ -211,11 +211,11 @@ class TestExecutionWorkflow(unittest.TestCase):
     def run_execution_with_loop(self, executor: Optional[PipelineExecutor] = None):
         """Simple loop execution."""
 
-        @task_decorator
+        @generate_node_schema
         def start() -> int:
             return 3
 
-        @task_decorator
+        @generate_node_schema
         def start_of_loop(x: int) -> int:
             return x
 
@@ -241,17 +241,17 @@ class TestExecutionWorkflow(unittest.TestCase):
                         [KeyResultMapping([], Result("int", x, int))],
                     )
 
-        @task_decorator
+        @generate_node_schema
         def end_node(x: int) -> None:
             return
 
         A = MetaNode(
             "A",
-            Node("1", start.get_node_schema()),
-            Node("4", end_node.get_node_schema()),
+            Node("1", start),
+            Node("4", end_node),
             MetaNodeConfigSchema({}),
         )
-        start_of_loop_node = Node("2", start_of_loop.get_node_schema())
+        start_of_loop_node = Node("2", start_of_loop)
         start_of_loop_node.create_input_adapter()
         start_of_loop_node.create_input_adapter()
         loop_exit_node = Node("3", LoopExit.get_node_schema())
@@ -292,7 +292,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                     )
                 ],
             ),
-            executor=executor
+            executor=executor,
         )
         status = execution_result.status
         result = execution_result.result
@@ -305,14 +305,14 @@ class TestExecutionWorkflow(unittest.TestCase):
         """Tests execution profiling via black box execution."""
         print_data_frame = False
 
-        @task_decorator
+        @generate_node_schema
         def start() -> None:
             return
 
         config_schema_A = MetaNodeConfigSchema({"signal": (List[float], [0, 1, 2, 3])})
         A = MetaNode(
             "A",
-            Node("1", start.get_node_schema()),
+            Node("1", start),
             Node("2", ProfilingTask.get_node_schema()),
             config_schema_A,
         )
@@ -369,7 +369,7 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         B = MetaNode(
             "B",
-            Node("1", start.get_node_schema()),
+            Node("1", start),
             Node("2.5", Pitch.get_node_schema()),
             config_schema_B,
         )
@@ -425,21 +425,21 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_connection_between_meta_nodes(self):
         """Tests, whether meta nodes can be appropriately connected."""
 
-        @task_decorator
+        @generate_node_schema
         def a() -> int:
             return 5
 
-        @task_decorator
+        @generate_node_schema
         def b(a: int) -> str:
             return str(a)
 
-        @task_decorator
+        @generate_node_schema
         def c(a: int, b: str):
             self.assertTrue(str(a) == b)
 
-        node_a = Node("a", a.get_node_schema())
-        node_b = Node("b", b.get_node_schema())
-        node_c = Node("c", c.get_node_schema())
+        node_a = Node("a", a)
+        node_b = Node("b", b)
+        node_c = Node("c", c)
         A = MetaNode("A", end_node=node_a)
         B = MetaNode("B", node_b, node_b)
         C = MetaNode("C", begin_node=node_c)

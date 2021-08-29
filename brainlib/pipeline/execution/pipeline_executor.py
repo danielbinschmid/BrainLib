@@ -7,6 +7,7 @@ from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
 )
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
 
+
 class PipelineExecutor(ABC):
     """Executes a MetaPipeline
     Must be thread-safe
