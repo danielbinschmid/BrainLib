@@ -46,7 +46,6 @@ class MultiProcessingExecutor(PipelineExecutor):
 
 
 class MultiprocessingExecutor(ExecutorBasis):
-    # TODO: shut ProcessPoolExecutor down once pipeline is done -> needs external command I guess
     process_pool: ProcessPoolExecutor
     use_cloudpickle: bool
     """If true, cloudpickle is used to pickle all arguments before passing
