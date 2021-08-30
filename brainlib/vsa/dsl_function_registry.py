@@ -305,7 +305,7 @@ class DSLFunctionRegistry:
 
     def hierarchy_supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if a DSL function registry is supported either in `self` or `self.dsl_core_function_registry`."""
-        return self.dsl_core_function_registry.supports_function(
+        return self.supports_function(
             dsl_function_def
         ) or self.dsl_core_function_registry.supports_function(dsl_function_def)
 
