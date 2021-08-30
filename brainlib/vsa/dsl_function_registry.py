@@ -80,7 +80,6 @@ class DSLCoreFunctionRegistry:
         # TODO: Add access to own registry to overload.
         if not isinstance(dsl_function_def, DSLCoreFunctionDef):
             NotACoreFunctionDefError()
-        print(dsl_function_def)
         return dsl_function_def.compile(dsl_function, inner_dsl_functions)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
@@ -185,11 +184,9 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
             dsl_function_def
         )
-        # print(dsl_function_def_partition)
         reduced_dsl_function_def_partition = self.reduce_dsl_function_def_partition(
             dsl_function_def_partition
         )
-        # print("-----")
         for (
             reduced_dsl_function_def_partition_element
         ) in reduced_dsl_function_def_partition:
@@ -203,13 +200,15 @@ class DSLFunctionRegistry:
                     inner_dsl_function = implementation_element.compile(
                         dsl_function_def
                     )
-                    dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
+                    dsl_function_tmp_1 = dsl_function
+                    dsl_function = lambda x: dsl_function_tmp_1(inner_dsl_function(x))
                 else:
                     inner_dsl_functions = self._compile_inner_function_defs(
                         dsl_function_def
                     )
+                    dsl_function_tmp_2 = dsl_function
                     dsl_function = self.dsl_core_function_registry.compile(
-                        dsl_function, dsl_function_def, inner_dsl_functions
+                        dsl_function_tmp_2, dsl_function_def, inner_dsl_functions
                     )
             else:
                 raise MissingImplementationIsNoneTypeError()
