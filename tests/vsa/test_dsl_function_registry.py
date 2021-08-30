@@ -25,7 +25,7 @@ def setup():
 
 def test_dsl_function_registry_supports_function(setup):
     dsl_core_function_registry, dsl_function_registry = setup
-    example_dsl_operation = Const() >> Ident() >> Perm()
+    example_dsl_operation = Bind() >> Permutate()
     assert dsl_function_registry.supports_function(example_dsl_operation)
     assert dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
@@ -95,7 +95,6 @@ def test_dsl_function_registry_ident_in_core_function_registry():
     supported_atomic_dsl_function_def_types = list(
         mapi_numpy.supported_atomic_dsl_function_def_types
     )
-    supported_atomic_dsl_function_def_types.remove(Ident)
     implementations = [
         LowerSupportMAPINumpy(supported_atomic_dsl_function_def_types),
     ]

@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Callable, Any, Optional, Type
 from dataclasses import dataclass
 import brainlib.vsa.vsa as vsa_core
-from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType
+from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType, Sin, Ident
 
 
 @dataclass
@@ -80,9 +80,7 @@ class DSLCoreFunctionRegistry:
         # TODO: Add access to own registry to overload.
         if not isinstance(dsl_function_def, DSLCoreFunctionDef):
             NotACoreFunctionDefError()
-        return dsl_function_def.compile(
-            dsl_function, dsl_function_def, inner_dsl_functions
-        )
+        return dsl_function_def.compile(dsl_function, inner_dsl_functions)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported
@@ -202,15 +200,16 @@ class DSLFunctionRegistry:
                     inner_dsl_function = implementation_element.compile(
                         dsl_function_def
                     )
-                    dsl_function = lambda x: dsl_function_tmp(inner_dsl_function(x))
+                    dsl_function_tmp_1 = dsl_function
+                    dsl_function = lambda x: dsl_function_tmp_1(inner_dsl_function(x))
                 else:
                     inner_dsl_functions = self._compile_inner_function_defs(
                         dsl_function_def
                     )
+                    dsl_function_tmp_2 = dsl_function
                     dsl_function = self.dsl_core_function_registry.compile(
-                        dsl_function, dsl_function_def, inner_dsl_functions
+                        dsl_function_tmp_2, dsl_function_def, inner_dsl_functions
                     )
-                print(reduced_dsl_function_def_partition_element[0])
             else:
                 raise MissingImplementationIsNoneTypeError()
         return dsl_function
@@ -225,7 +224,7 @@ class DSLFunctionRegistry:
         for atomic_dsl_function_def in composition:
             if type(atomic_dsl_function_def) in self.registered_dsl_functions:
                 implementation_element = self.registered_dsl_functions[
-                    type(dsl_function_def)
+                    type(atomic_dsl_function_def)
                 ][0]
             else:
                 implementation_element = MissingImplementationElement()
@@ -306,7 +305,7 @@ class DSLFunctionRegistry:
 
     def hierarchy_supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if a DSL function registry is supported either in `self` or `self.dsl_core_function_registry`."""
-        return self.dsl_core_function_registry.supports_function(
+        return self.supports_function(
             dsl_function_def
         ) or self.dsl_core_function_registry.supports_function(dsl_function_def)
 

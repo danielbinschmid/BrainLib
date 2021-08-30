@@ -32,7 +32,6 @@ class DSLCoreFunctionDef(DSLFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         """The default implementation of the associated core function.
@@ -108,7 +107,6 @@ class ComposeTuple(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         if inner_dsl_functions is None:
@@ -192,7 +190,6 @@ class ComposeArray(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         if inner_dsl_functions is None:
@@ -235,13 +232,11 @@ class Const(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
-        assert isinstance(dsl_function_def, Const)
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
-        return lambda x: dsl_function(dsl_function_def.value)
+        return lambda x: dsl_function(self.value)
 
 
 class InnerDSLFunctionNotSupportedError(Exception):
@@ -284,13 +279,11 @@ class PythonFunction(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
-        assert isinstance(dsl_function_def, PythonFunction)
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
-        return lambda x: dsl_function(dsl_function_def.python_function(x))
+        return lambda x: dsl_function(self.python_function(x))
 
 
 class Ident(DSLCoreFunctionDef):
@@ -337,7 +330,6 @@ class Ident(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         if inner_dsl_functions is not None:
@@ -413,20 +405,16 @@ class Perm(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
-        assert isinstance(dsl_function_def, Perm)
         if inner_dsl_functions is not None:
             raise InnerDSLFunctionNotSupportedError()
-        if len(dsl_function_def.permutation) == 0:
+        if len(self.permutation) == 0:
             return lambda x: None
-        elif len(dsl_function_def.permutation) == 1:
-            return lambda x: dsl_function(x[dsl_function_def.permutation[0]])
+        elif len(self.permutation) == 1:
+            return lambda x: dsl_function(x[self.permutation[0]])
         else:
-            l = lambda x: dsl_function(
-                (*[x[key] for key in dsl_function_def.permutation],)
-            )
+            l = lambda x: dsl_function((*[x[key] for key in self.permutation],))
             return l
 
 
@@ -500,7 +488,6 @@ class Foreach(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         if inner_dsl_functions is None:
@@ -541,7 +528,6 @@ class If(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         if inner_dsl_functions is not None:
@@ -618,7 +604,6 @@ class Seq(DSLCoreFunctionDef):
     def compile(
         self,
         dsl_function: DSLFunction,
-        dsl_function_def: DSLFunctionDef,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
         if inner_dsl_functions is None:
