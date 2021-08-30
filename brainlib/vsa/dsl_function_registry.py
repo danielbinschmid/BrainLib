@@ -224,7 +224,7 @@ class DSLFunctionRegistry:
         for atomic_dsl_function_def in composition:
             if type(atomic_dsl_function_def) in self.registered_dsl_functions:
                 implementation_element = self.registered_dsl_functions[
-                    type(dsl_function_def)
+                    type(atomic_dsl_function_def)
                 ][0]
             else:
                 implementation_element = MissingImplementationElement()
