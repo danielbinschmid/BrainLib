@@ -6,13 +6,19 @@ import pytest
 def test_create_with_data():
     """Tests creating a VSA with optional data"""
 
-    implementations = [
-        MockVSAImplementationDef().create_implementation(MockVSAConfig())
-    ]
+    implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    dsl_function_registry = DSLFunctionRegistry()
     vsa = MockVSA(
-        implementations, config, dsl_function_registry, MockVSAData(config, [], "Test")
+        implementations,
+        config,
+        MockVSAData(
+            config,
+            [],
+            value="Test",
+            vector_refs=[],
+            vector_datas={},
+            unnormalized_vector_datas={},
+        ),
     )
     assert vsa.value == "Test"
 
@@ -20,19 +26,17 @@ def test_create_with_data():
 def test_nested_serialization():
     """Tests that a VSA with some data and plugins is serialized correctly"""
 
-    implementations = [
-        MockVSAImplementationDef().create_implementation(MockVSAConfig())
-    ]
+    implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    dsl_function_registry = DSLFunctionRegistry()
-    vsa = MockVSA(implementations, config, dsl_function_registry)
+    vsa = MockVSA(implementations, config)
     vsa.value = "TestVSA"
     plugin = vsa.create_plugin(MockVSAPluginConfig())
     plugin.value = "TestPlugin"
 
-    data = vsa.__getstate__()
+    data = vsa.getstate()
 
-    new_vsa = MockVSA(registry, data.config, data)
+    new_implementations = [MockVSAImplementation(MockVSAConfig())]
+    new_vsa = MockVSA(new_implementations, data.config, data)
 
     assert data.value == "TestVSA"
     assert len(data.plugins) == 1
@@ -46,29 +50,30 @@ def test_nested_serialization():
 def test_setstate_has_plugins():
     """Tests that an Error is raised if setstate is called if the VSA has plugins"""
 
-    implementations = [
-        MockVSAImplementationDef().create_implementation(MockVSAConfig())
-    ]
+    implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    dsl_function_registry = DSLFunctionRegistry()
-    vsa = MockVSA(implementations, config, dsl_function_registry)
+    vsa = MockVSA(implementations, config)
     plugin = vsa.create_plugin(MockVSAPluginConfig())
 
     with pytest.raises(HasPluginsError):
-        vsa.__setstate__(vsa.__getstate__())
+        vsa.setstate(vsa.getstate())
 
 
 def test_setstate_wrong_config():
     """Tests that an Error is raised if setstate is called with a conflicting config"""
 
-    implementations = [
-        MockVSAImplementationDef().create_implementation(MockVSAConfig())
-    ]
+    implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    dsl_function_registry = DSLFunctionRegistry()
-    vsa = MockVSA(implementations, config, dsl_function_registry)
+    vsa = MockVSA(implementations, config)
 
     with pytest.raises(ConfigConflictError):
-        vsa.__setstate__(
-            MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="")
+        vsa.setstate(
+            MockVSAData(
+                config=MockVSAConfig(vsa_id="OtherVSA"),
+                plugins=[],
+                value="",
+                vector_refs=[],
+                vector_datas={},
+                unnormalized_vector_datas={},
+            )
         )

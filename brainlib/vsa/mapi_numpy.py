@@ -3,14 +3,14 @@ import numpy.typing
 from math import sqrt, sin, cos, floor, ceil
 from typing import Iterable, Any, List
 from .vsa import VSA, VSAConfig
-from .vsa_implementation import VSAImplementationDef, VSAImplementation
-from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig
+from .vsa_implementation import VSAImplementation
+from .vsa_plugin import VSAPlugin, VSAPluginConfig
 from .mapi_python import MAPIConfig, MAPIPython
 from ..dsl import DSLFunctionDef, DSLFunction
 from ..dsl.dsl_types import *
 
 
-class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
+class MAPI(VSA[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc]]):
     """VSA using Multiply add permutate with intergers
 
     Bind is defined using elementwise multiplication.
@@ -22,7 +22,9 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc]]):
         super().__init__(implementations, MAPIConfig())
 
 
-class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
+class MAPINumpy(
+    MAPIPython[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc]]
+):
     """The documentation for all functions `dsl_function_` following the DSLFunctionDef refomatted in Python convention.
 
     TODO: Put independent implementations in superclass.
@@ -41,7 +43,7 @@ class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
             return super()._dsl_types.update(dsl_types)
         return dsl_types
 
-    def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:
+    def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return False
 
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
@@ -176,23 +178,3 @@ class MAPINumpy(MAPIPython[numpy.typing.NDArray[numpy.intc]]):
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         return lambda x: dsl_function(numpy.roll(x, 1))
-
-
-class MAPINumpyDef(VSAImplementationDef):
-    """Definition for MAPINumpy"""
-
-    def __init__(self):
-        self.implementation_id = "MAPINumpy"
-        self.vsa_id = "MAPI"
-
-    def is_hardware_supported(self):
-        return True
-
-    def supports_config(self, vsa_config: VSAConfig) -> bool:
-        return True
-
-    def calc_efficiency(self, vsa_config: VSAConfig) -> float:
-        return 1
-
-    def create_implementation(self, vsa_config: VSAConfig) -> VSAImplementation:
-        return MAPINumpy(vsa_config)
