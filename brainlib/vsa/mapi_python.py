@@ -2,10 +2,10 @@ import numpy
 import numpy.typing
 from typing import List, Tuple, Optional, Dict, Any, Callable, Type, TypeVar
 from collections.abc import Hashable
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 from .vsa import VSAConfig
 from .vsa_python import VSAPythonImplementation
-from .vector_ref import VectorRef
+from .vector_ref import InternalVectorRef
 from ..dsl import *
 from ..dsl.dsl_function import DoubleBranchingError
 
@@ -23,10 +23,11 @@ class MAPIConfig(VSAConfig):
         super().__init__("MAPI", vector_length)
 
 
-T = TypeVar("T")
+TVector = TypeVar("TVector")
+TUnnormalizedVector = TypeVar("TUnnormalizedVector")
 
 
-class MAPIPython(VSAPythonImplementation[T]):
+class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
     """MAPI implementation using Python and Numpy features."""
 
     @property
@@ -160,19 +161,26 @@ class MAPIPython(VSAPythonImplementation[T]):
         type_function = dsl_types[type(dsl_type)]
         return type_function()
 
-    def export_vector(self, ref: VectorRef) -> numpy.typing.NDArray[numpy.intc]:
+    def export_vector(self, ref: InternalVectorRef) -> numpy.typing.NDArray[numpy.intc]:
         raise NotImplementedError()
 
-    def import_vector(self, vector: numpy.typing.NDArray[numpy.intc]) -> VectorRef:
+    def import_vector(
+        self, vector: numpy.typing.NDArray[numpy.intc]
+    ) -> InternalVectorRef:
         raise NotImplementedError()
 
-    def delete_vector(self, ref: VectorRef) -> None:
+    def import_unnormalized_vector(
+        self, vector: numpy.typing.NDArray[numpy.intc]
+    ) -> InternalVectorRef:
         raise NotImplementedError()
 
-    def start_profiling(*profilers: List[Hashable]) -> None:
+    def delete_vector(self, ref: InternalVectorRef) -> None:
         raise NotImplementedError()
 
-    def end_profiling() -> Dict[Hashable, Any]:
+    def start_profiling(self, *profilers: List[Hashable]) -> None:
+        raise NotImplementedError()
+
+    def end_profiling(self) -> Dict[Hashable, Any]:
         raise NotImplementedError()
 
     @abstractmethod
