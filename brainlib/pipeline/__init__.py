@@ -53,5 +53,5 @@ __all__ = [
     "Variable",
     "TaskExtended",
     "task_decorator",
-    "generate_node_schema"
+    "generate_node_schema",
 ]

@@ -47,6 +47,7 @@ class MultiProcessingExecutor(PipelineExecutor):
 
 class MultiprocessingExecutor(ExecutorBasis):
     """Executes tasks using concurrent.futures"""
+
     process_pool: ProcessPoolExecutor
     use_cloudpickle: bool
     """If true, cloudpickle is used to pickle all arguments before passing

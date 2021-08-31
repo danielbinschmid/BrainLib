@@ -150,6 +150,7 @@ class RawNodeSchema(NodeSchema):
 
     Additionally holds a task_function representing the task to be carried out.
     """
+
     task_function = None
     # TODO: annotate / type hint this as the function the task will execute
 

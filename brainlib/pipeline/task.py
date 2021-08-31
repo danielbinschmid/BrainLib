@@ -112,12 +112,15 @@ class RawTask(Task):
     schema: pipeline_node_schema.RawNodeSchema
     """A node_schema to verify inputs and outputs during execution"""
 
-    def __init__(self, node: pipeline_node.Node, schema: pipeline_node_schema.RawNodeSchema):
+    def __init__(
+        self, node: pipeline_node.Node, schema: pipeline_node_schema.RawNodeSchema
+    ):
         super().__init__(node)
         self.schema = schema
 
-    def run(self, inputs: Dict[str, Any])\
-            -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+    def run(
+        self, inputs: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
         task_input = []
         for input_var in self.schema.input_variables:
             if input_var.identifier not in inputs.keys():
@@ -181,7 +184,7 @@ def generate_node_schema(func):
     raw_schema = pipeline_node_schema.RawNodeSchema(
         schema_name,
         input_variables=input_annotations,
-        output_variables=output_annotations
+        output_variables=output_annotations,
     )
 
     raw_schema.task_function = func
