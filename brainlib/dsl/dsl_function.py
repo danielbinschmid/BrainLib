@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Optional, Any
 from collections.abc import Callable
 from .dsl_types import DSLType
-from copy import deepcopy
+from copy import copy
 import brainlib.dsl.core_functions as core_functions
 
 
@@ -266,7 +266,7 @@ class DSLFunctionDef:
         Returns:
             An atomic version of `self`
         """
-        atomic_dsl_function_def = deepcopy(self)
+        atomic_dsl_function_def = copy(self)
         atomic_dsl_function_def.input_argument = None
         return atomic_dsl_function_def
 
