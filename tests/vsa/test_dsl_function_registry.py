@@ -1,5 +1,6 @@
 from typing import Optional, List
 from brainlib.dsl import *
+from brainlib.dsl.core_functions import InnerDSLFunctionNotSupportedError
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,

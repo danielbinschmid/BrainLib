@@ -177,7 +177,7 @@ class DSLFunctionDef:
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
-    def _postpone_method(self, method: Callable[Any], parameters: Tuple) -> None:
+    def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
 
         Args:
@@ -194,7 +194,7 @@ class DSLFunctionDef:
         else:
             self.postponed_methods.append((method, parameters))
 
-    def _continue_method(self, method: Callable[Any]) -> None:
+    def _continue_method(self, method: Callable) -> None:
         """Continues a postponed method execution.
 
         Args:

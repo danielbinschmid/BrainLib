@@ -366,6 +366,7 @@ class Perm(DSLCoreFunctionDef):
 
     def check_composition(self, input_argument: DSLFunctionDef) -> None:
         if input_argument.active_io_configuration is not None:
+            output_type: DSLType
             if isinstance(input_argument.active_io_configuration[1], TupleType):
                 assert isinstance(input_argument.active_io_configuration[1], TupleType)
                 for key in self.permutation:
@@ -381,8 +382,10 @@ class Perm(DSLCoreFunctionDef):
                     ]
                 else:
                     output_type = TupleType(
-                        input_argument.active_io_configuration[1].dsl_types[key]
-                        for key in self.permutation
+                        *(
+                            input_argument.active_io_configuration[1].dsl_types[key]
+                            for key in self.permutation
+                        )
                     )
             elif isinstance(input_argument.active_io_configuration[1], ArrayType):
                 raise ValueError(
@@ -469,6 +472,7 @@ class Foreach(DSLCoreFunctionDef):
                 dsl_function_def = (
                     Ident().with_input(input_type) >> self.inner_dsl_function_defs[0]
                 )
+                output_type: DSLType
                 if dsl_function_def.active_io_configuration[1].is_subtype_of(
                     VoidType()
                 ):

@@ -89,7 +89,7 @@ class VSABase(ABC, Generic[T]):
         """
 
     @abstractmethod
-    def end_profiling() -> Dict[Hashable, Any]:
+    def end_profiling(_) -> Dict[Hashable, Any]:
         """Ends all profiling
 
         Ends all profiling and returns the collected results
