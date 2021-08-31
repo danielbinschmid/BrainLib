@@ -746,13 +746,6 @@ export default class App extends Vue {
 </script>
 
 <style>
-body {
-    margin: 0;
-}
-html {
-    overflow: hidden !important;
-}
-
 .error-node .__title {
     background: var(--v-error-base) !important;
 }
