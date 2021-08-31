@@ -52,5 +52,5 @@ __all__ = [
     "Task",
     "Variable",
     "TaskExtended",
-    "generate_node_schema"
+    "generate_node_schema",
 ]

@@ -152,7 +152,6 @@ class RawNodeSchema(NodeSchema):
     Additionally holds a task_function representing the task to be carried out.
     """
 
-
     task_function: Callable
 
     def __init__(
