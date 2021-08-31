@@ -215,7 +215,7 @@ class DSLFunctionRegistry:
 
     def _compose_function(
         self, dsl_function: DSLFunction, inner_dsl_function: DSLFunction
-    ):
+    ) -> DSLFunction:
         return lambda x: dsl_function(inner_dsl_function(x))
 
     def dsl_function_def_partition_to_supported(
