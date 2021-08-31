@@ -77,9 +77,13 @@ class DSLCoreFunctionRegistry:
         Returns:
             The executable DSLFunction.
         """
-        # TODO: Add access to own registry to overload.
         if not isinstance(dsl_function_def, DSLCoreFunctionDef):
             NotACoreFunctionDefError()
+        if type(dsl_function_def) in self.registered_dsl_functions:
+            implementation_elements = self.registered_dsl_functions[
+                type(dsl_function_def)
+            ]
+            return implementation_elements[0].compile(dsl_function, inner_dsl_functions)
         return dsl_function_def.compile(dsl_function, inner_dsl_functions)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:

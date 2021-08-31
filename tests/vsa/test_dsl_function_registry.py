@@ -1,3 +1,4 @@
+from typing import Optional, List
 from brainlib.dsl import *
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
@@ -221,3 +222,24 @@ def test_reduce_dsl_function_def_partition_alternating_implementation(setup):
     assert len(reduced_dsl_function_def_partition) == 5
     composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
     assert len(composition) == 1
+
+
+def test_core_function_registry_fallbacks():
+    mapi_numpy = MAPINumpy(MAPIConfig())
+    mapi = MAPI([mapi_numpy])
+
+    def compilation_function(
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+        return dsl_function
+
+    mapi.dsl_function_registry.dsl_core_function_registry.register(
+        Ident, lambda x: True, compilation_function
+    )
+    example_dsl_operation = Ident().with_input(VectorType()) >> Ident()
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    assert not (numpy.array([1, 2, 3]) - result).any()
