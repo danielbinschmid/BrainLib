@@ -26,33 +26,51 @@ def raw_start() -> None:
 class TestExecutionWorkflow(unittest.TestCase):
 
     def test_simple_acyclic_pipeline_basic(self):
+        """No configuration no splits
+        BaseExecutor used for execution"""
         self.run_simple_acyclic_pipeline_test()
 
     def test_simple_acyclic_pipeline_ray(self):
+        """No configuration no splits
+        RayExecutor used for execution"""
         self.run_simple_acyclic_pipeline_test(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_simple_acyclic_pipeline_multiprocessing(self):
+        """No configuration no splits
+        Multiprocessing Executor used for execution"""
         self.run_simple_acyclic_pipeline_test(MultiProcessingExecutor())
 
     def test_acyclic_pipeline_dynamic_split_basic(self):
+        """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
+        BaseExecutor used for execution"""
         self.run_acyclic_pipeline_dynamic_split()
 
     def test_acyclic_pipeline_dynamic_split_ray(self):
+        """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
+        RayExecutor used for execution"""
         self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
+        """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
+        MultiprocessingExecutor used for execution"""
         self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
 
     def test_execution_with_loop_basic(self):
+        """Simple loop execution
+        BaseExecutor used for execution"""
         self.run_execution_with_loop(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_ray(self):
+        """Simple loop execution
+        RayExecutor used for execution"""
         RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_multiprocessing(self):
+        """Simple loop execution
+        MultiprocessingExecutor used for execution"""
         self.run_execution_with_loop(MultiProcessingExecutor())
 
     def run_simple_acyclic_pipeline_test(
