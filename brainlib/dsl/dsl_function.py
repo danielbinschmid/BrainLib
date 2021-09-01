@@ -65,7 +65,7 @@ class DSLFunctionDef:
                 dsl_function_def = dsl_function_def.input_argument
         return outer_dsl_function_def
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
 
         Args:

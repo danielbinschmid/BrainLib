@@ -1,6 +1,5 @@
 import numpy
-import numpy.typing
-from typing import List, Tuple, Optional, Dict, Any, Callable, Type, TypeVar
+from typing import List, Tuple, Optional, Dict, Any, Callable, Type, TypeVar, Union
 from collections.abc import Hashable
 from abc import abstractmethod, ABC
 from .vsa import VSAConfig
@@ -144,6 +143,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
 
         def compose_tuple() -> Type[Tuple[Any]]:
             """Recursively used to compose tuple with Python and Numpy datatypes."""
+            assert isinstance(dsl_type, TupleType)
             tuple_types = [
                 self._match_type(tuple_subtype) for tuple_subtype in dsl_type.dsl_types
             ]
@@ -161,16 +161,16 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         type_function = dsl_types[type(dsl_type)]
         return type_function()
 
-    def export_vector(self, ref: InternalVectorRef) -> numpy.typing.NDArray[numpy.intc]:
+    def export_vector(
+        self, ref: InternalVectorRef
+    ) -> Union[TVector, TUnnormalizedVector]:
         raise NotImplementedError()
 
-    def import_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
-    ) -> InternalVectorRef:
+    def import_vector(self, vector: TVector) -> InternalVectorRef:
         raise NotImplementedError()
 
     def import_unnormalized_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
+        self, vector: TUnnormalizedVector
     ) -> InternalVectorRef:
         raise NotImplementedError()
 

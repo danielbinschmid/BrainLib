@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import List, Tuple, Callable, Any, Optional, Type
+from typing import List, Tuple, Callable, Any, Optional, Type, Dict, Union
 from dataclasses import dataclass
 import brainlib.vsa.vsa as vsa_core
 from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType, Sin, Ident
@@ -12,10 +12,10 @@ class ImplementationElement:
     supports_dsl_function_def: Callable[[DSLFunctionDef], bool]
     """Function to check support."""
 
-    compile: Callable[[Any, ...], DSLFunction]
+    compile: Callable[..., DSLFunction]
     """Invokable function for implementation."""
 
-    def __eq__(self, other: ImplementationElement):
+    def __eq__(self, other: Any):
         if isinstance(other, ImplementationElement):
             return self.compile == other.compile
         else:
@@ -24,6 +24,11 @@ class ImplementationElement:
 
 class MissingImplementationElement:
     """Represents a missing implementation. Pairwise difference in comparison to simple None."""
+
+
+ImplementationElementOptional = Union[
+    ImplementationElement, MissingImplementationElement
+]
 
 
 class DSLCoreFunctionRegistry:
@@ -129,7 +134,7 @@ class DSLFunctionRegistry:
     Passes core function implementations to given DSLCoreFunctionRegistry.
     """
 
-    vsa: vsa_core.VSA
+    vsa: Optional[vsa_core.VSA]
     """The to this registry associated VSA."""
 
     dsl_core_function_registry: DSLCoreFunctionRegistry
@@ -148,13 +153,15 @@ class DSLFunctionRegistry:
     @property
     def registered_dsl_functions(
         self,
-    ) -> dict[Type[DSLFunctionDef], List[ImplementationElement]]:
+    ) -> Dict[Type[DSLFunctionDef], List[ImplementationElementOptional]]:
         """Dynamically builds dictionary from given VSA and its implementations."""
         if self.vsa is None:
             raise AttributeError(
                 "VSA needs to be set as class attribute to resolve existing supported atomic DSLFunctionDef types."
             )
-        registered_dsl_functions = dict()
+        registered_dsl_functions: Dict[
+            Type[DSLFunctionDef], List[ImplementationElementOptional]
+        ] = dict()
         for implementation in self.vsa.implementations:
             for (
                 supported_atomic_dsl_function_def_type
@@ -225,10 +232,11 @@ class DSLFunctionRegistry:
     def dsl_function_def_partition_to_supported(
         self,
         dsl_function_def: DSLFunctionDef,
-    ) -> List[Tuple[DSLFunctionDef, ImplementationElement]]:
+    ) -> List[Tuple[DSLFunctionDef, ImplementationElementOptional]]:
         """Partitions a given DSLFunctionDef to supported chunks with their corresponding implementation."""
         composition = dsl_function_def.composition_to_list()
         dsl_function_def_partition = list()
+        implementation_element: ImplementationElementOptional
         for atomic_dsl_function_def in composition:
             if type(atomic_dsl_function_def) in self.registered_dsl_functions:
                 implementation_element = self.registered_dsl_functions[
@@ -243,7 +251,9 @@ class DSLFunctionRegistry:
 
     def reduce_dsl_function_def_partition(
         self,
-        dsl_function_def_partition: List[Tuple[DSLFunctionDef, ImplementationElement]],
+        dsl_function_def_partition: List[
+            Tuple[DSLFunctionDef, ImplementationElementOptional]
+        ],
     ):
         """Composed DSLFunctionDef with similar implementations.
 

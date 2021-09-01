@@ -11,8 +11,8 @@ class Add(DSLFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
-                input_argument,
-            ]
+            ],
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -25,8 +25,8 @@ class Sub(DSLFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
-                input_argument,
-            ]
+            ],
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -39,8 +39,8 @@ class Mul(DSLFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
-                input_argument,
-            ]
+            ],
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -53,8 +53,8 @@ class TrueDiv(DSLFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), FloatType()),
-                input_argument,
-            ]
+            ],
+            input_argument,
         )
         self.check_composition(input_argument)
 
@@ -67,8 +67,8 @@ class FloorDiv(DSLFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
-                input_argument,
-            ]
+            ],
+            input_argument,
         )
         self.check_composition(input_argument)
 
