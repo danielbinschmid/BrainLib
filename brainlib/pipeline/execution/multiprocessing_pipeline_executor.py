@@ -86,6 +86,10 @@ class MultiprocessingExecutor(ExecutorBasis):
         else:
             return self.process_pool.submit(task.run, input_parameter)
 
+    """Shut down this particular executor.
+    
+    Proper shutdown will free resources the process pool used and thus is recommended."""
+
     def shutdown(self) -> None:
         self.process_pool.shutdown()
 

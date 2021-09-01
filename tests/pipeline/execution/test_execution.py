@@ -24,11 +24,13 @@ def raw_start() -> None:
 
 
 class TestExecutionWorkflow(unittest.TestCase):
+
     def test_simple_acyclic_pipeline_basic(self):
         self.run_simple_acyclic_pipeline_test()
 
     def test_simple_acyclic_pipeline_ray(self):
         self.run_simple_acyclic_pipeline_test(RayPipelineExecutor())
+        RayPipelineExecutor.shutdown()
 
     def test_simple_acyclic_pipeline_multiprocessing(self):
         self.run_simple_acyclic_pipeline_test(MultiProcessingExecutor())
@@ -38,21 +40,23 @@ class TestExecutionWorkflow(unittest.TestCase):
 
     def test_acyclic_pipeline_dynamic_split_ray(self):
         self.run_acyclic_pipeline_dynamic_split(RayPipelineExecutor())
+        RayPipelineExecutor.shutdown()
 
     def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
         self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
 
     def test_execution_with_loop_basic(self):
-        self.run_execution_with_loop()
+        self.run_execution_with_loop(RayPipelineExecutor())
+        RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_ray(self):
-        self.run_execution_with_loop(RayPipelineExecutor())
+        RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_multiprocessing(self):
         self.run_execution_with_loop(MultiProcessingExecutor())
 
     def run_simple_acyclic_pipeline_test(
-        self, executor: Optional[PipelineExecutor] = None
+            self, executor: Optional[PipelineExecutor] = None
     ):
         """No configuration no splits
         BaseExecutor is used for execution
@@ -135,7 +139,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             self.assertTrue(False)
 
     def run_acyclic_pipeline_dynamic_split(
-        self, executor: Optional[PipelineExecutor] = None
+            self, executor: Optional[PipelineExecutor] = None
     ):
         """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
 
@@ -227,7 +231,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                 super().__init__(node)
 
             def run(
-                self, inputs: Dict[str, Any]
+                    self, inputs: Dict[str, Any]
             ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
                 assert "x" in inputs
                 x = inputs["x"]
@@ -333,7 +337,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                 super().__init__(node)
 
             def run(
-                self, inputs: Dict[str, Any]
+                    self, inputs: Dict[str, Any]
             ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
                 assert "switch1" in inputs
                 return (
@@ -354,7 +358,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                 super().__init__(node)
 
             def run(
-                self, inputs: Dict[str, Any]
+                    self, inputs: Dict[str, Any]
             ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
                 assert "switch2" in inputs
                 return (
