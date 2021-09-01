@@ -203,7 +203,7 @@ class DSLFunctionDef:
         Behavior:
             Acts like `pass` if the input parameter `method` is not part of `self.postponed_methods`.
         """
-        method, parameters = next(
+        queried_method, parameters = next(
             (
                 postponed_method
                 for postponed_method in self.postponed_methods
@@ -211,9 +211,9 @@ class DSLFunctionDef:
             ),
             (None, None),
         )
-        if method is not None:
-            self.postponed_methods.remove((method, parameters))
-            method(*parameters)
+        if queried_method is not None:
+            self.postponed_methods.remove((queried_method, parameters))
+            queried_method(*parameters)
 
     def traverse_to_inner(self) -> DSLFunctionDef:
         """
@@ -273,7 +273,7 @@ class DSLFunctionDef:
     def cut_dsl_function_def(
         self,
         depth: int,
-    ) -> Tuple[DSLFunctionDef, DSLFunctionDef]:
+    ) -> Tuple[Optional[DSLFunctionDef], Optional[DSLFunctionDef]]:
         """Cuts DSLFunctionDef at input argument.
 
         Returns:
@@ -304,5 +304,5 @@ class DoubleBranchingError(RecursionError):
     """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 
-DSLFunction = Callable[[Any], Any]
+DSLFunction = Callable
 """Executable that is returned after DSLFunctionDef compilation."""

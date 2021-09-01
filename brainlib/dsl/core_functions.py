@@ -90,10 +90,12 @@ class ComposeTuple(DSLCoreFunctionDef):
         if input_argument is not None:
             if input_argument.active_io_configuration is not None:
                 activated_inner_dsl_function_defs = []
+                assert self.inner_dsl_function_defs is not None
                 for inner_dsl_function_def in self.inner_dsl_function_defs:
                     activated_inner_dsl_function_defs.append(
                         input_argument >> inner_dsl_function_def
                     )
+                assert None not in activated_inner_dsl_function_defs
                 output_argument_types = [
                     activated_inner_dsl_function_def.active_io_configuration[1]
                     for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
@@ -168,7 +170,8 @@ class ComposeArray(DSLCoreFunctionDef):
         """
         if input_argument is not None:
             if input_argument.active_io_configuration is not None:
-                activated_inner_dsl_function_defs = []
+                activated_inner_dsl_function_defs = list()
+                assert self.inner_dsl_function_defs is not None
                 for inner_dsl_function_def in self.inner_dsl_function_defs:
                     activated_inner_dsl_function_defs.append(
                         input_argument >> inner_dsl_function_def
@@ -258,7 +261,7 @@ class PythonFunction(DSLCoreFunctionDef):
         This should only be used if absolutely necessary, as it has a performance impact.
     """
 
-    python_function: Callable[PythonDSLType]
+    python_function: Callable[..., PythonDSLType]
     """Applied Python function."""
 
     io_configuration: Tuple[DSLType, DSLType]
@@ -266,7 +269,7 @@ class PythonFunction(DSLCoreFunctionDef):
 
     def __init__(
         self,
-        python_function: Callable[PythonDSLType],
+        python_function: Callable[..., PythonDSLType],
         io_configuration: Tuple[DSLType, DSLType],
         input_argument: Optional[DSLFunctionDef] = None,
     ):
@@ -454,6 +457,7 @@ class Foreach(DSLCoreFunctionDef):
         parallel: bool = False,
     ):
         """`function` output type is used to set."""
+        assert inner_dsl_function_defs is not None
         if len(inner_dsl_function_defs) != 1:
             raise InnerDSLFunctionsLengthError()
         if input_argument is None:
@@ -476,11 +480,13 @@ class Foreach(DSLCoreFunctionDef):
             if input_argument.active_io_configuration is not None:
                 if isinstance(input_argument.active_io_configuration[1], ArrayType):
                     input_type = input_argument.active_io_configuration[1].dsl_type
+                    assert self.inner_dsl_function_defs is not None
                     dsl_function_def = (
                         Ident().with_input(input_type)
                         >> self.inner_dsl_function_defs[0]
                     )
                     output_type: DSLType
+                    assert dsl_function_def.active_io_configuration is not None
                     if dsl_function_def.active_io_configuration[1].is_subtype_of(
                         VoidType()
                     ):
@@ -596,6 +602,7 @@ class Seq(DSLCoreFunctionDef):
         if input_argument is not None:
             if input_argument.active_io_configuration is not None:
                 activated_inner_dsl_function_defs = list()
+                assert self.inner_dsl_function_defs is not None
                 for inner_dsl_function_def in self.inner_dsl_function_defs:
                     activated_inner_dsl_function_defs.append(
                         input_argument >> inner_dsl_function_def
