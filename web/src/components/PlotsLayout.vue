@@ -1,13 +1,17 @@
 <template>
     <div>
+        <br />
+
         <compute-plot-form :compute="addMoreExamplePlots" />
+
+        <br />
 
         <v-container fluid>
             <v-row>
                 <v-col
                     class="shrink"
                     v-for="(plot, index) in plots"
-                    :key="index"
+                    :key="plot.name"
                     xl="3"
                     lg="4"
                     md="6"
@@ -19,9 +23,15 @@
                         :plot="plot"
                         @selectPlot="activePlot = plot"
                         @update:minimized="plot.minimized = $event"
+                        @deletePlot="deletePlot"
                     />
                 </v-col>
             </v-row>
+
+            <br />
+            <br />
+            <br />
+
             <v-row class="text-center d-flex align-center justify-space-around">
                 <v-btn color="accent" @click="displayMorePlots"
                     >Display More Plots</v-btn
@@ -30,6 +40,9 @@
                     >Display Less Plots</v-btn
                 >
             </v-row>
+
+            <br />
+            <br />
         </v-container>
 
         <plot-edit-view
@@ -130,6 +143,14 @@ export default class PlotsLayout extends Vue {
      */
     created(): void {
         this.plotsData = exampleData();
+    }
+
+    /**
+     * Deletes the specified plot.
+     */
+    deletePlot(plot: IPlot): void {
+        const arrayPosition = this.plots.indexOf(plot);
+        this.plots.splice(arrayPosition, 1);
     }
 }
 </script>
