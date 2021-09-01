@@ -12,10 +12,9 @@ from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
-    ImplementationElement,
-    MissingImplementationElement,
 )
-from .mapi_numpy import MAPINumpy, MAPI
+from .mapi import MAPI
+from .mapi_numpy import MAPINumpy
 from .mapi_python import MAPIConfig, MAPIPython
 
 
@@ -34,8 +33,6 @@ __all__ = [
     "VSAPluginData",
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
-    "ImplementationElement",
-    "MissingImplementationElement",
     "MAPINumpy",
     "MAPI",
     "MAPIConfig",

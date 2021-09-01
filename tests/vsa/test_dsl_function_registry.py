@@ -4,11 +4,13 @@ from brainlib.dsl.core_functions import InnerDSLFunctionNotSupportedError
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
-    ImplementationElement,
-    MissingImplementationElement,
     MAPINumpy,
     MAPIConfig,
     MAPI,
+)
+from brainlib.vsa.dsl_function_registry import (
+    ImplementationElement,
+    MissingImplementationElement,
 )
 import numpy
 import pytest
@@ -28,8 +30,10 @@ def setup():
 def test_dsl_function_registry_supports_function(setup):
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Bind() >> Permutate()
+    assert dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
     assert dsl_function_registry.supports_function(example_dsl_operation)
-    assert dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_does_not_support_function(setup):
@@ -38,8 +42,10 @@ def test_dsl_function_registry_does_not_support_function(setup):
 
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Const() >> Ident() >> Perm() >> NewDSLFunctionDef()
-    assert not dsl_function_registry.supports_function(example_dsl_operation)
-    assert dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
+    assert not dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
+    assert dsl_function_registry.supports_function(example_dsl_operation)
 
     class NewDSLFunctionDef(Bundle):
         pass
@@ -48,8 +54,10 @@ def test_dsl_function_registry_does_not_support_function(setup):
     example_dsl_operation = (
         Ident().with_input(TupleType(VectorType())) >> NewDSLFunctionDef()
     )
+    assert not dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
     assert not dsl_function_registry.supports_function(example_dsl_operation)
-    assert not dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_compile_function(setup):
@@ -80,16 +88,22 @@ def test_dsl_function_supports_distributed_function():
     ]
     mapi = MAPI(implementations)
     example_dsl_operation = Const() >> Ident() >> Perm()
+    assert mapi.dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
     assert mapi.dsl_function_registry.supports_function(example_dsl_operation)
-    assert mapi.dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
 
 def test_dsl_function_does_not_support_distributed_function():
     implementations = [LowerSupportMAPINumpy([Const]), LowerSupportMAPINumpy([Perm])]
     mapi = MAPI(implementations)
     example_dsl_operation = Const() >> Ident() >> Perm()
-    assert not mapi.dsl_function_registry.supports_function(example_dsl_operation)
-    assert mapi.dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
+    assert (
+        not mapi.dsl_function_registry.supports_function_without_core_function_registry(
+            example_dsl_operation
+        )
+    )
+    assert mapi.dsl_function_registry.supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_ident_in_core_function_registry():

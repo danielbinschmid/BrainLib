@@ -170,7 +170,7 @@ class ComposeArray(DSLCoreFunctionDef):
         """
         if input_argument is not None:
             if input_argument.active_io_configuration is not None:
-                activated_inner_dsl_function_defs = list()
+                activated_inner_dsl_function_defs = []
                 assert self.inner_dsl_function_defs is not None
                 for inner_dsl_function_def in self.inner_dsl_function_defs:
                     activated_inner_dsl_function_defs.append(
@@ -601,7 +601,7 @@ class Seq(DSLCoreFunctionDef):
     def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
         if input_argument is not None:
             if input_argument.active_io_configuration is not None:
-                activated_inner_dsl_function_defs = list()
+                activated_inner_dsl_function_defs = []
                 assert self.inner_dsl_function_defs is not None
                 for inner_dsl_function_def in self.inner_dsl_function_defs:
                     activated_inner_dsl_function_defs.append(

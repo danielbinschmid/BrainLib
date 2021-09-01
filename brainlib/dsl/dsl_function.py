@@ -33,7 +33,7 @@ class DSLFunctionDef:
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef, ...]] = None,
     ):
         """
         Behavior:
@@ -227,8 +227,12 @@ class DSLFunctionDef:
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
         """
+        Iterates from top to bottom through `input_argument` and adds
+        all DSLFunctionDef to a list, which is then returned.
+        All list elements are atomized DSLFunctionDef.
+
         Behaviour:
-            Creates a deepcopy for each atomic DSLFunctionDef.
+            Creates a copy for each atomic DSLFunctionDef.
 
         Returns:
             Composition of atomic `dsl_function_def`.
@@ -247,6 +251,10 @@ class DSLFunctionDef:
 
     def composition_to_non_atomic_list(self) -> List[DSLFunctionDef]:
         """
+        Behaves as `composition_to_list` without atomizing DSLFunctionDef instances
+        before adding them to the list.
+        The hierarchy of each DSLFunctionDef with its corresponding `input_argument` parameter is kept.
+
         Returns:
             Composition of non-atomic `dsl_function_def`.
         """
@@ -260,6 +268,9 @@ class DSLFunctionDef:
 
     def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
         """
+        Removes all internal DSLFunctionDef by creating a new instance of itself,
+        without the `input_argument`.
+
         Behaviour:
             Creates a deepcopy for each atomic DSLFunctionDef.
 
@@ -275,6 +286,9 @@ class DSLFunctionDef:
         depth: int,
     ) -> Tuple[Optional[DSLFunctionDef], Optional[DSLFunctionDef]]:
         """Cuts DSLFunctionDef at input argument.
+
+        Args:
+            depth: The depth where to cut the non atomic DSLFunctionDef.
 
         Returns:
             A tuple of both DSLFunctionDef pieces
