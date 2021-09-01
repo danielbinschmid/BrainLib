@@ -1,7 +1,7 @@
 import numpy
 import pytest
 from brainlib.dsl import *
-from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
+from brainlib.vsa import MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture

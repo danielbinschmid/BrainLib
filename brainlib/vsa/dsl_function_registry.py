@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import List, Tuple, Callable, Any, Optional, Type, Dict, Union
+from collections import defaultdict
 from dataclasses import dataclass
 import brainlib.vsa.vsa as vsa_core
 from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType
@@ -37,11 +38,11 @@ class DSLCoreFunctionRegistry:
     Those implementations can be used by any VSAImplementations as fallback, thus they are core functions.
     """
 
-    registered_dsl_functions: Dict[Type[DSLFunctionDef], _ImplementationElement]
+    registered_dsl_functions: Dict[Type[DSLFunctionDef], List[_ImplementationElement]]
     """Dictionary to associate a name to an ImplementationStack."""
 
     def __init__(self):
-        self.registered_dsl_functions = {}
+        self.registered_dsl_functions = defaultdict(list)
 
     def register(
         self,
@@ -60,14 +61,9 @@ class DSLCoreFunctionRegistry:
 
             compilation_function: Invocable compilation function of implementation.
         """
-        if dsl_function_def_type in self.registered_dsl_functions:
-            self.registered_dsl_functions[dsl_function_def_type].append(
-                _ImplementationElement(supports_dsl_function_def, compilation_function)
-            )
-        else:
-            self.registered_dsl_functions[dsl_function_def_type] = [
-                _ImplementationElement(supports_dsl_function_def, compilation_function)
-            ]
+        self.registered_dsl_functions[dsl_function_def_type].append(
+            _ImplementationElement(supports_dsl_function_def, compilation_function)
+        )
 
     def compile(
         self,
@@ -165,24 +161,14 @@ class DSLFunctionRegistry:
         """Dynamically builds dictionary from given VSA and its implementations."""
         registered_dsl_functions: Dict[
             Type[DSLFunctionDef], List[_ImplementationElementOptional]
-        ] = {}
+        ] = defaultdict(list)
         for implementation in self.vsa.implementations:
-            print(implementation.supported_atomic_dsl_function_def_types)
             for (
                 supported_atomic_dsl_function_def_type
             ) in implementation.supported_atomic_dsl_function_def_types:
-                print(supported_atomic_dsl_function_def_type)
-                print("---")
-                if supported_atomic_dsl_function_def_type in registered_dsl_functions:
-                    registered_dsl_functions[
-                        supported_atomic_dsl_function_def_type
-                    ].append(
-                        _ImplementationElement(lambda x: True, implementation.compile)
-                    )
-                else:
-                    registered_dsl_functions[supported_atomic_dsl_function_def_type] = [
-                        _ImplementationElement(lambda x: True, implementation.compile)
-                    ]
+                registered_dsl_functions[supported_atomic_dsl_function_def_type].append(
+                    _ImplementationElement(lambda x: True, implementation.compile)
+                )
         return registered_dsl_functions
 
     def compile(
