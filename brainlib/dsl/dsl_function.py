@@ -20,7 +20,7 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
-    inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]]
+    inner_dsl_function_defs: Optional[List[DSLFunctionDef]]
     """Specific inner DSLFunctionDef for compilation usage."""
 
     active_io_configuration: Optional[Tuple[DSLType, DSLType]]
@@ -33,7 +33,7 @@ class DSLFunctionDef:
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[List[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """
         Behavior:
@@ -226,12 +226,11 @@ class DSLFunctionDef:
         return dsl_function_def
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
-        """
-        Iterates from top to bottom through `input_argument` and adds
+        """Iterates from top to bottom through `input_argument` and adds
         all DSLFunctionDef to a list, which is then returned.
-        All list elements are atomized DSLFunctionDef.
 
         Behaviour:
+            All list elements are atomized DSLFunctionDef.
             Creates a copy for each atomic DSLFunctionDef.
 
         Returns:
@@ -250,10 +249,11 @@ class DSLFunctionDef:
         return composition
 
     def composition_to_non_atomic_list(self) -> List[DSLFunctionDef]:
-        """
-        Behaves as `composition_to_list` without atomizing DSLFunctionDef instances
+        """Behaves as `composition_to_list` without atomizing DSLFunctionDef instances
         before adding them to the list.
-        The hierarchy of each DSLFunctionDef with its corresponding `input_argument` parameter is kept.
+
+        Behaviour:
+            The hierarchy of each DSLFunctionDef with its corresponding `input_argument` parameter is kept.
 
         Returns:
             Composition of non-atomic `dsl_function_def`.
@@ -267,8 +267,7 @@ class DSLFunctionDef:
         return composition
 
     def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
-        """
-        Removes all internal DSLFunctionDef by creating a new instance of itself,
+        """Removes all internal DSLFunctionDef by creating a new instance of itself,
         without the `input_argument`.
 
         Behaviour:

@@ -6,7 +6,7 @@ from ..dsl import DSLFunctionDef, DSLCoreFunctionDef, DSLFunction, VoidType
 
 
 @dataclass
-class ImplementationElement:
+class _ImplementationElement:
     """An element in an ImplementationStack."""
 
     supports_dsl_function_def: Callable[[DSLFunctionDef], bool]
@@ -16,18 +16,18 @@ class ImplementationElement:
     """Invokable function for implementation."""
 
     def __eq__(self, other: Any):
-        if isinstance(other, ImplementationElement):
+        if isinstance(other, _ImplementationElement):
             return self.compile == other.compile
         else:
             return False
 
 
-class MissingImplementationElement:
+class _MissingImplementationElement:
     """Represents a missing implementation. Pairwise difference in comparison to simple None."""
 
 
-ImplementationElementOptional = Union[
-    ImplementationElement, MissingImplementationElement
+_ImplementationElementOptional = Union[
+    _ImplementationElement, _MissingImplementationElement
 ]
 
 
@@ -37,11 +37,11 @@ class DSLCoreFunctionRegistry:
     Those implementations can be used by any VSAImplementations as fallback, thus they are core functions.
     """
 
-    registered_dsl_functions: Dict[Type[DSLFunctionDef], ImplementationElement]
+    registered_dsl_functions: Dict[Type[DSLFunctionDef], _ImplementationElement]
     """Dictionary to associate a name to an ImplementationStack."""
 
     def __init__(self):
-        self.registered_dsl_functions = dict()
+        self.registered_dsl_functions = {}
 
     def register(
         self,
@@ -62,11 +62,11 @@ class DSLCoreFunctionRegistry:
         """
         if dsl_function_def_type in self.registered_dsl_functions:
             self.registered_dsl_functions[dsl_function_def_type].append(
-                ImplementationElement(supports_dsl_function_def, compilation_function)
+                _ImplementationElement(supports_dsl_function_def, compilation_function)
             )
         else:
             self.registered_dsl_functions[dsl_function_def_type] = [
-                ImplementationElement(supports_dsl_function_def, compilation_function)
+                _ImplementationElement(supports_dsl_function_def, compilation_function)
             ]
 
     def compile(
@@ -93,7 +93,20 @@ class DSLCoreFunctionRegistry:
             implementation_elements = self.registered_dsl_functions[
                 type(dsl_function_def)
             ]
-            return implementation_elements[0].compile(dsl_function, inner_dsl_functions)
+            current_implementation_element = next(
+                (
+                    implementation_element
+                    for implementation_element in implementation_elements
+                    if implementation_element.supports_dsl_function_def(
+                        dsl_function_def
+                    )
+                ),
+                None,
+            )
+            if current_implementation_element is not None:
+                return current_implementation_element.compile(
+                    dsl_function, inner_dsl_functions
+                )
         return dsl_function_def.compile(dsl_function, inner_dsl_functions)
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
@@ -148,24 +161,27 @@ class DSLFunctionRegistry:
     @property
     def registered_dsl_functions(
         self,
-    ) -> Dict[Type[DSLFunctionDef], List[ImplementationElementOptional]]:
+    ) -> Dict[Type[DSLFunctionDef], List[_ImplementationElementOptional]]:
         """Dynamically builds dictionary from given VSA and its implementations."""
         registered_dsl_functions: Dict[
-            Type[DSLFunctionDef], List[ImplementationElementOptional]
-        ] = dict()
+            Type[DSLFunctionDef], List[_ImplementationElementOptional]
+        ] = {}
         for implementation in self.vsa.implementations:
+            print(implementation.supported_atomic_dsl_function_def_types)
             for (
                 supported_atomic_dsl_function_def_type
             ) in implementation.supported_atomic_dsl_function_def_types:
+                print(supported_atomic_dsl_function_def_type)
+                print("---")
                 if supported_atomic_dsl_function_def_type in registered_dsl_functions:
                     registered_dsl_functions[
                         supported_atomic_dsl_function_def_type
                     ].append(
-                        ImplementationElement(lambda x: True, implementation.compile)
+                        _ImplementationElement(lambda x: True, implementation.compile)
                     )
                 else:
                     registered_dsl_functions[supported_atomic_dsl_function_def_type] = [
-                        ImplementationElement(lambda x: True, implementation.compile)
+                        _ImplementationElement(lambda x: True, implementation.compile)
                     ]
         return registered_dsl_functions
 
@@ -202,7 +218,9 @@ class DSLFunctionRegistry:
                 implementation_element,
             ) = reduced_dsl_function_def_partition_element
             if implementation_element is not None:
-                if not isinstance(implementation_element, MissingImplementationElement):
+                if not isinstance(
+                    implementation_element, _MissingImplementationElement
+                ):
                     inner_dsl_function = implementation_element.compile(
                         dsl_function_def
                     )
@@ -238,7 +256,7 @@ class DSLFunctionRegistry:
     def dsl_function_def_partition_to_supported(
         self,
         dsl_function_def: DSLFunctionDef,
-    ) -> List[Tuple[DSLFunctionDef, ImplementationElementOptional]]:
+    ) -> List[Tuple[DSLFunctionDef, _ImplementationElementOptional]]:
         """Partitions a given DSLFunctionDef to supported chunks with their corresponding implementation.
 
         Args:
@@ -249,14 +267,14 @@ class DSLFunctionRegistry:
         """
         composition = dsl_function_def.composition_to_list()
         dsl_function_def_partition = []
-        implementation_element: ImplementationElementOptional
+        implementation_element: _ImplementationElementOptional
         for atomic_dsl_function_def in composition:
             if type(atomic_dsl_function_def) in self.registered_dsl_functions:
                 implementation_element = self.registered_dsl_functions[
                     type(atomic_dsl_function_def)
                 ][0]
             else:
-                implementation_element = MissingImplementationElement()
+                implementation_element = _MissingImplementationElement()
             dsl_function_def_partition.append(
                 (atomic_dsl_function_def, implementation_element)
             )
@@ -265,7 +283,7 @@ class DSLFunctionRegistry:
     def reduce_dsl_function_def_partition(
         self,
         dsl_function_def_partition: List[
-            Tuple[DSLFunctionDef, ImplementationElementOptional]
+            Tuple[DSLFunctionDef, _ImplementationElementOptional]
         ],
     ):
         """Composed DSLFunctionDef with similar implementations.
@@ -289,7 +307,7 @@ class DSLFunctionRegistry:
         dsl_function_def_partition.append(
             (
                 DSLFunctionDef([(VoidType(), VoidType())]),
-                MissingImplementationElement(),
+                _MissingImplementationElement(),
             ),
         )
         for dsl_function_def_partition_element in dsl_function_def_partition:
@@ -326,19 +344,15 @@ class DSLFunctionRegistry:
         """
         composition = dsl_function_def.composition_to_list()
         if not all(
-            [
-                type(atomic_dsl_function_def) in self.registered_dsl_functions
-                for atomic_dsl_function_def in composition
-            ]
+            type(atomic_dsl_function_def) in self.registered_dsl_functions
+            for atomic_dsl_function_def in composition
         ):
             return False
         for atomic_dsl_function_def in composition:
             if not any(
-                [
-                    implementation.supports_dsl_function_def(dsl_function_def)
-                    for implementation in self.registered_dsl_functions[
-                        type(atomic_dsl_function_def)
-                    ]
+                implementation.supports_dsl_function_def(dsl_function_def)
+                for implementation in self.registered_dsl_functions[
+                    type(atomic_dsl_function_def)
                 ]
             ):
                 return False
@@ -363,7 +377,7 @@ class DSLFunctionRegistry:
                 implementation_element,
             ) = reduced_dsl_function_def_partition_element
             if implementation_element is not None:
-                if isinstance(implementation_element, MissingImplementationElement):
+                if isinstance(implementation_element, _MissingImplementationElement):
                     is_supported &= self.dsl_core_function_registry.supports_function(
                         dsl_function_def
                     )

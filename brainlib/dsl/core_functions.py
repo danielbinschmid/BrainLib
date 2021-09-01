@@ -58,7 +58,7 @@ class ComposeTuple(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -69,7 +69,7 @@ class ComposeTuple(DSLCoreFunctionDef):
             inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
         if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = tuple()
+            inner_dsl_function_defs = []
         if input_argument is None:
             super().__init__(
                 [(DSLType(), TupleType(DSLType()))],
@@ -137,7 +137,7 @@ class ComposeArray(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef, ...]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -148,7 +148,7 @@ class ComposeArray(DSLCoreFunctionDef):
             inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
         if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = tuple()
+            inner_dsl_function_defs = []
         if input_argument is None:
             super().__init__(
                 [(DSLType(), ArrayType(DSLType()))],
@@ -453,7 +453,7 @@ class Foreach(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
         parallel: bool = False,
     ):
         """`function` output type is used to set."""
@@ -574,7 +574,7 @@ class Seq(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument and all inner_dsl_function_defs.
 
@@ -585,7 +585,7 @@ class Seq(DSLCoreFunctionDef):
             inner_dsl_function_defs: DSLFunctions as templates for sequential execution.
         """
         if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = tuple()
+            inner_dsl_function_defs = []
         self.inner_dsl_function_defs = inner_dsl_function_defs
         if input_argument is None:
             super().__init__(

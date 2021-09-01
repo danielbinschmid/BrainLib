@@ -73,11 +73,9 @@ class VSAImplementation(
         """
         composition = dsl_function_def.composition_to_list()
         if not all(
-            [
-                type(atomic_dsl_function_def)
-                in self.supported_atomic_dsl_function_def_types
-                for atomic_dsl_function_def in composition
-            ]
+            type(atomic_dsl_function_def)
+            in self.supported_atomic_dsl_function_def_types
+            for atomic_dsl_function_def in composition
         ):
             return False
         return True

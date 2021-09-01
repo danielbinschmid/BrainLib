@@ -75,7 +75,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         }
 
     @property
-    def supported_atomic_dsl_function_def_types(self):
+    def supported_atomic_dsl_function_def_types(self) -> List[Type[DSLFunctionDef]]:
         """Builds list of supported atomic DSLFunctionDef types from .`self.mplementations` dictionary."""
         return self._implementations.keys()
 
