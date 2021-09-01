@@ -77,10 +77,9 @@ import { Prop, Watch } from "vue-property-decorator";
 import Component from "vue-class-component";
 import { IFormInput } from "../data/FormInput";
 import { FormType } from "../components/FormType";
-//import { PlotType } from "../components/PlotType";
 import InputRenderer from "../components/InputRenderer.vue";
 import * as api from "../data/api";
-//import { getDataFrame } from "../components/util";
+import { getDataFrame } from "../components/util";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -100,8 +99,8 @@ export default class ComputePlotForm extends Vue {
     compute!: void;
 
     //??? How do I know the ID of the data frame to be rendered? ???
-    private dataFrameID: number | null = null;
-    private dataFrame: api.DataFrame | null = null;
+    private dataFrameID?: number | null = null;
+    private dataFrame?: api.DataFrame | null = null;
 
     private selectedFormInputs: {
         default: IFormInput[];
@@ -165,7 +164,7 @@ export default class ComputePlotForm extends Vue {
 
     /**
      * Get the child form inputs of the parent.
-     * 
+     *
      * @param parent of the child form inputs
      * @returns the IFormInput list of child form inputs
      */
@@ -306,12 +305,11 @@ export default class ComputePlotForm extends Vue {
 
     /**
      * Determines the data frame which should be explored on the Web UI.
-     
+     */
     async determineDataFrame(): Promise<void> {
         if (this.dataFrameID != null) {
             this.dataFrame = await getDataFrame(this.dataFrameID);
         }
     }
-    */
 }
 </script>

@@ -10,7 +10,7 @@
 
 <script lang="ts">
 import { Component, InjectReactive, Prop, Vue, Watch } from 'vue-property-decorator';
-import { getNodeSchema } from '../../util';
+import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
 
 /**
@@ -53,7 +53,7 @@ export default class SchemaSelectOption extends Vue {
      */
     @Watch("schema")
     async selectionChanged(): Promise<void> {
-        if (this.schema != null) {
+        if (this.schema) {
             const nodeSchema = await getNodeSchema(this.schema!);
             if (nodeSchema != undefined) {
                 this.node.onSchemaChanged(nodeSchema);
