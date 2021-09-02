@@ -19,42 +19,42 @@ import { PipelineStatus } from "../components/PipelineStatus";
 export default function addPipelinesExampleData(): IPipeline[] {
     const pipelinesData: IPipeline[] = [];
     pipelinesData.push({
-        id: "Pipeline 1",
+        id: "Pipeline_1",
         description: "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
         status: PipelineStatus.SUCCESS,
         minimized: false,
         columnSize: 4,
     });
     pipelinesData.push({
-        id: "Pipeline 2",
+        id: "Pipeline_2",
         description: "This is an example description.",
         status: PipelineStatus.FAILED,
         minimized: false,
         columnSize: 4,
     });
     pipelinesData.push({
-        id: "Pipeline 3",
+        id: "Pipeline_3",
         description: "This is an example description.",
         status: PipelineStatus.PAUSED,
         minimized: false,
         columnSize: 4,
     });
     pipelinesData.push({
-        id: "Pipeline 4",
+        id: "Pipeline_4",
         description: "This is an example description.",
         status: PipelineStatus.RUNNING,
         minimized: false,
         columnSize: 4,
     });
     pipelinesData.push({
-        id: "Pipeline 5",
+        id: "Pipeline_5",
         description: "This is an example description.",
         status: PipelineStatus.INITIALIZING,
         minimized: false,
         columnSize: 4,
     });
     pipelinesData.push({
-        id: "Pipeline 6",
+        id: "Pipeline_6",
         description: "This is an example description.",
         status: PipelineStatus.PENDING,
         minimized: false,

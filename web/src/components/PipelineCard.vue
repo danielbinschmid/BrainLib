@@ -231,6 +231,26 @@
                                 </template>
                                 <span>{{ "Success" }}</span>
                             </v-tooltip>
+
+                            <v-tooltip top>
+                                <template v-slot:activator="{ on, attrs }">
+                                    <div
+                                        class="text-center"
+                                        v-if="pipeline.status === 'New'"
+                                    >
+                                        <span
+                                            class="card-title-flex-box"
+                                            v-bind="attrs"
+                                            v-on="on"
+                                        >
+                                            <v-icon x-large color="accent">
+                                                mdi-new-box
+                                            </v-icon>
+                                        </span>
+                                    </div>
+                                </template>
+                                <span>{{ "New" }}</span>
+                            </v-tooltip>
                         </v-card-text>
 
                         <v-spacer></v-spacer>

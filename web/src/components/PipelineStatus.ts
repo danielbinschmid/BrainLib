@@ -4,5 +4,6 @@ export enum PipelineStatus{
     RUNNING = "Running",
     PAUSED = "Paused",
     FAILED = "Failed",
-    SUCCESS = "Success"
+    SUCCESS = "Success",
+    NEW = "New"
 }

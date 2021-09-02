@@ -15,7 +15,7 @@
                     xs="12"
                 >
                     <pipeline-card
-                        :isVisible="index < numberOfPipelines"
+                        :isVisible="index >= (page-1)*pageSize && index < (page -1)*pageSize + pageSize "
                         :pipeline="pipeline"
                         @selectPipeline="activePipeline = pipeline"
                         @update:minimized="pipeline.minimized = $event"
@@ -32,20 +32,131 @@
                     sm="12"
                     xs="12"
                 >
-                    <v-tooltip bottom>
-                        <template v-slot:activator="{ on, attrs }">
-                            <v-btn
-                                icon
-                                color="accent"
-                                v-bind="attrs"
-                                v-on="on"
-                                x-large
+                    <template>
+                        <v-row justify="center">
+                            <v-dialog
+                                v-model="addPipelineDialog"
+                                persistent
+                                max-width="600px"
                             >
-                                <v-icon x-large>mdi-plus-circle</v-icon>
-                            </v-btn>
-                        </template>
-                        <span>Add New Pipeline</span>
-                    </v-tooltip>
+                                <template
+                                    v-slot:activator="{ on: dialog, attrs }"
+                                >
+                                    <v-tooltip top>
+                                        <template
+                                            v-slot:activator="{
+                                                on: tooltip,
+                                            }"
+                                        >
+                                            <v-btn
+                                                icon
+                                                color="accent"
+                                                v-bind="attrs"
+                                                v-on="{
+                                                    ...tooltip,
+                                                    ...dialog,
+                                                }"
+                                                x-large
+                                            >
+                                                <v-icon x-large
+                                                    >mdi-plus-circle
+                                                </v-icon>
+                                            </v-btn>
+                                        </template>
+                                        <span>
+                                            {{ "Add New Pipeline" }}
+                                        </span>
+                                    </v-tooltip>
+                                </template>
+                                <v-card>
+                                    <v-card-title>
+                                        <span class="text-h5"
+                                            >New Pipeline</span
+                                        >
+                                    </v-card-title>
+                                    <v-card-text>
+                                        <v-container>
+                                            <v-row>
+                                                <v-col cols="12" sm="8" md="6">
+                                                    <v-text-field
+                                                        v-model="id"
+                                                        label="ID*"
+                                                        hint="WARNING: Spaces will be deleted from the input."
+                                                        persistent-hint
+                                                        :rules="[
+                                                            () =>
+                                                                !!id ||
+                                                                'This field is required',
+                                                            uniqueIDCheck,
+                                                            idCheck,
+                                                        ]"
+                                                        :error-messages="
+                                                            errorMessages
+                                                        "
+                                                        @input="emptyIDCheck"
+                                                        required
+                                                    ></v-text-field>
+                                                </v-col>
+                                                <v-col cols="12">
+                                                    <v-text-field
+                                                        v-model="description"
+                                                        label="Description"
+                                                        hint="Can also be added later on."
+                                                        clearable
+                                                    ></v-text-field>
+                                                </v-col>
+                                            </v-row>
+                                        </v-container>
+                                        <small>*indicates required field</small>
+                                    </v-card-text>
+                                    <v-card-actions>
+                                        <v-spacer></v-spacer>
+                                        <div
+                                            v-if="
+                                                !this.idUnique || this.idEmpty
+                                            "
+                                        >
+                                            <v-btn
+                                                color="accent"
+                                                text
+                                                @click="
+                                                    addPipelineDialog = false
+                                                "
+                                                @click.stop="addPipeline"
+                                                disabled
+                                            >
+                                                Create
+                                            </v-btn>
+                                        </div>
+                                        <div
+                                            v-if="
+                                                this.idUnique && !this.idEmpty
+                                            "
+                                        >
+                                            <v-btn
+                                                color="accent"
+                                                text
+                                                @click="
+                                                    addPipelineDialog = false
+                                                "
+                                                @click.stop="addPipeline"
+                                            >
+                                                Create
+                                            </v-btn>
+                                        </div>
+                                        <v-btn
+                                            color="grey"
+                                            text
+                                            @click="addPipelineDialog = false"
+                                            @click.stop="resetForm"
+                                        >
+                                            Cancel
+                                        </v-btn>
+                                    </v-card-actions>
+                                </v-card>
+                            </v-dialog>
+                        </v-row>
+                    </template>
                 </v-col>
             </v-row>
 
@@ -53,17 +164,25 @@
             <br />
             <br />
 
-            <v-row class="text-center d-flex align-center justify-space-around">
-                <v-btn color="accent" @click="displayMorePipelines"
-                    >Display More Pipelines</v-btn
-                >
-                <v-btn color="accent" @click="displayLessPipelines"
-                    >Display Less Pipelines</v-btn
-                >
-            </v-row>
+            <v-row class="text-center d-flex align-center justify-center">
+                <v-pagination
+                    v-model="page"
+                    :length="paginationLength"
+                    :total-visible="6"
+                    color="accent"
+                    @input="handlePageChange"
+                ></v-pagination>
 
-            <br />
-            <br />
+                <v-col cols="4" sm="1">
+                    <v-select
+                        v-model="pageSize"
+                        :items="pageSizes"
+                        label="Items per Page"
+                        color="accent"
+                        @change="handlePageSizeChange"
+                    ></v-select>
+                </v-col>
+            </v-row>
         </v-container>
     </div>
 </template>
@@ -74,7 +193,6 @@ import Vue from "vue";
 import Component from "vue-class-component";
 import PipelineCard from "../components/PipelineCard.vue";
 import exampleData, { IPipeline } from "../data/Pipeline";
-import { PipelineStatus } from "../components/PipelineStatus";
 
 /**
  * Main component of the pipeline list layout for the Web UI.
@@ -86,29 +204,42 @@ import { PipelineStatus } from "../components/PipelineStatus";
     },
 })
 export default class PipelinesLayout extends Vue {
+    //Pipeline variables in general
     private pipelineData: IPipeline[] = [];
     private activePipeline: IPipeline | null = null;
     private numberOfDisplayedPipelines = 8;
     private defaultNumberOfPipelines = 8;
 
+    //Add Pipeline variables
+    private addPipelineDialog = false;
+    private id = "";
+    private description = "";
+    private idUnique = true;
+    private idEmpty = true;
+    private errorMessages = "";
+
+    //Pagination variables
+    private page = 1;
+    private pageSize = 5;
+
     /**
      * Getter for the pipelines' data.
      */
-    get pipelines(): IPipeline[] {
+    private get pipelines(): IPipeline[] {
         return this.pipelineData;
     }
 
     /**
      * Getter of the number of pipelines, which should be displayed on the Web UI.
      */
-    get numberOfPipelines(): number {
+    private get numberOfPipelines(): number {
         return this.numberOfDisplayedPipelines;
     }
 
     /**
      * Increase the number of shown pipelines on the Web UI.
      */
-    displayMorePipelines(): void {
+    private displayMorePipelines(): void {
         this.numberOfDisplayedPipelines += this.defaultNumberOfPipelines;
 
         if (this.numberOfPipelines > this.pipelines.length) {
@@ -118,7 +249,7 @@ export default class PipelinesLayout extends Vue {
     /**
      * Decrease the number of shown pipelines on the Web UI.
      */
-    displayLessPipelines(): void {
+    private displayLessPipelines(): void {
         if (this.numberOfPipelines % this.defaultNumberOfPipelines != 0) {
             this.numberOfDisplayedPipelines -=
                 this.numberOfPipelines % this.defaultNumberOfPipelines;
@@ -132,33 +263,150 @@ export default class PipelinesLayout extends Vue {
     }
 
     /**
-     * Add more examples of pipelines to the Web UI.
-     */
-    addMoreExamplePipelines(): void {
-        this.pipelineData.push({
-            id: "Pipeline " + this.pipelineData.length,
-            description: "This is an example description.",
-            status: PipelineStatus.INITIALIZING,
-            minimized: false,
-            columnSize: 4,
-        });
-        this.numberOfDisplayedPipelines = this.pipelineData.length;
-    }
-
-    /**
      * Vue: Run code after an instance is created.
      * (Loading the example data into the array before rendering the page.)
      */
-    created(): void {
+    private created(): void {
         this.pipelineData = exampleData();
     }
 
     /**
      * Deletes the specified pipeline.
      */
-    deletePipeline(pipeline: IPipeline): void {
+    private deletePipeline(pipeline: IPipeline): void {
+        var pageChangeValue = 0;
+
+        if (Math.max(1, Math.ceil((this.pipelines.length-1) / this.pageSize)) < this.paginationLength && this.page == this.paginationLength) {
+            pageChangeValue = this.page -1;
+        } else {
+            pageChangeValue = this.page;
+        }
+
         const arrayPosition = this.pipelines.indexOf(pipeline);
         this.pipelines.splice(arrayPosition, 1);
+
+        this.handlePageChange(pageChangeValue);
+    }
+
+    /**
+     * Adds a new pipeline to the data.
+     */
+    private addPipeline(): void {
+        var pageChangeValue = 0;
+
+        if (Math.max(1, Math.ceil((this.pipelines.length+1) / this.pageSize)) > this.page) {
+            pageChangeValue = Math.max(1, Math.ceil((this.pipelines.length+1) / this.pageSize));
+        } else {
+            pageChangeValue = this.page;
+        }
+
+        var trimmedID = this.id.replace(/\s/g, "");
+        var trimmedDescription = this.description.trim();
+
+        this.pipelineData.push({
+            id: trimmedID,
+            description: trimmedDescription,
+            status: "New",
+            minimized: false,
+            columnSize: 4,
+        });
+
+        this.numberOfDisplayedPipelines = this.pipelineData.length;
+
+        this.resetForm();
+
+        this.handlePageChange(pageChangeValue);
+    }
+
+    /**
+     * Checks whether the specified pipeline id is already taken.
+     */
+    private uniqueIDCheck(): boolean {
+        var trimmedID = this.id.replace(/\s/g, "");
+        this.idUnique = true;
+
+        this.pipelineData.forEach((pipeline) => {
+            var trimmedExistingID = pipeline.id.replace(/\s/g, "");
+
+            if (trimmedExistingID === trimmedID) {
+                this.idUnique = false;
+            }
+        });
+
+        if (!this.idUnique) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Sets the error message to "ID must be unique." when there is input on the id field and this input is already taken (= not unique).
+     */
+    private idCheck(): boolean {
+        this.errorMessages =
+            this.id && !this.idUnique ? "ID must be unique." : "";
+
+        return true;
+    }
+
+    /**
+     * Checks whether the id input field is empty.
+     */
+    private emptyIDCheck(): boolean {
+        var trimmedID = this.id.replace(/\s/g, "");
+
+        if (trimmedID != "") {
+            this.idEmpty = false;
+        } else {
+            this.idEmpty = true;
+        }
+
+        if (!this.idEmpty) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Resets the add pipeline form.
+     */
+    private resetForm(): void {
+        this.id = "";
+        this.description = "";
+        this.idEmpty = true;
+    }
+
+    /**
+     * Getter for the displayed pages of the pipelines.
+     */
+    private get paginationLength(): number {
+        return Math.max(1, Math.ceil(this.pipelines.length / this.pageSize));
+    }
+
+    /**
+     * Getter for the possible visible pipelines per page.
+     */
+    private get pageSizes(): number[] {
+        return [5, 10, 15, 20, 25, this.pipelines.length];
+    }
+
+    /**
+     * If the amount of pipelines per page is changed, the page size needs to be adapted.
+     */
+    private handlePageSizeChange(size: number): void {
+        this.page = 1;
+        this.pageSize = size;
+        this.pipelines;
+    }
+
+    /**
+     * If the user changes the page different pipelines need to be displayed.
+     */
+    private handlePageChange(value: number): void {
+        this.page = value;
+        this.pipelines;
     }
 }
 </script>
