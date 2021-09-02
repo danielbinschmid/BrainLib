@@ -109,7 +109,7 @@ class VSAImplementation(
         """
 
     @abstractmethod
-    def start_profiling(self, *profilers: List[Hashable]) -> None:
+    def start_profiling(self, *profilers: Hashable) -> None:
         """Starts profiling
 
         Starts profiling of specified profilers.

@@ -131,7 +131,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             A VectorRef representing the InternalVectorRef
         """
 
-        vector_ref, _ = self.vector_refs.get(internal_vector.id)
+        vector_ref, _ = self.vector_refs[internal_vector.id]
         if vector_ref is None:
             vector_ref = VectorRef(internal_vector.id, internal_vector.unnormalized)
             self.vector_refs[internal_vector.id] = (vector_ref, internal_vector)
@@ -158,7 +158,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         else:
             return external
 
-    def _escape_external_vector(self, external_vector: VectorRef) -> VectorRef:
+    def _escape_external_vector(self, external_vector: VectorRef) -> InternalVectorRef:
         """Escapes an VectorRef
 
         Args:
@@ -168,7 +168,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             A VectorRef representing the VectorRef
         """
 
-        _, internal_vector_ref = self.vector_refs.get(external_vector.id)
+        _, internal_vector_ref = self.vector_refs[external_vector.id]
         if internal_vector_ref is None:
             raise UnknownVectorRefError(f"{external_vector} is unknown")
         return internal_vector_ref
@@ -239,16 +239,16 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         )
 
     def delete_vector(self, vector_ref: VectorRef) -> None:
-        vector_ref, _ = self.vector_refs.pop(vector_ref.id, None)
-        if vector_ref is None:
+        _, internal_vector_ref = self.vector_refs.pop(vector_ref.id, (None, None))
+        if internal_vector_ref is None:
             raise UnknownVectorRefError()
-        elif vector_ref.reference_counter == 0:
+        elif internal_vector_ref.reference_counter == 0:
             for implementation in self.implementations:
-                implementation.delete_vector(vector_ref)
+                implementation.delete_vector(internal_vector_ref)
 
     def start_profiling(
         self,
-        *profilers: List[Hashable],
+        *profilers: Hashable,
         implementations: Optional[List[VSAImplementation]] = None,
     ) -> None:
         """Starts profiling
@@ -282,7 +282,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         else:
             for implementation in self.implementations:
                 implementation.start_profiling(
-                    list(set(profilers) & set(implementation.supported_profilers))
+                    *(set(profilers) & set(implementation.supported_profilers))
                 )
 
     def end_profiling(
