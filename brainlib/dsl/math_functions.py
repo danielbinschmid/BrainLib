@@ -1,9 +1,11 @@
-from typing import Optional
-from .dsl_function import DSLFunctionDef
+from typing import Optional, List
+from math import sqrt, sin, cos, floor, ceil
+from .core_functions import DSLCoreFunctionDef
+from .dsl_function import DSLFunctionDef, DSLFunction
 from .dsl_types import BoolType, TupleType, ArrayType, IntType, FloatType, DSLType
 
 
-class Add(DSLFunctionDef):
+class Add(DSLCoreFunctionDef):
     """Adds two numbers either of FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -16,8 +18,15 @@ class Add(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(sum(x))
 
-class Sub(DSLFunctionDef):
+
+class Sub(DSLCoreFunctionDef):
     """Subtracts two numbers either of FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -30,8 +39,15 @@ class Sub(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] - sum(x[1:]))
 
-class Mul(DSLFunctionDef):
+
+class Mul(DSLCoreFunctionDef):
     """Multiplies two numbers either of FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -44,8 +60,15 @@ class Mul(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] * x[1])
 
-class TrueDiv(DSLFunctionDef):
+
+class TrueDiv(DSLCoreFunctionDef):
     """Division of two numbers either of FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -58,8 +81,15 @@ class TrueDiv(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] / x[1])
 
-class FloorDiv(DSLFunctionDef):
+
+class FloorDiv(DSLCoreFunctionDef):
     """Division of two numbers either of FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -72,8 +102,15 @@ class FloorDiv(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(floor(x[0] / x[1]))
 
-class And(DSLFunctionDef):
+
+class And(DSLCoreFunctionDef):
     """Logial AND of two BoolType instances."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -82,8 +119,15 @@ class And(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(all(x))
 
-class Or(DSLFunctionDef):
+
+class Or(DSLCoreFunctionDef):
     """Logial OR of two BoolType instances."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -92,8 +136,15 @@ class Or(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(any(x))
 
-class Xor(DSLFunctionDef):
+
+class Xor(DSLCoreFunctionDef):
     """Logial XOR of two BoolType instances."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -102,16 +153,30 @@ class Xor(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] ^ x[1])
 
-class Not(DSLFunctionDef):
+
+class Not(DSLCoreFunctionDef):
     """Negates BoolType value."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(BoolType(), BoolType())], input_argument)
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(not x)
 
-class LesserThan(DSLFunctionDef):
+
+class LesserThan(DSLCoreFunctionDef):
     """Compares two numbers, returns True if the first value is lesser than or equal to the second value."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -124,8 +189,15 @@ class LesserThan(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] < x[1])
 
-class LesserEquals(DSLFunctionDef):
+
+class LesserEquals(DSLCoreFunctionDef):
     """Compares two numbers, returns true if the first value is lesser than or equal to the second value."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -138,8 +210,15 @@ class LesserEquals(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] <= x[1])
 
-class GreaterThan(DSLFunctionDef):
+
+class GreaterThan(DSLCoreFunctionDef):
     """Compares two numbers, returns true if the first value is greater than the second value."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -152,8 +231,15 @@ class GreaterThan(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] > x[1])
 
-class GreaterEquals(DSLFunctionDef):
+
+class GreaterEquals(DSLCoreFunctionDef):
     """Compares two numbers, returns true if the first value is greater than or equal to the second value."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -166,8 +252,15 @@ class GreaterEquals(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] >= x[1])
 
-class Equals(DSLFunctionDef):
+
+class Equals(DSLCoreFunctionDef):
     """Compares two DSLTypes for equality.
 
     Returns:
@@ -180,8 +273,15 @@ class Equals(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] == x[1])
 
-class NotEquals(DSLFunctionDef):
+
+class NotEquals(DSLCoreFunctionDef):
     """Compares two DSLTypes for unequality.
 
     Returns:
@@ -198,8 +298,15 @@ class NotEquals(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(x[0] != x[1])
 
-class Min(DSLFunctionDef):
+
+class Min(DSLCoreFunctionDef):
     """Returns the minimum of two numbers either FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -212,8 +319,15 @@ class Min(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(min(x))
 
-class Max(DSLFunctionDef):
+
+class Max(DSLCoreFunctionDef):
     """Returns the maximum of two numbers either FloatType or IntType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
@@ -226,50 +340,99 @@ class Max(DSLFunctionDef):
         )
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(max(x))
 
-class Sqrt(DSLFunctionDef):
+
+class Sqrt(DSLCoreFunctionDef):
     """Calculates square root of a FloatType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(FloatType(), FloatType())], input_argument)
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(sqrt(x))
 
-class Sin(DSLFunctionDef):
+
+class Sin(DSLCoreFunctionDef):
     """Calculates sine of a FloatType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(FloatType(), FloatType())], input_argument)
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(sin(x))
 
-class Cos(DSLFunctionDef):
+
+class Cos(DSLCoreFunctionDef):
     """Calculates cosine root of a FloatType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(FloatType(), FloatType())], input_argument)
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(cos(x))
 
-class Floor(DSLFunctionDef):
+
+class Floor(DSLCoreFunctionDef):
     """Floors a number of type FloatType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(FloatType(), FloatType())], input_argument)
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(floor(x))
 
-class Ceil(DSLFunctionDef):
+
+class Ceil(DSLCoreFunctionDef):
     """Ceils a number of type FloatType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(FloatType(), FloatType())], input_argument)
         self.check_composition(input_argument)
 
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(ceil(x))
 
-class Round(DSLFunctionDef):
+
+class Round(DSLCoreFunctionDef):
     """Rounds a number of type FloatType to the next integer, type stays FloatType."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__([(FloatType(), FloatType())], input_argument)
         self.check_composition(input_argument)
+
+    def compile(
+        self,
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        return lambda x: dsl_function(round(x))
