@@ -11,7 +11,7 @@ from brainlib.pipeline.execution.pipeline_execution_status import (
 from .example_node_schemas_from_task_extended import *
 from brainlib.pipeline.execution import (
     PipelineExecutor,
-    MultiProcessingExecutor,
+    MultiprocessingPipelineExecutor,
     RayPipelineExecutor,
 )
 from brainlib.pipeline.task import generate_node_schema, generate_node_schema
@@ -38,7 +38,7 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_simple_acyclic_pipeline_multiprocessing(self):
         """No configuration no splits
         Multiprocessing Executor used for execution"""
-        self.run_simple_acyclic_pipeline_test(MultiProcessingExecutor())
+        self.run_simple_acyclic_pipeline_test(MultiprocessingPipelineExecutor())
 
     def test_acyclic_pipeline_dynamic_split_basic(self):
         """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
@@ -54,7 +54,7 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_acyclic_pipeline_dynamic_split_multiprocessing(self):
         """Simple configuration, dynamic split and merge, 3-node-pipeline, single meta node
         MultiprocessingExecutor used for execution"""
-        self.run_acyclic_pipeline_dynamic_split(MultiProcessingExecutor())
+        self.run_acyclic_pipeline_dynamic_split(MultiprocessingPipelineExecutor())
 
     def test_execution_with_loop_basic(self):
         """Simple loop execution
@@ -70,7 +70,7 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_execution_with_loop_multiprocessing(self):
         """Simple loop execution
         MultiprocessingExecutor used for execution"""
-        self.run_execution_with_loop(MultiProcessingExecutor())
+        self.run_execution_with_loop(MultiprocessingPipelineExecutor())
 
     def run_simple_acyclic_pipeline_test(
         self, executor: Optional[PipelineExecutor] = None

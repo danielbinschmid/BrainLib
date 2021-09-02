@@ -16,7 +16,7 @@ import pickle
 import cloudpickle
 
 
-class MultiProcessingExecutor(PipelineExecutor):
+class MultiprocessingPipelineExecutor(PipelineExecutor):
     """Pipeline execution using concurrent.futures.ProcessPoolExecutor.
 
     Parallel executable pipeline parts will be parallelized using multiple process
@@ -43,6 +43,12 @@ class MultiProcessingExecutor(PipelineExecutor):
         )
         executor.execute()
         return executor.meta_pipeline_results
+
+    def shutdown(self) -> None:
+        """Shut down this particular executor.
+
+        Proper shutdown will free resources the process pool used and thus is recommended."""
+        self.process_pool.shutdown()
 
 
 class MultiprocessingExecutor(ExecutorBasis):
@@ -85,13 +91,6 @@ class MultiprocessingExecutor(ExecutorBasis):
             )
         else:
             return self.process_pool.submit(task.run, input_parameter)
-
-    """Shut down this particular executor.
-    
-    Proper shutdown will free resources the process pool used and thus is recommended."""
-
-    def shutdown(self) -> None:
-        self.process_pool.shutdown()
 
 
 def unpickle_and_execute(task_run_function: Any, input_parameter: Any) -> Any:
