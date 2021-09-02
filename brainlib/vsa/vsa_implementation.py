@@ -63,7 +63,7 @@ class VSAImplementation(
         self._vsa_implementation_id = uuid.uuid4().hex
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        """Checks if the provided DSLFunctionDef is supported
+        """Checks if the provided DSLFunctionDef is supported recursively
 
         Args:
             dsl_function_def: The DSLFunctionDef that is checked for support
@@ -76,6 +76,10 @@ class VSAImplementation(
             type(atomic_dsl_function_def)
             in self.supported_atomic_dsl_function_def_types
             for atomic_dsl_function_def in composition
+        ) or not all(
+            self.supports_function(atomic_dsl_function_def.inner_dsl_function_defs)
+            for atomic_dsl_function_def in composition
+            if atomic_dsl_function_def.inner_dsl_function_defs is not None
         ):
             return False
         return True

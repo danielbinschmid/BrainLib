@@ -332,8 +332,13 @@ class DSLFunctionRegistry:
         if not all(
             type(atomic_dsl_function_def) in self.registered_dsl_functions
             for atomic_dsl_function_def in composition
+        ) or not all(
+            self.supports_function(atomic_dsl_function_def.inner_dsl_function_defs)
+            for atomic_dsl_function_def in composition
+            if atomic_dsl_function_def.inner_dsl_function_defs is not None
         ):
             return False
+        return True
         for atomic_dsl_function_def in composition:
             if not any(
                 implementation.supports_dsl_function_def(dsl_function_def)
