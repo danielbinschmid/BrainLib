@@ -94,18 +94,3 @@ class VSABase(ABC, Generic[TVector, TUnnormalizedVector, TVectorRef]):
             ref is no legal VectorRef afterwards and therefore cannot
             be used any longer
         """
-
-    @abstractmethod
-    def start_profiling(
-        self,
-        *profilers: List[Hashable],
-    ) -> None:
-        """Starts profiling
-
-        Starts profiling of specified profilers.
-        Profiling continues until :func:`~brainlib.vsa.VSA.end_profiling`
-        has been called
-
-        Args:
-            profilers: The id of the profilers to profile
-        """

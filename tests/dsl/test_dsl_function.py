@@ -1,7 +1,7 @@
 import numpy
 import pytest
 from brainlib.dsl import *
-from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
+from brainlib.vsa import MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture
@@ -73,12 +73,14 @@ def test_dsl_function_composition_conversion_edge_cases(setup):
 
 
 def test_dsl_function_atomicity_conversion(setup):
+    """Tests if the atomicity conversion works as expected."""
     example_dsl_operation = Ident() >> Ident()
     atomic_dsl_function_def = example_dsl_operation.to_atomic_dsl_function_def()
     assert atomic_dsl_function_def.input_argument is None
 
 
 def test_dsl_function_composition_conversion_atomicity(setup):
+    """Tests composition to list conversion for atomicity correctness."""
     example_dsl_operation = (
         Permutate().with_input(VectorType())
         >> Ident()

@@ -1,12 +1,16 @@
+from typing import Optional, List
 from brainlib.dsl import *
+from brainlib.dsl.core_functions import InnerDSLFunctionNotSupportedError
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
-    ImplementationElement,
-    MissingImplementationElement,
     MAPINumpy,
     MAPIConfig,
     MAPI,
+)
+from brainlib.vsa.dsl_function_registry import (
+    _ImplementationElement,
+    _MissingImplementationElement,
 )
 import numpy
 import pytest
@@ -24,20 +28,27 @@ def setup():
 
 
 def test_dsl_function_registry_supports_function(setup):
+    """Checks for initial DSLFunctionRegistry and DSLCoreFunctionRegistry support."""
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Bind() >> Permutate()
+    assert dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
     assert dsl_function_registry.supports_function(example_dsl_operation)
-    assert dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_does_not_support_function(setup):
+    """Checks for unavailable initial DSLFunctionRegistry and DSLCoreFunctionRegistry support."""
+
     class NewDSLFunctionDef(Const):
         pass
 
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Const() >> Ident() >> Perm() >> NewDSLFunctionDef()
-    assert not dsl_function_registry.supports_function(example_dsl_operation)
-    assert dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
+    assert not dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
+    assert dsl_function_registry.supports_function(example_dsl_operation)
 
     class NewDSLFunctionDef(Bundle):
         pass
@@ -46,11 +57,14 @@ def test_dsl_function_registry_does_not_support_function(setup):
     example_dsl_operation = (
         Ident().with_input(TupleType(VectorType())) >> NewDSLFunctionDef()
     )
+    assert not dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
     assert not dsl_function_registry.supports_function(example_dsl_operation)
-    assert not dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_compile_function(setup):
+    """Tests if initial fallback compilation works properly."""
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Const() >> Ident() >> Perm()
     dsl_function = dsl_function_registry.compile(example_dsl_operation)
@@ -71,6 +85,7 @@ class LowerSupportMAPINumpy(MAPINumpy):
 
 
 def test_dsl_function_supports_distributed_function():
+    """Tests if fallback compilation still works after lowering MAPINumpy support."""
     implementations = [
         LowerSupportMAPINumpy([Const]),
         LowerSupportMAPINumpy([Ident]),
@@ -78,21 +93,29 @@ def test_dsl_function_supports_distributed_function():
     ]
     mapi = MAPI(implementations)
     example_dsl_operation = Const() >> Ident() >> Perm()
+    assert mapi.dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
     assert mapi.dsl_function_registry.supports_function(example_dsl_operation)
-    assert mapi.dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
 
 
 def test_dsl_function_does_not_support_distributed_function():
+    """Checks for correct support incompatibility without DSLCoreFunctionRegistry."""
     implementations = [LowerSupportMAPINumpy([Const]), LowerSupportMAPINumpy([Perm])]
     mapi = MAPI(implementations)
     example_dsl_operation = Const() >> Ident() >> Perm()
-    assert not mapi.dsl_function_registry.supports_function(example_dsl_operation)
-    assert mapi.dsl_function_registry.hierarchy_supports_function(example_dsl_operation)
+    assert (
+        not mapi.dsl_function_registry.supports_function_without_core_function_registry(
+            example_dsl_operation
+        )
+    )
+    assert mapi.dsl_function_registry.supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_ident_in_core_function_registry():
+    """Ident fallback compilation example using LowerSupportMAPINumpy."""
     mapi_numpy = MAPINumpy(MAPIConfig())
-    supported_atomic_dsl_function_def_types = list(
+    supported_atomic_dsl_function_def_types = (
         mapi_numpy.supported_atomic_dsl_function_def_types
     )
     implementations = [
@@ -106,6 +129,7 @@ def test_dsl_function_registry_ident_in_core_function_registry():
 
 
 def test_cut_dsl_function_def_depth(setup):
+    """Tests DSLFunctionDef cut mechanics for correctness."""
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Ident() >> Perm()
     (
@@ -134,10 +158,11 @@ def test_cut_dsl_function_def_depth(setup):
 
 
 def test_reduce_dsl_function_def_partition(setup):
+    """Tests correctness of DSLFunctionRegistry partition reduction."""
     dsl_core_function_registry, dsl_function_registry = setup
     implementation_elements = [
-        ImplementationElement(lambda x: True, lambda x: x),
-        ImplementationElement(lambda x: True, lambda x: x),
+        _ImplementationElement(lambda x: True, lambda x: x),
+        _ImplementationElement(lambda x: True, lambda x: x),
     ]
     dsl_function_def_partition = [
         (Ident(), implementation_elements[0]),
@@ -167,14 +192,15 @@ def test_reduce_dsl_function_def_partition(setup):
 
 
 def test_reduce_dsl_function_def_partition_edge_cases(setup):
+    """Tests correctness edge cases of DSLFunctionRegistry partition reduction."""
     dsl_core_function_registry, dsl_function_registry = setup
     implementation_elements = [
-        ImplementationElement(lambda x: True, lambda x: x),
-        ImplementationElement(lambda x: True, lambda x: x),
+        _ImplementationElement(lambda x: True, lambda x: x),
+        _ImplementationElement(lambda x: True, lambda x: x),
     ]
     dsl_function_def_partition = [
-        (Ident(), MissingImplementationElement()),
-        (Ident(), MissingImplementationElement()),
+        (Ident(), _MissingImplementationElement()),
+        (Ident(), _MissingImplementationElement()),
     ]
     reduced_dsl_function_def_partition = (
         dsl_function_registry.reduce_dsl_function_def_partition(
@@ -185,8 +211,8 @@ def test_reduce_dsl_function_def_partition_edge_cases(setup):
     composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
     assert len(composition) == 1
     dsl_function_def_partition = [
-        (Ident(), MissingImplementationElement()),
-        (Ident(), MissingImplementationElement()),
+        (Ident(), _MissingImplementationElement()),
+        (Ident(), _MissingImplementationElement()),
         (Ident(), implementation_elements[0]),
     ]
     reduced_dsl_function_def_partition = (
@@ -200,10 +226,11 @@ def test_reduce_dsl_function_def_partition_edge_cases(setup):
 
 
 def test_reduce_dsl_function_def_partition_alternating_implementation(setup):
+    """Tests DSLFunctionRegistry partition reduction correctness for alternating fallbacks."""
     dsl_core_function_registry, dsl_function_registry = setup
     implementation_elements = [
-        ImplementationElement(lambda x: True, lambda x: x),
-        ImplementationElement(lambda x: True, lambda x: x),
+        _ImplementationElement(lambda x: True, lambda x: x),
+        _ImplementationElement(lambda x: True, lambda x: x),
     ]
     dsl_function_def_partition = [
         (Ident(), implementation_elements[0]),
@@ -220,3 +247,25 @@ def test_reduce_dsl_function_def_partition_alternating_implementation(setup):
     assert len(reduced_dsl_function_def_partition) == 5
     composition = reduced_dsl_function_def_partition[0][0].composition_to_list()
     assert len(composition) == 1
+
+
+def test_core_function_registry_fallbacks():
+    """Tests registered fallbacks in DSLCoreFunctionDef."""
+    mapi_numpy = MAPINumpy(MAPIConfig())
+    mapi = MAPI([mapi_numpy])
+
+    def compilation_function(
+        dsl_function: DSLFunction,
+        inner_dsl_functions: Optional[List[DSLFunction]] = None,
+    ) -> DSLFunction:
+        if inner_dsl_functions is not None:
+            raise InnerDSLFunctionNotSupportedError()
+        return dsl_function
+
+    mapi.dsl_function_registry.dsl_core_function_registry.register(
+        Ident, lambda x: True, compilation_function
+    )
+    example_dsl_operation = Ident().with_input(VectorType()) >> Ident()
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    assert not (numpy.array([1, 2, 3]) - result).any()

@@ -281,3 +281,15 @@ def test_round(setup):
     assert_almost_equal(dsl_function(1.2), 1.0)
     assert_almost_equal(dsl_function(2.0), 2.0)
     assert_almost_equal(dsl_function(42.0), round(42.0))
+
+
+def test_alternating_round(setup):
+    mapi_numpy, mapi = setup
+    example_dsl_operation = (
+        Ident().with_input(FloatType()) >> Round() >> Ident() >> Round() >> Ident()
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert_almost_equal(dsl_function(0.5), 0.0)
+    assert_almost_equal(dsl_function(1.2), 1.0)
+    assert_almost_equal(dsl_function(2.0), 2.0)
+    assert_almost_equal(dsl_function(42.0), round(42.0))

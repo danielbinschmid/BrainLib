@@ -1,6 +1,16 @@
 import numpy
-import numpy.typing
-from typing import List, Tuple, Optional, Dict, Any, Callable, Type, TypeVar
+from typing import (
+    List,
+    Tuple,
+    Optional,
+    Dict,
+    Any,
+    Callable,
+    Type,
+    TypeVar,
+    Iterable,
+    Union,
+)
 from collections.abc import Hashable
 from abc import abstractmethod, ABC
 from .vsa import VSAConfig
@@ -37,7 +47,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         Returns:
             A list of all recursive implementations.
         """
-        return list()
+        return []
 
     @property
     def _implementations(self) -> Dict[Type[DSLFunctionDef], Callable]:
@@ -47,38 +57,15 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
             A dict that maps a DSLFunctionDef type to an internal implementation.
         """
         return {
-            Xor: self.dsl_function_xor,
-            Not: self.dsl_function_not,
-            LesserThan: self.dsl_function_lesser_than,
-            LesserEquals: self.dsl_function_lesser_equals,
-            GreaterThan: self.dsl_function_greater_than,
-            GreaterEquals: self.dsl_function_greater_equals,
-            Equals: self.dsl_function_equals,
-            NotEquals: self.dsl_function_not_equals,
-            Min: self.dsl_function_min,
-            Max: self.dsl_function_max,
-            And: self.dsl_function_and,
-            Or: self.dsl_function_or,
-            Add: self.dsl_function_add,
-            Sub: self.dsl_function_sub,
-            Mul: self.dsl_function_mul,
-            TrueDiv: self.dsl_function_true_div,
-            FloorDiv: self.dsl_function_floor_div,
-            Sqrt: self.dsl_function_sqrt,
-            Sin: self.dsl_function_sin,
-            Cos: self.dsl_function_cos,
-            Floor: self.dsl_function_floor,
-            Ceil: self.dsl_function_ceil,
-            Round: self.dsl_function_round,
-            Bundle: self.dsl_function_bundle,
             Bind: self.dsl_function_bind,
+            Bundle: self.dsl_function_bundle,
             Permutate: self.dsl_function_permutate,
         }
 
     @property
-    def supported_atomic_dsl_function_def_types(self):
-        """Builds list of supported atomic DSLFunctionDef types from .`self.mplementations` dictionary."""
-        return self._implementations.keys()
+    @abstractmethod
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
 
     @property
     @abstractmethod
@@ -86,7 +73,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         """Maps DSLType to an internally used type."""
 
     def compile(
-        self, dsl_function_def: DSLFunctionDef, supports_recursion: bool = True
+        self, dsl_function_def: DSLFunctionDef, supports_recursion: bool = False
     ) -> DSLFunction:
         """
         Args:
@@ -144,6 +131,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
 
         def compose_tuple() -> Type[Tuple[Any]]:
             """Recursively used to compose tuple with Python and Numpy datatypes."""
+            assert isinstance(dsl_type, TupleType)
             tuple_types = [
                 self._match_type(tuple_subtype) for tuple_subtype in dsl_type.dsl_types
             ]
@@ -161,16 +149,16 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         type_function = dsl_types[type(dsl_type)]
         return type_function()
 
-    def export_vector(self, ref: InternalVectorRef) -> numpy.typing.NDArray[numpy.intc]:
+    def export_vector(
+        self, ref: InternalVectorRef
+    ) -> Union[TVector, TUnnormalizedVector]:
         raise NotImplementedError()
 
-    def import_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
-    ) -> InternalVectorRef:
+    def import_vector(self, vector: TVector) -> InternalVectorRef:
         raise NotImplementedError()
 
     def import_unnormalized_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
+        self, vector: TUnnormalizedVector
     ) -> InternalVectorRef:
         raise NotImplementedError()
 
@@ -184,139 +172,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         raise NotImplementedError()
 
     @abstractmethod
-    def dsl_function_xor(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_not(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_lesser_than(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_lesser_equals(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_greater_than(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_greater_equals(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_equals(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_not_equals(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_min(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_max(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_and(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_or(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_add(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_sub(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_mul(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_true_div(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_floor_div(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_sqrt(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_sin(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_cos(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_floor(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_ceil(
-        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        pass
-
-    @abstractmethod
-    def dsl_function_round(
+    def dsl_function_bind(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
@@ -328,13 +184,55 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         pass
 
     @abstractmethod
-    def dsl_function_bind(
+    def dsl_function_permutate(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass
 
     @abstractmethod
-    def dsl_function_permutate(
+    def dsl_function_unbind(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_unbundle(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_unpermutate(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_normalize(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_calc_similarity(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_random_vector(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_set_vector(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        pass
+
+    @abstractmethod
+    def dsl_function_copy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         pass

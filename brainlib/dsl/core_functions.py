@@ -58,7 +58,7 @@ class ComposeTuple(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -69,7 +69,7 @@ class ComposeTuple(DSLCoreFunctionDef):
             inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
         if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = tuple()
+            inner_dsl_function_defs = []
         if input_argument is None:
             super().__init__(
                 [(DSLType(), TupleType(DSLType()))],
@@ -86,23 +86,26 @@ class ComposeTuple(DSLCoreFunctionDef):
             )
             self.check_composition(input_argument)
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
-        if input_argument.active_io_configuration is not None:
-            activated_inner_dsl_function_defs = []
-            for inner_dsl_function_def in self.inner_dsl_function_defs:
-                activated_inner_dsl_function_defs.append(
-                    input_argument >> inner_dsl_function_def
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                activated_inner_dsl_function_defs = []
+                assert self.inner_dsl_function_defs is not None
+                for inner_dsl_function_def in self.inner_dsl_function_defs:
+                    activated_inner_dsl_function_defs.append(
+                        input_argument >> inner_dsl_function_def
+                    )
+                assert None not in activated_inner_dsl_function_defs
+                output_argument_types = [
+                    activated_inner_dsl_function_def.active_io_configuration[1]
+                    for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
+                ]
+                self.active_io_configuration = (
+                    input_argument.active_io_configuration[1],
+                    TupleType(*output_argument_types),
                 )
-            output_argument_types = [
-                activated_inner_dsl_function_def.active_io_configuration[1]
-                for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
-            ]
-            self.active_io_configuration = (
-                input_argument.active_io_configuration[1],
-                TupleType(*output_argument_types),
-            )
-        else:
-            self._postpone_method(self.check_composition, (input_argument,))
+            else:
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -134,7 +137,7 @@ class ComposeArray(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef, ...]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -145,7 +148,7 @@ class ComposeArray(DSLCoreFunctionDef):
             inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
         if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = tuple()
+            inner_dsl_function_defs = []
         if input_argument is None:
             super().__init__(
                 [(DSLType(), ArrayType(DSLType()))],
@@ -159,33 +162,35 @@ class ComposeArray(DSLCoreFunctionDef):
             )
             self.check_composition(input_argument)
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
         """Additionally checks if all input arguments have the same output_type.
 
         Args:
             input_argument: DSLFunctionDef that is checked type safety upon.
         """
-        if input_argument.active_io_configuration is not None:
-            activated_inner_dsl_function_defs = []
-            for inner_dsl_function_def in self.inner_dsl_function_defs:
-                activated_inner_dsl_function_defs.append(
-                    input_argument >> inner_dsl_function_def
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                activated_inner_dsl_function_defs = []
+                assert self.inner_dsl_function_defs is not None
+                for inner_dsl_function_def in self.inner_dsl_function_defs:
+                    activated_inner_dsl_function_defs.append(
+                        input_argument >> inner_dsl_function_def
+                    )
+                output_argument_types = [
+                    activated_inner_dsl_function_def.active_io_configuration[1]
+                    for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
+                ]
+                if not all(
+                    output_argument_type.is_subtype_of(output_argument_types[0])
+                    for output_argument_type in output_argument_types
+                ):
+                    raise UniformElementError()
+                self.active_io_configuration = (
+                    input_argument.active_io_configuration[1],
+                    TupleType(*output_argument_types),
                 )
-            output_argument_types = [
-                activated_inner_dsl_function_def.active_io_configuration[1]
-                for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
-            ]
-            if not all(
-                output_argument_type.is_subtype_of(output_argument_types[0])
-                for output_argument_type in output_argument_types
-            ):
-                raise UniformElementError()
-            self.active_io_configuration = (
-                input_argument.active_io_configuration[1],
-                TupleType(*output_argument_types),
-            )
-        else:
-            self._postpone_method(self.check_composition, (input_argument,))
+            else:
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -256,7 +261,7 @@ class PythonFunction(DSLCoreFunctionDef):
         This should only be used if absolutely necessary, as it has a performance impact.
     """
 
-    python_function: Callable[PythonDSLType]
+    python_function: Callable[..., PythonDSLType]
     """Applied Python function."""
 
     io_configuration: Tuple[DSLType, DSLType]
@@ -264,7 +269,7 @@ class PythonFunction(DSLCoreFunctionDef):
 
     def __init__(
         self,
-        python_function: Callable[PythonDSLType],
+        python_function: Callable[..., PythonDSLType],
         io_configuration: Tuple[DSLType, DSLType],
         input_argument: Optional[DSLFunctionDef] = None,
     ):
@@ -307,10 +312,11 @@ class Ident(DSLCoreFunctionDef):
             self.check_composition(input_argument)
 
     def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
-        if input_argument.active_io_configuration is not None:
-            self.active_io_configuration = input_argument.active_io_configuration
-        else:
-            self._postpone_method(self.check_composition, (input_argument,))
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                self.active_io_configuration = input_argument.active_io_configuration
+            else:
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def with_input(self, input_type: DSLType) -> Ident:
         io_configuration = next(
@@ -364,43 +370,49 @@ class Perm(DSLCoreFunctionDef):
         if input_argument is not None:
             self.check_composition(input_argument)
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
-        if input_argument.active_io_configuration is not None:
-            if isinstance(input_argument.active_io_configuration[1], TupleType):
-                assert isinstance(input_argument.active_io_configuration[1], TupleType)
-                for key in self.permutation:
-                    if key < 0 or key >= len(
-                        input_argument.active_io_configuration[1].dsl_types
-                    ):
-                        raise IndexError("Index out of bounds.")
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                output_type: DSLType
+                if isinstance(input_argument.active_io_configuration[1], TupleType):
+                    assert isinstance(
+                        input_argument.active_io_configuration[1], TupleType
+                    )
+                    for key in self.permutation:
+                        if key < 0 or key >= len(
+                            input_argument.active_io_configuration[1].dsl_types
+                        ):
+                            raise IndexError("Index out of bounds.")
+                    if len(self.permutation) == 0:
+                        output_type = VoidType()
+                    if len(self.permutation) == 1:
+                        output_type = input_argument.active_io_configuration[
+                            1
+                        ].dsl_types[key]
+                    else:
+                        output_type = TupleType(
+                            *(
+                                input_argument.active_io_configuration[1].dsl_types[key]
+                                for key in self.permutation
+                            )
+                        )
+                elif isinstance(input_argument.active_io_configuration[1], ArrayType):
+                    raise ValueError(
+                        "Arrays are not supported. Please use 'TupleType' for indexing."
+                    )
+                else:
+                    if len(self.permutation) == 0:
+                        output_type = VoidType()
+                    else:
+                        raise SingularTypeError()
                 if len(self.permutation) == 0:
                     output_type = VoidType()
-                if len(self.permutation) == 1:
-                    output_type = input_argument.active_io_configuration[1].dsl_types[
-                        key
-                    ]
-                else:
-                    output_type = TupleType(
-                        input_argument.active_io_configuration[1].dsl_types[key]
-                        for key in self.permutation
-                    )
-            elif isinstance(input_argument.active_io_configuration[1], ArrayType):
-                raise ValueError(
-                    "Arrays are not supported. Please use 'TupleType' for indexing."
+                self.active_io_configuration = (
+                    input_argument.active_io_configuration[1],
+                    output_type,
                 )
             else:
-                if len(self.permutation) == 0:
-                    output_type = VoidType()
-                else:
-                    raise SingularTypeError()
-            if len(self.permutation) == 0:
-                output_type = VoidType()
-            self.active_io_configuration = (
-                input_argument.active_io_configuration[1],
-                output_type,
-            )
-        else:
-            self._postpone_method(self.check_composition, (input_argument,))
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -441,10 +453,11 @@ class Foreach(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
         parallel: bool = False,
     ):
         """`function` output type is used to set."""
+        assert inner_dsl_function_defs is not None
         if len(inner_dsl_function_defs) != 1:
             raise InnerDSLFunctionsLengthError()
         if input_argument is None:
@@ -462,28 +475,35 @@ class Foreach(DSLCoreFunctionDef):
 
         self.parallel = parallel
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
-        if input_argument.active_io_configuration is not None:
-            if isinstance(input_argument.active_io_configuration[1], ArrayType):
-                input_type = input_argument.active_io_configuration[1].dsl_type
-                dsl_function_def = (
-                    Ident().with_input(input_type) >> self.inner_dsl_function_defs[0]
-                )
-                if dsl_function_def.active_io_configuration[1].is_subtype_of(
-                    VoidType()
-                ):
-                    output_type = VoidType()
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                if isinstance(input_argument.active_io_configuration[1], ArrayType):
+                    input_type = input_argument.active_io_configuration[1].dsl_type
+                    assert self.inner_dsl_function_defs is not None
+                    dsl_function_def = (
+                        Ident().with_input(input_type)
+                        >> self.inner_dsl_function_defs[0]
+                    )
+                    output_type: DSLType
+                    assert dsl_function_def.active_io_configuration is not None
+                    if dsl_function_def.active_io_configuration[1].is_subtype_of(
+                        VoidType()
+                    ):
+                        output_type = VoidType()
+                    else:
+                        output_type = ArrayType(
+                            dsl_function_def.active_io_configuration[1]
+                        )
+                    self.active_io_configuration = (input_type, output_type)
+                elif isinstance(input_argument.active_io_configuration[1], TupleType):
+                    raise ValueError(
+                        "Tuples are not supported. Please use 'ArrayType' as input."
+                    )
                 else:
-                    output_type = ArrayType(dsl_function_def.active_io_configuration[1])
-                self.active_io_configuration = (input_type, output_type)
-            elif isinstance(input_argument.active_io_configuration[1], TupleType):
-                raise ValueError(
-                    "Tuples are not supported. Please use 'ArrayType' as input."
-                )
+                    raise SingularTypeError()
             else:
-                raise SingularTypeError()
-        else:
-            self._postpone_method(self.check_composition, (input_argument,))
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
@@ -554,7 +574,7 @@ class Seq(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument and all inner_dsl_function_defs.
 
@@ -565,8 +585,10 @@ class Seq(DSLCoreFunctionDef):
             inner_dsl_function_defs: DSLFunctions as templates for sequential execution.
         """
         if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = tuple()
+            inner_dsl_function_defs = []
         self.inner_dsl_function_defs = inner_dsl_function_defs
+        for inner_dsl_function_def in inner_dsl_function_defs[:1]:
+            inner_dsl_function_def = inner_dsl_function_def >> Perm()
         if input_argument is None:
             super().__init__(
                 [(DSLType(), DSLType())],
@@ -578,28 +600,30 @@ class Seq(DSLCoreFunctionDef):
             )
             self.check_composition(input_argument)
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
-        if input_argument.active_io_configuration is not None:
-            activated_inner_dsl_function_defs = []
-            for inner_dsl_function_def in self.inner_dsl_function_defs:
-                activated_inner_dsl_function_defs.append(
-                    input_argument >> inner_dsl_function_def
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                activated_inner_dsl_function_defs = []
+                assert self.inner_dsl_function_defs is not None
+                for inner_dsl_function_def in self.inner_dsl_function_defs:
+                    activated_inner_dsl_function_defs.append(
+                        input_argument >> inner_dsl_function_def
+                    )
+                output_argument_types = [
+                    activated_inner_dsl_function_def.active_io_configuration[1]
+                    for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
+                ]
+                if not all(
+                    output_argument_type.is_subtype_of(VoidType())
+                    for output_argument_type in output_argument_types[:-1]
+                ):
+                    raise IncompatibleCompositionError()
+                self.active_io_configuration = (
+                    input_argument.active_io_configuration[1],
+                    output_argument_types[-1],
                 )
-            output_argument_types = [
-                activated_inner_dsl_function_def.active_io_configuration[1]
-                for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
-            ]
-            if not all(
-                output_argument_type.is_subtype_of(VoidType())
-                for output_argument_type in output_argument_types[:-1]
-            ):
-                raise IncompatibleCompositionError()
-            self.active_io_configuration = (
-                input_argument.active_io_configuration[1],
-                output_argument_types[-1],
-            )
-        else:
-            self._postpone_method(self.check_composition, (input_argument,))
+            else:
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,

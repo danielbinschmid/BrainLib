@@ -74,8 +74,9 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         self.config = config
         self.implementations = implementations
         self.plugins = []
-        self.dsl_function_registry = DSLFunctionRegistry(dsl_core_function_registry)
-        self.dsl_function_registry.vsa = self
+        self.dsl_function_registry = DSLFunctionRegistry(
+            self, dsl_core_function_registry
+        )
         self.vector_refs = {}
 
         if data is not None:
@@ -233,7 +234,9 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         self, vector_ref: VectorRef
     ) -> Union[TVector, TUnnormalizedVector]:
         internal_vector_ref = self._escape_external_vector(vector_ref)
-        return vector_ref.owning_implementation.export_vector(internal_vector_ref)
+        return internal_vector_ref.owning_implementation.export_vector(
+            internal_vector_ref
+        )
 
     def delete_vector(self, vector_ref: VectorRef) -> None:
         vector_ref, _ = self.vector_refs.pop(vector_ref.id, None)

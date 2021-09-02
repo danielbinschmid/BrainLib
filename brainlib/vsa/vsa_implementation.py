@@ -46,7 +46,7 @@ class VSAImplementation(
     """Unique id for this VSAImplementation"""
     _vector_ref_id_counter: int = 0
     """Counter for the vector_ref_id"""
-    vsa: Optional[vsa.VSA] = None
+    vsa: Optional[brainlib_vsa.VSA] = None
     """VSA which owns this VSAImplementation, this is set my the VSA"""
 
     def __init__(self, config: brainlib_vsa.VSAConfig):
@@ -73,13 +73,12 @@ class VSAImplementation(
         """
         composition = dsl_function_def.composition_to_list()
         if not all(
-            [
-                type(atomic_dsl_function_def)
-                in self.supported_atomic_dsl_function_def_types
-                for atomic_dsl_function_def in composition
-            ]
+            type(atomic_dsl_function_def)
+            in self.supported_atomic_dsl_function_def_types
+            for atomic_dsl_function_def in composition
         ):
             return False
+        return True
 
     @abstractmethod
     def supports_plugin(self, plugin_def: VSAPluginConfig) -> bool:
