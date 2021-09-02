@@ -1,5 +1,16 @@
 import numpy
-from typing import List, Tuple, Optional, Dict, Any, Callable, Type, TypeVar, Union
+from typing import (
+    List,
+    Tuple,
+    Optional,
+    Dict,
+    Any,
+    Callable,
+    Type,
+    TypeVar,
+    Iterable,
+    Union,
+)
 from collections.abc import Hashable
 from abc import abstractmethod, ABC
 from .vsa import VSAConfig
@@ -36,7 +47,7 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         Returns:
             A list of all recursive implementations.
         """
-        return list()
+        return []
 
     @property
     def _implementations(self) -> Dict[Type[DSLFunctionDef], Callable]:
@@ -52,9 +63,9 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
         }
 
     @property
-    def supported_atomic_dsl_function_def_types(self) -> List[Type[DSLFunctionDef]]:
-        """Builds list of supported atomic DSLFunctionDef types from .`self.mplementations` dictionary."""
-        return self._implementations.keys()
+    @abstractmethod
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        """Builds list of supported atomic DSLFunctionDef types from .`self.implementations` dictionary."""
 
     @property
     @abstractmethod

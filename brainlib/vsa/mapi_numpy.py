@@ -1,5 +1,6 @@
 import numpy
 import numpy.typing
+from typing import Iterable, Type
 from .vsa_plugin import VSAPlugin, VSAPluginConfig
 from .mapi_python import MAPIPython
 from ..dsl import DSLFunctionDef, DSLFunction
@@ -13,6 +14,10 @@ class MAPINumpy(
 
     TODO: Put independent implementations in superclass.
     """
+
+    @property
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        return self._implementations.keys()
 
     @property
     def _dsl_types(self):
