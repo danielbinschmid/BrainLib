@@ -3,5 +3,6 @@ export enum PlotType {
     LINE_CHART = "line-chart",
     BAR_CHART = "bar-chart",
     SCATTER_PLOT = "scatter-plot",
-    PIE_CHART = "pie-chart",
+    HEAT_MAP = "heat-map",
+    CONFUSION_MATRIX = "confusion-matrix",
 }

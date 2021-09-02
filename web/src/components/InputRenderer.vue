@@ -26,14 +26,14 @@
                     sm="12"
                     xs="12"
                     align-self="center"
-                    v-for="(box, index) in formInput.items"
-                    :key="index"
+                    v-for="box in formInput.items"
+                    :key="box"
                 >
                     <v-checkbox
                         class="pa-0 ma-0"
                         v-model="formInput.model"
-                        :label="box"
-                        :value="box"
+                        :label="`${box.toString()}`"
+                        :value="`${box.toString()}`"
                         @change="$emit('currentValue', formInput)"
                     ></v-checkbox>
                 </v-col>
@@ -60,10 +60,10 @@
             @change="$emit('currentValue', formInput)"
         >
             <v-radio
-                v-for="(label, index) in formInput.label"
-                :key="index"
-                :label="label"
-                :value="label"
+                v-for="item in formInput.items"
+                :key="item"
+                :label="item"
+                :value="item"
             ></v-radio>
         </v-radio-group>
         <v-slider
@@ -76,6 +76,13 @@
             :max="formInput.max"
             @change="$emit('currentValue', formInput)"
         ></v-slider>
+        <v-switch
+            v-else-if="formInput.type == 'switch'"
+            v-model="formInput.model"
+            flat
+            :label="formInput.label"
+            @change="$emit('currentValue', formInput)"
+        ></v-switch>
     </div>
 </template>
 <script lang="ts">

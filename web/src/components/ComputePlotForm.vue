@@ -2,60 +2,83 @@
     <div>
         <v-form>
             <v-container fluid>
-                <v-card class="pa-md-4 mx-auto">
+                <v-card class="pa-md-10 mx-auto">
                     <v-row>
                         <v-col
                             class="shrink"
-                            xl="3"
-                            lg="4"
+                            xl="6"
+                            lg="6"
                             md="6"
                             sm="12"
                             xs="12"
                         >
-                            <input-renderer
-                                @currentValue="typeOfPlotInput = $event"
-                                :formInput="typeOfPlotOptions"
-                            />
-
-                            <div
-                                v-for="(
-                                    input, index
-                                ) in selectedFormInputs.default"
-                                :key="index"
-                            >
-                                <input-renderer
-                                    v-if="
-                                        selectedFormInputs.default.length > 0 &&
-                                        input.visible
-                                    "
-                                    @currentValue="changeChildVisibility"
-                                    :formInput="input"
-                                />
-                            </div>
+                            <v-row>
+                                <v-col
+                                    class="shrink"
+                                    xl="6"
+                                    lg="6"
+                                    md="6"
+                                    sm="12"
+                                    xs="12"
+                                >
+                                    <input-renderer
+                                        @currentValue="typeOfPlotInput = $event"
+                                        :formInput="typeOfPlotOptions"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row>
+                                <v-col
+                                    class="shrink"
+                                    xl="6"
+                                    lg="6"
+                                    md="6"
+                                    sm="12"
+                                    xs="12"
+                                    v-for="input in formInputs.default"
+                                    :key="input.name"
+                                >
+                                    <input-renderer
+                                        v-if="
+                                            formInputs.default.length > 0 &&
+                                            input.visible
+                                        "
+                                        @currentValue="formOnChange"
+                                        :formInput="input"
+                                    />
+                                </v-col>
+                            </v-row>
                         </v-col>
+                        <v-divider vertical></v-divider>
                         <v-col
                             class="shrink"
-                            xl="3"
-                            lg="4"
+                            xl="6"
+                            lg="6"
                             md="6"
                             sm="12"
                             xs="12"
                         >
-                            <div
-                                v-for="(
-                                    input, index
-                                ) in selectedFormInputs.otherMetrics"
-                                :key="index"
-                            >
-                                <input-renderer
-                                    v-if="
-                                        selectedFormInputs.otherMetrics.length >
-                                            0 && input.visible
-                                    "
-                                    @currentValue="changeChildVisibility"
-                                    :formInput="input"
-                                />
-                            </div>
+                            <v-row>
+                                <v-col
+                                    class="shrink"
+                                    xl="6"
+                                    lg="6"
+                                    md="6"
+                                    sm="12"
+                                    xs="12"
+                                    v-for="input in formInputs.otherMetrics"
+                                    :key="input.name"
+                                >
+                                    <input-renderer
+                                        v-if="
+                                            formInputs.otherMetrics.length >
+                                                0 && input.visible
+                                        "
+                                        @currentValue="formOnChange"
+                                        :formInput="input"
+                                    />
+                                </v-col>
+                            </v-row>
                         </v-col>
                     </v-row>
                     <v-row>
@@ -75,8 +98,8 @@
 import Vue from "vue";
 import { Prop, Watch } from "vue-property-decorator";
 import Component from "vue-class-component";
-import { IFormInput } from "../data/FormInput";
-import { FormType } from "../components/FormType";
+import * as FormInput from "../data/FormInput";
+import * as form from "../components/form";
 import InputRenderer from "../components/InputRenderer.vue";
 import * as api from "../data/api";
 import { getDataFrame } from "../components/util";
@@ -103,24 +126,20 @@ export default class ComputePlotForm extends Vue {
     private dataFrame?: api.DataFrame | null = null;
 
     private selectedFormInputs: {
-        default: IFormInput[];
-        otherMetrics: IFormInput[];
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
     } = {
         default: [],
         otherMetrics: [],
     };
-    private typeOfPlotInput: IFormInput = {
-        name: "Type of Plot",
-        type: FormType.AUTOCOMPLETE,
-        default: true,
-        model: "",
-        visible: true,
-        parent: false,
-        depends: null,
-        condition: null,
-        label: "Type of Plot",
-        items: ["Line Chart", "Bar-Chart", "Scatter", "Pie"],
-    };
+    private typeOfPlotInput: FormInput.IFormInput =
+        FormInput.generateAutocomplete("Type of Plot", [
+            "Line Chart",
+            "Bar Chart",
+            "Scatter Plot",
+            "Heat Map",
+            "Confusion Matrix",
+        ]);
 
     /**
      * Getter for the available form inputs and controls.
@@ -130,8 +149,8 @@ export default class ComputePlotForm extends Vue {
      *          selected type of plot
      */
     get formInputs(): {
-        default: IFormInput[];
-        otherMetrics: IFormInput[];
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
     } {
         return this.selectedFormInputs;
     }
@@ -141,151 +160,44 @@ export default class ComputePlotForm extends Vue {
      *
      * @returns the IFormInput with type of plot
      */
-    get typeOfPlotOptions(): IFormInput {
+    get typeOfPlotOptions(): FormInput.IFormInput {
         return this.typeOfPlotInput;
     }
 
     /**
-     * Change the visibility of the corresponding child form inputs.
+     * Getter for the filled in data in the form.
      *
-     * @param parent of the child form inputs
+     * @returns a map of all filled in data in the form
      */
-    changeChildVisibility(parent: IFormInput): void {
-        let childInputs: IFormInput[] = this.getChildInputs(parent);
+    get getFormData(): Map<
+        string,
+        string | number | boolean | string[] | number[] | boolean[]
+    > {
+        const formData: Map<
+            string,
+            string | number | boolean | string[] | number[] | boolean[]
+        > = new Map();
 
-        for (let input of childInputs) {
-            if (input.condition == parent.model && input.condition != null) {
-                input.visible = true;
-            } else {
-                input.visible = false;
-            }
+        for (const data of this.formInputs.default) {
+            formData.set(data.name, data.model);
         }
+
+        for (const data of this.formInputs.otherMetrics) {
+            formData.set(data.name, data.model);
+        }
+
+        return formData;
     }
 
     /**
-     * Get the child form inputs of the parent.
+     * Adjust the form if the values change.
      *
-     * @param parent of the child form inputs
-     * @returns the IFormInput list of child form inputs
+     * @param input which value has changed
      */
-    getChildInputs(parent: IFormInput): IFormInput[] {
-        let childInputs: IFormInput[] = [];
-        if (parent.parent) {
-            if (parent.default) {
-                childInputs = this.getFormInputByDepends(
-                    this.formInputs.default,
-                    parent.name
-                );
-            } else {
-                childInputs = this.getFormInputByDepends(
-                    this.formInputs.otherMetrics,
-                    parent.name
-                );
-            }
+    formOnChange(input: FormInput.IFormInput): void {
+        if (input.parent) {
+            FormInput.changeChildVisibility(input, this.formInputs);
         }
-        return childInputs;
-    }
-
-    /**
-     * Get a specific form input by name.
-     *
-     * @param inputs the available form inputs and controls
-     * @param name the name of the form input to get
-     * @returns the IFormInput or null if there is none with this name
-     */
-    getFormInput(inputs: IFormInput[], name: string): IFormInput | null {
-        let formInput = null;
-        for (let input of inputs) {
-            if (input.name == name) {
-                formInput = input;
-            }
-        }
-        return formInput;
-    }
-
-    /**
-     * Get a specific form input by depends.
-     * ("depends" is the form input / parent on which
-     * the other form input / child depends on. This input form / parent
-     * has an impact on the other input form / child which depends on it.)
-     *
-     * @param inputs the available form inputs and controls
-     * @param depends on a specific form input
-     * @returns the list of IFormInput / Children
-     */
-    getFormInputByDepends(
-        inputs: IFormInput[],
-        depends: string | null
-    ): IFormInput[] {
-        let formInput = [];
-        for (let input of inputs) {
-            if (input.depends == depends && input.depends != null) {
-                formInput.push(input);
-            }
-        }
-        return formInput;
-    }
-
-    /**
-     * Defines the form for line charts.
-     */
-    getLineChartInputs(): {
-        default: IFormInput[];
-        otherMetrics: IFormInput[];
-    } {
-        return {
-            default: [
-                {
-                    name: "x-Axis Metric",
-                    type: FormType.AUTOCOMPLETE,
-                    default: true,
-                    model: "",
-                    visible: true,
-                    parent: false,
-                    depends: null,
-                    condition: null,
-                    label: "x-Axis Metric",
-                    items: ["Dimension", "Training Size", "n"],
-                },
-                {
-                    name: "y-Axis Metric",
-                    type: FormType.AUTOCOMPLETE,
-                    default: true,
-                    model: "",
-                    visible: true,
-                    parent: false,
-                    depends: null,
-                    condition: null,
-                    label: "y-Axis Metric",
-                    items: ["Accuracy", "Similarity", "Probability (%)"],
-                },
-            ],
-            otherMetrics: [
-                {
-                    name: "Metric to Compare",
-                    type: FormType.AUTOCOMPLETE,
-                    default: false,
-                    model: "",
-                    visible: true,
-                    parent: true,
-                    depends: null,
-                    condition: null,
-                    label: "Metric to Compare",
-                    items: ["VSA", "n", "bit"],
-                },
-                {
-                    name: "VSAs",
-                    type: FormType.CHECKBOX_GROUP,
-                    default: false,
-                    model: [],
-                    visible: false,
-                    parent: false,
-                    depends: "Metric to Compare",
-                    condition: "VSA",
-                    items: ["BSC", "MAP-B", "HRR", "FHRR", "..."],
-                },
-            ],
-        };
     }
 
     /**
@@ -294,12 +206,15 @@ export default class ComputePlotForm extends Vue {
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
         if (this.typeOfPlotOptions.model == "Line Chart") {
-            this.selectedFormInputs = this.getLineChartInputs();
-        } else {
-            this.selectedFormInputs = {
-                default: [],
-                otherMetrics: [],
-            };
+            this.selectedFormInputs = form.getLineChartInputs();
+        } else if (this.typeOfPlotOptions.model == "Bar Chart") {
+            this.selectedFormInputs = form.getBarChart();
+        } else if (this.typeOfPlotOptions.model == "Scatter Plot") {
+            this.selectedFormInputs = form.getScatterPlot();
+        } else if (this.typeOfPlotOptions.model == "Heat Map") {
+            this.selectedFormInputs = form.getHeatMap();
+        } else if (this.typeOfPlotOptions.model == "Confusion Matrix") {
+            this.selectedFormInputs = form.getConfusionMatrix();
         }
     }
 
