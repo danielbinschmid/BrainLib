@@ -61,8 +61,8 @@ class DSLCoreFunctionRegistry:
 
             compilation_function: Invocable compilation function of implementation.
         """
-        self.registered_dsl_functions[dsl_function_def_type].append(
-            _ImplementationElement(supports_dsl_function_def, compilation_function)
+        self.registered_dsl_functions[dsl_function_def_type].insert(
+            0, _ImplementationElement(supports_dsl_function_def, compilation_function)
         )
 
     def compile(
@@ -280,7 +280,7 @@ class DSLFunctionRegistry:
 
         Args:
             dsl_function_def_partition: Partitions containing atomic DSLFunctionDef
-            with a corresponding ImplementationElementOptional.
+                with a corresponding ImplementationElementOptional.
 
         Returns:
             A reduced partition containing non atomic DSLFunctionDef.
@@ -297,7 +297,8 @@ class DSLFunctionRegistry:
             ),
         )
         for dsl_function_def_partition_element in dsl_function_def_partition:
-            if dsl_function_def_partition_element[1] != current_implementation_element:
+            (_, next_implementation_element) = dsl_function_def_partition_element
+            if next_implementation_element != current_implementation_element:
                 reduced_dsl_function_def_partition_elements_composition = [
                     reduced_dsl_function_def_partition_element[0]
                     for reduced_dsl_function_def_partition_element in reduced_dsl_function_def_partition_elements
@@ -309,8 +310,7 @@ class DSLFunctionRegistry:
                     (dsl_function_def, current_implementation_element)
                 )
                 reduced_dsl_function_def_partition_elements = []
-                reduced_dsl_function_def_partition_elements_composition = []
-                current_implementation_element = dsl_function_def_partition_element[1]
+                (_, current_implementation_element) = dsl_function_def_partition_element
             if dsl_function_def_partition_element != dsl_function_def_partition[-1]:
                 reduced_dsl_function_def_partition_elements.append(
                     dsl_function_def_partition_element

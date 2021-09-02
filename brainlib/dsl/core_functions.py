@@ -587,6 +587,8 @@ class Seq(DSLCoreFunctionDef):
         if inner_dsl_function_defs is None:
             inner_dsl_function_defs = []
         self.inner_dsl_function_defs = inner_dsl_function_defs
+        for inner_dsl_function_def in inner_dsl_function_defs[:1]:
+            inner_dsl_function_def = inner_dsl_function_def >> Perm()
         if input_argument is None:
             super().__init__(
                 [(DSLType(), DSLType())],
