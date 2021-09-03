@@ -130,7 +130,7 @@ class BrainLib:
             thread.start()
         return execution
 
-    def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
+    def generate_node_schema(func) -> NodeSchema:
         """Function decorator to convert a function into a RawNodeSchema.
 
         Also registers the generated NodeSchema
