@@ -40,8 +40,6 @@ class VSAImplementation(
     """If True, bools can be used in DSL functions"""
     supported_profilers: List[Hashable]
     """A list of supported profilers that can be enabled"""
-    supported_atomic_dsl_function_def_types: Iterable[Type[DSLFunctionDef]]
-    """A list of supported atomic DSLFunctionDef"""
     _vsa_implementation_id: str
     """Unique id for this VSAImplementation"""
     _vector_ref_id_counter: int = 0
@@ -90,6 +88,11 @@ class VSAImplementation(
         ):
             return False
         return True
+
+    @property
+    @abstractmethod
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
 
     @abstractmethod
     def supports_plugin(self, plugin_def: VSAPluginConfig) -> bool:

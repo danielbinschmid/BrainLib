@@ -339,7 +339,9 @@ class DSLFunctionRegistry:
             for atomic_dsl_function_def in composition
         ) or not all(
             all(
-                self.supports_function(inner_atomic_dsl_function_def)
+                self.supports_function_without_core_function_registry(
+                    inner_atomic_dsl_function_def
+                )
                 for inner_atomic_dsl_function_def in atomic_dsl_function_def.inner_dsl_function_defs
             )
             for atomic_dsl_function_def in composition

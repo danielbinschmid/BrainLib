@@ -10,7 +10,7 @@ from brainlib.vsa import (
     InternalVectorRef,
 )
 from brainlib.dsl import DSLFunctionDef, DSLFunction
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Iterable, Type
 from collections.abc import Hashable
 from dataclasses import dataclass
 
@@ -67,6 +67,10 @@ class MockVSAImplementation(VSAImplementation[List[int], List[int]]):
 
     def __init__(self, config: VSAConfig):
         super().__init__(config)
+
+    @property
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        return []
 
     def supports_function(self, function_def: DSLFunctionDef) -> bool:
         return True

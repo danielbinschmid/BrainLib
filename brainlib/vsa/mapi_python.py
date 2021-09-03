@@ -64,11 +64,6 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
 
     @property
     @abstractmethod
-    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
-        """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
-
-    @property
-    @abstractmethod
     def _dsl_types(self) -> Dict[DSLType, Callable]:
         """Maps DSLType to an internally used type."""
 
