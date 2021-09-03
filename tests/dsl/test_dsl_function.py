@@ -111,7 +111,6 @@ def test_composition_with_inner_dsl_function_defs_to_list(setup):
     dsl_function_defs = (
         example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
     )
-    print(dsl_function_defs)
     assert len(dsl_function_defs) == 4
     for dsl_function_def in dsl_function_defs:
         assert dsl_function_def.input_argument is None
