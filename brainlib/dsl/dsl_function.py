@@ -267,6 +267,30 @@ class DSLFunctionDef:
             dsl_function_def = dsl_function_def.input_argument
         return composition
 
+    def inner_dsl_function_defs_to_list(self) -> List[DSLFunctionDef]:
+        """Creates a list of all recursive inner functions."""
+
+        def recursive_query(
+            dsl_function_def: DSLFunctionDef,
+            flat_inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
+        ) -> List[DSLFunctionDef]:
+            """Recursive helper function.
+
+            Args:
+                dsl_function_def: DSLFunctionDef input to recurse.
+                flat_inner_dsl_function_defs: A list to append inner_dsl_function_defs recursively.
+            """
+            if flat_inner_dsl_function_defs is None:
+                flat_inner_dsl_function_defs = []
+            if dsl_function_def.inner_dsl_function_defs is not None:
+                for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs:
+                    flat_inner_dsl_function_defs.extend(
+                        recursive_query(inner_dsl_function_def)
+                    )
+            return flat_inner_dsl_function_defs
+
+        return recursive_query(self)
+
     def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
         """Removes all internal DSLFunctionDef by creating a new instance of itself,
         without the `input_argument`.

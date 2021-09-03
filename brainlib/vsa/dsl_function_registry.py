@@ -256,7 +256,12 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = []
         implementation_element: _ImplementationElementOptional
         for atomic_dsl_function_def in composition:
-            if type(atomic_dsl_function_def) in self.registered_dsl_functions:
+            if all(
+                [
+                    type(inner_dsl_function_def) in self.registered_dsl_functions
+                    for inner_dsl_function_def in atomic_dsl_function_def.inner_dsl_function_defs_to_list()
+                ]
+            ):
                 implementation_element = self.registered_dsl_functions[
                     type(atomic_dsl_function_def)
                 ][0]
