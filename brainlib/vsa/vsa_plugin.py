@@ -69,8 +69,6 @@ class VSAPluginConfig:
 
     plugin_id: Hashable
     """Id of the plugin that should be used"""
-    force_implementation: Optional[Hashable] = None
-    """If set, the specific implementation that must be used"""
 
 
 @dataclass

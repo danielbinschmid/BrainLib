@@ -4,9 +4,9 @@ from .vsa import (
     VSA,
     VSAConfig,
     VSAData,
-    ConfigConflictError,
     HasPluginsError,
 )
+from .config_conflict_error import ConfigConflictError
 from .vsa_base import VSABase
 from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
 from .dsl_function_registry import (
@@ -16,6 +16,7 @@ from .dsl_function_registry import (
 from .mapi import MAPI
 from .mapi_numpy import MAPINumpy
 from .mapi_python import MAPIConfig, MAPIPython
+from .config_conflict_error import ConfigConflictError
 
 
 __all__ = [
@@ -25,7 +26,6 @@ __all__ = [
     "VSA",
     "VSAConfig",
     "VSAData",
-    "ConfigConflictError",
     "HasPluginsError",
     "VSAImplementation",
     "VSAPlugin",
@@ -37,4 +37,5 @@ __all__ = [
     "MAPI",
     "MAPIConfig",
     "MAPIPython",
+    "ConfigConflictError",
 ]

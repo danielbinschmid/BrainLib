@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 
+from . import ConfigConflictError
 from .vector_ref import VectorRef, InternalVectorRef
 from typing import TypeVar, List, Optional, Dict, Any, Union, Tuple, Generic, Set
 from dataclasses import dataclass
@@ -347,9 +348,9 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             ConfigConflictError: If this VSA has a different config than the provided state
             HasPluginsError: If this VSA already has plugins
         """
-        if state.config != self.config:
+        if state.config is not self.config:
             raise ConfigConflictError(
-                f"The config associated with the provided state {state.config} does not match "
+                f"The config associated with the provided state {state.config} is not "
                 + f"the config of this VSA {self.config}. Please Provide a VSAData with the correct config."
             )
         if len(self.plugins) > 0:
@@ -401,10 +402,6 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
                 if vector.unnormalized
             },
         )
-
-
-class ConfigConflictError(Exception):
-    """Thrown to indicate that the config of the provided state does not match the config of the VSA"""
 
 
 class HasPluginsError(Exception):
