@@ -256,7 +256,9 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = []
         implementation_element: _ImplementationElementOptional
         for atomic_dsl_function_def in composition:
-            if type(atomic_dsl_function_def) in self.registered_dsl_functions:
+            if self.supports_function_without_core_function_registry(
+                atomic_dsl_function_def
+            ):
                 implementation_element = self.registered_dsl_functions[
                     type(atomic_dsl_function_def)
                 ][0]
@@ -393,12 +395,6 @@ class DSLFunctionRegistry:
                             self.supports_function(inner_dsl_function_def)
                             for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs
                         )
-                else:
-                    is_supported &= (
-                        self.supports_function_without_core_function_registry(
-                            dsl_function_def
-                        )
-                    )
             else:
                 raise MissingImplementationIsNoneTypeError()
         return is_supported
