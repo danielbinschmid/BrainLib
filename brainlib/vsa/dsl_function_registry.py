@@ -256,15 +256,19 @@ class DSLFunctionRegistry:
         dsl_function_def_partition = []
         implementation_element: _ImplementationElementOptional
         for atomic_dsl_function_def in composition:
-            if all(
-                type(inner_dsl_function_def) in self.registered_dsl_functions
-                for inner_dsl_function_def in atomic_dsl_function_def.composition_with_inner_dsl_function_defs_to_list()
-            ):
-                implementation_element = self.registered_dsl_functions[
+            implementation_element = _MissingImplementationElement()
+            if type(atomic_dsl_function_def) in self.registered_dsl_functions:
+                current_implementation_elements = self.registered_dsl_functions[
                     type(atomic_dsl_function_def)
-                ][0]
-            else:
-                implementation_element = _MissingImplementationElement()
+                ]
+                for current_implementation_element in current_implementation_elements:
+                    if all(
+                        current_implementation_element in self.registered_dsl_functions[
+                            type(inner_dsl_function_def)
+                        ]
+                        for inner_dsl_function_def in atomic_dsl_function_def.composition_with_inner_dsl_function_defs_to_list()
+                    ):
+                        implementation_element = current_implementation_element    
             dsl_function_def_partition.append(
                 (atomic_dsl_function_def, implementation_element)
             )
