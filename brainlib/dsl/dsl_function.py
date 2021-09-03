@@ -295,10 +295,13 @@ class DSLFunctionDef:
             """
             if inner_dsl_function_defs is None:
                 inner_dsl_function_defs = []
-            inner_dsl_function_defs.extend(dsl_function_def.composition_to_list())
-            if dsl_function_def.inner_dsl_function_defs is not None:
-                for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs:
-                    recursive_query(inner_dsl_function_def, inner_dsl_function_defs)
+            for atomic_dsl_function_def in dsl_function_def.composition_to_list():
+                inner_dsl_function_defs.append(atomic_dsl_function_def)
+                if atomic_dsl_function_def.inner_dsl_function_defs is not None:
+                    for (
+                        inner_dsl_function_def
+                    ) in atomic_dsl_function_def.inner_dsl_function_defs:
+                        recursive_query(inner_dsl_function_def, inner_dsl_function_defs)
             return inner_dsl_function_defs
 
         return recursive_query(self)
