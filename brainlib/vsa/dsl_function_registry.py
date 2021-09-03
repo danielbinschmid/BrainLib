@@ -259,7 +259,7 @@ class DSLFunctionRegistry:
             if all(
                 [
                     type(inner_dsl_function_def) in self.registered_dsl_functions
-                    for inner_dsl_function_def in atomic_dsl_function_def.inner_dsl_function_defs_to_list()
+                    for inner_dsl_function_def in atomic_dsl_function_def.composition_with_inner_dsl_function_defs_to_list()
                 ]
             ):
                 implementation_element = self.registered_dsl_functions[
@@ -330,13 +330,13 @@ class DSLFunctionRegistry:
     def supports_function_without_core_function_registry(
         self, dsl_function_def: DSLFunctionDef
     ) -> bool:
-        """Checks if the provided DSLFunctionDef is supported
+        """Checks if the provided DSLFunctionDef is supported in `self` by a registered implementation.
 
         Args:
-            dsl_function_def: The DSLFunctionDef that is checked for support
+            dsl_function_def: The DSLFunctionDef that is checked for support.
 
         Returns:
-            True if dsl_function_def is supported, otherwise False
+            True if DSLFunctionDef is supported, otherwise False.
         """
         composition = dsl_function_def.composition_to_list()
         if not all(
@@ -369,10 +369,13 @@ class DSLFunctionRegistry:
 
         Behaviour:
             Creates and reduces partitions analogous to compilation.
-            Then checks for the corresponding support.
+            Then checks for corresponding support.
 
         Args:
+            dsl_function_def: The DSLFunctionDef that is checked for support.
 
+        Returns:
+            True if DSLFunctionDef is supported, otherwise False.
         """
         dsl_function_def_partition = self.dsl_function_def_partition_to_supported(
             dsl_function_def

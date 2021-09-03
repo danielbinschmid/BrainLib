@@ -92,3 +92,25 @@ def test_dsl_function_composition_conversion_atomicity(setup):
     assert len(composition) == 5
     for atomic_dsl_function_def in composition:
         assert len(atomic_dsl_function_def.composition_to_list()) == 1
+
+
+def test_composition_with_inner_dsl_function_defs_to_list(setup):
+    """Tests if composition conversion with respect to inner DSLFunctionDef works as expected."""
+    example_dsl_operation = ComposeTuple(
+        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
+    ).with_input(VectorType())
+    dsl_function_defs = (
+        example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
+    )
+    assert len(dsl_function_defs) == 3
+    for dsl_function_def in dsl_function_defs:
+        assert dsl_function_def.input_argument is None
+    example_dsl_operation = Ident() >> ComposeTuple(
+        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
+    ).with_input(VectorType())
+    dsl_function_defs = (
+        example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
+    )
+    assert len(dsl_function_defs) == 4
+    for dsl_function_def in dsl_function_defs:
+        assert dsl_function_def.input_argument is None

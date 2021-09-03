@@ -267,27 +267,39 @@ class DSLFunctionDef:
             dsl_function_def = dsl_function_def.input_argument
         return composition
 
-    def inner_dsl_function_defs_to_list(self) -> List[DSLFunctionDef]:
-        """Creates a list of all recursive inner functions."""
+    def composition_with_inner_dsl_function_defs_to_list(self) -> List[DSLFunctionDef]:
+        """Creates a list of all recursive inner functions.
+
+        Behaviour:
+            Similar to `composition_to_list`, with respect to DSLFunctionDef inner functions.
+
+        Returns:
+            Composition of atomic DSLFunctionDef.
+        """
 
         def recursive_query(
             dsl_function_def: DSLFunctionDef,
-            flat_inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
+            inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
         ) -> List[DSLFunctionDef]:
             """Recursive helper function.
 
+            Behaviour:
+                Preorder traversal of inner DSLFunctionDef instances.
+
             Args:
                 dsl_function_def: DSLFunctionDef input to recurse.
-                flat_inner_dsl_function_defs: A list to append inner_dsl_function_defs recursively.
+                inner_dsl_function_defs: A list to append inner_dsl_function_defs recursively.
+
+            Returns:
+                List of atomic DSLFunctionDef.
             """
-            if flat_inner_dsl_function_defs is None:
-                flat_inner_dsl_function_defs = []
+            if inner_dsl_function_defs is None:
+                inner_dsl_function_defs = []
+            inner_dsl_function_defs.extend(dsl_function_def.composition_to_list())
             if dsl_function_def.inner_dsl_function_defs is not None:
                 for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs:
-                    flat_inner_dsl_function_defs.extend(
-                        recursive_query(inner_dsl_function_def)
-                    )
-            return flat_inner_dsl_function_defs
+                    recursive_query(inner_dsl_function_def, inner_dsl_function_defs)
+            return inner_dsl_function_defs
 
         return recursive_query(self)
 
