@@ -1,21 +1,75 @@
 from __future__ import annotations
+
+from abc import ABC
 from collections.abc import Hashable
 from dataclasses import dataclass
-from typing import List, Dict
+from typing import List, Dict, Tuple, Iterable
 from brainlib.vsa import (
     InternalVectorRef,
-    VSAPlugin,
     VSAPluginConfig,
     VSAPluginData,
     ConfigConflictError,
 )
+from .store import Store, PythonStore
+from ...dsl import VectorType, TupleType
 
 
-class HeteroassociativeStore(VSAPlugin):
+class HeteroassociativeStore(Store, ABC):
     """Represents a heteroassociative store implementation."""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new HeteroassociativeStore
+
+        Creates a new Store with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+
+        super().__init__(config, TupleType(VectorType(), VectorType()))
+
+
+class PythonHeteroassociativeStore(
+    HeteroassociativeStore, PythonStore[Tuple[InternalVectorRef, InternalVectorRef]]
+):
+    """Represents a heteroassociative store implementation in python."""
 
     data: Dict[InternalVectorRef, InternalVectorRef]
     """Data saved in store"""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new HeteroassociativeStore
+
+        Creates a new Store with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+
+        super().__init__(config)
+
+    def get_key_vectors(self) -> Iterable[InternalVectorRef]:
+        return self.data.keys()
+
+    def handle_all_entries(self) -> List[Tuple[InternalVectorRef, InternalVectorRef]]:
+        return [*self.data.items()]
+
+    def handle_get_entry(
+        self, key: InternalVectorRef
+    ) -> Tuple[InternalVectorRef, InternalVectorRef]:
+        return key, self.data[key]
+
+    def handle_set_entry(
+        self, entry: Tuple[InternalVectorRef, InternalVectorRef]
+    ) -> Tuple[InternalVectorRef, InternalVectorRef]:
+        key, value = entry
+        self.data[key] = value
+        return entry
+
+    def handle_remove_entry(
+        self, key: InternalVectorRef
+    ) -> Tuple[InternalVectorRef, InternalVectorRef]:
+        return key, self.data.pop(key)
 
     def setstate(
         self,

@@ -35,9 +35,15 @@ class DSLFunctionDef:
         input_argument: Optional[DSLFunctionDef] = None,
         inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
-        """
+        """Creates a new DSLFunctionDef
+
         Behavior:
             TODO: Checks if `io_configurations` do not contain any splits.
+
+        Args:
+            io_configurations: List of `io_configurations`.
+            input_argument: Function input argument. Usually passed from subclass.
+            inner_dsl_function_defs: Specific inner DSLFunctionDef for compilation usage.
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument

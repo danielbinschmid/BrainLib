@@ -1,5 +1,6 @@
+from abc import ABC
 from dataclasses import dataclass
-from typing import List, Dict, Hashable, Any, Tuple
+from typing import List, Dict, Hashable, Any, Tuple, Iterable
 
 from brainlib.dsl import DSLType
 from brainlib.vsa import (
@@ -9,12 +10,62 @@ from brainlib.vsa import (
     VSAPluginConfig,
     ConfigConflictError,
 )
+from .store import Store, PythonStore
+from ...dsl import VectorType, TupleType
 
 
-class GeneralStore(VSAPlugin):
+class GeneralStore(Store, ABC):
+    """Represents a general store implementation."""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new GeneralStore
+
+        Creates a new Store with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+        assert isinstance(config, GeneralStoreConfig)
+        super().__init__(config, TupleType(VectorType(), config.value_type))
+
+
+class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]]):
+    """Represents a general store implementation in python."""
 
     data: Dict[InternalVectorRef, Any]
     """Data saved in store"""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new GeneralStore
+
+        Creates a new Store with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+
+        super().__init__(config)
+
+    def get_key_vectors(self) -> Iterable[InternalVectorRef]:
+        return self.data.keys()
+
+    def handle_all_entries(self) -> List[Tuple[InternalVectorRef, Any]]:
+        return [*self.data.items()]
+
+    def handle_get_entry(self, key: InternalVectorRef) -> Tuple[InternalVectorRef, Any]:
+        return key, self.data[key]
+
+    def handle_set_entry(
+        self, entry: Tuple[InternalVectorRef, Any]
+    ) -> Tuple[InternalVectorRef, Any]:
+        key, value = entry
+        self.data[key] = value
+        return entry
+
+    def handle_remove_entry(
+        self, key: InternalVectorRef
+    ) -> Tuple[InternalVectorRef, Any]:
+        return key, self.data.pop(key)
 
     def setstate(
         self, state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]

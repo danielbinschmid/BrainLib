@@ -1,21 +1,68 @@
 from __future__ import annotations
+
+from abc import ABC
 from collections.abc import Hashable
 from dataclasses import dataclass
-from typing import List, Dict, Set
+from typing import List, Dict, Set, Iterable
 from brainlib.vsa import (
     InternalVectorRef,
-    VSAPlugin,
     VSAPluginConfig,
     VSAPluginData,
     ConfigConflictError,
 )
+from .store import Store, PythonStore
+from ...dsl import VectorType
 
 
-class AutoassociativeStore(VSAPlugin):
+class AutoassociativeStore(Store, ABC):
     """Represents a autoassociative store implementation."""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new AutoassociativeStore
+
+        Creates a new Store with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+
+        super().__init__(config, VectorType())
+
+
+class PythonAutoassociativeStore(AutoassociativeStore, PythonStore[InternalVectorRef]):
+    """Represents a autoassociative store implementation with python."""
 
     data: Set[InternalVectorRef]
     """Data saved in store"""
+
+    def __init__(self, config: VSAPluginConfig):
+        """Create a new AutoassociativeStore
+
+        Creates a new Store with a predefined config
+
+        Args:
+            config: The VSAPluginConfig of this plugin
+        """
+
+        super().__init__(config)
+        self.data = set()
+
+    def get_key_vectors(self) -> Iterable[InternalVectorRef]:
+        return self.data
+
+    def handle_all_entries(self) -> List[InternalVectorRef]:
+        return list(self.data)
+
+    def handle_get_entry(self, key: InternalVectorRef) -> InternalVectorRef:
+        return key
+
+    def handle_set_entry(self, entry: InternalVectorRef) -> InternalVectorRef:
+        self.data.add(entry)
+        return entry
+
+    def handle_remove_entry(self, key: InternalVectorRef) -> InternalVectorRef:
+        self.data.remove(key)
+        return key
 
     def setstate(
         self,
