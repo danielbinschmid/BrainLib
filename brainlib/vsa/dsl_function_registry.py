@@ -392,7 +392,6 @@ class DSLFunctionRegistry:
                             for inner_dsl_function_def in dsl_function_def.inner_dsl_function_defs
                         )
                 else:
-                    print(1)
                     is_supported &= (
                         self.supports_function_without_core_function_registry(
                             dsl_function_def
