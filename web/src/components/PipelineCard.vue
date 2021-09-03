@@ -243,7 +243,7 @@
                                             v-bind="attrs"
                                             v-on="on"
                                         >
-                                            <v-icon x-large color="accent">
+                                            <v-icon x-large color="pink">
                                                 mdi-new-box
                                             </v-icon>
                                         </span>

@@ -15,7 +15,9 @@
                     xs="12"
                 >
                     <pipeline-card
-                        :isVisible="index >= (page-1)*pageSize && index < (page -1)*pageSize + pageSize "
+                        :isVisible="
+                            index >= pageStartIndex && index <= pageEndIndex
+                        "
                         :pipeline="pipeline"
                         @selectPipeline="activePipeline = pipeline"
                         @update:minimized="pipeline.minimized = $event"
@@ -246,6 +248,7 @@ export default class PipelinesLayout extends Vue {
             this.numberOfDisplayedPipelines = this.pipelines.length;
         }
     }
+
     /**
      * Decrease the number of shown pipelines on the Web UI.
      */
@@ -256,7 +259,6 @@ export default class PipelinesLayout extends Vue {
         } else {
             this.numberOfDisplayedPipelines -= this.defaultNumberOfPipelines;
         }
-
         if (this.numberOfPipelines < this.defaultNumberOfPipelines) {
             this.numberOfDisplayedPipelines = this.defaultNumberOfPipelines;
         }
@@ -276,8 +278,11 @@ export default class PipelinesLayout extends Vue {
     private deletePipeline(pipeline: IPipeline): void {
         var pageChangeValue = 0;
 
-        if (Math.max(1, Math.ceil((this.pipelines.length-1) / this.pageSize)) < this.paginationLength && this.page == this.paginationLength) {
-            pageChangeValue = this.page -1;
+        if (
+            this.previousPaginationLength < this.paginationLength &&
+            this.page == this.paginationLength
+        ) {
+            pageChangeValue = this.page - 1;
         } else {
             pageChangeValue = this.page;
         }
@@ -294,8 +299,11 @@ export default class PipelinesLayout extends Vue {
     private addPipeline(): void {
         var pageChangeValue = 0;
 
-        if (Math.max(1, Math.ceil((this.pipelines.length+1) / this.pageSize)) > this.page) {
-            pageChangeValue = Math.max(1, Math.ceil((this.pipelines.length+1) / this.pageSize));
+        if (
+            this.nextPaginationLength > this.page &&
+            this.pageSize != this.pipelines.length
+        ) {
+            pageChangeValue = this.nextPaginationLength;
         } else {
             pageChangeValue = this.page;
         }
@@ -327,7 +335,6 @@ export default class PipelinesLayout extends Vue {
 
         this.pipelineData.forEach((pipeline) => {
             var trimmedExistingID = pipeline.id.replace(/\s/g, "");
-
             if (trimmedExistingID === trimmedID) {
                 this.idUnique = false;
             }
@@ -346,7 +353,6 @@ export default class PipelinesLayout extends Vue {
     private idCheck(): boolean {
         this.errorMessages =
             this.id && !this.idUnique ? "ID must be unique." : "";
-
         return true;
     }
 
@@ -361,7 +367,6 @@ export default class PipelinesLayout extends Vue {
         } else {
             this.idEmpty = true;
         }
-
         if (!this.idEmpty) {
             return false;
         }
@@ -378,11 +383,25 @@ export default class PipelinesLayout extends Vue {
         this.idEmpty = true;
     }
 
+    private get previousPaginationLength(): number {
+        return Math.max(
+            1,
+            Math.ceil((this.pipelines.length - 1) / Math.max(1, this.pageSize))
+        );
+    }
+
     /**
      * Getter for the displayed pages of the pipelines.
      */
     private get paginationLength(): number {
         return Math.max(1, Math.ceil(this.pipelines.length / this.pageSize));
+    }
+
+    private get nextPaginationLength(): number {
+        return Math.max(
+            1,
+            Math.ceil((this.pipelines.length + 1) / Math.max(1, this.pageSize))
+        );
     }
 
     /**
@@ -393,12 +412,25 @@ export default class PipelinesLayout extends Vue {
     }
 
     /**
+     * Getter to get the first pipeline displayed on this page.
+     */
+    private get pageStartIndex(): number {
+        return (this.page - 1) * this.pageSize;
+    }
+
+    /**
+     * Getter to get the last pipeline displayed on this page.
+     */
+    private get pageEndIndex(): number {
+        return (this.page - 1) * this.pageSize + this.pageSize - 1;
+    }
+
+    /**
      * If the amount of pipelines per page is changed, the page size needs to be adapted.
      */
     private handlePageSizeChange(size: number): void {
         this.page = 1;
         this.pageSize = size;
-        this.pipelines;
     }
 
     /**
@@ -406,7 +438,6 @@ export default class PipelinesLayout extends Vue {
      */
     private handlePageChange(value: number): void {
         this.page = value;
-        this.pipelines;
     }
 }
 </script>
