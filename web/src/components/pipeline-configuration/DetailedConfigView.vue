@@ -152,11 +152,8 @@ export default class DetailedConfigView extends Vue {
 }
 
 .horizontal{
-    overflow-x: auto;
-    overflow-y: auto;
     width: 100%;
     white-space: nowrap;
-    max-height: calc(100vh - 500px);
 }
 
 .col {
