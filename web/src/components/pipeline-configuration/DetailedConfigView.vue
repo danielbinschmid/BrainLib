@@ -8,7 +8,7 @@
                 {{meta_node_id}}
             </v-card-title>
         </v-card>
-        <v-row v-for="i in 2" :key="i">
+        <v-row v-for="i in 2" :key="i" >
             <v-col>
             </v-col>
         </v-row>
@@ -18,19 +18,34 @@
             
             <v-row no-gutters>
                 <v-col>
-                    <div :style="{width : config_param_width + 'px'}">
-                        <v-divider id="divider"></v-divider>
-                    </div>
                 </v-col>
             </v-row>
-            <v-row v-for="(no, index) in no_configs" :key="index + 'id'" 
-            no-gutters>  
-                
-                <v-col class="col">
-                    <div :style="{width : config_param_width + 'px'}">
-                        <v-divider id="divider"
-                        class="divider"></v-divider>
-                    </div>
+            <v-row v-for="(no, index) in no_configs" :key="index + 'id'" >  
+                <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
+                            <div class="indent">
+                                {{configurations_per_config[index] + instancesText(configurations_per_config[index])}}
+                            </div>
+                            <div class="indent">
+                                    <v-btn icon @click="insertConfig(index)">
+                                        <v-icon>
+                                        mdi-table-row-plus-after
+                                        </v-icon>
+                                    </v-btn>
+                                    <v-btn icon @click="copyConfig(index)">
+                                        <v-icon>
+                                        mdi-sticker-plus-outline
+                                        </v-icon>
+                                    </v-btn>
+                                    <v-btn icon @click="removeConfig(index)">
+                                        <v-icon>
+                                            mdi-close-outline
+                                        </v-icon>
+                                    </v-btn>
+                            </div>
+                        </v-col>
+                <v-col class="inline-col" >
                     <div :style="{width : config_param_width + 'px'}">
                         <meta-node-config
                         :param_ids="param_ids"
@@ -42,12 +57,27 @@
                         @removeLastValue="removeLastValue($event, index)"/>
                     </div>
                 </v-col>
+                <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
+                            <div class="indent">
+                            </div>
+                        </v-col>
             </v-row>
+
             <v-row>
-                <v-col>
-                    <v-divider></v-divider>
-                </v-col>
-            </v-row>
+                        <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
+                        </v-col>
+                        <v-col class="inline-col">
+                            <add-new-config :canvasWidth="getWidth()" @add="appendConfig()"/>
+                        </v-col>  
+                        <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
+                        </v-col>
+                    </v-row>
         </div>
     </v-container>
 </template>
@@ -58,17 +88,20 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
 import { ConfigType } from '@/data/AdapterData'
 import {ParamValue} from '@/data/ConfigData';
+import AddNewConfig from "./overview_view/AddNewConfig.vue";
+
 @Component({
     name: "detailed-config-view",
     components:  {
-        MetaNodeConfig
+        MetaNodeConfig,
+        AddNewConfig
     },
 })
 
 
 export default class DetailedConfigView extends Vue {
     private config_param_width = 0;
-    private param_proportion = 0.3;
+    private param_proportion = 0.15;
 
     @Prop()
     private param_ids!: string[]
@@ -90,6 +123,9 @@ export default class DetailedConfigView extends Vue {
 
     @Prop()
     private values_for_params_for_configs!: any[]
+
+    @Prop()
+    private configurations_per_config!: number[]
 
     getWidth(): number {
         var summed_width = Math.ceil(this.param_ids.length * this.param_proportion * window.innerWidth);
@@ -131,6 +167,30 @@ export default class DetailedConfigView extends Vue {
 
     removeLastValue(param_index: number, config_index: number): void {
         this.$emit("removeLastValue", param_index, config_index, this.meta_node_index);
+    }
+
+    instancesText(num: number): string {
+        if (num > 1) {
+            return " instances";
+        }else {
+            return " instance";
+        }
+    }
+
+    appendConfig(): void {
+        this.$emit("appendConfig");
+    }
+
+    insertConfig(index: number) {
+        this.$emit("insertConfig", index);
+    }
+
+    copyConfig(index: number) {
+        this.$emit("copyConfig", index);
+    }
+
+    removeConfig(index: number) {
+        this.$emit("removeConfig", index);
     }
 }
 </script>

@@ -9,10 +9,13 @@
             :view_width="view_width"
             @meta_node_card_clicked="onMetaNodeCardClicked"
             @add_config="addNewDefaultConfig"
-            @removeLastConfig="removeLastConfig"/>
+            @insert="insertConfig"
+            @copy="copyConfig"
+            @remove="removeConfig"/>
         </div>
         <div v-if="detailled_view">
             <detailed-config-view 
+            :configurations_per_config="configurations_per_config"
             :no_configs="no_configs"
             :meta_node_id="current_meta_node_id"
             :meta_node_index="current_meta_node_index"
@@ -23,7 +26,11 @@
             @goBack="goBack"
             @addValue="addValue"
             @changedValue="changedValue"
-            @removeLastValue="removeLastValue"/>
+            @removeLastValue="removeLastValue"
+            @insertConfig="insertConfig"
+            @copyConfig="copyConfig"
+            @removeConfig="removeConfig"
+            @appendConfig="addNewDefaultConfig"/>
         </div>
     </v-container>
 </template>
@@ -50,7 +57,7 @@ export default class Configure extends Vue {
         "Hello1",
         "world2",
         "Hello",
-        "Yo",
+        "Yo"
     ]
     private param_value_ids = [
         ["x", "y", "z", "z list"],
@@ -80,7 +87,7 @@ export default class Configure extends Vue {
     private param_values_info: any = [];
     private previously_instantiated = false;
     private values_for_params_for_configs_for_meta_nodes!: any[]
-    private view_width = Math.max(100, 0.25 * this.no_meta_nodes);
+    private view_width = Math.max(100, 25 * this.no_meta_nodes);
 
     mounted(): void {
         if (!this.previously_instantiated && this.checkSchemaFields()){
@@ -128,7 +135,7 @@ export default class Configure extends Vue {
         console.log("we got " + this.configurations_per_config[config_index] + "configuration instances for config" + config_index)
     }
 
-    addNewDefaultConfig(): void {
+    private genDefaultConfig(): any[] {
         let default_pipeline_config = []
         for (var meta_node = 0; meta_node < this.meta_node_ids.length; meta_node++){
             let default_meta_node_config = []
@@ -140,9 +147,35 @@ export default class Configure extends Vue {
             }
             default_pipeline_config.push(default_meta_node_config);
         }
-        this.param_values_info.push(default_pipeline_config);    
+        return default_pipeline_config
+    }
+    addNewDefaultConfig(): void {
+        this.param_values_info.push(this.genDefaultConfig());    
     }
 
+    insertConfig(index: number): void {
+        let arr1 = this.param_values_info.slice(0, index + 1);
+        let arr2 = this.param_values_info.slice(index + 1, this.param_values_info.length);
+        arr1.push(this.genDefaultConfig());
+        this.param_values_info = arr1.concat(arr2);
+        this.convert();
+    }
+
+    copyConfig(index: number): void {
+        let arr1 = this.param_values_info.slice(0, index + 1);
+        let arr2 = this.param_values_info.slice(index + 1, this.param_values_info.length);
+        arr1.push(arr1[index]);
+        this.param_values_info = arr1.concat(arr2);
+        this.convert();
+    }
+
+    removeConfig(index: number): void {
+        let arr1 = this.param_values_info.slice(0, index + 1);
+        let arr2 = this.param_values_info.slice(index + 1, this.param_values_info.length);
+        arr1.pop();
+        this.param_values_info = arr1.concat(arr2);
+        this.convert();
+    }
     removeLastConfig(): void {
         this.param_values_info.pop();
     }

@@ -15,42 +15,29 @@
                     <v-col class="indent-col">
                     </v-col>
                 </v-row>
-                
-                <v-row>
-                    <v-col>
-                        <v-divider id="divider"></v-divider>
-                    </v-col>
-                </v-row>
-                
-                <div class="vertical-scroll-outer">
-                    <div class="vertical-scroll-inner">
+            
                     <!--
                         configuration columns
                     -->
-                    <v-row>
-                        <v-col>
-                        </v-col>
-                    </v-row>
-                    <v-row v-for="(x, index) in no_configs" :key="index + 'id'"
-                    no-gutters>
+                    <v-row v-for="(x, index) in no_configs" :key="index + 'id'">
                         <v-col class="indent-col">
-                            <div class="indent">
-                                {{configurations_per_config[index] + instancesText(configurations_per_config[index])}}
-                            </div>
                             <v-divider>
                             </v-divider>
                             <div class="indent">
-                                    <v-btn icon @click="addConfiguration()">
+                                {{configurations_per_config[index] + instancesText(configurations_per_config[index])}}
+                            </div>
+                            <div class="indent">
+                                    <v-btn icon @click="insertConfiguration(index)">
                                         <v-icon>
                                         mdi-table-row-plus-after
                                         </v-icon>
                                     </v-btn>
-                                    <v-btn icon @click="addConfiguration()">
+                                    <v-btn icon @click="copyConfiguration(index)">
                                         <v-icon>
                                         mdi-sticker-plus-outline
                                         </v-icon>
                                     </v-btn>
-                                    <v-btn icon @click="removeLastConfiguration()">
+                                    <v-btn icon @click="removeConfiguration(index)">
                                         <v-icon>
                                             mdi-close-outline
                                         </v-icon>
@@ -66,19 +53,29 @@
                             </div>
                         </v-col>
                         <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
                             <div class="indent">
                             </div>
                         </v-col>
                     </v-row>
+
+                    <v-row>
+                        <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
+                        </v-col>
+                        <v-col class="inline-col">
+                            <add-new-config :canvasWidth="config_width" @add="addConfiguration()"/>
+                        </v-col>  
+                        <v-col class="indent-col">
+                            <v-divider>
+                            </v-divider>
+                        </v-col>
+                    </v-row>
                     </div>
                 </div>
-                <v-row>
-                    <v-col>
-                        <v-divider id="divider"></v-divider>
-                    </v-col>
-                </v-row>
-            </div>
-        </div>
+                
     </v-container>
 </template>
 
@@ -87,12 +84,14 @@ import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
 import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
+import AddNewConfig from "./overview_view/AddNewConfig.vue";
 import { mdiCloseOutline, mdiStickerPlusOutline, mdiTableRowPlusAfter} from '@mdi/js'; 
 @Component({
     name: "pipeline-config-overview",
     components:  {
         MetaPipelineConfig,
-        MetaPipelineVisualizer
+        MetaPipelineVisualizer, 
+        AddNewConfig
     },
 })
 
@@ -143,18 +142,24 @@ export default class PipelineConfigOverview extends Vue {
         return summed_width;
     }
 
+    insertConfiguration(previous_index: number): void {
+        this.configurations += 1;
+        this.$emit("insert", previous_index)
+    }
+
+    copyConfiguration(index: number): void {
+        this.configurations += 1;
+        this.$emit("copy", index)
+    }
     addConfiguration(): void {
         this.configurations += 1;
         this.config_width = this.getWidth();
         this.$emit("add_config");
 
     }
-
-    removeLastConfiguration(): void {
-        if (this.configurations > 0) {
-            this.configurations -= 1;
-            this.$emit("removeLastConfig");
-        }
+    removeConfiguration(index: number): void {
+        this.configurations -= 1;
+        this.$emit("remove", index)
     }
 
     onMetaNodeCard(meta_node_id: string): void {
@@ -181,9 +186,6 @@ export default class PipelineConfigOverview extends Vue {
 }
 
 .indent-col {
-    height:fit-content;
-    margin-top: auto;
-    margin-bottom: auto;
     display: inline-block;
     width: 5%;
     max-width: 10%;

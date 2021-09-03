@@ -3,7 +3,7 @@
         <v-hover v-slot="{ hover }">
             <v-btn v-if="!folded" @click="fold()"
                 class="meta-node-configuration"
-                :style="{ height: '50px'}">   
+                :style="{ height: '60px'}">   
                 <v-row>
                         <v-col v-for="i in no_arrows" :key="i">
                             <v-icon 
@@ -114,7 +114,7 @@ export default class MetaNodeConfig extends Vue {
     private param_values: number[] = []
     private folded = false;
     private container_width = 1000;
-    private no_arrows = 20;
+    private no_arrows = this.param_ids.length;
     mounted(): void {
         for(var param_id of this.param_ids) {
             this.param_values.push(1);

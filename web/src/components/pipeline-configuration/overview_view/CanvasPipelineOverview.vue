@@ -64,7 +64,8 @@ export default class CanvasPipelineOverview extends Vue {
     }
 
     draw(): void {
-        for (var offset of this.meta_node_offsets) {
+        for (var k = 0; k < this.meta_node_offsets.length - 1; k++) {
+            var offset = this.meta_node_offsets[k];
             this.drawDottedLine({x:offset + this.meta_node_width, y:0},{x:offset + this.meta_node_width, y:this.canvasHeight});
         }
 

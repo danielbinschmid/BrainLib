@@ -85,6 +85,7 @@ export default class MetaPipelineVisualizer extends Vue {
     margin-left: 0%;
     margin-right: 0%;
     max-width: none;
+    min-width: 1000px;
 }
 .meta-node {
     margin: auto;
