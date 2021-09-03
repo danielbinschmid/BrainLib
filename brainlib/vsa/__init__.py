@@ -1,50 +1,40 @@
-from .vector_ref import VectorRef
-from .vsa_base import VSABase
-from .vsa import VSA, VSAConfig, VSAData, ConfigConflictException, HasPluginsException
-from .vsa_implementation import VSAImplementation, VSAImplementationDef
-from .vsa_plugin_registry import (
-    VSAPluginRegistry,
-    ImplementationExistsException,
-    ForcedImplementationNotRegisteredException,
-    ForcedImplementationNotHardwareSupportedException,
-    ConfigNotForcedImplementationSupportedException,
-    NoSupportedImplementationException,
-    PluginImplementationExistsException,
-    ForcedPluginImplementationNotRegisteredException,
-    ForcedPluginImplementationNotHardwareSupportedException,
-    ConfigNotForcedPluginImplementationSupportedException,
-    NoSupportedPluginImplementationException,
+from .vector_ref import VectorRef, InternalVectorRef
+from .vsa_implementation import VSAImplementation
+from .vsa import (
+    VSA,
+    VSAConfig,
+    VSAData,
+    ConfigConflictError,
+    HasPluginsError,
 )
-from .vsa_plugin import VSAPlugin, VSAPluginDef, VSAPluginConfig, VSAPluginData
-from .mapi_numpy import MAPINumpyDef, MAPINumpy, MAPI
+from .vsa_base import VSABase
+from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
+from .dsl_function_registry import (
+    DSLCoreFunctionRegistry,
+    DSLFunctionRegistry,
+)
+from .mapi import MAPI
+from .mapi_numpy import MAPINumpy
+from .mapi_python import MAPIConfig, MAPIPython
 
 
 __all__ = [
     "VectorRef",
+    "InternalVectorRef",
     "VSABase",
     "VSA",
     "VSAConfig",
     "VSAData",
-    "ConfigConflictException",
-    "HasPluginsException",
+    "ConfigConflictError",
+    "HasPluginsError",
     "VSAImplementation",
-    "VSAImplementationDef",
     "VSAPlugin",
-    "VSAPluginDef",
     "VSAPluginConfig",
     "VSAPluginData",
-    "VSAPluginRegistry",
-    "MAPINumpyDef",
+    "DSLCoreFunctionRegistry",
+    "DSLFunctionRegistry",
     "MAPINumpy",
     "MAPI",
-    "ImplementationExistsException",
-    "ForcedImplementationNotRegisteredException",
-    "ForcedImplementationNotHardwareSupportedException",
-    "ConfigNotForcedImplementationSupportedException",
-    "NoSupportedImplementationException",
-    "PluginImplementationExistsException",
-    "ForcedPluginImplementationNotRegisteredException",
-    "ForcedPluginImplementationNotHardwareSupportedException",
-    "ConfigNotForcedPluginImplementationSupportedException",
-    "NoSupportedPluginImplementationException",
+    "MAPIConfig",
+    "MAPIPython",
 ]

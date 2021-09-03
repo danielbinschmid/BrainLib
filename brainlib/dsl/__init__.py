@@ -15,6 +15,7 @@ __all__ = [
     "If",
     "Seq",
     "DSLFunctionDef",
+    "DSLCoreFunctionDef",
     "DSLFunction",
     "DSLType",
     "TupleType",

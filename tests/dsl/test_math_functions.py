@@ -2,15 +2,15 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import sqrt, pi, sin, cos, ceil, floor
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
+from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MAPINumpyDef())
-    mapi = MAPI(registry)
-    return [mapi._implementation, mapi]
+    mapi_config = MAPIConfig()
+    implementations = [MAPINumpy(mapi_config)]
+    mapi = MAPI(implementations)
+    return [mapi.implementations[0], mapi]
 
 
 def test_xor(setup):
@@ -276,6 +276,18 @@ def test_ceil(setup):
 def test_round(setup):
     mapi_numpy, mapi = setup
     example_dsl_operation = Round().with_input(FloatType())
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert_almost_equal(dsl_function(0.5), 0.0)
+    assert_almost_equal(dsl_function(1.2), 1.0)
+    assert_almost_equal(dsl_function(2.0), 2.0)
+    assert_almost_equal(dsl_function(42.0), round(42.0))
+
+
+def test_alternating_round(setup):
+    mapi_numpy, mapi = setup
+    example_dsl_operation = (
+        Ident().with_input(FloatType()) >> Round() >> Ident() >> Round() >> Ident()
+    )
     dsl_function = mapi.compile(example_dsl_operation)
     assert_almost_equal(dsl_function(0.5), 0.0)
     assert_almost_equal(dsl_function(1.2), 1.0)
