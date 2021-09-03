@@ -54,6 +54,7 @@
                         :param_default_value="param_default_values[index]"
                         :values="values_for_params[index]"
                         @addedValue="addValue($event, index)"
+                        @changedValue="changedValue($event, index)"
                         @removeLastValue="removeLastValue(index)"/>
                     </v-card>
                 </v-col>
@@ -89,7 +90,8 @@ import { Prop } from "vue-property-decorator";
 import { mdiCheckboxBlankCircleOutline } from '@mdi/js'; 
 import InputBoxHandler from "./InputBoxHandler.vue";
 import { mdiChevronUp } from '@mdi/js';
-
+import {ConfigType } from '@/data/AdapterData';
+import {ParamValue} from '@/data/ConfigData';
 @Component({
     name: "meta-node-config",
     components:  {InputBoxHandler},
@@ -101,7 +103,7 @@ export default class MetaNodeConfig extends Vue {
     private param_ids!: string[]
 
     @Prop()
-    private param_types!: string[]
+    private param_types!: ConfigType[]
 
     @Prop()
     private param_default_values!: string[]
@@ -121,19 +123,19 @@ export default class MetaNodeConfig extends Vue {
     fold(): void {
         this.folded = !this.folded;
         this.$emit("folded", this.folded);
-        console.log("fold1");
     }
 
     fold2(): void {
         this.folded = !this.folded;
-        console.log("fold2");
         this.$emit("folded", this.folded);
     }
 
     addValue(new_value: string, param_index: number ): void {
-        console.log("new value: " + new_value);
-        console.log("param index: " + param_index);
         this.$emit("addValue", [param_index,new_value]);
+    }
+
+    changedValue(new_value: ParamValue, param_index: number ): void {
+        this.$emit("changedValue", [param_index, new_value]);
     }
 
     removeLastValue(index: number): void {

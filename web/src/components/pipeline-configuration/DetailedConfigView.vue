@@ -1,5 +1,5 @@
 <template>
-    <v-container>
+    <v-container class="no-margin">
         <v-btn @click="goBack()">
             back
         </v-btn>
@@ -38,6 +38,7 @@
                         :param_default_values="default_param_values"
                         :values_for_params="values_for_params_for_configs[index]"
                         @addValue="addValue(...$event, index)"
+                        @changedValue="changedValue(...$event, index)"
                         @removeLastValue="removeLastValue($event, index)"/>
                     </div>
                 </v-col>
@@ -55,7 +56,8 @@
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
-
+import { ConfigType } from '@/data/AdapterData'
+import {ParamValue} from '@/data/ConfigData';
 @Component({
     name: "detailed-config-view",
     components:  {
@@ -72,7 +74,7 @@ export default class DetailedConfigView extends Vue {
     private param_ids!: string[]
 
     @Prop()
-    private param_types!: string[]
+    private param_types!: ConfigType[]
 
     @Prop()
     private default_param_values!: string[]
@@ -120,10 +122,11 @@ export default class DetailedConfigView extends Vue {
     }
 
     addValue(param_index: number, new_value: string, config_index: number): void {
-        console.log("new value: " + new_value);
-        console.log("param index: " + param_index);
-        console.log("config index:" + config_index);
         this.$emit("addValue", param_index, config_index, this.meta_node_index, new_value);
+    }
+
+    changedValue(param_index: number, new_value: ParamValue, config_index: number){
+        this.$emit("changedValue", param_index, config_index, this.meta_node_index, new_value);
     }
 
     removeLastValue(param_index: number, config_index: number): void {
@@ -133,6 +136,10 @@ export default class DetailedConfigView extends Vue {
 </script>
 
 <style>
+.no-margin{
+    max-width: none;
+}
+
 .title-card{
     margin-left: auto;
     margin-right: auto;
@@ -146,9 +153,10 @@ export default class DetailedConfigView extends Vue {
 
 .horizontal{
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: auto;
     width: 100%;
     white-space: nowrap;
+    max-height: calc(100vh - 500px);
 }
 
 .col {

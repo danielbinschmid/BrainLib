@@ -3,7 +3,7 @@
         <v-hover v-slot="{ hover }">
             <v-btn v-if="!folded" @click="fold()"
                 class="meta-pipeline-configuration"
-                :style="{ height: '50px'}">   
+                :style="{ height: '60px'}">   
                 <v-row>
                         <v-col v-for="i in no_arrows" :key="i">
                             <v-icon 
@@ -42,13 +42,12 @@
             <!-- Insert here what is inside
             -->
             <!--  <canvas id="canvas" :width="canvasWidth" height="500" /> -->
-            <canvas-pipeline-overview :canvasWidth="canvasWidth" class="canvas"
+            <canvas-pipeline-overview :canvasWidth="canvasWidth" 
+            class="canvas"
+            :style="{height: this.canvasHeight + 'px'}"
             :param_values_info_config_specific="config_param_value_info"
-            :config_index="config_index"/>
-            <v-row>
-                <v-col>
-                </v-col>
-            </v-row>
+            :config_index="config_index"
+            :meta_node_names="meta_node_names"/>
 
             <v-hover v-slot="{ hover }">
                 <v-btn class="fold-symbol2" @click="fold()" :style="{width: '100%'}">
@@ -84,10 +83,7 @@ import CanvasPipelineOverview from "./CanvasPipelineOverview.vue";
     },
 })
 export default class MetaPipelineConfig extends Vue {
-    private no_arrows = 20;
-
-    @Prop()
-    private num2! : number
+    private no_arrows = 4;
 
     @Prop()
     private offset_!: number
@@ -101,17 +97,21 @@ export default class MetaPipelineConfig extends Vue {
     @Prop()
     private config_index!: number;
 
+    @Prop()
+    private meta_node_names!: string[];
+
     private folded = false
+
+    private canvasHeight = 200;
     
     fold(): void {
         this.folded = !this.folded;
-        console.log(this.num2);
     }
 
 }
 </script>
 
-<style>
+<style scoped>
 .meta-pipeline-configuration{
     min-width: none;
     display: inline-block;
@@ -134,6 +134,10 @@ export default class MetaPipelineConfig extends Vue {
     margin-right: 0%;
     padding-left: 0%;
     padding-right: 0%;
+    margin-top: 0%;
+    margin-bottom: 0%;
+    padding-top: 0%;
+    padding-bottom: 0%;
 
 }
 </style>

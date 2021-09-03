@@ -1,6 +1,5 @@
 <template>
-    <v-container>
-        <div id="mmhm">
+    <v-container class="nopadding">
             <div v-for="(element, index) in meta_node_names" 
                     :key="index" 
                     class="horizontal-element"
@@ -9,12 +8,6 @@
             <!--
                 for each meta node
             -->
-
-                <!--
-                    arrow to next meta node card
-
-                    TODO: what does the m-3 in horizontal-element m-3 exactly
-                -->
                 <div
                     class="horizontal-element-inline"
                     :id= "element + '-meta_node'"
@@ -22,14 +15,16 @@
                 <!--
                     meta node card
                 -->
-                    <v-hover v-slot="{ hover }">
+                    <v-hover v-slot="{ hover }" >
                         <v-card 
                         class="meta-node"
                         :elevation="hover ? 12 : 2"
                         @click="onMetaNodeCard(element)">
-                            <v-card-text>
+                        <v-spacer></v-spacer>
+                            <v-card-title class="justify-center">
                                 {{ element }}
-                            </v-card-text>
+                            </v-card-title>
+                        <v-spacer></v-spacer>
                         </v-card>
                     </v-hover>
                 </div>
@@ -45,7 +40,6 @@
                 </div>
                 -->
             </div>
-        </div>
     </v-container>
     
 </template>
@@ -65,6 +59,7 @@ export default class MetaPipelineVisualizer extends Vue {
     @Prop()
     meta_node_names!: string[]
 
+    private vert = true;
     mounted(): void {
         this.$emit("offset-width_", document.getElementById(this.meta_node_names[0] + '-arrow'));
         Vue.nextTick(() => {
@@ -73,14 +68,26 @@ export default class MetaPipelineVisualizer extends Vue {
     }
 
     onMetaNodeCard(element: string): void {
-        console.log("meta node card pressed");
         this.$emit("meta_node_card_pressed", element);
     }
 }
 </script>
 
 <style>
+.card-text {
+    min-width: none;
+}
+.nopadding {
+      display: flex;
+  flex-direction: row;
+    padding-left: 0%;
+    padding-right: 0%;
+    margin-left: 0%;
+    margin-right: 0%;
+    max-width: none;
+}
 .meta-node {
+    margin: auto;
     border: 2px blue !important;
 }
 
@@ -89,7 +96,8 @@ export default class MetaPipelineVisualizer extends Vue {
     width: 30%;
 }
 .horizontal-element .horizontal-element-inline {
-    margin: auto;
+    margin-left: 5%;
+    margin-right: 5%;
     width: 90%;
     display: inline-block;
 }

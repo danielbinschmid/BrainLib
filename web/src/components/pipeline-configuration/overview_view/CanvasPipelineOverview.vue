@@ -37,7 +37,7 @@ export default class CanvasPipelineOverview extends Vue {
     private meta_node_offsets:  number[] = [];
     private dot_positions: PositionsVertical[] = [];
     private meta_node_width = 0;
-    private canvasHeight = 100;
+    private canvasHeight = 200;
 
     private simplify_visualization = true;
 
@@ -64,6 +64,10 @@ export default class CanvasPipelineOverview extends Vue {
     }
 
     draw(): void {
+        for (var offset of this.meta_node_offsets) {
+            this.drawDottedLine({x:offset + this.meta_node_width, y:0},{x:offset + this.meta_node_width, y:this.canvasHeight});
+        }
+
         // TODO: fix double dot draw
         for (var meta_node_index = 0;  meta_node_index < this.meta_node_offsets.length; meta_node_index++) {
             let config_values: number[] = []
@@ -88,7 +92,6 @@ export default class CanvasPipelineOverview extends Vue {
             }
             if (meta_node_positions_vertical.length > 0){
                 for (var i = 0; i < this.dot_positions[0].positions.length; i++){
-                    console.log(this.dot_positions[0].positions.length);
                     this.drawLines({x:0, y: i}, false, true, false);
                 }
             }
@@ -135,7 +138,6 @@ export default class CanvasPipelineOverview extends Vue {
                 let pos: Position = {x: config_dot_x_pos, y: config_dot_y_offset};
                 positions_for_config_param.push(pos)
             }
-            console.log("new pos pushed")
             positions_vertical.push({positions: positions_for_config_param});
         }
         return positions_vertical;
@@ -189,11 +191,22 @@ export default class CanvasPipelineOverview extends Vue {
                 y_dot_index++;
             }
         }
-
-
         //draw right of param
-
     }
-    
+
+    drawDottedLine(start_pos: Position, end_pos: Position): void {
+        this.context.setLineDash([4, 10])
+        this.context.beginPath();
+        this.context.moveTo(start_pos.x, start_pos.y);
+        this.context.lineTo(end_pos.x, end_pos.y);
+        this.context.stroke();
+        this.context.setLineDash([0])
+    }
 }
 </script>
+
+<style scoped>
+.canvas {
+    height: 100%;
+}
+</style>

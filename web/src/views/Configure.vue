@@ -1,11 +1,12 @@
 <template>
-    <v-container>
+    <v-container class="main-container">
         <div v-if="!detailled_view">
             <pipeline-config-overview 
             :no_configs="no_configs"
             :meta_node_ids="meta_node_ids"
             :configurations_per_config="configurations_per_config"
             :param_value_info="param_values_info"
+            :view_width="view_width"
             @meta_node_card_clicked="onMetaNodeCardClicked"
             @add_config="addNewDefaultConfig"
             @removeLastConfig="removeLastConfig"/>
@@ -21,6 +22,7 @@
             :values_for_params_for_configs="values_for_params_for_configs_for_meta_nodes[current_meta_node_index]"
             @goBack="goBack"
             @addValue="addValue"
+            @changedValue="changedValue"
             @removeLastValue="removeLastValue"/>
         </div>
     </v-container>
@@ -31,6 +33,8 @@ import Vue from "vue";
 import { Component, Watch } from "vue-property-decorator";
 import PipelineConfigOverview from "../components/pipeline-configuration/PipelineConfigOverview.vue";
 import DetailedConfigView from "../components/pipeline-configuration/DetailedConfigView.vue";
+import {ConfigType } from '@/data/AdapterData';
+import {ParamValue} from '@/data/ConfigData';
 @Component({
     name: "Configure",
     components:  {
@@ -41,28 +45,29 @@ import DetailedConfigView from "../components/pipeline-configuration/DetailedCon
 
 
 export default class Configure extends Vue {
+    private no_meta_nodes = 4;
     private meta_node_ids = [
         "Hello1",
         "world2",
         "Hello",
-        "Yo"
+        "Yo",
     ]
     private param_value_ids = [
-        ["x", "y"],
+        ["x", "y", "z", "z list"],
         ["gamma", "beta", "theta", "epsilon"],
         ["1", "2", "3", "4", "5", "6", "7"],
         ["VSA", "n-gram"]
     ]
 
     private param_value_types = [
-        ["int", "float"],
-        ["string", "List[int]", "List[float]", "List[string]"],
-        ["int", "int", "int", "int", "int", "int", "int"],
-        ["string", "int"]
+        [ConfigType.INT, ConfigType.FLOAT, ConfigType.BOOL, ConfigType.BOOL_LIST],
+        [ConfigType.STRING, ConfigType.INT_LIST, ConfigType.FLOAT_LIST, ConfigType.STRING_LIST],
+        [ConfigType.INT, ConfigType.INT, ConfigType.INT, ConfigType.INT, ConfigType.INT, ConfigType.INT, ConfigType.INT],
+        [ConfigType.STRING, ConfigType.INT]
     ]
 
     private param_value_default_values = [
-        ["3", "0.1"],
+        ["3", "0.1", "T", "[T, F]"],
         ["gamma", "[6,6,8]", "[0.6, 0.6, 0.8]", "['epsilon1', 'epsilon2']"],
         ["1", "2", "3", "4", "5", "6", "7"],
         ["bsc", "5"]
@@ -75,11 +80,11 @@ export default class Configure extends Vue {
     private param_values_info: any = [];
     private previously_instantiated = false;
     private values_for_params_for_configs_for_meta_nodes!: any[]
+    private view_width = Math.max(100, 0.25 * this.no_meta_nodes);
 
     mounted(): void {
         if (!this.previously_instantiated && this.checkSchemaFields()){
             this.addNewDefaultConfig();
-            console.log(this.param_values_info);
             this.updateConfiguratiosPerConfig();
         }else{
             console.log("debug")
@@ -94,7 +99,6 @@ export default class Configure extends Vue {
     convert(): void {
         this.no_configs = this.param_values_info.length;
         this.updateConfiguratiosPerConfig();
-        console.log("Watched!")
         let top_level_list = []
         for (var meta_node = 0; meta_node < this.meta_node_ids.length; meta_node++){
             let meta_node_list: any[] = []
@@ -108,13 +112,15 @@ export default class Configure extends Vue {
     }
 
     addValue(param_index: number, config_index: number, meta_node_index: number, new_value: string): void {
-        console.log("new value: " + new_value);
-        console.log("param index: " + param_index);
-        console.log("config index:" + config_index);
-        console.log("meta node index: " + meta_node_index);
         this.param_values_info[config_index][meta_node_index][param_index].push(new_value);
         this.updateConfiguratiosPerConfig();
         console.log("we got " + this.configurations_per_config[config_index] + "configuration instances for config" + config_index)
+    }
+
+    changedValue(param_index: number, config_index: number, meta_node_index: number, new_value: ParamValue): void {
+        console.log("old_value: " + this.param_values_info[config_index][meta_node_index][param_index][new_value.index])
+        console.log("changed value: " + new_value.value);
+        this.param_values_info[config_index][meta_node_index][param_index][new_value.index] = new_value.value
     }
     removeLastValue(param_index: number, config_index: number, meta_node_index: number): void {
         this.param_values_info[config_index][meta_node_index][param_index].pop();
@@ -165,7 +171,6 @@ export default class Configure extends Vue {
             if (meta_node_id == this.meta_node_ids[i]) {
                 debug = false;
                 this.current_meta_node_index = i;
-                console.log(this.current_meta_node_index);
             }
         }
         if (debug) {
@@ -173,7 +178,6 @@ export default class Configure extends Vue {
         }
         this.no_configs = no_configs;
         this.detailled_view = true;
-        console.log(this.detailled_view);
     }
 
     goBack(): void {
@@ -183,4 +187,9 @@ export default class Configure extends Vue {
 </script>
 
 <style>
+.main-container {
+    margin-left: 0%;
+    margin-right: 0%;
+    max-width: none;
+}
 </style>
