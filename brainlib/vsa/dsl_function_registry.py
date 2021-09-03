@@ -257,10 +257,8 @@ class DSLFunctionRegistry:
         implementation_element: _ImplementationElementOptional
         for atomic_dsl_function_def in composition:
             if all(
-                [
-                    type(inner_dsl_function_def) in self.registered_dsl_functions
-                    for inner_dsl_function_def in atomic_dsl_function_def.composition_with_inner_dsl_function_defs_to_list()
-                ]
+                type(inner_dsl_function_def) in self.registered_dsl_functions
+                for inner_dsl_function_def in atomic_dsl_function_def.composition_with_inner_dsl_function_defs_to_list()
             ):
                 implementation_element = self.registered_dsl_functions[
                     type(atomic_dsl_function_def)
