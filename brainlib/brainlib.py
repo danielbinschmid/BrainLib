@@ -162,7 +162,7 @@ def _start_webserver(host: str, port: int, app: Flask, log: bool) -> None:
 
     Args:
         host: The host on which the server is started
-        port: The port on which the server ist started
+        port: The port on which the server is started
         app: the Flask instance to start
     """
     http_server = (

@@ -123,7 +123,7 @@ class MetaPipelineResults:
         )
 
     def to_pandas_data_frame(self, prefixes: bool = False) -> pd.DataFrame:
-        """Converts the collected results to an pandas data frame.
+        """Converts the collected results to a pandas data frame.
 
         Args:
             prefixes: Whether key identifier prefixes should be used.
