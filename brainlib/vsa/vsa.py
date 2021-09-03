@@ -1,8 +1,6 @@
 from __future__ import annotations
-
 import itertools
-
-from . import ConfigConflictError
+from .config_conflict_error import ConfigConflictError
 from .vector_ref import VectorRef, InternalVectorRef
 from typing import TypeVar, List, Optional, Dict, Any, Union, Tuple, Generic, Set
 from dataclasses import dataclass

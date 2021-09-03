@@ -112,9 +112,8 @@ class MockVSAPluginConfig(VSAPluginConfig):
     def __init__(
         self,
         plugin_id: Hashable = "MockVSAPlugin",
-        force_implementation: Optional[Hashable] = None,
     ):
-        super().__init__(plugin_id=plugin_id, force_implementation=force_implementation)
+        super().__init__(plugin_id=plugin_id)
 
 
 class MockVSAPlugin(VSAPlugin):
