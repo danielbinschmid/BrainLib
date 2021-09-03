@@ -65,6 +65,10 @@ class VSAImplementation(
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported recursively
 
+        Behaviour:
+            Utility function for checking composed support.
+            Does not change fallback compilation mechanics.
+
         Args:
             dsl_function_def: The DSLFunctionDef that is checked for support
 
