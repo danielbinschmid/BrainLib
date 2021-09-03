@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Optional, Dict
 from brainlib.pipeline.constraints import ParsedPipeline
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
