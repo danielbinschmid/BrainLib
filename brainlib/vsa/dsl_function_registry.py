@@ -263,12 +263,11 @@ class DSLFunctionRegistry:
                 ]
                 for current_implementation_element in current_implementation_elements:
                     if all(
-                        current_implementation_element in self.registered_dsl_functions[
-                            type(inner_dsl_function_def)
-                        ]
+                        current_implementation_element
+                        in self.registered_dsl_functions[type(inner_dsl_function_def)]
                         for inner_dsl_function_def in atomic_dsl_function_def.composition_with_inner_dsl_function_defs_to_list()
                     ):
-                        implementation_element = current_implementation_element    
+                        implementation_element = current_implementation_element
             dsl_function_def_partition.append(
                 (atomic_dsl_function_def, implementation_element)
             )
