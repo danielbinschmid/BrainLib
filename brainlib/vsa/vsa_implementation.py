@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TypeVar, List, Type, Optional, Dict, Any
+from typing import TypeVar, List, Type, Optional, Dict, Any, Iterable
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vector_ref import InternalVectorRef
@@ -40,7 +40,7 @@ class VSAImplementation(
     """If True, bools can be used in DSL functions"""
     supported_profilers: List[Hashable]
     """A list of supported profilers that can be enabled"""
-    supported_atomic_dsl_function_def_types: List[Type[DSLFunctionDef]]
+    supported_atomic_dsl_function_def_types: Iterable[Type[DSLFunctionDef]]
     """A list of supported atomic DSLFunctionDef"""
     _vsa_implementation_id: str
     """Unique id for this VSAImplementation"""
@@ -77,7 +77,10 @@ class VSAImplementation(
             in self.supported_atomic_dsl_function_def_types
             for atomic_dsl_function_def in composition
         ) or not all(
-            self.supports_function(atomic_dsl_function_def.inner_dsl_function_defs)
+            all(
+                self.supports_function(inner_atomic_dsl_function_def)
+                for inner_atomic_dsl_function_def in atomic_dsl_function_def.inner_dsl_function_defs
+            )
             for atomic_dsl_function_def in composition
             if atomic_dsl_function_def.inner_dsl_function_defs is not None
         ):

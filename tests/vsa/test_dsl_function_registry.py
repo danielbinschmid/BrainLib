@@ -38,12 +38,18 @@ def test_dsl_function_registry_supports_function(setup):
 
 
 def test_dsl_function_registry_does_not_support_function(setup):
-    """Checks for unavailable initial DSLFunctionRegistry and DSLCoreFunctionRegistry support."""
+    """Checks for unavailable initial DSLFunctionRegistry and DSLCoreFunctionRegistry support.
+
+    Behaviour:
+        DSLCoreFunctionDef and its child objects are always supported, due to their implicit compile.
+        Other DSLCoreFunction except DSLCoreFunctionDef and its child objects are only supported,
+        if supported by an implementation. This is tested.
+    """
+    dsl_core_function_registry, dsl_function_registry = setup
 
     class NewDSLFunctionDef(Const):
         pass
 
-    dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Const() >> Ident() >> Perm() >> NewDSLFunctionDef()
     assert not dsl_function_registry.supports_function_without_core_function_registry(
         example_dsl_operation
@@ -53,7 +59,6 @@ def test_dsl_function_registry_does_not_support_function(setup):
     class NewDSLFunctionDef(Bundle):
         pass
 
-    dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = (
         Ident().with_input(TupleType(VectorType())) >> NewDSLFunctionDef()
     )
@@ -61,6 +66,32 @@ def test_dsl_function_registry_does_not_support_function(setup):
         example_dsl_operation
     )
     assert not dsl_function_registry.supports_function(example_dsl_operation)
+
+
+def test_dsl_function_registry_recusive_support_check(setup):
+    """Tests if a recursive support check is working as expected."""
+    dsl_core_function_registry, dsl_function_registry = setup
+
+    class NewDSLFunctionDef(Permutate):
+        pass
+
+    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
+        inner_dsl_function_defs=[
+            ComposeTuple(inner_dsl_function_defs=[NewDSLFunctionDef()])
+        ]
+    )
+    assert not dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
+    assert not dsl_function_registry.supports_function(example_dsl_operation)
+
+    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
+        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Perm()])]
+    )
+    assert not dsl_function_registry.supports_function_without_core_function_registry(
+        example_dsl_operation
+    )
+    assert dsl_function_registry.supports_function(example_dsl_operation)
 
 
 def test_dsl_function_registry_compile_function(setup):

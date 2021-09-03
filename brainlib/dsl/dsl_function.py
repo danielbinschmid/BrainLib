@@ -213,6 +213,7 @@ class DSLFunctionDef:
         )
         if queried_method is not None:
             self.postponed_methods.remove((queried_method, parameters))
+            assert parameters is not None
             queried_method(*parameters)
 
     def traverse_to_inner(self) -> DSLFunctionDef:

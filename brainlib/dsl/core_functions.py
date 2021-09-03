@@ -99,6 +99,8 @@ class ComposeTuple(DSLCoreFunctionDef):
                 output_argument_types = [
                     activated_inner_dsl_function_def.active_io_configuration[1]
                     for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
+                    if activated_inner_dsl_function_def.active_io_configuration
+                    is not None
                 ]
                 self.active_io_configuration = (
                     input_argument.active_io_configuration[1],
@@ -116,6 +118,7 @@ class ComposeTuple(DSLCoreFunctionDef):
             inner_dsl_functions = [lambda x: x]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
+            assert inner_dsl_functions is not None
             return dsl_function(
                 (
                     *[
@@ -137,7 +140,7 @@ class ComposeArray(DSLCoreFunctionDef):
     def __init__(
         self,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[List[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -179,12 +182,15 @@ class ComposeArray(DSLCoreFunctionDef):
                 output_argument_types = [
                     activated_inner_dsl_function_def.active_io_configuration[1]
                     for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
+                    if activated_inner_dsl_function_def.active_io_configuration
+                    is not None
                 ]
                 if not all(
                     output_argument_type.is_subtype_of(output_argument_types[0])
                     for output_argument_type in output_argument_types
                 ):
                     raise UniformElementError()
+                assert input_argument.active_io_configuration is not None
                 self.active_io_configuration = (
                     input_argument.active_io_configuration[1],
                     TupleType(*output_argument_types),
@@ -201,6 +207,7 @@ class ComposeArray(DSLCoreFunctionDef):
             inner_dsl_functions = [lambda x: x]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
+            assert inner_dsl_functions is not None
             return dsl_function(
                 [
                     inner_dsl_function(input_argument)
@@ -612,6 +619,8 @@ class Seq(DSLCoreFunctionDef):
                 output_argument_types = [
                     activated_inner_dsl_function_def.active_io_configuration[1]
                     for activated_inner_dsl_function_def in activated_inner_dsl_function_defs
+                    if activated_inner_dsl_function_def.active_io_configuration
+                    is not None
                 ]
                 if not all(
                     output_argument_type.is_subtype_of(VoidType())
@@ -634,6 +643,7 @@ class Seq(DSLCoreFunctionDef):
             inner_dsl_functions = [lambda x: x]
 
         def dsl_function_tmp(input_argument: Any) -> Any:
+            assert inner_dsl_functions is not None
             for dsl_function_element in inner_dsl_functions[:-1]:
                 dsl_function_element(input_argument)
             return inner_dsl_functions[-1](input_argument)
