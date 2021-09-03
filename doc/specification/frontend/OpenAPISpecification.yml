@@ -1,0 +1,818 @@
+# Helpful links: - OpenAPI Specification Guide: https://swagger.io/docs/specification/basic-structure/
+#                - OpenAPI Specification Documentation: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md
+
+openapi: 3.0.0
+info:
+  title: BrainLib API
+  description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
+  version: 24/08/2021
+
+
+paths:
+
+  /api/meta-pipelines:
+    get:
+      operationId: get_pipelines
+      summary: Returns a list of meta pipeline IDs with a description of the meta pipeline and its validation result.
+      responses:
+        '200':
+          description: A JSON array of meta pipeline IDs with the meta pipeline description and its validation result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfMetaPipelineSummaries'
+
+  /api/meta-pipelines/{metaPipelineID}:
+    get:
+      operationId: get_pipeline
+      summary: Returns a meta pipeline by ID.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: A meta pipeline object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      operationId: add_pipeline
+      summary: Adds a meta pipeline to the API.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      requestBody:
+        $ref: '#/components/requestBodies/MetaPipelineBody'
+      responses:
+        '201':
+          description: Successfully added a meta pipeline.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      operationId: update_pipeline
+      summary: Updates the specified meta pipeline and returns the updated pipeline.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      requestBody:
+        $ref: '#/components/requestBodies/MetaPipelineBody'
+      responses:
+        '200':
+          description: The updated meta pipeline is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: delete_pipeline
+      summary: Deletes the specified meta pipeline from the API.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: The deleted meta pipeline is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipeline'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  
+  /api/validation:
+    post:
+      operationId: validate_pipeline
+      summary: Validates the specified meta pipeline.
+      requestBody:
+        $ref: '#/components/requestBodies/MetaPipelineBody'
+      responses:
+        '200':
+          description: The meta pipeline is correctly specified. It is returned whether the pipeline is valid and if not it also returns an PipelineValidationError.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineValidationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  
+  /api/meta-pipelines/{metaPipelineID}/validate:
+    post:
+      operationId: validate_pipeline_by_id
+      summary: Validates the specified meta pipeline with the given ID.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: The meta pipeline is correctly specified. It is returned whether the pipeline is valid and if not it also returns an PipelineValidationError.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineValidationResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/pipeline-executions:
+    get:
+      operationId: get_all_pipeline_executions
+      summary: Returns a list of executions of all meta pipelines.
+      responses:
+        '200':
+          description: A JSON array of PipelineExecution of all meta pipelines.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfPipelineExecutions'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/meta-pipelines/{metaPipelineID}/executions:
+    get:
+      operationId: get_pipeline_executions
+      summary: Returns a list of executions of a specified pipeline.
+      responses:
+        '200':
+          description: A JSON array of PipelineExecution is returned for a specified meta meta pipeline.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfPipelineExecutions'
+        '404':
+          $ref: '#/components/responses/NotFound'
+                
+    post:
+      operationId: execute_pipeline
+      summary: Executes a meta pipeline.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaPipelineConfigSet'
+      responses:
+        '200':
+          description: The meta pipeline was executed successfully. The executionID is {executionID}.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionID' # executionID
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/pipeline-executions/{executionID}:
+    get:
+      operationId: get_execution_status # get_execution_status and get_execution_result in one operation
+      summary: Returns the meta pipeline execution status and an optional meta pipeline result.
+      parameters:
+        - $ref: '#/components/parameters/executionID'
+      responses:
+        '200':
+          description: A result object with the meta pipeline execution status and the execution results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineExecutionStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/meta-pipelines/{metaPipelineID}/config-schema:
+    get:
+      operationId: get_config_schema
+      summary: Returns the configuration schema of a specified meta pipeline.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: The configuration schema.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaPipelineConfigSchema'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/node-schemas:
+    get:
+      operationId: get_node_schemas
+      summary: Returns all existing node schemas.
+      responses:
+        '200':
+          description: The node schemas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfNodeSchemaIDs'
+  
+  /api/node-schemas/{nodeSchemaID}:
+    get:
+      operationId: get_node_schema
+      summary: Returns a node schema by ID.
+      parameters:
+        - $ref: '#/components/parameters/nodeSchemaID'
+      responses:
+        '200':
+          description: A node schema object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeSchema'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/data-frames/{dataFrameID}:
+    get:
+      operationId: get_data_frame
+      summary: Returns a DataFrame by ID.
+      parameters:
+        - $ref: '#/components/parameters/dataFrameID'
+      responses:
+        '200':
+          description: A DataFrame object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataFrame'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+components:
+
+  parameters:
+
+    metaPipelineID:
+      in: path
+      name: metaPipelineID
+      required: true
+      schema:
+        type: string
+      description: The path meta pipeline ID parameter denotes the ID of a meta pipeline used in a path.
+
+    nodeSchemaID:
+      in: path
+      name: nodeSchemaID
+      required: true
+      schema:
+        type: string
+      description: The node schema ID parameter denotes the ID of a node schema.
+
+    executionID:
+      in: path
+      name: executionID
+      required: true
+      schema:
+        type: string
+      description: The execution ID parameter denotes the ID of a specific execution process.
+
+    dataFrameID:
+      in: path
+      name: dataFrameID
+      required: true
+      schema:
+        type: string
+      description: The DataFrame ID parameter denotes the ID of a DataFrame.
+
+
+  schemas:
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+    
+    PipelineValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+        affectedConnections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connection'
+        affectedInputAdapters:
+          type: array
+          items:
+            type: string # inputAdapterID
+        affectedOutputAdapters:
+          type: array
+          items:
+            type: string # outputAdapterID
+        affectedInputProperties:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        affectedOutputProperties:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        affectedConfigAdapters:
+          type: array
+          items:
+            type: string # configAdapterID
+        affectedNodes:
+          type: array
+          items:
+            type: string # nodeID
+        affectedMetaNodes:
+          type: array
+          items:
+            type: string # metaNodeID
+      required:
+        - message
+
+    PipelineValidationResult:
+      type: object
+      properties:
+        validationResult:
+          type: boolean
+        pipelineValidationError:
+          $ref: '#/components/schemas/PipelineValidationError'
+      required:
+        - validationResult
+    
+    PipelineExecution:
+      type: object
+      properties:
+        id:
+          type: string
+        executionStatus:
+          type: string
+          enum:
+            - Initializing
+            - Pending
+            - Running
+            - Paused
+            - Failed
+            - Success
+        dataFrameID:
+          type: string
+        metaPipelineID:
+          type: string
+        metaPipelineConfigSet:
+          $ref: '#/components/schemas/MetaPipelineConfigSet'
+      required:
+        - id
+        - executionStatus
+        - metaPipelineID
+        - metaPipelineConfigSet
+
+    ArrayOfPipelineExecutions:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            $ref: '#/components/schemas/PipelineExecution'
+      required:
+        - array
+    
+    PipelineExecutionStatus:
+      type: object
+      properties:
+        id:
+          type: string
+        executionStatus:
+          type: string
+          enum:
+            - Initializing
+            - Pending
+            - Running
+            - Paused
+            - Failed
+            - Success
+        dataFrameID:
+          type: string
+        metaPipelineID:
+          type: string
+      required:
+        - id
+        - executionStatus
+        - metaPipelineID
+    
+    ExecutionID:
+      type: object
+      properties:
+        id:
+          type: string
+      required:
+        - id
+
+    MetaPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+        metaNodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaNode'
+        connections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connection'
+      required:
+        - id
+        - description
+        - metaNodes
+        - connections
+    
+    MetaPipelineSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+        validationResult:
+          $ref: '#/components/schemas/PipelineValidationResult'
+      required:
+        - id
+        - description
+        - validationResult
+
+    ArrayOfMetaPipelineSummaries:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaPipelineSummary'
+      required:
+        - array
+    
+    Connection:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: 
+            - NoSplit
+            - Merge
+            - Split
+        inputProperty:
+          $ref: '#/components/schemas/Property'
+        outputProperty:
+          $ref: '#/components/schemas/Property'
+      required:
+        - type
+        - inputProperty
+        - outputProperty
+
+    Property:
+      type: object
+      properties:
+        identifier:
+          type: string
+        adapterID:
+          type: string
+      required:
+        - identifier
+        - adapterID
+
+    MetaNode:
+      type: object
+      properties:
+        id:
+          type: string
+        beginNodeID:
+          type: string # nodeID
+        endNodeID:
+          type: string # nodeID
+        configAdapter:
+          $ref: '#/components/schemas/ConfigAdapter'
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Node'
+        connections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connection'
+        position:
+          $ref: '#/components/schemas/Position'
+      required:
+        - id
+        - beginNodeID
+        - endNodeID
+        - configAdapter
+        - nodes
+        - connections
+
+    Node:
+      type: object
+      properties:
+        id:
+          type: string
+        position:
+          $ref: '#/components/schemas/Position'
+        nodeSchemaID:
+          type: string # nodeSchemaID
+        inputAdapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/InputAdapter'
+        outputAdapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutputAdapter'
+      required:
+        - id
+        - nodeSchemaID
+        - inputAdapters
+        - outputAdapters
+
+    OutputAdapter:
+      type: object
+      properties:
+        id:
+          type: string
+        case:
+          type: string
+          nullable: true
+        position:
+          $ref: '#/components/schemas/Position'
+      required:
+        - id
+        - case
+
+    InputAdapter:
+      type: object
+      properties:
+        id:
+          type: string
+        position:
+          $ref: '#/components/schemas/Position'
+      required:
+        - id
+    
+    ConfigAdapter:
+      type: object
+      properties:
+        id:
+          type: string
+        position:
+          $ref: '#/components/schemas/Position'
+        variables:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfigParam'
+      required:
+        - id
+        - variables
+
+    ConfigParam:
+      type: object
+      properties:
+        identifier:
+          type: string
+        type: 
+          type: string
+          enum:
+            - String
+            - Int
+            - Float
+            - Bool
+            - List[string]
+            - List[int]
+            - List[float]
+            - List[bool]
+        defaultValue: # Inferred
+          oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: number
+            - type: array
+              items:
+                type: boolean
+      required:
+        - identifier
+        - type 
+
+    Position:
+      type: object
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+      required:
+            - x
+            - y
+
+    NodeSchema:
+      type: object
+      properties:
+        id:
+          type: string
+        inputVariables:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variable'
+        outputVariables:
+          type: array
+          items:
+            type: object
+            properties:
+              case:
+                type: string
+                nullable: true
+              variables:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Variable'
+      required:
+        - id
+        - inputVariables
+        - outputVariables
+
+    ArrayOfNodeSchemaIDs:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            type: string
+      required:
+        - array
+    
+    MetaPipelineConfigSchema:
+      type: object
+      properties:
+        metaNodeConfigSchemas:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaNodeConfigSchema'
+      required:
+        - metaNodeConfigSchemas
+        
+    MetaNodeConfigSchema:
+      type: object
+      properties:
+        id:
+          type: string
+        configSchema: # Dictionary (string to object)
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ConfigParam'
+      required:
+        - id
+        - configSchema
+
+    Variable:
+      type: object
+      properties:
+        identifier:
+          type: string
+        type:
+          type: string
+      required:
+        - identifier
+        - type
+  
+    MetaPipelineConfigSet:
+      type: object
+      properties:
+        metaPipelineConfigs:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaPipelineConfig'
+      required:
+        - metaPipelineConfigs
+      
+    MetaPipelineConfig:
+      type: object
+      properties:
+        extendedConfigs:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaNodeConfig'
+      required:
+        - extendedConfigs
+
+    MetaNodeConfig:
+      type: object
+      properties:
+        id:
+          type: string # metaNodeID
+        extendedParams:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfigParamValues'
+      required:
+        - id
+        - extendedParams
+
+    ConfigParamValues:
+      type: object
+      properties:
+        identifier:
+          type: string
+        values:
+          oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: number
+            - type: array
+              items:
+                type: boolean
+      required:
+        - identifier
+        - values
+
+    DataFrame:
+      type: object
+      properties:
+        id:
+          type: integer
+        data:
+          type: array
+          items:
+            oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: number
+            - type: array
+              items:
+                type: boolean
+        dataType: # Dictionary (string to string (enum values))
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+              - String
+              - Int
+              - Float
+              - Bool
+              - List[string]
+              - List[int]
+              - List[float]
+              - List[bool]
+      required:
+        - id
+        - data
+        - dataType
+
+
+  requestBodies:
+
+    MetaPipelineBody:
+      description: A JSON object containing meta pipeline information.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MetaPipeline'
+
+
+  responses:
+
+    BadRequest:
+      description: The required input is faulty.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: The required page was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -5,3 +5,4 @@ Frontend: Architecture
     :maxdepth: 1
  
     SequenceDiagrams
+    OpenAPISpecification

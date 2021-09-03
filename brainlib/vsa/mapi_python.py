@@ -64,11 +64,6 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
 
     @property
     @abstractmethod
-    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
-        """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
-
-    @property
-    @abstractmethod
     def _dsl_types(self) -> Dict[DSLType, Callable]:
         """Maps DSLType to an internally used type."""
 
@@ -99,10 +94,17 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
             else:
                 break
 
-        input_type = self._match_type(
-            dsl_function_def.traverse_to_inner().active_io_configuration[0]
+        inner_active_io_configuration = (
+            dsl_function_def.traverse_to_inner().active_io_configuration
         )
-        output_type = self._match_type(dsl_function_def.active_io_configuration[1])
+        assert inner_active_io_configuration is not None
+        (inner_input_type, _) = inner_active_io_configuration
+        outer_active_io_configuration = dsl_function_def.active_io_configuration
+        assert outer_active_io_configuration is not None
+        (_, outer_output_type) = outer_active_io_configuration
+
+        input_type = self._match_type(inner_input_type)
+        output_type = self._match_type(outer_output_type)
 
         dsl_function_tmp = dsl_function
 

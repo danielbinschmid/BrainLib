@@ -219,6 +219,7 @@ class DSLFunctionDef:
         )
         if queried_method is not None:
             self.postponed_methods.remove((queried_method, parameters))
+            assert parameters is not None
             queried_method(*parameters)
 
     def traverse_to_inner(self) -> DSLFunctionDef:
@@ -271,6 +272,45 @@ class DSLFunctionDef:
             composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
+
+    def composition_with_inner_dsl_function_defs_to_list(self) -> List[DSLFunctionDef]:
+        """Creates a list of all recursive inner functions.
+
+        Behaviour:
+            Similar to `composition_to_list`, with respect to DSLFunctionDef inner functions.
+
+        Returns:
+            Composition of atomic DSLFunctionDef.
+        """
+
+        def recursive_query(
+            dsl_function_def: DSLFunctionDef,
+            inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
+        ) -> List[DSLFunctionDef]:
+            """Recursive helper function.
+
+            Behaviour:
+                Preorder traversal of inner DSLFunctionDef instances.
+
+            Args:
+                dsl_function_def: DSLFunctionDef input to recurse.
+                inner_dsl_function_defs: A list to append inner_dsl_function_defs recursively.
+
+            Returns:
+                List of atomic DSLFunctionDef.
+            """
+            if inner_dsl_function_defs is None:
+                inner_dsl_function_defs = []
+            for atomic_dsl_function_def in dsl_function_def.composition_to_list():
+                inner_dsl_function_defs.append(atomic_dsl_function_def)
+                if atomic_dsl_function_def.inner_dsl_function_defs is not None:
+                    for (
+                        inner_dsl_function_def
+                    ) in atomic_dsl_function_def.inner_dsl_function_defs:
+                        recursive_query(inner_dsl_function_def, inner_dsl_function_defs)
+            return inner_dsl_function_defs
+
+        return recursive_query(self)
 
     def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
         """Removes all internal DSLFunctionDef by creating a new instance of itself,

@@ -1,0 +1,97 @@
+@startuml 
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+
+package execution {
+  interface PipelineExecutor{
+    def execute_pipeline(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig) -> Any
+    }
+  package version1{
+    class RayPipelineExecutor implements PipelineExecutor{
+  }
+  
+  class RayExecutor {
+    + pipeline: ParsedPipeline
+    + config: InstanceMetaPipelineConfig
+    + config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
+    ---
+    + __init__(self, pipeline: ParsedPipeline, config: InstanceMetaPipelineConfig)
+    + execute(self) -> None
+  }
+  RayExecutor "1" x--> "0..*: tasks" ExecutionNode
+    
+  class ExecutionNode {
+    + node: Node
+    + output: Optional[Dict[str, Any]] = None
+    + finished: bool = False
+    ---
+    + __init__(self, node: Node, pipeline_execution: PipelineExecution,inputs: Optional[Dict[InputAdapter, ExecutionInput]] = None,)
+    + update_with_input(self,value: Any,prop: InputProperty,input_count: Optional[int] = None,index: Optional[int] = None) -> None
+    + execute_if_possible(self, adapter: Optional[InputAdapter]) -> Optional[Any]
+    + copy(self, new_pipeline_execution: PipelineExecution) -> ExecutionNode
+  }
+  ExecutionNode "0..*" x--> "1: pipeline_execution" PipelineExecution
+  ExecutionNode "0..*" x--> "0..*: inputs" ExecutionInput
+    
+  class PipelineExecution{
+    + nodes: Dict[Node, ExecutionNode]
+    + sub_nodes: Dict[Node, ExecutionNode]
+    + index: Optional[int]
+    + split_count: Optional[int]
+    + executed_nodes: int = 0
+    + pipeline: ParsedPipeline
+    + dsms: DynamicSplitMarkerStack  
+    ---
+    + __init__(self, pipeline: ParsedPipeline, dsms: DynamicSplitMarkerStack, super_execution: Optional[PipelineExecution], index: Optional[int],split_count: Optional[int])
+    + update_with_result(self,execution_node: ExecutionNode,result: Tuple[Dict[str, Any], Optional[str]],) -> Dict[Any, ExecutionNode]
+    + find_execution_nodes_recursive(self, node: Node) -> List[ExecutionNode]
+    + find_sub_nodes_recursive(self, node: Node) -> List[ExecutionNode]
+    + remove_loop_inputs(self, node: Node) -> None
+    + find_split_end_properties(self, output_property: OutputProperty) -> Set[InputProperty]
+    }
+    PipelineExecution "0..*: sub_executions"<-->"1: super_execution" PipelineExecution
+    
+    class MergeState{
+    required_inputs: int
+    existing_inputs: int = 0
+    }
+    
+    class ExecutionInput{
+    inputs: Dict[str, Any]
+    merge_states: Dict[str, MergeState]
+    }
+}
+  package version_ray_actors {
+    class RayActorPipelineExecutor implements PipelineExecutor {
+    + no_actors: int
+  }
+    class RayActorExecutor {
+    ---
+    + __init__(self)
+    + execute(self, no_actors: int) -> None
+    }
+    RayActorExecutor "1" x--> "0..*: input_states" InputState
+    
+    class ExecutionLine {
+    + active: bool
+    ---
+    + __init__(self, executor: RayActorExecutor)
+    + execute_node(self, node: Node, inputs: Dict[str, Any]) -> None
+    + set_parallel_lines(self, parallel_lines: List[ExecutionLine])
+    + get_active(self) -> bool
+    + get_parallel_lines(self) -> List[ExecutionLine]
+    + get_executor(self) -> RayActorPipelineExecutor
+    }
+    ExecutionLine "0..*: parallel_lines"<--> "0..*: parallel_lines" ExecutionLine 
+    ExecutionLine "0..*: execution_lines"<--> "1: executor" RayActorExecutor
+    class InputState {
+    + required_inputs: List[Variable]
+    + collected_inputs: Dict[str, Any]
+    ---
+    + get_state(self) -> bool
+    }
+    
+  }
+  
+@enduml

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TypeVar, List, Type, Optional, Dict, Any
+from typing import TypeVar, List, Type, Optional, Dict, Any, Iterable
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vector_ref import InternalVectorRef
@@ -40,8 +40,6 @@ class VSAImplementation(
     """If True, bools can be used in DSL functions"""
     supported_profilers: List[Hashable]
     """A list of supported profilers that can be enabled"""
-    supported_atomic_dsl_function_def_types: List[Type[DSLFunctionDef]]
-    """A list of supported atomic DSLFunctionDef"""
     _vsa_implementation_id: str
     """Unique id for this VSAImplementation"""
     _vector_ref_id_counter: int = 0
@@ -63,7 +61,11 @@ class VSAImplementation(
         self._vsa_implementation_id = uuid.uuid4().hex
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        """Checks if the provided DSLFunctionDef is supported
+        """Checks if the provided DSLFunctionDef is supported recursively
+
+        Behaviour:
+            Utility function for checking composed support.
+            Does not change fallback compilation mechanics.
 
         Args:
             dsl_function_def: The DSLFunctionDef that is checked for support
@@ -76,9 +78,21 @@ class VSAImplementation(
             type(atomic_dsl_function_def)
             in self.supported_atomic_dsl_function_def_types
             for atomic_dsl_function_def in composition
+        ) or not all(
+            all(
+                self.supports_function(inner_atomic_dsl_function_def)
+                for inner_atomic_dsl_function_def in atomic_dsl_function_def.inner_dsl_function_defs
+            )
+            for atomic_dsl_function_def in composition
+            if atomic_dsl_function_def.inner_dsl_function_defs is not None
         ):
             return False
         return True
+
+    @property
+    @abstractmethod
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
 
     @abstractmethod
     def supports_plugin(self, plugin_def: VSAPluginConfig) -> bool:
@@ -109,7 +123,7 @@ class VSAImplementation(
         """
 
     @abstractmethod
-    def start_profiling(self, *profilers: List[Hashable]) -> None:
+    def start_profiling(self, *profilers: Hashable) -> None:
         """Starts profiling
 
         Starts profiling of specified profilers.

@@ -1,4 +1,9 @@
 numpy>=1.21
 flask
 gevent
+ray[default]
+pandas
+typing_utils
 build
+typing_inspect
+cloudpickle

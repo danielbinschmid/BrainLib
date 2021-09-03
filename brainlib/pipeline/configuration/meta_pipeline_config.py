@@ -3,6 +3,7 @@ from typing import List
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .meta_node_config import MetaNodeConfig
 from .instance_meta_pipeline_config import InstanceMetaPipelineConfig
+from .instance_meta_node_config import InstanceMetaNodeConfig
 
 
 class MetaPipelineConfig:
@@ -37,5 +38,48 @@ class MetaPipelineConfig:
         Returns:
             list of InstanceMetaNodePipeline, thus a list of configuration compositions for which a meta pipeline can be
             executed."""
-        # TODO: implement method
-        raise NotImplementedError()
+        instances_pipeline = [[]]
+        # iterate through meta nodes, do instance creation iteratively
+        for meta_node in self.pipeline.meta_nodes:
+            # check if there exist any extended config which corresponds to the current meta node
+            extend = any(
+                extended_config.meta_node == meta_node
+                for extended_config in self.extended_configs
+            )
+            if extend:
+                # check which extended config corresponds to the current meta node
+                for extended_config in self.extended_configs:
+                    if extended_config.meta_node == meta_node:
+                        # create new config pipeline instances for each InstanceNodeConfig
+                        instances_pipeline_new = []
+                        for instance_pipeline in instances_pipeline:
+                            for (
+                                instance_node_config
+                            ) in extended_config.create_instances():
+                                new_instance_pipeline = instance_pipeline.copy()
+                                new_instance_pipeline.append(instance_node_config)
+                                instances_pipeline_new.append(new_instance_pipeline)
+                        instances_pipeline = instances_pipeline_new.copy()
+            else:
+                # else just append default values to each instance pipeline configuration
+                instances_pipeline_new = []
+                for instance_pipeline in instances_pipeline:
+                    # create list of default values
+                    instance_node_config = InstanceMetaNodeConfig(
+                        meta_node,
+                        {
+                            identifier: meta_node.config_schema.config_params[
+                                identifier
+                            ].default_value
+                            for identifier in meta_node.config_schema.config_params.keys()
+                        },
+                    )
+                    instance_pipeline.append(instance_node_config)
+                    instances_pipeline_new.append(instance_pipeline)
+                instances_pipeline = instances_pipeline_new
+        return_instances = []
+        for node_configs in instances_pipeline:
+            return_instances.append(
+                InstanceMetaPipelineConfig(self.pipeline, node_configs)
+            )
+        return return_instances

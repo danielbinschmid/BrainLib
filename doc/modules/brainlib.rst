@@ -2,7 +2,7 @@ brainlib
 ========
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
    
    brainlib_vsa
    brainlib_dsl

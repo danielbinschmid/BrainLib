@@ -4,9 +4,9 @@ from enum import Enum, auto
 
 
 class ConnectionType(Enum):
-    NO_SPLIT: auto()
-    SPLIT: auto()
-    MERGE: auto()
+    NO_SPLIT = auto()
+    SPLIT = auto()
+    MERGE = auto()
 
 
 class Connection:
@@ -22,11 +22,22 @@ class Connection:
     connection_type: ConnectionType
     """The type of the connection."""
 
-    def __init__(self, input_property: InputProperty, output_property: OutputProperty):
+    def __init__(
+        self,
+        output_property: OutputProperty,
+        input_property: InputProperty,
+        connection_type: ConnectionType = ConnectionType.NO_SPLIT,
+    ):
         """Creates a new Connection instance.
 
         Args:
             input_property: One end of the Connection, corresponds to an InputAdapter.
-            output_property: The other end of the Connection, corresponds to an OutputAdapter."""
+            output_property: The other end of the Connection, corresponds to an OutputAdapter.
+            connection_type: The type of the Connection, if this connection splits, merges or does nothing
+                with the input, defaults to nothing.
+        """
         self.input_property = input_property
         self.output_property = output_property
+        self.connection_type = connection_type
+        input_property.adapter.connections.append(self)
+        output_property.adapter.connections.append(self)
