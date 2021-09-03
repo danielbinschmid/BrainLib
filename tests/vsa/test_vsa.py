@@ -1,33 +1,42 @@
 from .vsa_mocks import *
-from brainlib.vsa import VSAPluginRegistry, HasPluginsException, ConfigConflictException
+from brainlib.vsa import DSLFunctionRegistry, HasPluginsError, ConfigConflictError
 import pytest
 
 
 def test_create_with_data():
     """Tests creating a VSA with optional data"""
 
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MockVSAImplementationDef())
+    implementations = [MockVSAImplementation(MockVSAConfig())]
     config = MockVSAConfig()
-    vsa = MockVSA(registry, config, MockVSAData(config, [], "Test"))
+    vsa = MockVSA(
+        implementations,
+        config,
+        MockVSAData(
+            config,
+            [],
+            value="Test",
+            vector_refs=[],
+            vector_datas={},
+            unnormalized_vector_datas={},
+        ),
+    )
     assert vsa.value == "Test"
 
 
 def test_nested_serialization():
     """Tests that a VSA with some data and plugins is serialized correctly"""
 
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MockVSAImplementationDef())
-    registry.register_plugin(MockVSAPluginDef())
-
-    vsa = MockVSA(registry, MockVSAConfig())
+    implementations = [MockVSAImplementation(MockVSAConfig())]
+    config = MockVSAConfig()
+    vsa = MockVSA(implementations, config)
     vsa.value = "TestVSA"
     plugin = vsa.create_plugin(MockVSAPluginConfig())
     plugin.value = "TestPlugin"
 
-    data = vsa.__getstate__()
+    data = vsa.getstate()
 
-    new_vsa = MockVSA(registry, data.config, data)
+    new_implementations = [MockVSAImplementation(MockVSAConfig())]
+    new_vsa = MockVSA(new_implementations, data.config, data)
 
     assert data.value == "TestVSA"
     assert len(data.plugins) == 1
@@ -39,27 +48,32 @@ def test_nested_serialization():
 
 
 def test_setstate_has_plugins():
-    """Tests that an Exception is raised if setstate is called if the VSA has plugins"""
+    """Tests that an Error is raised if setstate is called if the VSA has plugins"""
 
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MockVSAImplementationDef())
-    registry.register_plugin(MockVSAPluginDef())
-
-    vsa = MockVSA(registry, MockVSAConfig())
+    implementations = [MockVSAImplementation(MockVSAConfig())]
+    config = MockVSAConfig()
+    vsa = MockVSA(implementations, config)
     plugin = vsa.create_plugin(MockVSAPluginConfig())
 
-    with pytest.raises(HasPluginsException):
-        vsa.__setstate__(vsa.__getstate__())
+    with pytest.raises(HasPluginsError):
+        vsa.setstate(vsa.getstate())
 
 
 def test_setstate_wrong_config():
-    """Tests that an Exception is raised if setstate is called with a conflicting config"""
+    """Tests that an Error is raised if setstate is called with a conflicting config"""
 
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MockVSAImplementationDef())
-    vsa = MockVSA(registry, MockVSAConfig())
+    implementations = [MockVSAImplementation(MockVSAConfig())]
+    config = MockVSAConfig()
+    vsa = MockVSA(implementations, config)
 
-    with pytest.raises(ConfigConflictException):
-        vsa.__setstate__(
-            MockVSAData(config=MockVSAConfig(vsa_id="OtherVSA"), plugins=[], value="")
+    with pytest.raises(ConfigConflictError):
+        vsa.setstate(
+            MockVSAData(
+                config=MockVSAConfig(vsa_id="OtherVSA"),
+                plugins=[],
+                value="",
+                vector_refs=[],
+                vector_datas={},
+                unnormalized_vector_datas={},
+            )
         )
