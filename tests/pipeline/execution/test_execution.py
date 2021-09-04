@@ -13,9 +13,8 @@ from brainlib.pipeline.execution import (
     PipelineExecutor,
     MultiprocessingPipelineExecutor,
     RayPipelineExecutor,
-    ExecutionFailedException
 )
-from brainlib.pipeline.task import generate_node_schema, generate_node_schema
+from brainlib.pipeline.task import generate_node_schema
 from typing import Optional
 
 
@@ -66,6 +65,7 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_execution_with_loop_ray(self):
         """Simple loop execution
         RayExecutor used for execution"""
+        self.run_execution_with_loop(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_multiprocessing(self):
@@ -73,14 +73,126 @@ class TestExecutionWorkflow(unittest.TestCase):
         MultiprocessingExecutor used for execution"""
         self.run_execution_with_loop(MultiprocessingPipelineExecutor())
 
-    def test_pipeline_failing_task(self):
+    def test_pipeline_failing_task_basic(self):
+        #  TODO: comments
         self.run_pipeline_failing_task()
+
+    def test_pipeline_failing_task_ray(self):
+        #  TODO: comments
+        self.run_pipeline_failing_task(RayPipelineExecutor())
+        RayPipelineExecutor.shutdown()
+
+    def test_pipeline_failing_task_multiprocessing(self):
+        #  TODO: comments
+        self.run_pipeline_failing_task(MultiprocessingPipelineExecutor())
+
+    def test_several_executions_on_same_executor_basic(self):
+        #  TODO: comments
+        self.run_several_pipelines_with_same_executor_type()
+
+    def test_several_executions_on_same_executor_ray(self):
+        #  TODO
+        self.run_several_pipelines_with_same_executor_type(RayPipelineExecutor())
+        RayPipelineExecutor.shutdown()
+
+    def test_several_executions_on_same_executor_multiprocessing(self):
+        #  TODO
+        self.run_several_pipelines_with_same_executor_type(
+            MultiprocessingPipelineExecutor()
+        )
+
+
+    def run_several_pipelines_with_same_executor_type(
+            self, executor: Optional[PipelineExecutor] = None
+    ):
+        """Several pipelines executed using the same sort of executor.
+        Verify that several executions won't mix up any results."""
+
+        @generate_node_schema
+        def start_node_one() -> int:
+            return 1
+
+        @generate_node_schema
+        def start_node_two() -> int:
+            return 5
+
+        @generate_node_schema
+        def add_node(x: int) -> int:
+            return x + 1
+
+        @generate_node_schema
+        def final_node(x: int) -> None:
+            return
+
+        #  Pipeline One
+        A_1 = MetaNode(
+            begin_node=Node("1_1", start_node_one),
+            end_node=Node("3_1", FinalTaskWithResult.get_node_schema()),
+            id_="A_1"
+        )
+        A_1.end_node.create_input_adapter()
+
+        node_2_1 = Node("2_1", add_node)
+        node_2_1.create_input_adapter()
+
+        Connection(
+            A_1.begin_node.output_adapters[None].properties["return_0"],
+            node_2_1.input_adapters[0].properties["x"]
+        )
+        Connection(
+            node_2_1.output_adapters[None].properties["return_0"],
+            A_1.end_node.input_adapters[0].properties["x"]
+        )
+        pipeline_one = MetaPipeline("pipeline_one", [A_1])
+
+        #  Pipeline Two
+        A_2 = MetaNode(
+            begin_node=Node("1_2", start_node_two),
+            end_node=Node("3_2", FinalTaskWithResult.get_node_schema()),
+            id_="A_2"
+        )
+        A_2.end_node.create_input_adapter()
+
+        node_2_2 = Node("2_2", add_node)
+        node_2_2.create_input_adapter()
+
+        Connection(
+            A_2.begin_node.output_adapters[None].properties["return_0"],
+            node_2_2.input_adapters[0].properties["x"]
+        )
+        Connection(
+            node_2_2.output_adapters[None].properties["return_0"],
+            A_2.end_node.input_adapters[0].properties["x"]
+        )
+        pipeline_two = MetaPipeline("pipeline_two", [A_2])
+
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline_one)
+        instance.register_pipeline(pipeline_two)
+        execution_one = instance.execute_pipeline(
+            MetaPipelineConfigSet(
+                pipeline_one, [MetaPipelineConfig(pipeline_one, [MetaNodeConfig(A_1, [])])]
+            ),
+            executor=executor
+        )
+        execution_two = instance.execute_pipeline(
+            MetaPipelineConfigSet(
+                pipeline_two, [MetaPipelineConfig(pipeline_two, [MetaNodeConfig(A_2, [])])]
+            ),
+            executor=executor
+        )
+        status_one = execution_one.status
+        status_two = execution_two.status
+        self.assertTrue(status_one == PipelineExecutionStatus.SUCCESS)
+        self.assertTrue(status_two == PipelineExecutionStatus.SUCCESS)
+        self.assertTrue(execution_one.result.results[0].result.value == 2)
+        self.assertTrue(execution_two.result.results[0].result.value == 6)
 
     def run_pipeline_failing_task(
             self, executor: Optional[PipelineExecutor] = None
     ):
         """No configuration no split.
-        First execution task will fail by purpose.
+        Second execution task will fail on purpose.
         """
 
         @generate_node_schema
@@ -133,7 +245,6 @@ class TestExecutionWorkflow(unittest.TestCase):
             executor=executor
         )
         assert results.status == PipelineExecutionStatus.FAILED
-
 
     def run_simple_acyclic_pipeline_test(
         self, executor: Optional[PipelineExecutor] = None
