@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div :style="{width: canvasWidth + 'px'}">
         <v-hover v-slot="{ hover }">
             <v-btn v-if="!folded" @click="fold()"
                 class="meta-node-configuration"
@@ -98,6 +98,9 @@ import {ParamValue} from '@/data/ConfigData';
 })
 export default class MetaNodeConfig extends Vue {
     private x_offsets!: number[];
+
+    @Prop()
+    private canvasWidth!: number;
 
     @Prop()
     private param_ids!: string[]

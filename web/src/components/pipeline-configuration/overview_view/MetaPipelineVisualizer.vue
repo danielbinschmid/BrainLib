@@ -4,6 +4,7 @@
                     :key="index" 
                     class="horizontal-element"
                     :id= "element"
+                    :style="{width: 50 + '%'}"
             >
             <!--
                 for each meta node
@@ -59,8 +60,13 @@ export default class MetaPipelineVisualizer extends Vue {
     @Prop()
     meta_node_names!: string[]
 
+    private card_width = 25;
+
     private vert = true;
     mounted(): void {
+        if (this.meta_node_names.length < 4) {
+            this.card_width =  Math.floor(100 / this.meta_node_names.length); 
+        }
         this.$emit("offset-width_", document.getElementById(this.meta_node_names[0] + '-arrow'));
         Vue.nextTick(() => {
             this.$emit("offset-width_", document.getElementById(this.meta_node_names[0] + '-arrow'));
@@ -73,7 +79,7 @@ export default class MetaPipelineVisualizer extends Vue {
 }
 </script>
 
-<style>
+<style scoped>
 .card-text {
     min-width: none;
 }
@@ -94,7 +100,7 @@ export default class MetaPipelineVisualizer extends Vue {
 
 .horizontal-element {
     display: inline-block;
-    width: 30%;
+    min-width: 30%;
 }
 .horizontal-element .horizontal-element-inline {
     margin-left: 5%;

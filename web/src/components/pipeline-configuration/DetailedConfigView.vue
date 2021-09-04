@@ -1,85 +1,114 @@
 <template>
-    <v-container class="no-margin">
-        <v-btn @click="goBack()">
-            back
-        </v-btn>
-        <v-card class="title-card">
-            <v-card-title class="justify-center">
-                {{meta_node_id}}
-            </v-card-title>
-        </v-card>
-        <v-row v-for="i in 2" :key="i" >
-            <v-col>
-            </v-col>
-        </v-row>
+	<v-container class="no-margin">
+		<v-tooltip bottom>
+        <template v-slot:activator="{ on, attrs }">
+								<v-btn icon @click="goBack()"
+									v-bind="attrs"
+									v-on="on">
+									<v-icon x-large>
+										mdi-page-previous-outline
+									</v-icon>
+								</v-btn>
+							</template>
 
-        <div class="horizontal"
-        id="container-width">
-            
-            <v-row no-gutters>
-                <v-col>
-                </v-col>
-            </v-row>
-            <v-row v-for="(no, index) in no_configs" :key="index + 'id'" >  
-                <v-col class="indent-col">
-                            <v-divider>
-                            </v-divider>
-                            <div class="indent">
-                                {{configurations_per_config[index] + instancesText(configurations_per_config[index])}}
-                            </div>
-                            <div class="indent">
-                                    <v-btn icon @click="insertConfig(index)">
-                                        <v-icon>
-                                        mdi-table-row-plus-after
-                                        </v-icon>
-                                    </v-btn>
-                                    <v-btn icon @click="copyConfig(index)">
-                                        <v-icon>
-                                        mdi-sticker-plus-outline
-                                        </v-icon>
-                                    </v-btn>
-                                    <v-btn icon @click="removeConfig(index)">
-                                        <v-icon>
-                                            mdi-close-outline
-                                        </v-icon>
-                                    </v-btn>
-                            </div>
-                        </v-col>
-                <v-col class="inline-col" >
-                    <div :style="{width : config_param_width + 'px'}">
-                        <meta-node-config
-                        :param_ids="param_ids"
-                        :param_types="param_types"
-                        :param_default_values="default_param_values"
-                        :values_for_params="values_for_params_for_configs[index]"
-                        @addValue="addValue(...$event, index)"
-                        @changedValue="changedValue(...$event, index)"
-                        @removeLastValue="removeLastValue($event, index)"/>
-                    </div>
-                </v-col>
-                <v-col class="indent-col">
-                            <v-divider>
-                            </v-divider>
-                            <div class="indent">
-                            </div>
-                        </v-col>
-            </v-row>
-
-            <v-row>
-                        <v-col class="indent-col">
-                            <v-divider>
-                            </v-divider>
-                        </v-col>
-                        <v-col class="inline-col">
-                            <add-new-config :canvasWidth="getWidth()" @add="appendConfig()"/>
-                        </v-col>  
-                        <v-col class="indent-col">
-                            <v-divider>
-                            </v-divider>
-                        </v-col>
-                    </v-row>
-        </div>
-    </v-container>
+                            <span>back</span>
+						</v-tooltip>
+		<v-card class="title-card">
+			<v-card-title class="justify-center">
+				{{meta_node_id}}
+			</v-card-title>
+		</v-card>
+		
+		<v-row v-for="i in 2" :key="i" >
+			<v-col>
+			</v-col>
+		</v-row>
+		<div class="horizontal"
+			id="container-width">
+			<v-row no-gutters>
+				<v-col>
+				</v-col>
+			</v-row>
+			<v-row v-for="(no, index) in no_configs" :key="index + 'id'" >
+				<v-col class="indent-col">
+					<v-divider>
+					</v-divider>
+					<div class="indent">
+						{{configurations_per_config[index] + instancesText(configurations_per_config[index])}}
+					</div>
+					<div class="indent">
+						<v-tooltip bottom>
+							<template v-slot:activator="{ on, attrs }">
+								<v-btn icon @click="insertConfig(index)"
+									v-bind="attrs"
+									v-on="on">
+									<v-icon>
+										mdi-table-row-plus-after
+									</v-icon>
+								</v-btn>
+							</template>
+							<span>insert new</span>
+						</v-tooltip>
+						<v-tooltip bottom>
+							<template v-slot:activator="{ on, attrs }">
+								<v-btn icon @click="copyConfig(index)"
+									v-bind="attrs"
+									v-on="on">
+									<v-icon>
+										mdi-sticker-plus-outline
+									</v-icon>
+								</v-btn>
+							</template>
+							<span>copy</span>
+						</v-tooltip>
+						<v-tooltip bottom>
+							<template v-slot:activator="{ on, attrs }">
+								<v-btn icon @click="removeConfig(index)"
+									v-bind="attrs"
+									v-on="on">
+									<v-icon>
+										mdi-close-thick
+									</v-icon>
+								</v-btn>
+							</template>
+							<span>delete</span>
+						</v-tooltip>
+					</div>
+				</v-col>
+				<v-col class="inline-col" >
+					<div :style="{width : config_param_width + 'px'}">
+						<meta-node-config
+						:param_ids="param_ids"
+						:param_types="param_types"
+						:param_default_values="default_param_values"
+						:values_for_params="values_for_params_for_configs[index]"
+						@addValue="addValue(...$event, index)"
+						@changedValue="changedValue(...$event, index)"
+						@removeLastValue="removeLastValue($event, index)"/>
+					</div>
+				</v-col>
+				<v-col class="indent-col">
+					<v-divider>
+					</v-divider>
+					<div class="indent">
+					</div>
+				</v-col>
+			</v-row>
+			<v-row>
+				<v-col class="indent-col">
+					<v-divider>
+					</v-divider>
+				</v-col>
+				<v-col class="inline-col">
+					<add-new-config :canvasWidth="getWidth()" @add="appendConfig()"/>
+				</v-col>
+				<v-col class="indent-col">
+					<v-divider>
+					</v-divider>
+				</v-col>
+			</v-row>
+		</div>
+	</v-container>
 </template>
 
 <script lang="ts">
@@ -89,6 +118,8 @@ import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
 import { ConfigType } from '@/data/AdapterData'
 import {ParamValue} from '@/data/ConfigData';
 import AddNewConfig from "./overview_view/AddNewConfig.vue";
+import { mdiPagePreviousOutline } from '@mdi/js'; 
+
 
 @Component({
     name: "detailed-config-view",
@@ -218,7 +249,7 @@ export default class DetailedConfigView extends Vue {
 
 .col {
     display: inline-block;
-    width: 5%; /* For some reason this line is essential, no clue why */
+    width: 5%;
 
 }
 

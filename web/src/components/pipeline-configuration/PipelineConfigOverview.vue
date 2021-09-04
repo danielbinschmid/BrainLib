@@ -12,8 +12,6 @@
                         :meta_node_names="meta_node_ids"
                         @meta_node_card_pressed="onMetaNodeCard"/>
                     </v-col>  
-                    <v-col class="indent-col">
-                    </v-col>
                 </v-row>
             
                     <!--
@@ -27,21 +25,47 @@
                                 {{configurations_per_config[index] + instancesText(configurations_per_config[index])}}
                             </div>
                             <div class="indent">
-                                    <v-btn icon @click="insertConfiguration(index)">
+                                <v-tooltip bottom>
+                                    <template v-slot:activator="{ on, attrs }">
+                                        <v-btn icon @click="insertConfiguration(index)"
+                                    v-bind="attrs"
+                                        v-on="on">
                                         <v-icon>
                                         mdi-table-row-plus-after
                                         </v-icon>
                                     </v-btn>
-                                    <v-btn icon @click="copyConfiguration(index)">
+                                    </template>
+                                    <span>insert new</span>
+                                </v-tooltip>
+                                
+                                <v-tooltip bottom>
+                                    <template v-slot:activator="{ on, attrs }">
+                                        <v-btn icon @click="copyConfiguration(index)"
+                                    v-bind="attrs"
+                                        v-on="on">
                                         <v-icon>
                                         mdi-sticker-plus-outline
                                         </v-icon>
                                     </v-btn>
-                                    <v-btn icon @click="removeConfiguration(index)">
+                                    </template>
+                                    <span>copy</span>
+                                </v-tooltip>
+
+                                
+                                <v-tooltip bottom>
+                                    <template v-slot:activator="{ on, attrs }">
+                                        <v-btn icon @click="removeConfiguration(index)"
+                                    v-bind="attrs"
+                                        v-on="on">
                                         <v-icon>
-                                            mdi-close-outline
+                                            mdi-close-thick
                                         </v-icon>
                                     </v-btn>
+                                    </template>
+                                    <span>delete</span>
+                                </v-tooltip>
+
+                                    
                             </div>
                         </v-col>
                         <v-col class="inline-col">
@@ -50,12 +74,6 @@
                                 :config_param_value_info="param_value_info[index]"
                                 :config_index="index"
                                 :meta_node_names="meta_node_ids"/>
-                            </div>
-                        </v-col>
-                        <v-col class="indent-col">
-                            <v-divider>
-                            </v-divider>
-                            <div class="indent">
                             </div>
                         </v-col>
                     </v-row>
@@ -68,10 +86,6 @@
                         <v-col class="inline-col">
                             <add-new-config :canvasWidth="config_width" @add="addConfiguration()"/>
                         </v-col>  
-                        <v-col class="indent-col">
-                            <v-divider>
-                            </v-divider>
-                        </v-col>
                     </v-row>
                     </div>
                 </div>
@@ -193,7 +207,7 @@ export default class PipelineConfigOverview extends Vue {
 
 .inline-col {
     display: inline-block;
-    width: 5%; /* For some reason this line is essential, no clue why */
+    width: 5%;
 
 }
 

@@ -9,12 +9,40 @@
             </v-col> 
         </v-row>
         <v-row :style="{margin:'0px'}">
-            <v-btn @click="onAddDefault()">
-                Add
-            </v-btn>
-            <v-btn @click="onRemove()">
-                Remove last
-            </v-btn>
+            <v-col>
+                <div class="middle">
+                    <v-tooltip bottom>
+							<template v-slot:activator="{ on, attrs }">
+								<v-btn icon @click="onAddDefault()"
+                                    color="blue"
+									v-bind="attrs"
+									v-on="on">
+									<v-icon large>
+										mdi-shape-rectangle-plus
+									</v-icon>
+								</v-btn>
+							</template>
+							<span>add</span>
+						</v-tooltip>
+                </div>
+            </v-col>
+
+            <v-col>
+                <div class="middle">
+                    <v-tooltip bottom>
+							<template v-slot:activator="{ on, attrs }">
+								<v-btn icon @click="onRemove()"
+									v-bind="attrs"
+									v-on="on">
+									<v-icon>
+										mdi-close-thick
+									</v-icon>
+								</v-btn>
+							</template>
+							<span>remove last</span>
+						</v-tooltip>
+                </div>
+            </v-col>
         </v-row>
     </v-container>
 </template>
@@ -26,6 +54,7 @@ import { mdiPowerOn } from '@mdi/js';
 import InputBox from "./InputBox.vue";
 import {ConfigType } from '@/data/AdapterData'
 import {ParamValue} from '@/data/ConfigData'
+import { mdiShapeRectanglePlus } from '@mdi/js'; 
 @Component({
     name: "input-box-handler",
     components:  {InputBox},
@@ -80,3 +109,10 @@ export default class InputBoxHandler extends Vue {
     }
 }
 </script>
+
+<style scoped>
+.middle {
+    width: fit-content;
+    margin: auto;
+}
+</style>
