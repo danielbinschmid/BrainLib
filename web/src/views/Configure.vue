@@ -11,7 +11,7 @@
 import Vue from "vue";
 import { Component, Watch } from "vue-property-decorator";
 import ConfigureTemplate from "../components/pipeline-configuration/ConfigureTemplate.vue";
-import {ConfigType } from '@/data/AdapterData';
+import {ConfigType } from '@/data/ConfigData';
 import {MetaNode, ConfigParam } from '@/data/ConfigData';
 @Component({
     name: "Configure",

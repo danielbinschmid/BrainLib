@@ -115,7 +115,7 @@
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
-import { ConfigType } from '@/data/AdapterData'
+import { ConfigType } from '@/data/ConfigData'
 import {ParamValue} from '@/data/ConfigData';
 import AddNewConfig from "./overview_view/AddNewConfig.vue";
 import { mdiPagePreviousOutline } from '@mdi/js'; 

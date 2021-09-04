@@ -90,7 +90,7 @@ import { Prop } from "vue-property-decorator";
 import { mdiCheckboxBlankCircleOutline } from '@mdi/js'; 
 import InputBoxHandler from "./InputBoxHandler.vue";
 import { mdiChevronUp } from '@mdi/js';
-import {ConfigType } from '@/data/AdapterData';
+import {ConfigType } from '@/data/ConfigData';
 import {ParamValue} from '@/data/ConfigData';
 @Component({
     name: "meta-node-config",

@@ -43,7 +43,7 @@ import Vue from "vue";
 import { Component, Watch, Prop } from "vue-property-decorator";
 import PipelineConfigOverview from "./PipelineConfigOverview.vue";
 import DetailedConfigView from "./DetailedConfigView.vue";
-import {ConfigType } from '@/data/AdapterData';
+import {ConfigType } from '@/data/ConfigData';
 import {ParamValue, MetaNode} from '@/data/ConfigData';
 import {cloneDeep} from 'lodash';
 
