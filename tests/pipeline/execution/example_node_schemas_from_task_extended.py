@@ -60,7 +60,8 @@ class ProfilingTask(TaskExtended):
 
 
 class FinalTaskWithResult(TaskExtended):
-    """Just return the input """
+    """Just return the input"""
+
     input_variables = {"x": int}
     output_variables = {}
 

@@ -111,7 +111,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
 
     def run_several_pipelines_with_same_executor_type(
-            self, executor: Optional[PipelineExecutor] = None
+        self, executor: Optional[PipelineExecutor] = None
     ):
         """Several pipelines executed using the same sort of executor.
         Verify that several executions won't mix up any results."""
@@ -136,7 +136,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         A_1 = MetaNode(
             begin_node=Node("1_1", start_node_one),
             end_node=Node("3_1", FinalTaskWithResult.get_node_schema()),
-            id_="A_1"
+            id_="A_1",
         )
         A_1.end_node.create_input_adapter()
 
@@ -145,11 +145,11 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         Connection(
             A_1.begin_node.output_adapters[None].properties["return_0"],
-            node_2_1.input_adapters[0].properties["x"]
+            node_2_1.input_adapters[0].properties["x"],
         )
         Connection(
             node_2_1.output_adapters[None].properties["return_0"],
-            A_1.end_node.input_adapters[0].properties["x"]
+            A_1.end_node.input_adapters[0].properties["x"],
         )
         pipeline_one = MetaPipeline("pipeline_one", [A_1])
 
@@ -157,7 +157,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         A_2 = MetaNode(
             begin_node=Node("1_2", start_node_two),
             end_node=Node("3_2", FinalTaskWithResult.get_node_schema()),
-            id_="A_2"
+            id_="A_2",
         )
         A_2.end_node.create_input_adapter()
 
@@ -166,11 +166,11 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         Connection(
             A_2.begin_node.output_adapters[None].properties["return_0"],
-            node_2_2.input_adapters[0].properties["x"]
+            node_2_2.input_adapters[0].properties["x"],
         )
         Connection(
             node_2_2.output_adapters[None].properties["return_0"],
-            A_2.end_node.input_adapters[0].properties["x"]
+            A_2.end_node.input_adapters[0].properties["x"],
         )
         pipeline_two = MetaPipeline("pipeline_two", [A_2])
 
@@ -179,15 +179,17 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance.register_pipeline(pipeline_two)
         execution_one = instance.execute_pipeline(
             MetaPipelineConfigSet(
-                pipeline_one, [MetaPipelineConfig(pipeline_one, [MetaNodeConfig(A_1, [])])]
+                pipeline_one,
+                [MetaPipelineConfig(pipeline_one, [MetaNodeConfig(A_1, [])])],
             ),
-            executor=executor
+            executor=executor,
         )
         execution_two = instance.execute_pipeline(
             MetaPipelineConfigSet(
-                pipeline_two, [MetaPipelineConfig(pipeline_two, [MetaNodeConfig(A_2, [])])]
+                pipeline_two,
+                [MetaPipelineConfig(pipeline_two, [MetaNodeConfig(A_2, [])])],
             ),
-            executor=executor
+            executor=executor,
         )
         status_one = execution_one.status
         status_two = execution_two.status
@@ -196,9 +198,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.assertTrue(execution_one.result.results[0].result.value == 2)
         self.assertTrue(execution_two.result.results[0].result.value == 6)
 
-    def run_pipeline_failing_task(
-            self, executor: Optional[PipelineExecutor] = None
-    ):
+    def run_pipeline_failing_task(self, executor: Optional[PipelineExecutor] = None):
         """No configuration no split.
         Second execution task will fail on purpose.
         """
@@ -219,9 +219,7 @@ class TestExecutionWorkflow(unittest.TestCase):
                 return x
 
         A = MetaNode(
-            begin_node=Node("1", start_node),
-            end_node=Node("3", final_node),
-            id_="A"
+            begin_node=Node("1", start_node), end_node=Node("3", final_node), id_="A"
         )
         A.end_node.create_input_adapter()
 
@@ -230,11 +228,11 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         Connection(
             A.begin_node.output_adapters[None].properties["return_0"],
-            node_2.input_adapters[0].properties["x"]
+            node_2.input_adapters[0].properties["x"],
         )
         Connection(
             node_2.output_adapters[None].properties["return_0"],
-            A.end_node.input_adapters[0].properties["x"]
+            A.end_node.input_adapters[0].properties["x"],
         )
         failing_pipeline = MetaPipeline(id_="failing_pipeline", meta_nodes=[A])
 
@@ -243,14 +241,9 @@ class TestExecutionWorkflow(unittest.TestCase):
         results = instance.execute_pipeline(
             MetaPipelineConfigSet(
                 failing_pipeline,
-                [
-                    MetaPipelineConfig(
-                        failing_pipeline,
-                        [MetaNodeConfig(A, [])]
-                    )
-                ]
+                [MetaPipelineConfig(failing_pipeline, [MetaNodeConfig(A, [])])],
             ),
-            executor=executor
+            executor=executor,
         )
         assert results.status == PipelineExecutionStatus.FAILED
 
