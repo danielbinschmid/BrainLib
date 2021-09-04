@@ -54,6 +54,22 @@ export async function getMetaPipeline(id: string): Promise<api.MetaPipeline | un
 }
 
 /**
+ * Gets the MetaPipelineConfigSchema of a MetaPipeline by its id
+ * 
+ * @param id the id of the MetaPipeline
+ * @returns The corresponding MetaPipelineConfigSchema if found, otherwise undefined
+ */
+ export async function getMetaPipelineConfigSchema(id: string): Promise<api.MetaPipelineConfigSchema | undefined> {
+    try {
+        const result = await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/config-schema`);
+        return result.data
+    } catch(e) {
+        //TODO error notification
+        return undefined
+    }
+}
+
+/**
  * Updates a MetaPipeline
  * 
  * @param id The old id of the MetaPipeline

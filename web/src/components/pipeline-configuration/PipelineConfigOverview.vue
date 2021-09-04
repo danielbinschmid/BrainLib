@@ -135,13 +135,13 @@ export default class PipelineConfigOverview extends Vue {
     }
 
     created() {
-        window.addEventListener("resize", this.updatePipelineVisualizerWidth);
+        window.addEventListener("resize", this.onResize);
     }
     destroyed() {
-        window.removeEventListener("resize", this.updatePipelineVisualizerWidth);
+        window.removeEventListener("resize", this.onResize);
     }
 
-    updatePipelineVisualizerWidth(): void {
+    onResize(): void {
         this.config_width = this.getWidth()
     }
 

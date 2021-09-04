@@ -7,9 +7,13 @@
             <v-text-field
                 :label="param_type"
                 :value="value"
+                :prefix="is_list ? list_prefix: ''"
+                :suffix="is_list ? list_suffix: ''"
                 filled
+                v-model="text_field"
+                :error="manual_error"
                 dense
-                :rules="[rules.required, rules.type_check]"
+                :rules="is_list ? [rules.type_check]: [rules.required, rules.type_check]"
                 prepend-icon="mdi-checkbox-blank-circle-outline"
             ></v-text-field>
         </div>
@@ -45,10 +49,28 @@ export default class InputBox extends Vue {
     private string_type = ConfigType.STRING;
     private bool_type = ConfigType.BOOL;
 
+    private is_list = false;
+
     private list_prefix = "[";
     private list_suffix = "]";
 
-    private text_field = this.value;
+    private text_field = "";
+
+    private manual_error = false;
+
+
+    mounted(): void {
+        if (this.param_type == ConfigType.INT_LIST || this.param_type == ConfigType.FLOAT_LIST || this.param_type == ConfigType.BOOL_LIST || this.param_type == ConfigType.STRING_LIST){
+            this.is_list = true
+        }
+
+        if (this.value == undefined) {
+            console.log("I am here");
+            this.manual_error = true;
+        } else{
+            this.text_field = this.value;
+        }
+    }
     private rules = {
           required: (value: string) => !!value || 'Required.',
           counter: (value: string)  => value.length <= 20 || 'Max 20 characters',
@@ -67,8 +89,8 @@ export default class InputBox extends Vue {
                     return pattern.test(value) || 'Invalid string. Use only unicode characters' 
                 } 
                 case ConfigType.BOOL: { 
-                    const pattern = /^(T|F)$/
-                    return pattern.test(value) || 'Use T for true and F for false' 
+                    const pattern = /^(T|F|true|false|True|False|0|1)$/
+                    return pattern.test(value) || 'E.g. T for true, F for false' 
                 } 
                 // (a((\s)*\,(\s)*a)*)?
                 case ConfigType.INT_LIST: { 
@@ -84,7 +106,7 @@ export default class InputBox extends Vue {
                     return pattern.test(value) || 'Invalid string list element. Use only unicode characters' 
                 } 
                 case ConfigType.BOOL_LIST: { 
-                    const pattern = /^((T|F)((\s)*,(\s)*(T|F))*)?$/
+                    const pattern = /^((T|F|true|false|True|False|0|1)((\s)*,(\s)*(T|F|true|false|True|False|0|1))*)?$/
                     return pattern.test(value) || 'Invalid boolean list element. T for true, F for false.' 
                 } 
                 default: { 
@@ -96,6 +118,9 @@ export default class InputBox extends Vue {
 
     @Watch("text_field")
     log_text_field(): void {
+        if (this.manual_error) {
+            this.manual_error = false;
+        }
         if (this.rules.type_check(this.text_field) == true) {
             this.$emit("changed_value", this.text_field);
         }

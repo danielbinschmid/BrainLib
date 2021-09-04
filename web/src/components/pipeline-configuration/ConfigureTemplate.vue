@@ -136,6 +136,7 @@ export default class ConfigureTemplate extends Vue {
         console.log("old_value: " + this.param_values_info[config_index][meta_node_index][param_index][new_value.index])
         console.log("changed value: " + new_value.value);
         this.param_values_info[config_index][meta_node_index][param_index][new_value.index] = new_value.value
+        this.updateConfiguratiosPerConfig();
     }
     removeLastValue(param_index: number, config_index: number, meta_node_index: number): void {
         this.param_values_info[config_index][meta_node_index][param_index].pop();
@@ -195,10 +196,17 @@ export default class ConfigureTemplate extends Vue {
             for (var meta_node = 0; meta_node < this.meta_node_ids.length; meta_node++){
                 var no_params = this.param_value_ids[meta_node].length;
                 for (var param_value = 0; param_value < no_params; param_value++){
-                    let no_params = this.param_values_info[config][meta_node][param_value].length;
-                    if (no_params > 1){
-                        num = num * no_params;
+                    var counter = 0;
+                    for(let value of this.param_values_info[config][meta_node][param_value]){
+                        if (value != undefined) {
+                            counter ++;
+                        }else{
+                            console.log("undefined for config "+ config + " meta node " + meta_node+ " param_value "+ param_value)
+                        }
                     }
+                    num = num * counter;
+
+                    
                 }
             }
             this.configurations_per_config[config] = num;

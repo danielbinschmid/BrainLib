@@ -21,10 +21,14 @@ export interface ParamValue{
 export interface ConfigParam{
     type: ConfigType,
     param_id: string
-    default_value: any
+    default_value?: string | number | boolean | string[] | number[] | boolean[]
 }
 
 export interface MetaNode{
     id: string
     params: ConfigParam[]
+}
+
+export interface BooleanList{
+    booleans: boolean[]
 }

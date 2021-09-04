@@ -103,7 +103,16 @@ export default class MetaPipelineConfig extends Vue {
     private folded = false
 
     private canvasHeight = 200;
-    
+    created() {
+        window.addEventListener("resize", this.onResize);
+    }
+    destroyed() {
+        window.removeEventListener("resize", this.onResize);
+    }
+
+    onResize() {
+        this.folded = false;
+    }
     fold(): void {
         this.folded = !this.folded;
     }

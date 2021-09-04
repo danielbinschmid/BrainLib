@@ -1,6 +1,6 @@
 <template>
     <v-container>
-        <v-row v-for="(value, index) in values" :key="value + index + param_id">
+        <v-row v-for="(value, index) in values" :key="index + param_id">
             <input-box :param_type="param_type" :value="value"
             @changed_value="onChangedValue(index, $event)"/>
         </v-row>
@@ -76,23 +76,23 @@ export default class InputBoxHandler extends Vue {
     onAddDefault(): void {
         switch(this.param_type) { 
             case ConfigType.INT: { 
-                this.$emit("addedValue", "0");
+                this.$emit("addedValue", undefined);
                 break; 
             } 
             case ConfigType.FLOAT: {
-                this.$emit("addedValue", "0.0");
+                this.$emit("addedValue", undefined);
                 break;
             } 
             case ConfigType.STRING: { 
-                this.$emit("addedValue", "default");
+                this.$emit("addedValue", undefined);
                 break;
             } 
             case ConfigType.BOOL: { 
-                this.$emit("addedValue", "T");
+                this.$emit("addedValue", undefined);
                 break; 
             } 
             default: { 
-                this.$emit("addedValue", "");
+                this.$emit("addedValue", undefined);
                 break; 
             } 
         }    

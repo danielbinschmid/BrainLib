@@ -8,6 +8,7 @@
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import { Position, PositionsVertical } from "@/data/Position"
+import {BooleanList} from "@/data/ConfigData";
 import { config } from "vue/types/umd";
 @Component({
     name: "canvas-pipeline-overview",
@@ -71,23 +72,28 @@ export default class CanvasPipelineOverview extends Vue {
 
         // TODO: fix double dot draw
         for (var meta_node_index = 0;  meta_node_index < this.meta_node_offsets.length; meta_node_index++) {
-            let config_values: number[] = []
+            let config_values: BooleanList[] = []
             for (var config_param = 0; config_param < this.param_values_info_config_specific[meta_node_index].length; config_param++) {
-                if (this.simplify_visualization){
-                    var ln = this.param_values_info_config_specific[meta_node_index][config_param].length;
-                    if (ln > 1){
-                        config_values.push(ln)
+                var ln = this.param_values_info_config_specific[meta_node_index][config_param].length;
+                let is_undefined_list: boolean[] = [];
+                for (let config_value of this.param_values_info_config_specific[meta_node_index][config_param]) {
+                    if (config_value == undefined){
+                        is_undefined_list.push(true);
+                    }else{
+                        is_undefined_list.push(false);
                     }
-                }else{
-                    config_values.push(this.param_values_info_config_specific[meta_node_index][config_param].length);
-                } 
-            }
-            if (this.simplify_visualization){
-                if (config_values.length == 0){
-                    config_values.push(1);
                 }
-            }  
+                if (!(is_undefined_list.length== 1 && !is_undefined_list[0])){
+                    config_values.push({booleans: is_undefined_list});
+                }
+                
+                
+            }
+            if (config_values.length == 0){
+                config_values.push({booleans:[true]});
+            } 
             let meta_node_positions_vertical: PositionsVertical[] = this.drawDots(config_values, this.meta_node_width, this.canvasHeight, this.meta_node_offsets[meta_node_index], this.meta_node_dots_horizonzal_padding, this.meta_node_dots_horizonzal_padding);
+            // } end TODO
             for (let vert_pos of meta_node_positions_vertical){
                 this.dot_positions.push(vert_pos);
             }
@@ -100,40 +106,50 @@ export default class CanvasPipelineOverview extends Vue {
 
         // TODO: fix
         for (meta_node_index = 0;  meta_node_index < this.meta_node_offsets.length; meta_node_index++) {
-            let config_values: number[] = []
+            let config_values: BooleanList[] = []
             for (config_param = 0; config_param < this.param_values_info_config_specific[meta_node_index].length; config_param++) {
-                if (this.simplify_visualization){
-                    ln = this.param_values_info_config_specific[meta_node_index][config_param].length;
-                    if (ln > 1){
-                        config_values.push(ln)
+                ln = this.param_values_info_config_specific[meta_node_index][config_param].length;
+                let is_undefined_list: boolean[] = [];
+                for (let config_value of this.param_values_info_config_specific[meta_node_index][config_param]) {
+                    if (config_value == undefined){
+                        is_undefined_list.push(true);
+                    }else{
+                        is_undefined_list.push(false);
                     }
-                }else{
-                    config_values.push(this.param_values_info_config_specific[meta_node_index][config_param].length);
-                } 
-            }
-            if (this.simplify_visualization){
-                if (config_values.length == 0){
-                    config_values.push(1);
                 }
-            }  
-            this.drawDots(config_values, this.meta_node_width, this.canvasHeight, this.meta_node_offsets[meta_node_index], this.meta_node_dots_horizonzal_padding, this.meta_node_dots_horizonzal_padding);
+                if (!(is_undefined_list.length== 1 && !is_undefined_list[0])){
+                    config_values.push({booleans: is_undefined_list});
+                }
+                
+                
+            }
+            if (config_values.length == 0){
+                config_values.push({booleans:[false]});
+            } 
+            let meta_node_positions_vertical: PositionsVertical[] = this.drawDots(config_values, this.meta_node_width, this.canvasHeight, this.meta_node_offsets[meta_node_index], this.meta_node_dots_horizonzal_padding, this.meta_node_dots_horizonzal_padding);
         }
     }
 
-    drawDots(config_values: number[], w: number, h: number, top_level_x_offset: number, padding_left = 0, padding_right = 0, top_level_y_offset = 0): PositionsVertical[] {
+    drawDots(config_values: BooleanList[], w: number, h: number, top_level_x_offset: number, padding_left = 0, padding_right = 0, top_level_y_offset = 0): PositionsVertical[] {
         let positions_vertical: PositionsVertical[] = [];
         w = w - padding_left - padding_right;
         for (var config_value_index = 0; config_value_index < config_values.length; config_value_index++) {
             var config_dot_x_pos = top_level_x_offset + padding_left + (w/ config_values.length) * (config_value_index + 0.5);  
-            var no_config_values = config_values[config_value_index];
+            var no_config_values = config_values[config_value_index].booleans.length;
             let positions_for_config_param: Position[] = []
             for (var i = 0; i < no_config_values; i++) {
                 var config_dot_y_offset = top_level_y_offset + (h / no_config_values) * ( i + 0.5);
                 this.context.beginPath();
                 this.context.arc(config_dot_x_pos, config_dot_y_offset, this.dot_radius, 0, 2 * Math.PI);
                 this.context.lineWidth = this.dot_line_width;
-                this.context.strokeStyle = "black";
-                this.context.fillStyle = "white";
+                if (config_values[config_value_index].booleans[i]) {
+                    this.context.strokeStyle = "red";
+                    this.context.fillStyle = "red"; 
+                }else {
+                    this.context.strokeStyle = "black";
+                    this.context.fillStyle = "white";   
+                }
+                
                 this.context.fill();
                 this.context.stroke();
                 let pos: Position = {x: config_dot_x_pos, y: config_dot_y_offset};
