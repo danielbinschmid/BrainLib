@@ -1,6 +1,6 @@
 <template>
     <v-container>
-        <h1>Build</h1>
+        <h1>Pipelines</h1>
     </v-container>
 </template>
 
@@ -9,8 +9,8 @@ import Vue from "vue";
 import { Component } from "vue-property-decorator";
 
 @Component({
-    name: "Build",
+    name: "Pipelines",
     components: {},
 })
-export default class Build extends Vue {}
+export default class Pipelines extends Vue {}
 </script>

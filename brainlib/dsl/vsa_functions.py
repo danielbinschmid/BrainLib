@@ -1,7 +1,4 @@
-import numpy
-import pytest
-from typing import List, Tuple, Optional
-import typing
+from typing import Optional, Union
 from .dsl_function import DSLFunctionDef
 from .dsl_types import (
     ArrayType,
@@ -44,6 +41,7 @@ class Bind(DSLFunctionDef):
     def __init__(
         self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
     ):
+        output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:
@@ -122,6 +120,7 @@ class Bundle(DSLFunctionDef):
     def __init__(
         self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
     ):
+        output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:
@@ -213,6 +212,7 @@ class Unbind(DSLFunctionDef):
     def __init__(
         self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
     ):
+        output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:
@@ -291,6 +291,7 @@ class Unbundle(DSLFunctionDef):
     def __init__(
         self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
     ):
+        output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:

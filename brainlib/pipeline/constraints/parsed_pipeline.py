@@ -1,17 +1,25 @@
 from __future__ import annotations
 from typing import List, Dict, Tuple, Optional, Set, Iterable
-from .dynamic_split_marker import *
-from .select_marker import *
-from .parse_error import *
+from .dynamic_split_marker import DynamicSplitMarkerStack, DynamicSplitMarker
+from .select_marker import SelectMarker, SelectMarkerSetCollection, SelectMarkerSet
+from .parse_error import PipelineParseError, PipelinePart, PipelineParseErrorType
 from .parsed_node import ParsedNode
 from collections import deque
 import typing_utils
-from brainlib.pipeline import ConnectionType, Node, MetaPipeline, MetaNode
+from brainlib.pipeline import (
+    ConnectionType,
+    Node,
+    MetaPipeline,
+    MetaNode,
+    InputAdapter,
+    InputProperty,
+    Connection,
+)
+import copy
 
 
 class ParsedPipeline:
     """Class representing a parsed pipeline
-
     Parses the pipeline and checks constraints
     Note that nodes and start_node are only valid if there are no constraint_errors
     """
@@ -27,10 +35,8 @@ class ParsedPipeline:
 
     def __init__(self, pipeline: MetaPipeline):
         """Creates a new ParsedPipeline
-
         Automatically checks the pipeline, found errors are saved in
         constraint_errors and typing_errors
-
         Args:
             pipeline:
         """
@@ -46,7 +52,6 @@ class ParsedPipeline:
         first finds all nodes and recognizes output_nodes
         then checks select conditions and split markers
         then checks recursions
-
         Args:
             pipeline: The MetaPipeline to parse
         """
@@ -70,10 +75,8 @@ class ParsedPipeline:
 
     def _find_all_nodes(self, pipeline: MetaPipeline) -> List[PipelineParseError]:
         """Finds all nodes in the subgraph starting with start_node
-
         Requires that the start_node has no input_adapters
         Creates a ParsedNode foreach node found and adds it to the nodes Dict
-
         Args:
             pipeline: The MetaPipeline to parse
         Returns:
@@ -92,30 +95,64 @@ class ParsedPipeline:
             errors = self._find_all_nodes_internal(meta_node)
             if len(errors) > 0:
                 return errors
-        return []
+        return self._check_no_missing_nodes(pipeline)
+
+    def _check_no_missing_nodes(
+        self, pipeline: MetaPipeline
+    ) -> List[PipelineParseError]:
+        """Checks that there are no nodes part of no MetaNode
+
+        Args:
+            pipeline: The MetaPipeline containing all MetaNodes to check
+
+        Returns:
+            A list with all found errors
+        """
+
+        errors: List[PipelineParseError] = []
+        for meta_node in pipeline.meta_nodes:
+            begin_node = meta_node.begin_node
+            for input_adapter in begin_node.input_adapters:
+                for connection in input_adapter.connections:
+                    input_node = connection.output_property.adapter.node
+                    if input_node not in self.nodes:
+                        errors.append(
+                            PipelineParseError(
+                                PipelineParseErrorType.UNKNOWN_NODE,
+                                "Node is not part of any MetaNode",
+                                PipelinePart(nodes=[input_node]),
+                            )
+                        )
+                    elif self.nodes[input_node].meta_node == meta_node:
+                        errors.append(
+                            PipelineParseError(
+                                PipelineParseErrorType.INVALID_BEGIN_NODE,
+                                "The beginNode of a MetaNode is not valid because an input is"
+                                + "connected to another Node from the same MetaNode",
+                                PipelinePart(nodes=[begin_node, input_node]),
+                            )
+                        )
+        return errors
 
     @staticmethod
     def _check_meta_node(
         meta_node: MetaNode, begin_nodes: List[Node]
     ) -> List[PipelineParseError]:
         """Checks the beginNode, endNode and all connections
-
         Checks that the beginNode has no secondary InputAdapters.
         Checks that the endNode has only one case.
         Checks that all connections from the endNode have no split or merge marker
         Checks that all endNodes are only connected to other beginNodes
-
         Args:
             meta_node: The MetaNode to check
             begin_nodes: All beginNodes of the MetaPipeline
-
         Returns:
             A list of al encountered errors
         """
 
         errors: List[PipelineParseError] = []
 
-        if len(meta_node.begin_node.input_adapter) > 1:
+        if len(meta_node.begin_node.input_adapters) > 1:
             errors.append(
                 PipelineParseError(
                     PipelineParseErrorType.META_NODE_BEGIN_NODE_SECONDARY_INPUT_ADAPTERS,
@@ -123,7 +160,7 @@ class ParsedPipeline:
                     PipelinePart(nodes=[meta_node.begin_node]),
                 )
             )
-        if len(meta_node.end_node.output_adapter) > 1:
+        if len(meta_node.end_node.output_adapters) > 1:
             errors.append(
                 PipelineParseError(
                     PipelineParseErrorType.META_NODE_END_NODE_TOO_MANY_CASES,
@@ -131,8 +168,8 @@ class ParsedPipeline:
                     PipelinePart(nodes=[meta_node.end_node]),
                 )
             )
-        if len(meta_node.end_node.output_adapter) > 0:
-            for connection in meta_node.end_node.output_adapter[None].connections:
+        if len(meta_node.end_node.output_adapters) > 0:
+            for connection in meta_node.end_node.output_adapters[None].connections:
                 if connection.connection_type != ConnectionType.NO_SPLIT:
                     errors.append(
                         PipelineParseError(
@@ -153,12 +190,9 @@ class ParsedPipeline:
 
     def _find_all_nodes_internal(self, meta_node: MetaNode) -> List[PipelineParseError]:
         """Finds all nodes in the subgraph recursively
-
         Creates ParsedNodes, and adds start and end nodes
-
         Args:
             meta_node: the MetaNode to check
-
         Returns:
             A list with all encountered errors
         """
@@ -180,7 +214,7 @@ class ParsedPipeline:
 
         if meta_node.begin_node not in self.nodes:
             parsed_begin_node = ParsedNode(
-                meta_node.begin_node, meta_node, meta_node.begin_node.input_adapter[0]
+                meta_node.begin_node, meta_node, meta_node.begin_node.input_adapters[0]
             )
             self.nodes[meta_node.begin_node] = parsed_begin_node
 
@@ -189,7 +223,7 @@ class ParsedPipeline:
         while len(nodes_to_check) > 0:
             current_node = self.nodes[nodes_to_check.pop()]
             if current_node.node != meta_node.end_node:
-                for output_adapter in current_node.node.output_adapter.values():
+                for output_adapter in current_node.node.output_adapters.values():
                     for connection in output_adapter.connections:
                         foreign_input_adapter: InputAdapter = (
                             connection.input_property.adapter
@@ -218,36 +252,33 @@ class ParsedPipeline:
     @staticmethod
     def _find_meta_node_start_nodes(meta_node: MetaNode):
         """Finds all start nodes based on a MetaNode
-
         Finds all nodes with 0 InputAdapters that are connected to
         the begin- or endNode of the meta_node, if they are part of this subpipeline
-
         Args:
             meta_node: The meta_node which contains the subpipeline
-
         Returns:
             A list with all start nodes found
         """
 
         start_nodes: List[Node] = []
         nodes_to_check: deque[Node] = deque(
-            [meta_node.begin_node, meta_node.end_node]
-        )  # TODO: add config adapter node
+            [meta_node.begin_node, meta_node.end_node, meta_node.config_node]
+        )
         found_nodes: set[Node] = set()
         while len(nodes_to_check) > 0:
             node_to_check = nodes_to_check.pop()
             if node_to_check not in found_nodes:
                 found_nodes.add(node_to_check)
-                if len(node_to_check.input_adapter) == 0:
+                if len(node_to_check.input_adapters) == 0:
                     start_nodes.append(node_to_check)
                 if node_to_check != meta_node.begin_node:
-                    for input_adapter in node_to_check.input_adapter:
+                    for input_adapter in node_to_check.input_adapters:
                         for connection in input_adapter.connections:
                             nodes_to_check.append(
                                 connection.output_property.adapter.node
                             )
                 if node_to_check != meta_node.end_node:
-                    for output_adapter in node_to_check.output_adapter.values():
+                    for output_adapter in node_to_check.output_adapters.values():
                         for connection in output_adapter.connections:
                             nodes_to_check.append(
                                 connection.input_property.adapter.node
@@ -256,17 +287,15 @@ class ParsedPipeline:
 
     def _check_types(self) -> List[PipelineParseError]:
         """Checks that all types are compatible
-
         Especially checks that the result of a merge is a list, and that there is
         an Iterable before a split
-
         Returns:
             All found type errors
         """
 
         errors: List[PipelineParseError] = []
         for node in self.nodes.values():
-            for output_adapter in node.node.output_adapter.values():
+            for output_adapter in node.node.output_adapters.values():
                 for connection in output_adapter.connections:
                     if connection.connection_type == ConnectionType.NO_SPLIT:
                         if not typing_utils.issubtype(
@@ -308,10 +337,8 @@ class ParsedPipeline:
 
     def _check_inputs_are_valid(self) -> List[PipelineParseError]:
         """Checks that all inputs of nodes are valid
-
         Checks that all input properties of all input adapters
         (including secondary!) have at least one ingoing connection
-
         Returns:
             A list with all found errors
         """
@@ -319,7 +346,7 @@ class ParsedPipeline:
         errors: List[PipelineParseError] = []
         for node in self.nodes.values():
             properties: Optional[Set[InputProperty]] = None
-            for input_adapter in node.node.input_adapter:
+            for input_adapter in node.node.input_adapters:
                 adapter_properties = {
                     prop for prop in input_adapter.properties.values()
                 }
@@ -349,7 +376,6 @@ class ParsedPipeline:
 
     def _check_select_markers(self) -> List[PipelineParseError]:
         """Checks the select markers, including loops
-
         Returns:
             A list with all found errors
         """
@@ -385,7 +411,6 @@ class ParsedPipeline:
 
     def _clear_select_markers(self) -> None:
         """Removes all select markers
-
         Removes all select markers and therefore resets
         that part of the pipeline evaluation
         also removes ignored InputAdapters
@@ -399,11 +424,8 @@ class ParsedPipeline:
         self, ignore_markers: SelectMarkerSetCollection
     ) -> List[PipelineParseError]:
         """Updates the non-cyclic select markers
-
-
         Searches for non-recursive select markers and updates all
         nodes based on the results
-
         Returns:
             A list with all found errors
         """
@@ -425,15 +447,12 @@ class ParsedPipeline:
         self, input_adapter: InputAdapter, ignore_markers: SelectMarkerSetCollection
     ) -> Tuple[Optional[SelectMarkerSetCollection], List[PipelineParseError]]:
         """Calculates the SelectionMarkerSetCollection of an InputAdapter
-
         the first value is only returned if no conflict occurred
         the UpdateResult is only returned, if a conflict occurred
-
         Args:
             input_adapter: The InputAdapter to calculate the SelectionMarkerSetCollection for
             ignore_markers: The current List of global SelectMarkerSets which can be ignored
                 because they cause loops
-
         Returns:
             The calculated SelectMarkerSetCollection for the adapter and a list of errors
         """
@@ -522,12 +541,10 @@ class ParsedPipeline:
         self, node: ParsedNode, ignore_markers: SelectMarkerSetCollection
     ) -> _UpdateResult:
         """Updates the selection markers of a node based on the connections to its primary input adapter
-
         Args:
             node: The node for which to update the SelectMarkers
             ignore_markers: The current List of global SelectMarkerSets which can be ignored
                 because they cause loops
-
         Returns:
             An UpdateResult containing both if updates occurred and a list of errors
         """
@@ -563,14 +580,11 @@ class ParsedPipeline:
         self, ignore_markers: SelectMarkerSetCollection
     ) -> Tuple[List[PipelineParseError], SelectMarkerSetCollection]:
         """Updates the select markers based on loops
-
         Searches for recursive select markers and updates all
         nodes based on the results, including ignore markers
-
         Args:
             ignore_markers: The current List of global SelectMarkerSets which can be ignored
                 because they cause loops
-
         Returns:
             A list with all found errors, and the new ignore_markers which are based on
             found resolved cycles
@@ -600,12 +614,10 @@ class ParsedPipeline:
         self, node: ParsedNode, ignore_markers: SelectMarkerSetCollection
     ) -> Tuple[_UpdateResult, Optional[SelectMarkerSetCollection]]:
         """Updates the select markers and ignore markers of a cyclic node
-
         Args:
             node: Updates the cyclic SelectMarkers for a specific node
             ignore_markers: The current List of global SelectMarkerSets which can be ignored
                 because they cause loops
-
         Returns:
             A list with all found errors, and the combined SelectMarkerSetCollection
             of all secondary input adapters, used as ignore markers
@@ -613,7 +625,7 @@ class ParsedPipeline:
 
         secondary_input_adapters = [
             input_adapter
-            for input_adapter in node.node.input_adapter
+            for input_adapter in node.node.input_adapters
             if input_adapter != node.primary_input_adapter
         ]
         if len(secondary_input_adapters) == 0:
@@ -692,15 +704,12 @@ class ParsedPipeline:
         self, target_adapter: InputAdapter, constraints: SelectMarkerSet
     ) -> List[PipelineParseError]:
         """Checks that a loop does not leak into other loops, or is not resolved
-
         Checks that a loop does not leak into other secondary InputAdapters.
         Nested loops are supported because secondary InputAdapters which are already
         known to be self-contained are ignored
-
         Args:
             target_adapter: The InputAdapter which caused the loop, must be reached again
             constraints: One of the possible SelectMarkerSets which leads to the loop
-
         Returns:
             A list with errors
         """
@@ -716,7 +725,7 @@ class ParsedPipeline:
                 if parsed_node.select_split_state.select_marker_set_collection.has_overlapping_selection_marker_set(
                     constraints
                 ):
-                    for output_adapter in node.output_adapter.values():
+                    for output_adapter in node.output_adapters.values():
                         for connection in output_adapter.connections:
                             foreign_node = connection.input_property.adapter.node
                             foreign_parsed_node = self.nodes[foreign_node]
@@ -750,11 +759,9 @@ class ParsedPipeline:
 
     def _check_split_markers(self) -> List[PipelineParseError]:
         """Checks that all split markers are valid
-
         Checks that only one property has a split or merge marker, and that all connections
         to that property have the same split or merge marker
         does not check that all these markers are associated with the same property
-
         Returns:
             A list with all found errors
         """
@@ -786,10 +793,8 @@ class ParsedPipeline:
 
     def _update_split_markers(self) -> List[PipelineParseError]:
         """Updates DynamicSplitMarkerStack while possible
-
         Updates the split markers for all nodes including
         loops.
-
         Returns:
             A list with all found errors
         """
@@ -809,13 +814,10 @@ class ParsedPipeline:
         self, connection: Connection, merge_marker: DynamicSplitMarker
     ) -> List[PipelineParseError]:
         """Checks that the select marker is correct for a merge marker
-
         Checks that the select markers at split are that same as at merge
-
         Args:
             connection: The merge Connection to check
             merge_marker: The MergeMarker to check
-
         Returns:
             A list with all found errors
         """
@@ -854,13 +856,10 @@ class ParsedPipeline:
         List[PipelineParseError],
     ]:
         """Calculates the DynamicSplitMarkerStack for a specific InputAdapter
-
         The first value is only returned if no conflict occurred,
         the UpdateResult is only returned, if a conflict occurred
-
         Args:
             input_adapter: The InputAdapter to calculate the DynamicSplitMarkerStack for
-
         Returns:
             DynamicSplitMarkerStack for the InputAdapter and all properties of the input adapter,
             and all errors occurred
@@ -958,10 +957,8 @@ class ParsedPipeline:
 
     def _update_node_split_markers(self, node: ParsedNode) -> _UpdateResult:
         """Updates the DynamicSplitMarkerStack for a node
-
         Args:
             node: The node for which to update the DynamicSplitMarkerStack
-
         Returns:
             A list with all found errors and if updates occurred
         """
@@ -992,10 +989,8 @@ class ParsedPipeline:
 
     def _check_secondary_split_markers(self) -> List[PipelineParseError]:
         """Checks that the split markers on the secondary
-
         Input adapters match the markers on the primary
         input adapters
-
         Returns:
             A list with all found errors
         """
@@ -1018,7 +1013,7 @@ class ParsedPipeline:
                         prop: primary_property_dynamic_split_markers[prop]
                         for prop in primary_property_dynamic_split_markers
                     }
-                    for input_adapter in node.node.input_adapter:
+                    for input_adapter in node.node.input_adapters:
                         if input_adapter != node.primary_input_adapter:
                             errors += self._check_secondary_input_adapter_split_markers(
                                 input_adapter,
@@ -1034,16 +1029,13 @@ class ParsedPipeline:
         primary_property_name_dynamic_split_markers,
     ):
         """Checks the split markers of a secondary input adapter
-
         Checks that the split state of each adapter matches the state of the
         primary input adapter
-
         Args:
             input_adapter: The InputAdapter which is checked
             node: Contains the specified InputAdapter
             primary_property_name_dynamic_split_markers: split marker state for each
                 property of the primary InputAdapter
-
         Returns:
             A list of errors
         """
@@ -1082,14 +1074,11 @@ class ParsedPipeline:
         self, pipeline: MetaPipeline
     ) -> List[PipelineParseError]:
         """Checks that all endNodes have no select and split markers
-
         Checks that all Nodes that are endNode of any of the MetaNodes
         in the provided MetaPipeline have no select or split markers.
         Must be called after dynamic split markers and select markers were generated
-
         Args:
             pipeline: The MetaPipeline to check
-
         Returns:
             The list of found errors
         """
@@ -1144,7 +1133,6 @@ class ParsedPipeline:
 
 class _UpdateResult:
     """The result of a update process
-
     Has a list of errors, and a bool to check if any updates happened"""
 
     has_updates: bool
@@ -1158,11 +1146,9 @@ class _UpdateResult:
         errors: Optional[List[PipelineParseError]] = None,
     ):
         """Creates a new _UpdateResult
-
         Args:
             has_updates: True if updates happend, defaults to False
             errors: List of errors which occured, defaults to []
-
         """
         self.has_updates = has_updates
         self.errors = errors or []

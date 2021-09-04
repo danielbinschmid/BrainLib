@@ -1,6 +1,6 @@
-import { ConfigAdapterData, ConfigVariables } from "@/data/AdapterData";
 import { fromOutputInterfaceName, positionOfNode, toOutputInterfaceName } from "@/components/pipeline-designer/util";
 import { Adapter } from "./Adapter";
+import * as api from "@/data/api" ;
 
 /**
  * ConfigAdapter which gives the user the ability to add config parameters to a pipeline
@@ -10,12 +10,12 @@ export class ConfigAdapter extends Adapter {
     /**
      * ConfigVariables, displayed as OutputAdapters
      */
-    private configVariables: ConfigVariables = {};
+    private configVariables: api.ConfigParam[] = [];
     /**
      * Function which can be called to open the sidebar
      * Takes the ConfigVariables as input
      */
-    private openSidebar: (variables: ConfigVariables) => any;
+    private openSidebar: (variables: api.ConfigParam[]) => any;
 
     /**
      * Creates a new ConfigAdapter
@@ -23,7 +23,7 @@ export class ConfigAdapter extends Adapter {
      * @param data if existing, the data which contains the ConfigVariables
      * @param openSidebar function to open the sidebar
      */
-    public constructor(data: ConfigAdapterData | undefined, openSidebar: (variables: ConfigVariables) => any) {
+    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigParam[]) => any) {
         super("ConfigAdapter", "Config", data?.id);
 
         this.openSidebar = openSidebar;
@@ -50,7 +50,7 @@ export class ConfigAdapter extends Adapter {
      * 
      * @param variables the new ConfigVariables
      */
-    public onConfigVariablesChanged(variables: ConfigVariables): void {
+    public onConfigVariablesChanged(variables: api.ConfigParam[]): void {
         this.stateChanged(variables);
     }
 
@@ -61,9 +61,9 @@ export class ConfigAdapter extends Adapter {
      * 
      * @param state the new ConfigVariables
      */
-    public stateChanged(state: ConfigVariables): void {
-        const newPropertySet = new Set(Object.keys(state));
-        const oldPropertySet = new Set<string>(Object.keys(this.configVariables));
+    public stateChanged(state: api.ConfigParam[]): void {
+        const newPropertySet = new Set<string>(state.map(variable => variable.identifier));
+        const oldPropertySet = new Set<string>(this.configVariables.map(variable => variable.identifier));
         for (const adapter in this.outputInterfaces) {
             oldPropertySet.add(fromOutputInterfaceName(adapter));
         }
@@ -79,7 +79,7 @@ export class ConfigAdapter extends Adapter {
                 });
             }
         }
-        this.configVariables = state
+        this.configVariables = state;
     }
 
     /**
@@ -87,7 +87,7 @@ export class ConfigAdapter extends Adapter {
      * 
      * @returns the state of this ConfigAdapter
      */
-    public getData(): ConfigAdapterData {
+    public getData(): api.ConfigAdapter {
         return {
             id: this.nodeId,
             position: positionOfNode(this),

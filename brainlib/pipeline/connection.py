@@ -4,9 +4,9 @@ from enum import Enum, auto
 
 
 class ConnectionType(Enum):
-    NO_SPLIT = auto()
-    SPLIT = auto()
-    MERGE = auto()
+    NO_SPLIT = "NoSplit"
+    SPLIT = "Split"
+    MERGE = "Merge"
 
 
 class Connection:
@@ -24,8 +24,8 @@ class Connection:
 
     def __init__(
         self,
-        input_property: InputProperty,
         output_property: OutputProperty,
+        input_property: InputProperty,
         connection_type: ConnectionType = ConnectionType.NO_SPLIT,
     ):
         """Creates a new Connection instance.

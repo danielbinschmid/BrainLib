@@ -1,6 +1,4 @@
-import { NodeSchema } from "@/data/NodeSchema";
 import { Node } from "@baklavajs/core"
-import axios from "axios";
 
 /**
  * Gets a copy of the position of a Node
@@ -14,51 +12,6 @@ export function positionOfNode(node: Node): { x: number, y: number } {
         x: position.x,
         y: position.y
     }
-}
-
-/**
- * Makes a get request to the api to get a node schema by name/id
- * 
- * @param name the name/id of the node schema to get
- * @returns the NodeSchema
- */
-export async function getNodeSchema(name: string): Promise<NodeSchema> {
-    const response = await axios.get(`/api/node-schemas/${name}`);
-    return response.data;
-}
-
-/**
- * Helper function to partition an array into a map of subarrays
- * Each item of the original array gets put into the array with the 
- * key the filter function calculated
- * 
- * @param array The array to split into chunks
- * @param filter The funcito with sorts the items into the chunks
- * @returns a Map with all partitioned items
- */
-export function partition<T, S>(array: T[], filter: (item: T) => S): Map<S, T[]> {
-    const result = new Map<S, T[]>();
-    for (const item of array) {
-        const category = filter(item);
-        const categoryList = result.get(category);
-        if (categoryList != undefined) {
-            categoryList.push(item);
-        } else {
-            result.set(category, [item]);
-        }
-    }
-    return result;
-}
-
-/**
- * Helper to get the key associated with a specific value in a map
- * 
- * @param map the map which contains the key/value pair
- * @param value the value to serch fore
- * @returns the key of value
- */
-export function getKeyByValue<T, R>(map: Map<T, R>, value: R): T | undefined {
-    return [...map].find(([key, val]) => val == value)?.[0]
 }
 
 /**

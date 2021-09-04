@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Hashable, Set
+from typing import Any, List
 
 
 class ConfigParamValues:
@@ -13,10 +13,10 @@ class ConfigParamValues:
 
     identifier: str
     """The identifier of the according ConfigParam."""
-    values: Set[Hashable]
+    values: List[Any]
     """Set of values for the configuration parameter."""
 
-    def __init__(self, identifier: str, values: Set[Hashable]):
+    def __init__(self, identifier: str, values: List[Any]):
         """Creates a new ConfigParamValues instance.
 
         Args:

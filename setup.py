@@ -12,6 +12,7 @@ setup(
         "brainlib.pipeline.configuration",
         "brainlib.pipeline.constraints",
         "brainlib.pipeline.profiling",
+        "brainlib.pipeline.execution",
         "brainlib.vsa",
         "brainlib.dsl",
     ],
@@ -23,7 +24,17 @@ setup(
             "static/js/*",
         ]
     },
-    install_requires=["numpy>=1.21", "flask", "gevent", "typing_utils"],
+    install_requires=[
+        "numpy>=1.21",
+        "flask",
+        "gevent",
+        "typing_utils",
+        "ray[default]",
+        "typing_inspect",
+        "dacite",
+        "pandas",
+        "cloudpickle",
+    ],
     classifiers=[
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",

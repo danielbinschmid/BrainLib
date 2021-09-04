@@ -20,7 +20,7 @@
                 style="flex: 1 1 10px; min-width: 0"
                 show-arrows
             >
-                <v-tab to="/">Build</v-tab>
+                <v-tab to="/pipelines">Pipelines</v-tab>
                 <v-tab to="/configure">Configure</v-tab>
                 <v-tab to="/loading">Loading</v-tab>
                 <v-tab to="/plots">Plots</v-tab>

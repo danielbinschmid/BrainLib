@@ -1,12 +1,16 @@
-import { OutputAdapterData } from "@/data/AdapterData";
-import { NodeSchema } from "@/data/NodeSchema";
 import { fromOutputInterfaceName, positionOfNode, toOutputInterfaceName } from "@/components/pipeline-designer/util";
 import { Adapter } from "./Adapter";
+import * as api from "@/data/api" ;
 
 /**
  * OutputAdapter associated with a DetailedNode
  */
 export class OutputAdapter extends Adapter {
+
+    /**
+     * The case of the OutputAdapter
+     */
+    public case: string | null = null;
 
     /**
      * Creates a new OutputAdapter
@@ -18,7 +22,6 @@ export class OutputAdapter extends Adapter {
         this.addInputInterface("Node", undefined, undefined, {
             type: "OutputAdapter"
         });
-        this.addOption("Case", "TextOption");
     }
 
     /**
@@ -27,10 +30,10 @@ export class OutputAdapter extends Adapter {
      * 
      * @param state the new NodeSchema of the associated DetailedNode
      */
-    public stateChanged(state: NodeSchema, caseName: string | null): void {
+    public stateChanged(state: api.NodeSchema, caseName: string | null): void {
         this.name = `Output: ${caseName ?? 'default'}`
         const adapter = state.outputVariables.find(value => value.case == caseName)!
-        const newPropertySet = new Set(Object.keys(adapter.variables));
+        const newPropertySet = new Set((adapter.variables ?? []).map(variable => variable.identifier))
         const oldPropertySet = new Set<string>()
         for (const adapter in this.outputInterfaces) {
             oldPropertySet.add(fromOutputInterfaceName(adapter));
@@ -47,7 +50,7 @@ export class OutputAdapter extends Adapter {
                 });
             }
         }
-        this.setOptionValue("Case", caseName ?? "");
+        this.case = caseName ?? null;
     }
 
     /**
@@ -55,11 +58,11 @@ export class OutputAdapter extends Adapter {
      * 
      * @returns the state of this OutputAdapter
      */
-    public getData(): OutputAdapterData {
+    public getData(): api.OutputAdapter {
         return {
             id: this.nodeId,
             position: positionOfNode(this),
-            case: this.getOptionValue("Case")
+            case: this.case
         }
     }
 

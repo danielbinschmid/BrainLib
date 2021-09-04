@@ -1,18 +1,15 @@
 import numpy
 import pytest
-from typing import List, Tuple
-import typing
-from ..vsa.mapi import MAPI, MAPINumpyDef
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry
+from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MAPINumpyDef())
-    mapi = MAPI(registry)
-    return [mapi._implementation, mapi]
+    mapi_config = MAPIConfig()
+    implementations = [MAPINumpy(mapi_config)]
+    mapi = MAPI(implementations)
+    return [mapi.implementations[0], mapi]
 
 
 def test_permutation_as_circular_shift(setup):
