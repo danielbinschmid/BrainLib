@@ -25,5 +25,6 @@ class MAPIConfig(VSAConfig):
     def __init__(
         self,
         vector_length: int = 10000,
+        normalization_length: int = 10000,
     ):
-        super().__init__("MAPI", vector_length)
+        super().__init__("MAPI", vector_length, normalization_length)

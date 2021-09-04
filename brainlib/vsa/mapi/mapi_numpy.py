@@ -45,10 +45,17 @@ class MAPINumpy(
             vectors = [
                 self.get_current_vector(vector_ref) for vector_ref in input_argument
             ]
-            vectors = numpy.multiply(*vectors)
-            for vector, internal_vector in zip(vectors, input_argument):
-                self.set_current_vector(internal_vector, vector)
-            return dsl_function(vectors)
+            vector = numpy.multiply(*vectors)
+            assert isinstance(dsl_function_def, Bind)
+            if dsl_function_def.new_vector:
+                next_vector_ref = self.implementations[0].next_vector_ref(
+                    dsl_function_def.normalize
+                )
+                self.set_current_vector(next_vector_ref, vector)
+                return dsl_function(next_vector_ref)
+            else:
+                self.set_current_vector(internal_vectors[0], vector)
+                return dsl_function(input_argument[0])
 
         return dsl_function_tmp
 
@@ -60,9 +67,16 @@ class MAPINumpy(
                 self.get_current_vector(vector_ref) for vector_ref in input_argument
             ]
             vectors = sum(vectors)
-            for vector, internal_vector in zip(vectors, input_argument):
-                self.set_current_vector(internal_vector, vector)
-            return dsl_function(vectors)
+            assert isinstance(dsl_function_def, Bundle)
+            if dsl_function_def.new_vector:
+                next_vector_ref = self.implementations[0].next_vector_ref(
+                    dsl_function_def.normalize
+                )
+                self.set_current_vector(next_vector_ref, vector)
+                return dsl_function(next_vector_ref)
+            else:
+                self.set_current_vector(internal_vectors[0], vector)
+                return dsl_function(input_argument[0])
 
         return dsl_function_tmp
 
@@ -72,8 +86,15 @@ class MAPINumpy(
         def dsl_function_tmp(input_argument: Iterable) -> Any:
             vector = self.get_current_vector(input_argument)
             vector = numpy.roll(vector, 1)
-            self.set_current_vector(input_argument, vector)
-            return dsl_function(vector)
+            if dsl_function_def.new_vector:
+                next_vector_ref = self.implementations[0].next_vector_ref(
+                    dsl_function_def.normalize
+                )
+                self.set_current_vector(next_vector_ref, vector)
+                return dsl_function(next_vector_ref)
+            else:
+                self.set_current_vector(internal_vectors[0], vector)
+                return dsl_function(input_argument[0])
 
         return dsl_function_tmp
 
@@ -88,10 +109,17 @@ class MAPINumpy(
                 vectors[0] / vector
                 vectors[0] = vectors[0].astype(numpy.intc)
                 assert isinstance(dsl_function_def, Unbind)
-                if dsl_function_def.output_type == VectorType():
-                    vectors[0] = self.dsl_function_normalize(lambda x: x, vectors[0])
-            self.set_current_vector(input_argument[0], vectors[0])
-            return dsl_function(vectors[0])
+                if dsl_function_def.normalize:
+                    vectors[0] = self._internal_normalization(vectors[0])
+            if dsl_function_def.new_vector:
+                next_vector_ref = self.implementations[0].next_vector_ref(
+                    dsl_function_def.normalize
+                )
+                self.set_current_vector(next_vector_ref, vectors[0])
+                return dsl_function(next_vector_ref)
+            else:
+                self.set_current_vector(internal_vectors[0], vectors[0])
+                return dsl_function(input_argument[0])
 
         return dsl_function_tmp
 
@@ -105,10 +133,17 @@ class MAPINumpy(
             for vector in vectors[1:]:
                 vectors[0] - vector
                 assert isinstance(dsl_function_def, Unbundle)
-                if dsl_function_def.output_type == VectorType():
-                    vectors[0] = self.dsl_function_normalize(lambda x: x, vectors[0])
-            self.set_current_vector(input_argument[0], vectors[0])
-            return dsl_function(vectors[0])
+                if dsl_function_def.normalize:
+                    vectors[0] = self._internal_normalization(vectors[0])
+            if dsl_function_def.new_vector:
+                next_vector_ref = self.implementations[0].next_vector_ref(
+                    dsl_function_def.normalize
+                )
+                self.set_current_vector(next_vector_ref, vectors[0])
+                return dsl_function(next_vector_ref)
+            else:
+                self.set_current_vector(internal_vectors[0], vectors[0])
+                return dsl_function(input_argument[0])
 
         return dsl_function_tmp
 
@@ -118,8 +153,15 @@ class MAPINumpy(
         def dsl_function_tmp(input_argument: Iterable) -> Any:
             vector = self.get_current_vector(input_argument)
             vector = numpy.roll(vector, -1)
-            self.set_current_vector(input_argument, vector)
-            return dsl_function(vector)
+            if dsl_function_def.new_vector:
+                next_vector_ref = self.implementations[0].next_vector_ref(
+                    dsl_function_def.normalize
+                )
+                self.set_current_vector(next_vector_ref, vector)
+                return dsl_function(next_vector_ref)
+            else:
+                self.set_current_vector(internal_vectors[0], vector)
+                return dsl_function(input_argument[0])
 
         return dsl_function_tmp
 
@@ -128,12 +170,16 @@ class MAPINumpy(
     ) -> DSLFunction:
         def dsl_function_tmp(input_argument: Any) -> Any:
             vector = self.get_current_vector(input_argument)
-            norm = numpy.linalg.norm(vector)
-            vector = input_argument * (self.config.vector_length / norm)
+            self._internal_normalization(vector)
             self.set_current_vector(input_argument, vector)
-            return dsl_function(vector)
+            return dsl_function(input_argument)
 
         return dsl_function_tmp
+
+    def _internal_normalization(self, vector: numpy.typing.NDArray[numpy.intc]):
+        norm = numpy.linalg.norm(vector)
+        vector = input_argument * (self.config.vector_length / norm)
+        return vector
 
     def dsl_function_calc_similarity(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -156,9 +202,8 @@ class MAPINumpy(
     ) -> DSLFunction:
         def dsl_function_tmp(input_argument: Any) -> Any:
             vector = numpy.random.rand(1, self.config.vector_length)
-            self.set_current_vector(
-                self.self.implementations[0].next_vector_ref, vector
-            )
+            next_vector_ref = self.implementations[0].next_vector_ref(True)
+            self.set_current_vector(next_vector_ref, vector)
             return dsl_function_def(vector)
 
         return dsl_function_tmp
@@ -166,12 +211,20 @@ class MAPINumpy(
     def dsl_function_set_vector(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vector = self.get_current_vector(input_argument[0])
+            self.set_current_vector(input_argument[1], vector)
+
+        return dsl_function_tmp
 
     def dsl_function_copy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            vector = self.get_current_vector(input_argument)
+            next_vector_ref = self.implementations[0].next_vector_ref()
+            self.set_current_vector(next_vector_ref, vector)
+            return dsl_function_def(vector)
 
     def internal_to_external_vector(
         self, vector: numpy.typing.NDArray[numpy.intc]
