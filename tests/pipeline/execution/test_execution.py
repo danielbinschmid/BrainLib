@@ -74,33 +74,41 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.run_execution_with_loop(MultiprocessingPipelineExecutor())
 
     def test_pipeline_failing_task_basic(self):
-        #  TODO: comments
+        """Test proper error handling.
+        Pipeline should have status FAILED.
+        Using basic executor"""
         self.run_pipeline_failing_task()
 
     def test_pipeline_failing_task_ray(self):
-        #  TODO: comments
+        """Test proper error handling.
+        Pipeline should have status FAILED.
+        Using ray executor"""
         self.run_pipeline_failing_task(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_pipeline_failing_task_multiprocessing(self):
-        #  TODO: comments
+        """Test proper error handling.
+        Pipeline should have status FAILED.
+        Using multiprocessing executor"""
         self.run_pipeline_failing_task(MultiprocessingPipelineExecutor())
 
     def test_several_executions_on_same_executor_basic(self):
-        #  TODO: comments
+        """Test whether several pipelines can be executed using the same executor.
+        Using basic executor"""
         self.run_several_pipelines_with_same_executor_type()
 
     def test_several_executions_on_same_executor_ray(self):
-        #  TODO
+        """Test whether several pipelines can be executed using the same executor.
+        Using ray executor"""
         self.run_several_pipelines_with_same_executor_type(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_several_executions_on_same_executor_multiprocessing(self):
-        #  TODO
+        """Test whether several pipelines can be executed using the same executor.
+        Using multiprocessing executor"""
         self.run_several_pipelines_with_same_executor_type(
             MultiprocessingPipelineExecutor()
         )
-
 
     def run_several_pipelines_with_same_executor_type(
             self, executor: Optional[PipelineExecutor] = None

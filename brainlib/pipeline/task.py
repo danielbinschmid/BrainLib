@@ -235,7 +235,8 @@ class MissingInputException(Exception):
 
 
 class TaskExecutionException(Exception):
-    """Raised if any error occurs during execution."""
+    """For user to implement in a task function.
+    Raise this execution in a task where necessary to stop execution and get a proper failure message on top level."""
 
 
 class DuplicateInjectedResultAcceptorException(Exception):
