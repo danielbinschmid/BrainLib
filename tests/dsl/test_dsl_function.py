@@ -1,14 +1,15 @@
+import numpy
 import pytest
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
+from brainlib.vsa import MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture
 def setup():
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MAPINumpyDef())
-    mapi = MAPI(registry)
-    return [mapi._implementation, mapi]
+    mapi_config = MAPIConfig()
+    implementations = [MAPINumpy(mapi_config)]
+    mapi = MAPI(implementations)
+    return [mapi.implementations[0], mapi]
 
 
 def test_dsl_composition_check():
@@ -38,3 +39,78 @@ def test_dsl_function_def_type_safety(setup):
         ComposeArray(VectorType())
     with pytest.raises(Exception):
         Bundle(TupleType(VectorType(), VectorType()))
+
+
+def test_ident_function_composition_conversion(setup):
+    """Tests if composition conversion works properly."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = (
+        Permutate().with_input(VectorType())
+        >> Ident()
+        >> Permutate()
+        >> Ident()
+        >> Permutate()
+    )
+    composition = example_dsl_operation.composition_to_list()
+    example_dsl_operation = DSLFunctionDef.from_composition(composition)
+    dsl_function = mapi.compile(example_dsl_operation)
+    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    assert not (numpy.array([1, 2, 3]) - result).any()
+    composition = [Ident(), Ident()]
+    example_dsl_operation = DSLFunctionDef.from_composition(composition)
+    composition = example_dsl_operation.composition_to_list()
+    assert type(composition[0]) == Ident
+    assert type(composition[1]) == Ident
+
+
+def test_dsl_function_composition_conversion_edge_cases(setup):
+    """Tests if composition conversion works properly."""
+    example_dsl_operation = DSLFunctionDef.from_composition(list())
+    assert example_dsl_operation is None
+    composition = Ident().composition_to_list()
+    example_dsl_operation = DSLFunctionDef.from_composition(composition)
+    assert type(example_dsl_operation) == Ident
+
+
+def test_dsl_function_atomicity_conversion(setup):
+    """Tests if the atomicity conversion works as expected."""
+    example_dsl_operation = Ident() >> Ident()
+    atomic_dsl_function_def = example_dsl_operation.to_atomic_dsl_function_def()
+    assert atomic_dsl_function_def.input_argument is None
+
+
+def test_dsl_function_composition_conversion_atomicity(setup):
+    """Tests composition to list conversion for atomicity correctness."""
+    example_dsl_operation = (
+        Permutate().with_input(VectorType())
+        >> Ident()
+        >> Permutate()
+        >> Ident()
+        >> Permutate()
+    )
+    composition = example_dsl_operation.composition_to_list()
+    assert len(composition) == 5
+    for atomic_dsl_function_def in composition:
+        assert len(atomic_dsl_function_def.composition_to_list()) == 1
+
+
+def test_composition_with_inner_dsl_function_defs_to_list(setup):
+    """Tests if composition conversion with respect to inner DSLFunctionDef works as expected."""
+    example_dsl_operation = ComposeTuple(
+        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
+    ).with_input(VectorType())
+    dsl_function_defs = (
+        example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
+    )
+    assert len(dsl_function_defs) == 3
+    for dsl_function_def in dsl_function_defs:
+        assert dsl_function_def.input_argument is None
+    example_dsl_operation = Ident() >> ComposeTuple(
+        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
+    ).with_input(VectorType())
+    dsl_function_defs = (
+        example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
+    )
+    assert len(dsl_function_defs) == 4
+    for dsl_function_def in dsl_function_defs:
+        assert dsl_function_def.input_argument is None

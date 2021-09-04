@@ -23,7 +23,14 @@ from .configuration.meta_pipeline_config_set import MetaPipelineConfigSet
 from .node import Node
 from .node_schema import NodeSchema, default_node_schema
 from .property import Property, InputProperty, OutputProperty
-from .task import Task, TaskExtended, task_decorator, DefaultTask, TaskExecutionException
+from .task import Task, TaskExtended, DefaultTask, TaskExecutionException
+from .task import (
+    Task,
+    TaskExtended,
+    generate_node_schema,
+    generate_node_schema,
+    DefaultTask,
+)
 from .variable import Variable
 from .positionable import Positionable, Position
 
@@ -63,8 +70,8 @@ __all__ = [
     "TaskExecutionException",
     "Variable",
     "TaskExtended",
-    "task_decorator",
     "DefaultTask",
     "Positionable",
     "Position",
+    "generate_node_schema",
 ]
