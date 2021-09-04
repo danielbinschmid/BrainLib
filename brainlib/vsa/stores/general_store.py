@@ -4,13 +4,12 @@ from typing import List, Dict, Hashable, Any, Tuple, Iterable
 
 from brainlib.dsl import DSLType
 from brainlib.vsa import (
-    VSAPlugin,
     InternalVectorRef,
     VSAPluginData,
     VSAPluginConfig,
     ConfigConflictError,
 )
-from .store import Store, PythonStore
+from .store import Store, PythonStore, EntryDoesNotExistError
 from ...dsl import VectorType, TupleType
 
 
@@ -59,13 +58,23 @@ class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]
         self, entry: Tuple[InternalVectorRef, Any]
     ) -> Tuple[InternalVectorRef, Any]:
         key, value = entry
+        if key in self.data:
+            self.handle_remove_entry(key)
+        key.reference_counter += 1
+        self._update_vector_reference_counter(value, 1)
         self.data[key] = value
         return entry
 
     def handle_remove_entry(
         self, key: InternalVectorRef
     ) -> Tuple[InternalVectorRef, Any]:
-        return key, self.data.pop(key)
+        if key in self.data:
+            old_value = self.data.pop(key)
+            self._update_vector_reference_counter(old_value, -1)
+            key.reference_counter -= 1
+            return key, old_value
+        else:
+            raise EntryDoesNotExistError()
 
     def setstate(
         self, state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]
@@ -76,10 +85,10 @@ class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]
             )
         assert isinstance(state, GeneralStoreData)
 
-        self.data = {
-            key_vector: self._escape_external(value, vector_refs)
-            for key_vector, value in state.data.items()
-        }
+        for key_vector, value in state.data.items():
+            self.handle_set_entry(
+                (vector_refs[key_vector], self._escape_external(value, vector_refs))
+            )
 
     def getstate(self) -> VSAPluginData:
         return GeneralStoreData(
@@ -156,6 +165,24 @@ class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]
                 self._find_vectors(data_item, vectors)
         elif isinstance(data, InternalVectorRef):
             vectors.append(data)
+
+    def _update_vector_reference_counter(
+        self, data: Any, ref_counter_update: int
+    ) -> None:
+        """Adds ref_counter_update to the ref counter of all vectors in data
+
+        Searches recursively for vectors
+
+        Args:
+            data: The data object to search for InternalVectorRefs
+            ref_counter_update: The value added to all reference counters
+        """
+
+        if isinstance(data, Tuple) or isinstance(data, List):
+            for data_item in data:
+                self._update_vector_reference_counter(data_item, ref_counter_update)
+        elif isinstance(data, InternalVectorRef):
+            data.reference_counter += ref_counter_update
 
 
 class GeneralStoreConfig(VSAPluginConfig):

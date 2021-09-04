@@ -1,4 +1,4 @@
-import numpy
+import numpy.typing
 from typing import (
     List,
     Tuple,
@@ -8,36 +8,30 @@ from typing import (
     Callable,
     Type,
     TypeVar,
-    Iterable,
-    Union,
+    Generic,
 )
 from collections.abc import Hashable
 from abc import abstractmethod, ABC
-from .vsa import VSAConfig
-from .vsa_python import VSAPythonImplementation
-from .vector_ref import InternalVectorRef
-from ..dsl import *
-from ..dsl.dsl_function import DoubleBranchingError
+from brainlib.vsa.vsa_python_implementation import VSAPythonImplementation
+from brainlib.vsa.vector_ref import InternalVectorRef
+from brainlib.dsl import *
+from brainlib.dsl.dsl_function import DoubleBranchingError
 
 
-class MAPIConfig(VSAConfig):
-    """Simple config for MAPI
-
-    Sets vector length to 10000 by default
-    """
-
-    def __init__(
-        self,
-        vector_length: int = 10000,
-    ):
-        super().__init__("MAPI", vector_length)
+TVectorImplementation = TypeVar("TVectorImplementation")
+TUnnormalizedVectorImplementation = TypeVar("TUnnormalizedVectorImplementation")
 
 
-TVector = TypeVar("TVector")
-TUnnormalizedVector = TypeVar("TUnnormalizedVector")
-
-
-class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
+class MAPIPython(
+    VSAPythonImplementation[
+        numpy.typing.NDArray[numpy.intc],
+        numpy.typing.NDArray[numpy.intc],
+        TVectorImplementation,
+        TUnnormalizedVectorImplementation,
+    ],
+    ABC,
+    Generic[TVectorImplementation, TUnnormalizedVectorImplementation],
+):
     """MAPI implementation using Python and Numpy features."""
 
     @property
@@ -150,19 +144,6 @@ class MAPIPython(VSAPythonImplementation[TVector, TUnnormalizedVector], ABC):
             dsl_types.update(self._dsl_types)
         type_function = dsl_types[type(dsl_type)]
         return type_function()
-
-    def export_vector(
-        self, ref: InternalVectorRef
-    ) -> Union[TVector, TUnnormalizedVector]:
-        raise NotImplementedError()
-
-    def import_vector(self, vector: TVector) -> InternalVectorRef:
-        raise NotImplementedError()
-
-    def import_unnormalized_vector(
-        self, vector: TUnnormalizedVector
-    ) -> InternalVectorRef:
-        raise NotImplementedError()
 
     def delete_vector(self, ref: InternalVectorRef) -> None:
         raise NotImplementedError()

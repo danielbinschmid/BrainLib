@@ -4,7 +4,8 @@ import pytest
 from math import pi
 from brainlib.dsl import *
 from brainlib.dsl.dsl_function import IncompatibleCompositionError
-from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
+from brainlib.vsa import DSLFunctionRegistry
+from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture

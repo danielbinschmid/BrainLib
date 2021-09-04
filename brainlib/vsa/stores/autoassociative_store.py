@@ -10,7 +10,7 @@ from brainlib.vsa import (
     VSAPluginData,
     ConfigConflictError,
 )
-from .store import Store, PythonStore
+from .store import Store, PythonStore, EntryDoesNotExistError
 from ...dsl import VectorType
 
 
@@ -57,12 +57,18 @@ class PythonAutoassociativeStore(AutoassociativeStore, PythonStore[InternalVecto
         return key
 
     def handle_set_entry(self, entry: InternalVectorRef) -> InternalVectorRef:
-        self.data.add(entry)
+        if entry not in self.data:
+            self.data.add(entry)
+            entry.reference_counter += 1
         return entry
 
     def handle_remove_entry(self, key: InternalVectorRef) -> InternalVectorRef:
-        self.data.remove(key)
-        return key
+        if key in self.data:
+            self.data.remove(key)
+            key.reference_counter -= 1
+            return key
+        else:
+            raise EntryDoesNotExistError()
 
     def setstate(
         self,
@@ -75,7 +81,8 @@ class PythonAutoassociativeStore(AutoassociativeStore, PythonStore[InternalVecto
             )
         assert isinstance(state, AutoassociativeStoreData)
 
-        self.data = {vector_refs[vector] for vector in state.data}
+        for vector in state.data:
+            self.handle_set_entry(vector_refs[vector])
 
     def getstate(self) -> VSAPluginData:
         return AutoassociativeStoreData(

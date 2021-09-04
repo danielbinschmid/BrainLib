@@ -1,10 +1,7 @@
-import numpy
 import numpy.typing
 from typing import List
-from .vsa import VSA
-from .vsa_implementation import VSAImplementation
-from .mapi_python import MAPIConfig
-from ..dsl.dsl_types import *
+from brainlib.vsa.vsa import VSA, VSAConfig
+from brainlib.vsa.vsa_implementation import VSAImplementation
 
 
 class MAPI(VSA[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc]]):
@@ -17,3 +14,16 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc
 
     def __init__(self, implementations: List[VSAImplementation]):
         super().__init__(implementations, MAPIConfig())
+
+
+class MAPIConfig(VSAConfig):
+    """Simple config for MAPI
+
+    Sets vector length to 10000 by default
+    """
+
+    def __init__(
+        self,
+        vector_length: int = 10000,
+    ):
+        super().__init__("MAPI", vector_length)

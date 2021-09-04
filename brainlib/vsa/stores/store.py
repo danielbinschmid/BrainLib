@@ -231,3 +231,7 @@ class RemoveEntry(_StoreDSLFunctionDef):
             input_argument: Function input argument. Usually passed from subclass.
         """
         super().__init__(store, [(VectorType(), entry_type)], input_argument)
+
+
+class EntryDoesNotExistError(Exception):
+    """Raised if an entry does not exist"""

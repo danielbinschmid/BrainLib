@@ -4,6 +4,8 @@ from brainlib.dsl.core_functions import InnerDSLFunctionNotSupportedError
 from brainlib.vsa import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
+)
+from brainlib.vsa.mapi import (
     MAPINumpy,
     MAPIConfig,
     MAPI,

@@ -10,7 +10,7 @@ from brainlib.vsa import (
     VSAPluginData,
     ConfigConflictError,
 )
-from .store import Store, PythonStore
+from .store import Store, PythonStore, EntryDoesNotExistError
 from ...dsl import VectorType, TupleType
 
 
@@ -63,13 +63,23 @@ class PythonHeteroassociativeStore(
         self, entry: Tuple[InternalVectorRef, InternalVectorRef]
     ) -> Tuple[InternalVectorRef, InternalVectorRef]:
         key, value = entry
+        if key in self.data:
+            self.handle_remove_entry(key)
         self.data[key] = value
+        key.reference_counter += 1
+        value.reference_counter += 1
         return entry
 
     def handle_remove_entry(
         self, key: InternalVectorRef
     ) -> Tuple[InternalVectorRef, InternalVectorRef]:
-        return key, self.data.pop(key)
+        if key in self.data:
+            old_value = self.data.pop(key)
+            key.reference_counter -= 1
+            old_value.reference_counter -= 1
+            return key, old_value
+        else:
+            raise EntryDoesNotExistError()
 
     def setstate(
         self,
@@ -82,10 +92,8 @@ class PythonHeteroassociativeStore(
             )
         assert isinstance(state, HeteroassociativeStoreData)
 
-        self.data = {
-            vector_refs[key_vector]: vector_refs[value_vector]
-            for key_vector, value_vector in state.data.items()
-        }
+        for key_vector, value_vector in state.data.items():
+            self.handle_set_entry((vector_refs[key_vector], vector_refs[value_vector]))
 
     def getstate(self) -> VSAPluginData:
         return HeteroassociativeStoreData(

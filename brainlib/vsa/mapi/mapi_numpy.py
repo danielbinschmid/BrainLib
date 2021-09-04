@@ -1,10 +1,10 @@
 import numpy
 import numpy.typing
 from typing import Iterable, Type
-from .vsa_plugin import VSAPlugin, VSAPluginConfig
+from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
 from .mapi_python import MAPIPython
-from ..dsl import DSLFunctionDef, DSLFunction
-from ..dsl.dsl_types import *
+from brainlib.dsl import DSLFunctionDef, DSLFunction
+from brainlib.dsl.dsl_types import *
 
 
 class MAPINumpy(
@@ -92,3 +92,23 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         raise NotImplementedError()
+
+    def internal_to_external_vector(
+        self, vector: numpy.typing.NDArray[numpy.intc]
+    ) -> numpy.typing.NDArray[numpy.intc]:
+        return vector
+
+    def internal_to_external_unnormalized_vector(
+        self, vector: numpy.typing.NDArray[numpy.intc]
+    ) -> numpy.typing.NDArray[numpy.intc]:
+        return vector
+
+    def external_to_internal_vector(
+        self, vector: numpy.typing.NDArray[numpy.intc]
+    ) -> numpy.typing.NDArray[numpy.intc]:
+        return vector
+
+    def external_to_internal_unnormalized_vector(
+        self, vector: numpy.typing.NDArray[numpy.intc]
+    ) -> numpy.typing.NDArray[numpy.intc]:
+        return vector
