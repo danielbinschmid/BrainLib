@@ -22,8 +22,9 @@ class MockVSAConfig(VSAConfig):
         self,
         vsa_id: Hashable = "MockVSA",
         vector_length: int = 1,
+        normalization_length: int = 100,
     ):
-        super().__init__(vsa_id, vector_length)
+        super().__init__(vsa_id, vector_length, normalization_length)
 
 
 @dataclass

@@ -41,47 +41,127 @@ class MAPINumpy(
     def dsl_function_bind(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function(numpy.multiply(*x))
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vectors = [
+                self.get_current_vector(vector_ref) for vector_ref in input_argument
+            ]
+            vectors = numpy.multiply(*vectors)
+            for vector, internal_vector in zip(vectors, input_argument):
+                self.set_current_vector(internal_vector, vector)
+            return dsl_function(vectors)
+
+        return dsl_function_tmp
 
     def dsl_function_bundle(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function(sum(x))
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vectors = [
+                self.get_current_vector(vector_ref) for vector_ref in input_argument
+            ]
+            vectors = sum(vectors)
+            for vector, internal_vector in zip(vectors, input_argument):
+                self.set_current_vector(internal_vector, vector)
+            return dsl_function(vectors)
+
+        return dsl_function_tmp
 
     def dsl_function_permutate(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        return lambda x: dsl_function(numpy.roll(x, 1))
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vector = self.get_current_vector(input_argument)
+            vector = numpy.roll(vector, 1)
+            self.set_current_vector(input_argument, vector)
+            return dsl_function(vector)
+
+        return dsl_function_tmp
 
     def dsl_function_unbind(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vectors = [
+                self.get_current_vector(vector_ref) for vector_ref in input_argument
+            ]
+            for vector in vectors[1:]:
+                vectors[0] / vector
+                vectors[0] = vectors[0].astype(numpy.intc)
+                assert isinstance(dsl_function_def, Unbind)
+                if dsl_function_def.output_type == VectorType():
+                    vectors[0] = self.dsl_function_normalize(lambda x: x, vectors[0])
+            self.set_current_vector(input_argument[0], vectors[0])
+            return dsl_function(vectors[0])
+
+        return dsl_function_tmp
 
     def dsl_function_unbundle(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vectors = [
+                self.get_current_vector(vector_ref) for vector_ref in input_argument
+            ]
+            for vector in vectors[1:]:
+                vectors[0] - vector
+                assert isinstance(dsl_function_def, Unbundle)
+                if dsl_function_def.output_type == VectorType():
+                    vectors[0] = self.dsl_function_normalize(lambda x: x, vectors[0])
+            self.set_current_vector(input_argument[0], vectors[0])
+            return dsl_function(vectors[0])
+
+        return dsl_function_tmp
 
     def dsl_function_unpermutate(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Iterable) -> Any:
+            vector = self.get_current_vector(input_argument)
+            vector = numpy.roll(vector, -1)
+            self.set_current_vector(input_argument, vector)
+            return dsl_function(vector)
+
+        return dsl_function_tmp
 
     def dsl_function_normalize(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            vector = self.get_current_vector(input_argument)
+            norm = numpy.linalg.norm(vector)
+            vector = input_argument * (self.config.vector_length / norm)
+            self.set_current_vector(input_argument, vector)
+            return dsl_function(vector)
+
+        return dsl_function_tmp
 
     def dsl_function_calc_similarity(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        """Calculates the cosine similarity."""
+
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            vectors = [
+                self.get_current_vector(vector_ref) for vector_ref in input_argument
+            ]
+            inner_product = numpy.inner(vectors[0], vectors[1])
+            norm_product = numpy.linalg.norm(vectors[0], vectors[1])
+            similarity = inner_product / norm_product
+            return similarity
+
+        return dsl_function_tmp
 
     def dsl_function_random_vector(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        raise NotImplementedError()
+        def dsl_function_tmp(input_argument: Any) -> Any:
+            vector = numpy.random.rand(1, self.config.vector_length)
+            self.set_current_vector(
+                self.self.implementations[0].next_vector_ref, vector
+            )
+            return dsl_function_def(vector)
+
+        return dsl_function_tmp
 
     def dsl_function_set_vector(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
