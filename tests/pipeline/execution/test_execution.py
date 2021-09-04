@@ -13,6 +13,7 @@ from brainlib.pipeline.execution import (
     PipelineExecutor,
     MultiprocessingPipelineExecutor,
     RayPipelineExecutor,
+    ExecutionFailedException
 )
 from brainlib.pipeline.task import generate_node_schema, generate_node_schema
 from typing import Optional
@@ -71,6 +72,68 @@ class TestExecutionWorkflow(unittest.TestCase):
         """Simple loop execution
         MultiprocessingExecutor used for execution"""
         self.run_execution_with_loop(MultiprocessingPipelineExecutor())
+
+    def test_pipeline_failing_task(self):
+        self.run_pipeline_failing_task()
+
+    def run_pipeline_failing_task(
+            self, executor: Optional[PipelineExecutor] = None
+    ):
+        """No configuration no split.
+        First execution task will fail by purpose.
+        """
+
+        @generate_node_schema
+        def start_node() -> int:
+            return 1
+
+        @generate_node_schema
+        def final_node(x: int) -> None:
+            return
+
+        @generate_node_schema
+        def failing_task(x: int) -> int:
+            if x == 1:
+                raise TaskExecutionException("This node failed!")
+            else:
+                return x
+
+        A = MetaNode(
+            begin_node=Node("1", start_node),
+            end_node=Node("3", final_node),
+            id_="A"
+        )
+        A.end_node.create_input_adapter()
+
+        node_2 = Node("2", failing_task)
+        node_2.create_input_adapter()
+
+        Connection(
+            A.begin_node.output_adapters[None].properties["return_0"],
+            node_2.input_adapters[0].properties["x"]
+        )
+        Connection(
+            node_2.output_adapters[None].properties["return_0"],
+            A.end_node.input_adapters[0].properties["x"]
+        )
+        failing_pipeline = MetaPipeline(id_="failing_pipeline", meta_nodes=[A])
+
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(failing_pipeline)
+        results = instance.execute_pipeline(
+            MetaPipelineConfigSet(
+                failing_pipeline,
+                [
+                    MetaPipelineConfig(
+                        failing_pipeline,
+                        [MetaNodeConfig(A, [])]
+                    )
+                ]
+            ),
+            executor=executor
+        )
+        assert results.status == PipelineExecutionStatus.FAILED
+
 
     def run_simple_acyclic_pipeline_test(
         self, executor: Optional[PipelineExecutor] = None

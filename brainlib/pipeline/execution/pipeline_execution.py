@@ -1,6 +1,6 @@
 from __future__ import annotations
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
-from . import PipelineExecutor
+from . import PipelineExecutor, ExecutionFailedException
 from .pipeline_execution_status import PipelineExecutionStatus
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from typing import Optional, Tuple
@@ -97,29 +97,33 @@ def execute_pipeline(
         for instance_config in instance_configs
     )
     execution.status = PipelineExecutionStatus.RUNNING
-    results = list(
-        pool.map(
-            lambda args: _execute_pipeline_on_instance(*args),
-            (
-                (executor, parsed_pipeline, instance_config, config)
-                for instance_config in instance_configs
-            ),
+    try:
+        results = list(
+            pool.map(
+                lambda args: _execute_pipeline_on_instance(*args),
+                (
+                    (executor, parsed_pipeline, instance_config, config)
+                    for instance_config in instance_configs
+                ),
+            )
         )
-    )
-    has_failures = any(has_failure for has_failure, _ in results)
-    execution.status = (
-        PipelineExecutionStatus.FAILED
-        if has_failures
-        else PipelineExecutionStatus.SUCCESS
-    )
-    result_mappings = [result.results for _, result in results]
-    execution_result = MetaPipelineResults(
-        meta_pipeline_config_set.pipeline,
-        list(itertools.chain(*result_mappings)),
-        config.profiling_type_checking,
-        config.profiling_interfere_types,
-    )
-    execution.result = execution_result
+        has_failures = any(has_failure for has_failure, _ in results)
+        execution.status = (
+            PipelineExecutionStatus.FAILED
+            if has_failures
+            else PipelineExecutionStatus.SUCCESS
+        )
+        result_mappings = [result.results for _, result in results]
+        execution_result = MetaPipelineResults(
+            meta_pipeline_config_set.pipeline,
+            list(itertools.chain(*result_mappings)),
+            config.profiling_type_checking,
+            config.profiling_interfere_types,
+        )
+        execution.result = execution_result
+    except ExecutionFailedException as e:
+        execution.status = PipelineExecutionStatus.FAILED
+        print(e)
 
 
 def _execute_pipeline_on_instance(
@@ -141,7 +145,6 @@ def _execute_pipeline_on_instance(
         contains execution results
     """
 
-    # TODO: better error handling
     return False, executor.execute_pipeline(
         parsed_pipeline, instance_config.pipeline, instance_config, config
     )

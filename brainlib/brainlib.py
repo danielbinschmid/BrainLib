@@ -13,7 +13,7 @@ from .pipeline import (
     default_node_schema,
 )
 from .pipeline.constraints import ParsedPipeline
-from .pipeline.execution import PipelineExecution, PipelineExecutor
+from .pipeline.execution import PipelineExecution, PipelineExecutor, ExecutionFailedException
 import uuid
 from .pipeline.execution.pipeline_execution import execute_pipeline
 
@@ -113,6 +113,7 @@ class BrainLib:
 
         Raises:
             Exception: If the ParsedPipeline has errors
+            ExecutionFailedException if a task fails executing
         """
 
         executor = executor or self.config.default_executor

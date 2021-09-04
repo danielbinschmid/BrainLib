@@ -171,9 +171,12 @@ class ExecutorBasis(abc.ABC):
 
         global_key_result_mappings: List[KeyResultMapping] = []
         while len(self._tasks) > 0:
-            executed_task, output, case, profiling_results = self.get_task_result(
-                self._tasks
-            )
+            try:
+                executed_task, output, case, profiling_results = self.get_task_result(
+                    self._tasks
+                )
+            except TaskExecutionException as e:
+                raise ExecutionFailedException(f"Execution failed with: {e}")
             exec_node = self._tasks.pop(executed_task)
             for profiling_result in profiling_results:
                 meta_node = self._pipeline.nodes[exec_node.node].meta_node
@@ -182,15 +185,10 @@ class ExecutorBasis(abc.ABC):
                     self._key_generator.to_global_mapping(profiling_result, meta_node)
                 )
             result = output, case
-            try:
-                self._tasks = {
-                    **self._tasks,
-                    **exec_node.pipeline_execution.update_with_result(exec_node, result),
-                }
-            except TaskExecutionException as task_execution_exception:
-                raise ExecutionFailedException(
-                    f"Execution failed with: {task_execution_exception}"
-                ) # TODO anything else?
+            self._tasks = {
+                **self._tasks,
+                **exec_node.pipeline_execution.update_with_result(exec_node, result),
+            }
 
         return MetaPipelineResults(
             self._meta_pipeline,
