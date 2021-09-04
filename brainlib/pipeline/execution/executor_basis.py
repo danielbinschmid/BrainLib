@@ -26,6 +26,7 @@ from brainlib.pipeline import (
     InputProperty,
     OutputProperty,
     Task,
+    TaskExecutionException,
     Connection,
     KeyGenerator,
 )
@@ -148,6 +149,9 @@ class ExecutorBasis(abc.ABC):
 
         Returns:
             The generated results
+
+        Raises:
+            ExecutionFailedException in case any of the tasks failed to execute.
         """
         if len(self._pipeline.constraint_errors) != 0:
             print(self._pipeline.constraint_errors[0])
@@ -178,10 +182,16 @@ class ExecutorBasis(abc.ABC):
                     self._key_generator.to_global_mapping(profiling_result, meta_node)
                 )
             result = output, case
-            self._tasks = {
-                **self._tasks,
-                **exec_node.pipeline_execution.update_with_result(exec_node, result),
-            }
+            try:
+                self._tasks = {
+                    **self._tasks,
+                    **exec_node.pipeline_execution.update_with_result(exec_node, result),
+                }
+            except TaskExecutionException as task_execution_exception:
+                raise ExecutionFailedException(
+                    f"Execution failed with: {task_execution_exception}"
+                ) # TODO anything else?
+
         return MetaPipelineResults(
             self._meta_pipeline,
             global_key_result_mappings,
@@ -733,3 +743,7 @@ class _PipelineExecution:
                         if connection.connection_type == ConnectionType.MERGE:
                             properties.add(connection.input_property)
         return properties
+
+
+class ExecutionFailedException(Exception):
+    """Raised in case any task fails to execute."""
