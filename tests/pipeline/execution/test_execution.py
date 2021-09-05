@@ -527,7 +527,10 @@ class TestExecutionWorkflow(unittest.TestCase):
         start_node = Node("start", start)
         end_node = Node("end", end)
         end_node_input_adapter = end_node.create_input_adapter()
-        Connection(start_node.output_adapters[None].properties["return_0"], end_node_input_adapter.properties["a"])
+        Connection(
+            start_node.output_adapters[None].properties["return_0"],
+            end_node_input_adapter.properties["a"],
+        )
         meta_node = MetaNode("meta_node", begin_node=start_node, end_node=end_node)
         pipeline = MetaPipeline("meta_pipeline", [meta_node])
         instance = BrainLib(Config(start_webserver=False))

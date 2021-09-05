@@ -38,7 +38,9 @@ class MetaPipelineConfig(meta_pipeline_config_set_like.MetaPipelineConfigSetLike
         self.pipeline = pipeline
         self.extended_configs = extended_configs
 
-    def create_instances(self) -> List[instance_meta_pipeline_config.InstanceMetaPipelineConfig]:
+    def create_instances(
+        self,
+    ) -> List[instance_meta_pipeline_config.InstanceMetaPipelineConfig]:
         """Creates unambiguous configuration tuples with which the associated meta pipeline can be executed.
 
         Returns:
