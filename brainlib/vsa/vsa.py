@@ -420,6 +420,8 @@ class VSAConfig:
     """Id of the VSA that should be used"""
     vector_length: int
     """Length of hyperdimensional vectors"""
+    normalization_length: int
+    """Length of normalized vectors"""
 
 
 @dataclass

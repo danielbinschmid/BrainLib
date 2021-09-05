@@ -38,9 +38,19 @@ class Bind(DSLFunctionDef):
          - Binds an array of unnormalized vectors, creates a new vector if new_vector
     """
 
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
@@ -117,9 +127,19 @@ class Bundle(DSLFunctionDef):
          - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
 
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
@@ -169,7 +189,13 @@ class Permutate(DSLFunctionDef):
          - Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, new_vector=False
+    ):
+        self.new_vector = new_vector
         super().__init__(
             [
                 (VectorType(), VectorType()),
@@ -209,9 +235,19 @@ class Unbind(DSLFunctionDef):
          - Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector
     """
 
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
@@ -288,9 +324,19 @@ class Unbundle(DSLFunctionDef):
          - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
     """
 
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
@@ -340,7 +386,13 @@ class Unpermutate(DSLFunctionDef):
          - Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, new_vector=False
+    ):
+        self.new_vector = new_vector
         super().__init__(
             [
                 (VectorType(), VectorType()),
@@ -356,7 +408,9 @@ class Unpermutate(DSLFunctionDef):
 class Normalize(DSLFunctionDef):
     """Normalizes a vector, creates a new vector if new_vector."""
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, new_vector=False
+    ):
         super().__init__(
             [(VectorType(), VectorType()), (UVectorType(), VectorType())],
             input_argument,
@@ -395,7 +449,7 @@ class RandomVector(DSLFunctionDef):
 
 
 class SetVector(DSLFunctionDef):
-    """Sets a vector to the value of another vector, returns both vectors."""
+    """Sets second vector to the value of the first vector argument, returns both vectors."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(

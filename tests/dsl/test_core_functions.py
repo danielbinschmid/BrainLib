@@ -27,7 +27,7 @@ def test_ident_function(setup):
         >> Permutate()
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
+    result = dsl_function(numpy.array([1, 2, 3]))
     assert not (numpy.array([1, 2, 3]) - result).any()
 
 
