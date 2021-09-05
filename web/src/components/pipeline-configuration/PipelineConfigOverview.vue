@@ -82,6 +82,20 @@
                         <v-col class="indent-col">
                             <v-divider>
                             </v-divider>
+                            <div class="indent">
+                            <v-tooltip bottom>
+                                    <template v-slot:activator="{ on, attrs }">
+                                        <v-btn icon @click="onRun()"
+                                    v-bind="attrs"
+                                        v-on="on">
+                                        <v-icon large>
+                                            mdi-play
+                                        </v-icon>
+                                    </v-btn>
+                                    </template>
+                                    <span>{{"execute configuration"}}</span>
+                                </v-tooltip>
+                            </div>
                         </v-col>
                         <v-col class="inline-col">
                             <add-new-config :canvasWidth="config_width" @add="addConfiguration()"/>
@@ -99,7 +113,7 @@ import { Component, Prop } from "vue-property-decorator";
 import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
 import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
 import AddNewConfig from "./overview_view/AddNewConfig.vue";
-import { mdiCloseOutline, mdiStickerPlusOutline, mdiTableRowPlusAfter} from '@mdi/js'; 
+import { mdiCloseOutline, mdiStickerPlusOutline, mdiTableRowPlusAfter, mdiPlay} from '@mdi/js'; 
 @Component({
     name: "pipeline-config-overview",
     components:  {
@@ -181,11 +195,16 @@ export default class PipelineConfigOverview extends Vue {
     }
 
     instancesText(num: number): string {
-        if (num > 1) {
+        if (num != 1) {
             return " instances"
         }else {
             return " instance"
         }
+    }
+
+    onRun(): void {
+        console.log("erunn")
+        this.$emit("execute")
     }
 }
 </script>

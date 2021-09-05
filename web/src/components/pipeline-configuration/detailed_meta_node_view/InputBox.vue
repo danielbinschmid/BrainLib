@@ -4,11 +4,24 @@
         List types    
         -->
         <div>
-            <v-text-field
+            <v-text-field v-if="param_type != string_type"
                 :label="param_type"
                 :value="value"
                 :prefix="is_list ? list_prefix: ''"
                 :suffix="is_list ? list_suffix: ''"
+                filled
+                v-model="text_field"
+                :error="manual_error"
+                dense
+                :rules="is_list ? [rules.type_check]: [rules.required, rules.type_check]"
+                prepend-icon="mdi-checkbox-blank-circle-outline"
+            ></v-text-field>
+
+            <v-text-field v-if="param_type == string_type"
+                :label="param_type"
+                :value="value"
+                prefix='"'
+                suffix='"'
                 filled
                 v-model="text_field"
                 :error="manual_error"
@@ -60,6 +73,7 @@ export default class InputBox extends Vue {
 
 
     mounted(): void {
+
         if (this.param_type == ConfigType.INT_LIST || this.param_type == ConfigType.FLOAT_LIST || this.param_type == ConfigType.BOOL_LIST || this.param_type == ConfigType.STRING_LIST){
             this.is_list = true
         }
@@ -67,7 +81,18 @@ export default class InputBox extends Vue {
         if (this.value == undefined) {
             console.log("I am here");
             this.manual_error = true;
-        } else{
+        } else if (this.param_type == ConfigType.STRING_LIST) {
+            let textFieldString = "";
+            for (let stringElement of this.value){
+                textFieldString = textFieldString + '"' + stringElement + '",';
+            }
+            if(textFieldString[textFieldString.length - 1] == ",") {
+                this.text_field = textFieldString.substring(0, textFieldString.length - 1);
+            }else{
+                this.text_field = textFieldString;
+            }
+            
+        }else{
             this.text_field = this.value;
         }
     }
@@ -102,7 +127,7 @@ export default class InputBox extends Vue {
                     return pattern.test(value) || 'Invalid float list element. E.g. 0.1' 
                 } 
                 case ConfigType.STRING_LIST: { 
-                    const pattern = /^([^])*?$/
+                    const pattern = /^(("([^"])*")((\s)*,(\s)*("([^"])*"))*)?$/
                     return pattern.test(value) || 'Invalid string list element. Use only unicode characters' 
                 } 
                 case ConfigType.BOOL_LIST: { 
@@ -116,13 +141,117 @@ export default class InputBox extends Vue {
           },
     }
 
+    parseBool(bool_string: string): boolean {
+        if (bool_string == "T" || bool_string == "true" || bool_string == "True" || bool_string == "1") {
+            return true;
+        }else if(bool_string == "F" || bool_string == "false" || bool_string == "False" || bool_string == "0"){
+            return false;
+        }else {
+            console.log("can not convert string to bool");
+            return true;
+        }
+    }
+
+
+    parseStringList(stringElement: string): string[] {
+        let stringList: string[] = [];
+        var charStart = 0;
+        let readingString = false;
+        for (var i = 0; i < stringElement.length; i++) {
+            if (!readingString) {
+                if (stringElement[i] == '"'){
+                    charStart = i;
+                    readingString = true;
+                }
+            }else {
+                if(stringElement[i] == '"') {
+                    console.log("pushed " + stringElement.substring(charStart + 1, i))
+                    stringList.push(stringElement.substring(charStart + 1, i))
+                    readingString = false;
+                }
+            }
+        }
+        return stringList;
+    }
+
+
     @Watch("text_field")
     log_text_field(): void {
+        console.log("type")
+        console.log(typeof this.text_field)
         if (this.manual_error) {
             this.manual_error = false;
         }
         if (this.rules.type_check(this.text_field) == true) {
-            this.$emit("changed_value", this.text_field);
+            let emit_value: any;
+            switch(this.param_type) { 
+                case ConfigType.INT: { 
+                    emit_value = parseInt(this.text_field);
+                    break;
+                }
+                case ConfigType.FLOAT: {
+                    emit_value = parseFloat(this.text_field);
+                    break;
+                }
+                case ConfigType.BOOL: {
+                    emit_value = this.parseBool(this.text_field);
+                    break;
+                }
+                case ConfigType.STRING: {
+                    emit_value = this.text_field;
+                    break;
+                }
+                case ConfigType.INT_LIST: {
+                    if (typeof this.text_field == "string"){
+                        let stringList = this.text_field.split(',');
+                        let intList: number[] = [];
+                        for (let stringListElement of stringList) {
+                            intList.push(parseInt(stringListElement));
+                        }
+                        emit_value = intList;
+                    }else{
+                        emit_value = this.text_field;
+                    }
+                    break;
+                }
+                case ConfigType.FLOAT_LIST: {
+                    if (typeof this.text_field == "string"){ 
+                        let stringList = this.text_field.split(',');
+                        let floatList: number[] = [];
+                        for (let stringListElement of stringList) {
+                            floatList.push(parseFloat(stringListElement));
+                        }
+                        emit_value = floatList;
+                    }else{
+                        emit_value = this.text_field;
+                    }
+                    
+                    break;
+                }
+                case ConfigType.BOOL_LIST: {
+                    if (typeof this.text_field == "string") {
+                        let stringList = this.text_field.split(',');
+                        let boolList: boolean[] = [];
+                        for (let stringListElement of stringList) {
+                            boolList.push(this.parseBool(stringListElement));
+                        }
+                        emit_value = boolList;
+                    }else{
+                        emit_value = this.text_field;
+                    }
+                    
+                    break;
+                }
+                case ConfigType.STRING_LIST: {
+                    emit_value = this.parseStringList(this.text_field);
+                    break;
+                }
+                default: {
+                    console.log("error in converting string to intended type")
+                    break;
+                }
+            }
+            this.$emit("changed_value", emit_value);
         }
     }
 }

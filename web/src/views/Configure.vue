@@ -1,7 +1,11 @@
 <template>
     <v-container class="main-container">
-        <configure-template
-        :meta_nodes="meta_nodes" />
+        <configure-template v-if="loaded"
+        :meta_nodes="meta_nodes"
+        @execute="executePipeline" />
+        <div v-if="!loaded">
+            loading..
+        </div>
     </v-container>
 </template>
 
@@ -28,70 +32,100 @@ export default class Configure extends Vue {
     @Prop()
     private pipelineId!: string;
 
-    private meta_pipeline_config_schema!: api.MetaPipelineConfigSchema;
+    private loaded = false;
+    private meta_nodes: MetaNode[] =  []
+
+
+    convertToMetaNodeList(pipeline_schema: api.MetaPipelineConfigSchema): void {
+        for (let node_schema of pipeline_schema.metaNodeConfigSchemas) {
+            let params: ConfigParam[] = []
+            
+            for (let param_id of Object.keys(node_schema.configSchema)){
+                let converted_type: ConfigType;
+                switch(node_schema.configSchema[param_id].type) { 
+                    case "Int": { 
+                        converted_type = ConfigType.INT
+                        break; 
+                    } 
+                    case "String": {
+                        converted_type = ConfigType.STRING
+                        break;
+                    } 
+                    case "Float": { 
+                        converted_type = ConfigType.FLOAT
+                        break;
+                    } 
+                    case "Bool": { 
+                        converted_type = ConfigType.BOOL
+                        break; 
+                    } 
+                    case "List[int]": { 
+                        converted_type = ConfigType.INT_LIST
+                        break; 
+                    } 
+                    case "List[string]": {
+                        converted_type = ConfigType.STRING_LIST
+                        break;
+                    } 
+                    case "List[float]": { 
+                        converted_type = ConfigType.FLOAT_LIST
+                        break;
+                    } 
+                    case "List[bool]": { 
+                        converted_type = ConfigType.BOOL_LIST
+                        break; 
+                    } 
+                    default: { 
+                        //TODO: raise error
+                        console.log("ERROR: type not specified.")
+                        converted_type = ConfigType.BOOL
+                    } 
+                }    
+                params.push({param_id: node_schema.configSchema[param_id].identifier, type: converted_type, default_value: node_schema.configSchema[param_id].defaultValue})
+            }
+            this.meta_nodes.push({id:node_schema.id, params: params})
+        }
+    }
 
     async mounted(): Promise<void> {
         const schema = await getMetaPipelineConfigSchema(this.pipelineId);
         if (schema != undefined) {
-            this.meta_pipeline_config_schema = schema;
+            this.convertToMetaNodeList(schema);
+            
+        }else{
+            console.log("dummy values");
+            //dummy values
+            let dummyPipelineConfigSchema: api.MetaPipelineConfigSchema = {metaNodeConfigSchemas: [
+                    {
+                        id:"Hello1",
+                        configSchema: {"x": {identifier: "x", type: "Int"},
+                            "y": {identifier: "y", type: "Float", defaultValue: 0.1},
+                            "z": {identifier: "z", type: "Bool", defaultValue: true},
+                            "t list": {identifier: "t list", type: "List[string]", defaultValue: ["a", "b"]}
+                        }
+                    },
 
-            for (let node_schema of schema.metaNodeConfigSchemas) {
-                //TODO
-                console.log("todo");
+                    {
+                        id:"world2",
+                        configSchema: {"x": {identifier: "x", type: "Int"},
+                            "y": {identifier: "y", type: "Float", defaultValue: 0.1},
+                            "z": {identifier: "z", type: "String"},
+                            "t list": {identifier: "t list", type: "List[bool]"}
+                        }
+                    }
+                ]
             }
+            this.convertToMetaNodeList(dummyPipelineConfigSchema);
         }
-
+        this.loaded = true;
     }  
 
+    executePipeline(configSet: api.MetaPipelineConfigSet): void {
+        console.log("runqq")
+        console.log(configSet);
+        this.$emit("execute", configSet);
 
-    private meta_nodes: MetaNode[] = [
-        {id:"Hello1", params: [
-                {
-                    type: ConfigType.INT,
-                    param_id: "x"
-                },
-                {
-                    type: ConfigType.FLOAT,
-                    param_id: "y",
-                    default_value: 0.1
-                },
-                {
-                    type: ConfigType.BOOL,
-                    param_id: "z",
-                    default_value: true
-                },
-                {
-                    type: ConfigType.BOOL_LIST,
-                    param_id: "z list",
-                    default_value: [true, false]
-                }
-            ]
-        },
-
-        {id:"world2", params: [
-                {
-                    type: ConfigType.INT,
-                    param_id: "x",
-                    default_value: 3
-                },
-                {
-                    type: ConfigType.FLOAT,
-                    param_id: "y",
-                    default_value: 0.1
-                },
-                {
-                    type: ConfigType.BOOL,
-                    param_id: "z",
-                    default_value: true
-                },
-                {
-                    type: ConfigType.BOOL_LIST,
-                    param_id: "z list"
-                }
-            ]
-        },
-        ]
-
+    }
 
 }
 </script>

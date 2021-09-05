@@ -1,5 +1,6 @@
 <template>
 	<v-container class="no-margin">
+		<div class="left">
 		<v-tooltip bottom>
         <template v-slot:activator="{ on, attrs }">
 								<v-btn icon @click="goBack()"
@@ -13,6 +14,7 @@
 
                             <span>back</span>
 						</v-tooltip>
+		</div>
 		<v-card class="title-card">
 			<v-card-title class="justify-center">
 				{{meta_node_id}}
@@ -87,12 +89,6 @@
 						@removeLastValue="removeLastValue($event, index)"/>
 					</div>
 				</v-col>
-				<v-col class="indent-col">
-					<v-divider>
-					</v-divider>
-					<div class="indent">
-					</div>
-				</v-col>
 			</v-row>
 			<v-row>
 				<v-col class="indent-col">
@@ -101,10 +97,6 @@
 				</v-col>
 				<v-col class="inline-col">
 					<add-new-config :canvasWidth="getWidth()" @add="appendConfig()"/>
-				</v-col>
-				<v-col class="indent-col">
-					<v-divider>
-					</v-divider>
 				</v-col>
 			</v-row>
 		</div>
@@ -132,7 +124,7 @@ import { mdiPagePreviousOutline } from '@mdi/js';
 
 export default class DetailedConfigView extends Vue {
     private config_param_width = 0;
-    private param_proportion = 0.15;
+    private param_proportion = 0.25;
 
     @Prop()
     private param_ids!: string[]
@@ -163,7 +155,7 @@ export default class DetailedConfigView extends Vue {
         if (summed_width > window.innerWidth) {
             return summed_width;
         }else{
-            return window.innerWidth;
+            return window.innerWidth * 0.8;
         }
         
     }
@@ -201,7 +193,7 @@ export default class DetailedConfigView extends Vue {
     }
 
     instancesText(num: number): string {
-        if (num > 1) {
+        if (num != 1) {
             return " instances";
         }else {
             return " instance";
@@ -227,6 +219,10 @@ export default class DetailedConfigView extends Vue {
 </script>
 
 <style>
+.left{
+	position: fixed;
+}
+
 .no-margin{
     max-width: none;
 }

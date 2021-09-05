@@ -11,7 +11,8 @@
             @add_config="addNewDefaultConfig"
             @insert="insertConfig"
             @copy="copyConfig"
-            @remove="removeConfig"/>
+            @remove="removeConfig"
+            @execute="executeMetaPipelineConfigSet"/>
         </div>
         <div v-if="detailled_view">
 
@@ -46,6 +47,9 @@ import DetailedConfigView from "./DetailedConfigView.vue";
 import {ConfigType } from '@/data/ConfigData';
 import {ParamValue, MetaNode} from '@/data/ConfigData';
 import {cloneDeep} from 'lodash';
+import * as api from "@/data/api";
+import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
+import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
 
 @Component({
     name: "configure-template",
@@ -72,7 +76,7 @@ export default class ConfigureTemplate extends Vue {
     private configurations_per_config: number[] = [0];
     private current_meta_node_index = 0
     private current_meta_node_id = this.meta_node_ids[this.current_meta_node_index];
-    private param_values_info: any = [];
+    private param_values_info: any[] = [];
     private previously_instantiated = false;
     private values_for_params_for_configs_for_meta_nodes!: any[]
     private view_width = Math.max(100, 25 * this.no_meta_nodes);
@@ -102,7 +106,7 @@ export default class ConfigureTemplate extends Vue {
             this.param_value_ids.push(param_ids);
             this.param_value_default_values.push(param_defaults);
             this.param_value_types.push(types);
-            this.view_width = Math.max(100, 25 * this.no_meta_nodes);
+            this.view_width = Math.max(80, 25 * this.no_meta_nodes);
         }
     }
 
@@ -233,6 +237,40 @@ export default class ConfigureTemplate extends Vue {
     goBack(): void {
         this.detailled_view = false;
     }
+
+    executeMetaPipelineConfigSet(): void {
+        console.log("runn")
+        let metaPipelineConfigSet: api.MetaPipelineConfigSet = {metaPipelineConfigs: []};
+        for (var configIndex = 0; configIndex < this.param_values_info.length; configIndex++) {
+            let empty = false;
+            let metaPipelineConfig: api.MetaPipelineConfig = {extendedConfigs: []};
+            for (var metaNodeIndex = 0; metaNodeIndex < this.param_values_info[configIndex].length; metaNodeIndex++) {
+                let metaNodeConfig: api.MetaNodeConfig = {id: this.meta_node_ids[metaNodeIndex], extendedParams: []}
+                for (var configParamIndex = 0; configParamIndex < this.param_values_info[configIndex][metaNodeIndex].length; configParamIndex++) {
+                    // check if length is bigger than 1
+                    // if length == 1, check if value equals default value
+                    let extendedParam: api.ConfigParamValues = {identifier: this.param_value_ids[metaNodeIndex][configParamIndex], values: []}
+                    for (let paramValue of this.param_values_info[configIndex][metaNodeIndex][configParamIndex]) {
+                        if (paramValue != undefined) {
+                            extendedParam.values.push(paramValue)
+                        }
+                    }
+                    if (extendedParam.values.length == 0) {
+                        empty = true;
+                    }else{
+                        metaNodeConfig.extendedParams.push(extendedParam);
+                    }
+                }
+                // TODO: here there could unnecessary MetaNodeConfigs be discarded
+                metaPipelineConfig.extendedConfigs.push(metaNodeConfig);
+            }
+            if (!empty) {
+                metaPipelineConfigSet.metaPipelineConfigs.push(metaPipelineConfig);
+            }
+        }
+        this.$emit("execute", metaPipelineConfigSet);
+    }
+
 }
 </script>
 
