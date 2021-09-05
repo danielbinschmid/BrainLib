@@ -14,7 +14,7 @@ from brainlib.pipeline.execution import (
     MultiprocessingPipelineExecutor,
     RayPipelineExecutor,
 )
-from brainlib.pipeline.task import generate_node_schema, generate_node_schema
+from brainlib.pipeline.task import generate_node_schema
 from typing import Optional
 
 
@@ -433,8 +433,8 @@ class TestExecutionWorkflow(unittest.TestCase):
         self.assertEqual(result_list[1]["pitch"], "c_sharp")
         self.assertEqual(result_list[2]["BPM"], 95)
 
-    def test_connection_between_meta_nodes(self):
-        """Tests, whether meta nodes can be appropriately connected."""
+    def create_test_pipeline(self) -> MetaPipeline:
+        """Creates a simple test MetaPipeline with three MetaNodes which executes successfully"""
 
         @generate_node_schema
         def a() -> int:
@@ -456,8 +456,6 @@ class TestExecutionWorkflow(unittest.TestCase):
         C = MetaNode("C", begin_node=node_c)
         B.begin_node.create_input_adapter()
         C.begin_node.create_input_adapter()
-        print(len(B.begin_node.input_adapters[0].properties))
-        print(C.begin_node.input_adapters[0].properties)
         Connection(
             A.end_node.output_adapters[None].properties["return_0"],
             B.begin_node.input_adapters[0].properties["a"],
@@ -471,8 +469,12 @@ class TestExecutionWorkflow(unittest.TestCase):
             C.begin_node.input_adapters[0].properties["a"],
         )
 
-        pipeline = MetaPipeline("pipeline", [A, B, C])
+        return MetaPipeline("pipeline", [A, B, C])
 
+    def test_connection_between_meta_nodes(self):
+        """Tests, whether meta nodes can be appropriately connected."""
+
+        pipeline = self.create_test_pipeline()
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
@@ -480,6 +482,64 @@ class TestExecutionWorkflow(unittest.TestCase):
         )
         status = execution_result.status
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
+
+    def test_execute_meta_pipeline_config(self):
+        """Tests executing a pipeline with a MetaPipelineConfig instead of a MetaPipelineConfigSet."""
+
+        pipeline = self.create_test_pipeline()
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(MetaPipelineConfig(pipeline, []))
+        status = execution_result.status
+        self.assertEqual(status, PipelineExecutionStatus.SUCCESS)
+        self.assertEqual(len(instance.get_pipeline_executions(pipeline)), 1)
+
+    def test_execute_instance_meta_pipeline_config(self):
+        """Tests executing a pipeline with a InstanceMetaPipelineConfig instead of a MetaPipelineConfigSet."""
+
+        pipeline = self.create_test_pipeline()
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(
+            InstanceMetaPipelineConfig(
+                pipeline,
+                [
+                    InstanceMetaNodeConfig(meta_node, {})
+                    for meta_node in pipeline.meta_nodes
+                ],
+            )
+        )
+        status = execution_result.status
+        self.assertEqual(status, PipelineExecutionStatus.SUCCESS)
+        self.assertEqual(len(instance.get_pipeline_executions(pipeline)), 1)
+
+    def test_injected_result_acceptor(self):
+        """Tests injecting ResultAcceptor via generate_node_schema"""
+
+        @generate_node_schema
+        def start() -> int:
+            return 5
+
+        @generate_node_schema
+        def end(a: int, result_acceptor: ResultAcceptor):
+            result_acceptor.with_key(local=1).add_result(result=a)
+
+        start_node = Node("start", start)
+        end_node = Node("end", end)
+        end_node_input_adapter = end_node.create_input_adapter()
+        Connection(
+            start_node.output_adapters[None].properties["return_0"],
+            end_node_input_adapter.properties["a"],
+        )
+        meta_node = MetaNode("meta_node", begin_node=start_node, end_node=end_node)
+        pipeline = MetaPipeline("meta_pipeline", [meta_node])
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(MetaPipelineConfig(pipeline, []))
+        results = execution_result.result.to_list()
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["local"], 1)
+        self.assertEqual(results[0]["result"], 5)
 
 
 if __name__ == "__main__":

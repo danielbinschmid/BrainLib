@@ -1,8 +1,8 @@
 from __future__ import annotations
 from typing import List
-from brainlib.pipeline.meta_node import MetaNode
+import brainlib.pipeline.meta_node as pipeline_meta_node
 from .config_param_values import ConfigParamValues
-from .instance_meta_node_config import InstanceMetaNodeConfig
+import brainlib.pipeline.configuration.instance_meta_node_config as instance_meta_node_config
 from .meta_node_config_schema import MetaNodeConfigSchema
 
 
@@ -15,13 +15,17 @@ class MetaNodeConfig:
     parameter of the associated meta node.
     """
 
-    meta_node: MetaNode
+    meta_node: pipeline_meta_node.MetaNode
     """The associated meta node."""
     extended_params: List[ConfigParamValues]
     """The sets of values for corresponding configuration parameter. Each ConfigParamValues has to contain the 
             identifier of an existing ConfigParam in the associated meta node."""
 
-    def __init__(self, meta_node: MetaNode, extended_params: List[ConfigParamValues]):
+    def __init__(
+        self,
+        meta_node: pipeline_meta_node.MetaNode,
+        extended_params: List[ConfigParamValues],
+    ):
         """Creates a new MetaNodeConfig instance.
 
         Args:
@@ -45,7 +49,9 @@ class MetaNodeConfig:
         """(MetaNodeConfigSchema): Returns the config_schema of the associated meta node."""
         return self.meta_node.config_schema
 
-    def create_instances(self) -> List[InstanceMetaNodeConfig]:
+    def create_instances(
+        self,
+    ) -> List[instance_meta_node_config.InstanceMetaNodeConfig]:
         """Creates unambiguous configuration tuples with which the associated meta node can be executed.
 
         It is required, that for each ConfigParam a ConfigParamValues is specified in self.extended_params (The order
@@ -95,7 +101,11 @@ class MetaNodeConfig:
             values_dict_for_each_instance = new_values_dict_for_each_instance.copy()
         instances = []
         for values_dict in values_dict_for_each_instance:
-            instances.append(InstanceMetaNodeConfig(self.meta_node, values_dict))
+            instances.append(
+                instance_meta_node_config.InstanceMetaNodeConfig(
+                    self.meta_node, values_dict
+                )
+            )
         return instances
 
 
