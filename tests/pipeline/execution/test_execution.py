@@ -14,7 +14,7 @@ from brainlib.pipeline.execution import (
     MultiprocessingPipelineExecutor,
     RayPipelineExecutor,
 )
-from brainlib.pipeline.task import generate_node_schema, generate_node_schema
+from brainlib.pipeline.task import generate_node_schema
 from typing import Optional
 
 
