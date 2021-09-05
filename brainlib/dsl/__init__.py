@@ -51,4 +51,12 @@ __all__ = [
     "Bundle",
     "Bind",
     "Permutate",
+    "Unbind",
+    "Unbundle",
+    "Unpermutate",
+    "Normalize",
+    "CalcSimilarity",
+    "RandomVector",
+    "SetVector",
+    "Copy",
 ]

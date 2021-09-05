@@ -1,10 +1,10 @@
 from __future__ import annotations
-from typing import TypeVar, Dict, Union, Tuple, Generic
+from typing import TypeVar, Dict, Union, Tuple, Generic, Callable, Type, Iterable
 from . import InternalVectorRef
 from .vsa_implementation import VSAImplementation
 from abc import ABC, abstractmethod
 import brainlib.vsa as brainlib_vsa
-
+from ..dsl import DSLFunctionDef, DSLFunction
 
 TVector = TypeVar("TVector")
 TUnnormalizedVector = TypeVar("TUnnormalizedVector")
@@ -27,6 +27,13 @@ class VSAPythonImplementation(
     vectors: Dict[InternalVectorRef, Tuple[int, Union[TVector, TUnnormalizedVector]]]
     """Dict with all Vectors this VSAImplementation knows"""
 
+    implementations: Dict[
+        Type[DSLFunctionDef], Callable[[DSLFunction, DSLFunctionDef], DSLFunction]
+    ]
+    """Dict with compile functions for various DSLFunctionDef
+    New compile functions can be added here
+    """
+
     def __init__(self, config: brainlib_vsa.VSAConfig):
         """Create new VSAImplementation
 
@@ -38,6 +45,11 @@ class VSAPythonImplementation(
 
         super().__init__(config)
         self.vectors = {}
+        self.implementations = {}
+
+    @property
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        return self.implementations.keys()
 
     def get_current_vector(
         self, vector_ref: InternalVectorRef
@@ -78,7 +90,7 @@ class VSAPythonImplementation(
             value: The value of the vector
         """
         vector_ref.update_counter += 1
-        self.vectors[vector_ref] = (vector_ref.update_counter, vector_ref)
+        self.vectors[vector_ref] = (vector_ref.update_counter, value)
 
     @abstractmethod
     def internal_to_external_vector(self, vector: TVectorImplementation) -> TVector:
@@ -144,6 +156,9 @@ class VSAPythonImplementation(
         )
         return new_vector_ref
 
+    def delete_vector(self, vector_ref: InternalVectorRef) -> None:
+        self.vectors.pop(vector_ref, None)
+
     def export_vector(
         self, vector_ref: InternalVectorRef
     ) -> Union[TVector, TUnnormalizedVector]:
@@ -153,3 +168,44 @@ class VSAPythonImplementation(
             )
         else:
             return self.internal_to_external_vector(self.get_current_vector(vector_ref))
+
+    def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
+        """
+        Args:
+            dsl_function_def: The DSLFunctionDef that is transformed into an executable function
+
+        Raises:
+            DoubleBranchingError
+        """
+        self._check_postponed_method_consistency(dsl_function_def)
+
+        dsl_function = lambda x: x
+        while True:
+            implementation = self.implementations[type(dsl_function_def)]
+            dsl_function = implementation(dsl_function, dsl_function_def)
+            if dsl_function_def.input_argument is not None:
+                dsl_function_def = dsl_function_def.input_argument
+            else:
+                break
+
+        inner_active_io_configuration = (
+            dsl_function_def.traverse_to_inner().active_io_configuration
+        )
+        assert inner_active_io_configuration is not None
+        (inner_input_type, _) = inner_active_io_configuration
+        outer_active_io_configuration = dsl_function_def.active_io_configuration
+        assert outer_active_io_configuration is not None
+        (_, outer_output_type) = outer_active_io_configuration
+
+        return dsl_function
+
+    @staticmethod
+    def _check_postponed_method_consistency(dsl_function_def):
+        if dsl_function_def.postponed_methods:
+            raise Exception(
+                "At least one postponed method was not continued during DSLFunctionDef construction.",
+                dsl_function_def,
+                dsl_function_def.postponed_methods,
+            )
+        while dsl_function_def.input_argument is not None:
+            dsl_function_def = dsl_function_def.input_argument

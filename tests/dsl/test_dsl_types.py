@@ -1,7 +1,5 @@
-import numpy
 import pytest
 from brainlib.dsl import *
-from brainlib.vsa import DSLFunctionRegistry
 from brainlib.vsa.mapi import MAPI, MAPIConfig, MAPINumpy
 
 
@@ -11,41 +9,6 @@ def setup():
     implementations = [MAPINumpy(mapi_config)]
     mapi = MAPI(implementations)
     return [mapi.implementations[0], mapi]
-
-
-def test_type_conversion(setup):
-    """Tests if numpy types are mapped correctly to DSLTypes."""
-    mapi_numpy, mapi = setup
-    sample_type = mapi_numpy._match_type(IntType())
-    assert str(sample_type) == numpy.intc.__name__
-    sample_type = mapi_numpy._match_type(FloatType())
-    assert str(sample_type) == numpy.single.__name__
-    sample_type = mapi_numpy._match_type(
-        TupleType(IntType(), TupleType(IntType()), FloatType())
-    )
-    assert (
-        str(sample_type)
-        == "typing.Tuple[ForwardRef('"
-        + numpy.intc.__name__
-        + "'), typing.Tuple[ForwardRef('"
-        + numpy.intc.__name__
-        + "')], ForwardRef('"
-        + numpy.single.__name__
-        + "')]"
-    )
-    sample_type = mapi_numpy._match_type(
-        TupleType(ArrayType(IntType()), TupleType(IntType()), FloatType())
-    )
-    assert (
-        str(sample_type)
-        == "typing.Tuple[typing.List[ForwardRef('"
-        + numpy.intc.__name__
-        + "')], typing.Tuple[ForwardRef('"
-        + numpy.intc.__name__
-        + "')], ForwardRef('"
-        + numpy.single.__name__
-        + "')]"
-    )
 
 
 def test_dsl_type_equality(setup):

@@ -1,10 +1,25 @@
+from typing import Dict, Hashable, Any, List
+
 import numpy
 import numpy.typing
-from typing import Iterable, Type
 from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
 from .mapi_python import MAPIPython
-from brainlib.dsl import DSLFunctionDef, DSLFunction
-from brainlib.dsl.dsl_types import *
+from brainlib.dsl import (
+    DSLFunctionDef,
+    DSLFunction,
+    Bind,
+    Bundle,
+    Permutate,
+    Unbind,
+    Unbundle,
+    Unpermutate,
+    Normalize,
+    CalcSimilarity,
+    RandomVector,
+    SetVector,
+    Copy,
+)
+import brainlib.vsa as brainlib_vsa
 
 
 class MAPINumpy(
@@ -15,22 +30,31 @@ class MAPINumpy(
     TODO: Put independent implementations in superclass.
     """
 
-    @property
-    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
-        return self._implementations.keys()
+    def __init__(self, config: brainlib_vsa.VSAConfig):
+        """Create new VSAImplementation
 
-    @property
-    def _dsl_types(self):
-        dsl_types = {
-            BoolType: lambda: numpy.bool_.__name__,
-            IntType: lambda: numpy.intc.__name__,
-            FloatType: lambda: numpy.single.__name__,
-            VectorType: lambda: numpy.ndarray.__name__,
-            UVectorType: lambda: numpy.ndarray.__name__,
-        }
-        if super()._dsl_types is not None:
-            return super()._dsl_types.update(dsl_types)
-        return dsl_types
+        Creates a new VSAImplementation with a defined config
+
+        Args:
+            config: Defines vector length and other HDC properties
+        """
+
+        super().__init__(config)
+        self.implementations.update(
+            {
+                Bind: self.dsl_function_bind,
+                Bundle: self.dsl_function_bundle,
+                Permutate: self.dsl_function_permutate,
+                Unbind: self.dsl_function_unbind,
+                Unbundle: self.dsl_function_unbundle,
+                Unpermutate: self.dsl_function_unpermutate,
+                Normalize: self.dsl_function_normalize,
+                CalcSimilarity: self.dsl_function_calc_similarity,
+                RandomVector: self.dsl_function_random_vector,
+                SetVector: self.dsl_function_set_vector,
+                Copy: self.dsl_function_copy,
+            }
+        )
 
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return False
@@ -112,3 +136,9 @@ class MAPINumpy(
         self, vector: numpy.typing.NDArray[numpy.intc]
     ) -> numpy.typing.NDArray[numpy.intc]:
         return vector
+
+    def start_profiling(self, *profilers: List[Hashable]) -> None:
+        raise NotImplementedError()
+
+    def end_profiling(self) -> Dict[Hashable, Any]:
+        raise NotImplementedError()
