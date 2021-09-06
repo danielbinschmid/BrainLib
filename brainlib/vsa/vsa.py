@@ -130,7 +130,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             A VectorRef representing the InternalVectorRef
         """
 
-        vector_ref, _ = self.vector_refs[internal_vector.id]
+        vector_ref, _ = self.vector_refs.get(internal_vector.id, (None, None))
         if vector_ref is None:
             vector_ref = VectorRef(internal_vector.id, internal_vector.unnormalized)
             self.vector_refs[internal_vector.id] = (vector_ref, internal_vector)
