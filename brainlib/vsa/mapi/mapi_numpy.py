@@ -117,8 +117,8 @@ class MAPINumpy(
                 self.set_current_vector(next_vector_ref, vector)
                 return dsl_function(next_vector_ref)
             else:
-                self.set_current_vector(input_argument[0], vector)
-                return dsl_function(input_argument[0])
+                self.set_current_vector(input_argument, vector)
+                return dsl_function(input_argument)
 
         return dsl_function_tmp
 

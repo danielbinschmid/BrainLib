@@ -18,12 +18,14 @@ def test_permutation_as_circular_shift(setup):
     mapi_numpy, mapi = setup
     example_dsl_operation = Permutate().with_input(VectorType())
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3, 4, 5, 6, 7, 8, 9]))
-    assert not (numpy.array([1, 2, 3]) - dsl_function(vector_ref_1)).any()
-    assert not (
-        numpy.array([9, 1, 2, 3, 4, 5, 6, 7, 8]) - dsl_function(vector_ref_2)
-    ).any()
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function(vector_ref)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([3, 1, 2]) - result).any()
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3, 4, 5, 6, 7, 8, 9]))
+    result_vector_ref = dsl_function(vector_ref)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([9, 1, 2, 3, 4, 5, 6, 7, 8]) - result).any()
 
 
 def test_bundle(setup):
