@@ -33,7 +33,8 @@ def test_bundle(setup):
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    result = dsl_function([vector_ref_1, vector_ref_2])
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([2, 4, 6]) - result).any()
 
 
@@ -44,7 +45,8 @@ def test_bind(setup):
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    result = dsl_function([vector_ref_1, vector_ref_2])
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 4, 9]) - result).any()
 
 
@@ -55,7 +57,8 @@ def test_pipe_operator_with_bundle_and_permutate(setup):
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    result = dsl_function([vector_ref_1, vector_ref_2])
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([6, 2, 4]) - result).any()
 
 
@@ -67,7 +70,9 @@ def test_pipe_operator_permutation_chain(setup):
     )
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     dsl_function = mapi.compile(example_dsl_operation)
-    assert not (numpy.array([1, 2, 3]) - dsl_function(vector_ref_1)).any()
+    result_vector_ref = dsl_function(vector_ref_1)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - result).any()
 
 
 def test_pipe_operator_with_traversion(setup):
@@ -81,7 +86,9 @@ def test_pipe_operator_with_traversion(setup):
     )
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    assert not (numpy.array([1, 2, 3]) - dsl_function(vector_ref_1)).any()
+    result_vector_ref = dsl_function(vector_ref_1)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - result).any()
 
 
 def test_vsa_implementation_vector_import_and_export(setup):
