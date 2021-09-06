@@ -760,19 +760,21 @@ components:
         data:
           type: array
           items:
-            oneOf:
-            - type: string
-            - type: number
-            - type: boolean
-            - type: array
-              items:
-                type: string
-            - type: array
-              items:
-                type: number
-            - type: array
-              items:
-                type: boolean
+            type: object
+            additionalProperties:
+              oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+              - type: array
+                items:
+                  type: string
+              - type: array
+                items:
+                  type: number
+              - type: array
+                items:
+                  type: boolean
         dataType: # Dictionary (string to string (enum values))
           type: object
           additionalProperties:
