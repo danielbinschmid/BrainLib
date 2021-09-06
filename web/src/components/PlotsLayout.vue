@@ -1,9 +1,6 @@
 <template>
     <div>
-        <compute-plot-form
-            :compute="addMoreExamplePlots"
-            :dataFrame="dataFrame"
-        />
+        <compute-plot-form @compute="computePlot" :dataFrame="dataFrame" />
 
         <v-container fluid>
             <v-row>
@@ -67,6 +64,10 @@ export default class PlotsLayout extends Vue {
     private activePlot: IPlot | null = null;
     private numberOfDisplayedPlots = 6;
     private defaultNumberOfPlots = 6;
+    private formData!: Map<
+        string,
+        string | number | boolean | string[] | number[] | boolean[]
+    >;
 
     /**
      * Available data for plot and input form rendering.
@@ -127,7 +128,13 @@ export default class PlotsLayout extends Vue {
     /**
      * Add more examples of plots to the Web UI.
      */
-    addMoreExamplePlots(): void {
+    computePlot(
+        formData: Map<
+            string,
+            string | number | boolean | string[] | number[] | boolean[]
+        >
+    ): void {
+        this.formData = formData;
         this.plotsData.push({
             name: "Test: " + this.plotsData.length,
             type: PlotType.LINE_CHART,

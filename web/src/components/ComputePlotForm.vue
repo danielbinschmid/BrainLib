@@ -75,7 +75,7 @@
                     </v-row>
                     <v-row>
                         <v-col>
-                            <v-btn color="accent" @click="compute"
+                            <v-btn color="accent" @click="$emit('compute', getFormData)"
                                 >Compute</v-btn
                             >
                         </v-col>
@@ -106,14 +106,8 @@ import { getExampleDataFrame } from "../data/ExampleDataFrames";
     },
 })
 export default class ComputePlotForm extends Vue {
-    /**
-     * At the moment, the compute button adds a new example plot.
-     * (Compute a new plot, depending on the users input.)
-     */
-    @Prop({ type: Function })
-    compute!: void;
-
-    /**
+   
+     /**
      * Available data for plot and input form rendering.
      */
     @Prop()
