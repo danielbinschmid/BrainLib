@@ -22,8 +22,7 @@ def test_permutation_as_circular_shift(setup):
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3, 4, 5, 6, 7, 8, 9]))
     assert not (numpy.array([1, 2, 3]) - dsl_function(vector_ref_1)).any()
     assert not (
-        numpy.array([9, 1, 2, 3, 4, 5, 6, 7, 8])
-        - dsl_function(vector_ref_2)
+        numpy.array([9, 1, 2, 3, 4, 5, 6, 7, 8]) - dsl_function(vector_ref_2)
     ).any()
 
 
