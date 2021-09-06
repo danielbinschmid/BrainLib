@@ -10,6 +10,18 @@
             :label="formInput.label"
             @change="$emit('currentValue', formInput)"
         ></v-autocomplete>
+        <v-autocomplete
+            v-if="formInput.type == 'autocomplete-chips'"
+            :items="formInput.items"
+            dense
+            filled
+            clearable
+            chips
+            multiple
+            v-model="formInput.model"
+            :label="formInput.label"
+            @change="$emit('currentValue', formInput)"
+        ></v-autocomplete>
         <v-checkbox
             v-else-if="formInput.type == 'checkbox'"
             v-model="formInput.model"

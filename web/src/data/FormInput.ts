@@ -20,12 +20,12 @@ export interface IFormInput {
     name: string;
     type: FormType;
     model: string | number | boolean | string[] | number[] | boolean[];
-    visible: boolean; 
+    visible: boolean;
     parent: boolean;
     depends: string | null;
     condition: string | boolean | number | null;
     label?: string;
-    items?: string[] | number[] | boolean[];
+    items?: (string | number | boolean | string[] | number[] | boolean[])[];
     value?: string | number | boolean | string[] | number[] | boolean[];
     min?: number;
     max?: number;
@@ -49,11 +49,33 @@ function isVisibleUndefined(visible: boolean | undefined): boolean {
  * @param visible in the Web UI if true, else not
  * @returns the IFormInput for the type autocomplete
  */
-export function generateAutocomplete(name: string, items: string[] | number[] | boolean[], visible?: boolean): IFormInput {
+export function generateAutocomplete(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.AUTOCOMPLETE,
         model: "",
+        visible: isVisibleUndefined(visible),
+        parent: false,
+        depends: null,
+        condition: null,
+        label: name,
+        items: items,
+    }
+}
+
+/**
+ * Generates a autocomplete form input for multiple selections.
+ * 
+ * @param name /id of the autocomplete
+ * @param items whit which the autocomplete should be filled with
+ * @param visible in the Web UI if true, else not
+ * @returns the IFormInput for the type autocomplete
+ */
+ export function generateAutocompleteChips(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
+    return {
+        name: name,
+        type: FormType.AUTOCOMPLETE_CHIPS,
+        model: [],
         visible: isVisibleUndefined(visible),
         parent: false,
         depends: null,
@@ -90,7 +112,7 @@ export function generateCheckbox(name: string, visible?: boolean): IFormInput {
  * @param items are the members of the checkbox group
  * @returns the IFormInput for the type checkbox group
  */
-export function generateCheckboxGroup(name: string, items: string[] | number[] | boolean[], visible?: boolean): IFormInput {
+export function generateCheckboxGroup(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.CHECKBOX_GROUP,
@@ -148,7 +170,7 @@ export function generateTextarea(name: string, visible?: boolean): IFormInput {
  * @param items are the members of the radio button group
  * @returns the IFormInput for the type radio
  */
-export function generateRadioButtonGroup(name: string, items: string[] | number[] | boolean[], visible?: boolean): IFormInput {
+export function generateRadioButtonGroup(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.RADIO,

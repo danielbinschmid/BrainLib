@@ -35,14 +35,10 @@
                                     md="6"
                                     sm="12"
                                     xs="12"
-                                    v-for="input in formInputs.default"
+                                    v-for="input in visibleDefaultMetrics"
                                     :key="input.name"
                                 >
                                     <input-renderer
-                                        v-if="
-                                            formInputs.default.length > 0 &&
-                                            input.visible
-                                        "
                                         @currentValue="formOnChange"
                                         :formInput="input"
                                     />
@@ -66,14 +62,10 @@
                                     md="6"
                                     sm="12"
                                     xs="12"
-                                    v-for="input in formInputs.otherMetrics"
+                                    v-for="input in visibleOtherMetrics"
                                     :key="input.name"
                                 >
                                     <input-renderer
-                                        v-if="
-                                            formInputs.otherMetrics.length >
-                                                0 && input.visible
-                                        "
                                         @currentValue="formOnChange"
                                         :formInput="input"
                                     />
@@ -102,6 +94,7 @@ import * as FormInput from "../data/FormInput";
 import * as form from "../components/form";
 import InputRenderer from "../components/InputRenderer.vue";
 import * as api from "../data/api";
+import { getExampleDataFrame } from "../data/ExampleDataFrames";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -125,6 +118,8 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     dataFrame!: api.DataFrame;
+
+    exampleDataFrame: api.DataFrame = getExampleDataFrame();
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -163,6 +158,22 @@ export default class ComputePlotForm extends Vue {
      */
     get typeOfPlotOptions(): FormInput.IFormInput {
         return this.typeOfPlotInput;
+    }
+
+    /**
+     * Getter for the visible form inputs in other metrics.
+     */
+    get visibleOtherMetrics(): FormInput.IFormInput[] {
+        return this.formInputs.otherMetrics.filter(
+            (input) => input.visible == true
+        );
+    }
+
+    /**
+     * Getter for the visible form inputs in other metrics.
+     */
+    get visibleDefaultMetrics(): FormInput.IFormInput[] {
+        return this.formInputs.default.filter((input) => input.visible == true);
     }
 
     /**
@@ -207,15 +218,15 @@ export default class ComputePlotForm extends Vue {
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
         if (this.typeOfPlotOptions.model == "Line Chart") {
-            this.selectedFormInputs = form.getLineChartInputs(this.dataFrame);
+            this.selectedFormInputs = form.getLineChartInputs(this.exampleDataFrame);
         } else if (this.typeOfPlotOptions.model == "Bar Chart") {
-            this.selectedFormInputs = form.getBarChart(this.dataFrame);
+            this.selectedFormInputs = form.getBarChart(this.exampleDataFrame);
         } else if (this.typeOfPlotOptions.model == "Scatter Plot") {
-            this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
+            this.selectedFormInputs = form.getScatterPlot(this.exampleDataFrame);
         } else if (this.typeOfPlotOptions.model == "Heat Map") {
-            this.selectedFormInputs = form.getHeatMap(this.dataFrame);
+            this.selectedFormInputs = form.getHeatMap(this.exampleDataFrame);
         } else if (this.typeOfPlotOptions.model == "Confusion Matrix") {
-            this.selectedFormInputs = form.getConfusionMatrix(this.dataFrame);
+            this.selectedFormInputs = form.getConfusionMatrix(this.exampleDataFrame);
         } else {
             this.selectedFormInputs = {
                 default: [],
