@@ -70,9 +70,9 @@ def test_pipe_operator_permutation_chain(setup):
     example_dsl_operation = (
         Permutate().with_input(VectorType()) >> Permutate() >> Permutate()
     )
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     dsl_function = mapi.compile(example_dsl_operation)
-    result_vector_ref = dsl_function(vector_ref_1)
+    result_vector_ref = dsl_function(vector_ref)
     result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
 
@@ -87,8 +87,8 @@ def test_pipe_operator_with_traversion(setup):
         >> Ident(Ident())
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    result_vector_ref = dsl_function(vector_ref_1)
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function(vector_ref)
     result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
 
@@ -96,38 +96,38 @@ def test_pipe_operator_with_traversion(setup):
 def test_vsa_implementation_vector_import_and_export(setup):
     """Tests VSAImplementation vector import behaviour."""
     mapi_numpy, mapi = setup
-    internal_vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_1 = mapi_numpy.export_vector(internal_vector_ref_1)
-    assert not (numpy.array([1, 2, 3]) - vector_1).any()
+    internal_vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector = mapi_numpy.export_vector(internal_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - vector).any()
 
 
 def test_vsa_vector_import_and_export(setup):
     """Tests VSA vector import behaviour."""
     mapi_numpy, mapi = setup
-    vector_ref_1 = mapi.import_vector(numpy.array([1, 2, 3]))
-    vector_1 = mapi.export_vector(vector_ref_1)
-    assert not (numpy.array([1, 2, 3]) - vector_1).any()
+    vector_ref = mapi.import_vector(numpy.array([1, 2, 3]))
+    vector = mapi.export_vector(vector_ref)
+    assert not (numpy.array([1, 2, 3]) - vector).any()
 
 
 def test_vsa_implementation_vector_import_and_export_with_change(setup):
     """Tests VSAImplementation vector import and export behaviour."""
     mapi_numpy, mapi = setup
-    internal_vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_1 = mapi_numpy.get_current_vector(internal_vector_ref_1)
-    vector_1 = numpy.array([2, 3, 1])
-    mapi_numpy.set_current_vector(internal_vector_ref_1, vector_1)
-    vector_1 = mapi_numpy.export_vector(internal_vector_ref_1)
-    assert not (numpy.array([2, 3, 1]) - vector_1).any()
+    internal_vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector = mapi_numpy.get_current_vector(internal_vector_ref)
+    vector = numpy.array([2, 3, 1])
+    mapi_numpy.set_current_vector(internal_vector_ref, vector)
+    vector = mapi_numpy.export_vector(internal_vector_ref)
+    assert not (numpy.array([2, 3, 1]) - vector).any()
 
 
 def test_vsa_vector_import_and_export_with_change(setup):
     """Tests VSAImplementation vector import and export behaviour."""
     mapi_numpy, mapi = setup
-    vector_ref_1 = mapi.import_vector(numpy.array([1, 2, 3]))
-    internal_vector_ref_1 = mapi._escape_external_vector(vector_ref_1)
-    vector_1 = mapi_numpy.get_current_vector(internal_vector_ref_1)
-    vector_1 = numpy.array([2, 3, 1])
-    mapi_numpy.set_current_vector(internal_vector_ref_1, vector_1)
-    vector_ref_1 = mapi._escape_internal_vector(internal_vector_ref_1)
-    vector_1 = mapi.export_vector(vector_ref_1)
-    assert not (numpy.array([2, 3, 1]) - vector_1).any()
+    vector_ref = mapi.import_vector(numpy.array([1, 2, 3]))
+    internal_vector_ref = mapi._escape_external_vector(vector_ref)
+    vector = mapi_numpy.get_current_vector(internal_vector_ref)
+    vector = numpy.array([2, 3, 1])
+    mapi_numpy.set_current_vector(internal_vector_ref, vector)
+    vector_ref = mapi._escape_internal_vector(internal_vector_ref)
+    vector = mapi.export_vector(vector_ref)
+    assert not (numpy.array([2, 3, 1]) - vector).any()

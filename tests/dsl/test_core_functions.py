@@ -27,7 +27,9 @@ def test_ident_function(setup):
         >> Permutate()
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    result = dsl_function(numpy.array([1, 2, 3]))
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function(vector_ref)
+    result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
 
 
@@ -116,6 +118,7 @@ def test_compose_tuple_for_initial_type(setup):
 
 
 def test_compose_tuple_invalid_composition():
+    """Tests if invalid composition is recognized."""
     with pytest.raises(IncompatibleCompositionError):
         Ident().with_input(TupleType(VectorType(), VectorType())) >> ComposeTuple(
             inner_dsl_function_defs=[Permutate()]
@@ -240,6 +243,7 @@ def test_compose_array_for_initial_type(setup):
 
 
 def test_compose_array_invalid_composition():
+    """Tests if invalid composition is recognized."""
     with pytest.raises(IncompatibleCompositionError):
         Ident().with_input(TupleType(VectorType(), VectorType())) >> ComposeArray(
             inner_dsl_function_defs=[Permutate()]
@@ -397,6 +401,7 @@ def test_perm_function(setup):
 
 
 def test_foreach_function(setup):
+    """Tests correctness of foreach operation."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> Foreach(
         inner_dsl_function_defs=[Ident()]
@@ -417,6 +422,7 @@ def test_foreach_function(setup):
 
 
 def test_if_function(setup):
+    """Tests if a conditional is calculated correctly."""
     mapi_numpy, mapi = setup
     example_dsl_operation = If().with_input(TupleType(BoolType(), IntType(), IntType()))
     dsl_function = mapi.compile(example_dsl_operation)
@@ -430,14 +436,17 @@ def test_if_function(setup):
 
 
 def test_seq_function(setup):
-    # TODO: Permutate for VoidType outputs.
+    """Tests sequence operation on vectors. The result of the first operation is carried over using a store."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(
         TupleType(VectorType(), VectorType())
     ) >> Seq(inner_dsl_function_defs=[Perm(Bind()), Bundle()])
     dsl_function = mapi.compile(example_dsl_operation)
-    result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
-    assert not (numpy.array([2, 4, 6]) - result).any()
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([2, 6, 12]) - result).any()
     example_dsl_operation = Ident().with_input(
         TupleType(VectorType(), VectorType())
     ) >> Seq(
@@ -449,7 +458,42 @@ def test_seq_function(setup):
         ]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([8, 18, 21]) - result).any()
+
+
+def test_seq_function_with_new_vector(setup):
+    """Tests sequence operation on vectors. A new vector is created for the result."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Ident().with_input(
+        TupleType(VectorType(), VectorType())
+    ) >> Seq(
+        inner_dsl_function_defs=[Perm(Bind(new_vector=True)), Bundle(new_vector=True)]
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([2, 4, 6]) - result).any()
+    example_dsl_operation = Ident().with_input(
+        TupleType(VectorType(), VectorType())
+    ) >> Seq(
+        inner_dsl_function_defs=[
+            Perm(Permutate(Bundle(new_vector=True))),
+            Perm(Permutate(Bundle(new_vector=True))),
+            Perm(Bundle(new_vector=True)),
+            Bind(new_vector=True),
+        ]
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
+    result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 4, 9]) - result).any()
 
 
