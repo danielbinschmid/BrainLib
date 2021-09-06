@@ -1,5 +1,5 @@
 import numpy.typing
-from typing import List
+from typing import List, Tuple
 from brainlib.vsa.vsa import VSA, VSAConfig
 from brainlib.vsa.vsa_implementation import VSAImplementation
 
@@ -26,5 +26,13 @@ class MAPIConfig(VSAConfig):
         self,
         vector_length: int = 10000,
         normalization_length: int = 10000,
+        random_value_range: Tuple[int, int] = [0, 1],
     ):
-        super().__init__("MAPI", vector_length, normalization_length)
+        """
+        Args:
+            normalization_length: Length of normalized vectors.
+            random_value_range: Minimum and maximum integer for random vector creation.
+        """
+        super().__init__("MAPI", vector_length)
+        self.normalization_length = normalization_length
+        self.random_value_range = random_value_range

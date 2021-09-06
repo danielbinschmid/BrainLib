@@ -188,15 +188,6 @@ class VSAPythonImplementation(
             else:
                 break
 
-        inner_active_io_configuration = (
-            dsl_function_def.traverse_to_inner().active_io_configuration
-        )
-        assert inner_active_io_configuration is not None
-        (inner_input_type, _) = inner_active_io_configuration
-        outer_active_io_configuration = dsl_function_def.active_io_configuration
-        assert outer_active_io_configuration is not None
-        (_, outer_output_type) = outer_active_io_configuration
-
         return dsl_function
 
     @staticmethod

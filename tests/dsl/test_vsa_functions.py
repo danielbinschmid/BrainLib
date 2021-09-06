@@ -94,15 +94,15 @@ def test_unbind(setup):
 
 def test_normalize():
     """Tests if the normalize operation behaves as expected."""
-    mapi_config = MAPIConfig(normalization_length=3)
+    mapi_config = MAPIConfig(normalization_length=100)
     mapi_numpy = MAPINumpy(mapi_config)
-    mapi = MAPI([implementations])
+    mapi = MAPI([mapi_numpy])
     example_dsl_operation = Normalize().with_input(VectorType())
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref = mapi_numpy.import_vector(numpy.array([1, 1]))
     result_vector_ref = dsl_function(vector_ref)
     result = mapi_numpy.export_vector(result_vector_ref)
-    assert not (numpy.array([9, 9]) - result).any()
+    assert_almost_equal(numpy.linalg.norm([result]), 100, decimal=0)
 
 
 def test_calc_similarity(setup):
@@ -121,16 +121,18 @@ def test_random_vector():
     """Tests if the random vector operation behaves as expected."""
     mapi_config = MAPIConfig(vector_length=3)
     mapi_numpy = MAPINumpy(mapi_config)
-    mapi = MAPI([implementations])
-    example_dsl_operation = RandomVector().with_input(None)
+    mapi = MAPI([mapi_numpy])
+    example_dsl_operation = RandomVector()
     dsl_function = mapi.compile(example_dsl_operation)
-    assert len(dsl_function()) == 3
+    result_vector_ref = dsl_function()
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert len(result) == 3
 
 
 def test_set_vector(setup):
     """Tests if the set vector operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = CalcSimilarity().with_input(
+    example_dsl_operation = SetVector().with_input(
         TupleType(VectorType(), VectorType())
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -142,8 +144,8 @@ def test_set_vector(setup):
     result_1 = mapi_numpy.export_vector(result_vector_ref_1)
     result_2 = mapi_numpy.export_vector(result_vector_ref_2)
     assert result_vector_ref_1 != result_vector_ref_2
-    assert not (result1 - result2).any()
-    assert not (numpy.array([1, 2, 3]) - result2).any()
+    assert not (result_1 - result_2).any()
+    assert not (numpy.array([1, 2, 3]) - result_2).any()
 
 
 def test_copy(setup):
@@ -156,8 +158,8 @@ def test_copy(setup):
     result_1 = mapi_numpy.export_vector(result_vector_ref_1)
     result_2 = mapi_numpy.export_vector(result_vector_ref_2)
     assert result_vector_ref_1 != result_vector_ref_2
-    assert not (result1 - result2).any()
-    assert not (numpy.array([1, 2, 3]) - result2).any()
+    assert not (result_1 - result_2).any()
+    assert not (numpy.array([1, 2, 3]) - result_2).any()
 
 
 def test_pipe_operator_with_bundle_and_permutate(setup):

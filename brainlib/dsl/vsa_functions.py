@@ -439,7 +439,7 @@ class RandomVector(DSLFunctionDef):
         super().__init__([(VoidType(), VectorType())], input_argument)
         self.check_composition(input_argument)
 
-    def check_composition(input_argument):
+    def check_composition(self, input_argument):
         """
         Raises:
             Exception: Input needs to be specified for RandomVector.

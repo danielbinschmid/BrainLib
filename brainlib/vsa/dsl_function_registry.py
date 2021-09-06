@@ -197,6 +197,7 @@ class DSLFunctionRegistry:
         reduced_dsl_function_def_partition = self.reduce_dsl_function_def_partition(
             dsl_function_def_partition
         )
+
         for (
             reduced_dsl_function_def_partition_element
         ) in reduced_dsl_function_def_partition:
@@ -223,7 +224,12 @@ class DSLFunctionRegistry:
                     )
             else:
                 raise MissingImplementationIsNoneTypeError()
-        return dsl_function
+
+        def dsl_function_tmp(input_argument: Optional[Any] = None) -> Any:
+            """Wraps DSLFunction with Optional input."""
+            return dsl_function(input_argument)
+
+        return dsl_function_tmp
 
     def _compose_function(
         self, dsl_function: DSLFunction, inner_dsl_function: DSLFunction
