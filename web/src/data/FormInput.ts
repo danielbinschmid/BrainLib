@@ -2,20 +2,33 @@ import { FormType } from "@/components/FormType";
 
 /**
  * Interface of a from input and control.
+ * 
+ * @property name: / id of the input form
+ * @property type: type of the input form
+ * @property model: v-model of the form input
+ * @property visible: hide and show form input
+ * @property parent: if true: the form input has children / other form inputs depending on it
+ * @property depends: the parent / form input on witch it depends
+ * @property condition: the condition / selected value of the parent / depending form input
+ * @property label (optional): label of the input (available for all form inputs)
+ * @property items (optional): available options (items) of "autocomplete" and "checkbox-group"
+ * @property value (optional): value of the form input (available for "checkbox", "checkbox-group" and "radio")
+ * @property min (optional): minimum value of "slider"
+ * @property max (optional): maximum of "slider"
  */
 export interface IFormInput {
     name: string;
     type: FormType;
-    model: string | number | boolean | string[] | number[] | boolean[]; //v-model of the form input
-    visible: boolean; //hide and show form input
-    parent: boolean; //if true: the form input has children / other form inputs depending on it
-    depends: string | null; //the parent / form input on witch it depends
-    condition: string | boolean | number | null; //the condition / selected value of the parent / depending form input
-    label?: string; //all form inputs
-    items?: string[] | number[] | boolean[]; //items of "autocomplete" and "checkbox-group"
-    value?: string | number | boolean | string[] | number[] | boolean[]; //"checkbox", "radio"
-    min?: number; //min of "slider"
-    max?: number; //max of "slider"
+    model: string | number | boolean | string[] | number[] | boolean[];
+    visible: boolean; 
+    parent: boolean;
+    depends: string | null;
+    condition: string | boolean | number | null;
+    label?: string;
+    items?: string[] | number[] | boolean[];
+    value?: string | number | boolean | string[] | number[] | boolean[];
+    min?: number;
+    max?: number;
 }
 
 /**

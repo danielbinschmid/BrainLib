@@ -1,4 +1,5 @@
 import * as FormInput from "../data/FormInput";
+import * as api from "../data/api";
 
 /**
  * Generates a form input of the type autocomplete for the x-axis metric.
@@ -31,13 +32,31 @@ function metricToCompare(options: string[] | number[] | boolean[]): FormInput.IF
 }
 
 /**
+ * Get the specific data from the DataFrame by name.
+ * 
+ * @param dataFrame which contains the data
+ * @param name of the specific requested data 
+ * @returns a list with the requested specific data out of the DataFrame
+ */
+export function getSpecificData(dataFrame: api.DataFrame, name: string): (string | number | boolean | string[] | number[] | boolean[])[] {
+    const specificData: (string | number | boolean | string[] | number[] | boolean[])[] = [];
+
+    for (const data in dataFrame.data) {
+        specificData.push(dataFrame.data[data][name]);
+    }
+
+    return specificData;
+
+}
+
+/**
  * !!EXAMPLE!!
  * Defines the form for line charts.
  * 
  * @todo implement for dynamic generation
  * @returns the form input for line charts
  */
-export function getLineChartInputs(): {
+export function getLineChartInputs(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
@@ -48,6 +67,22 @@ export function getLineChartInputs(): {
         default: [],
         otherMetrics: [],
     };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        //TODO implement
+        lineChartInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataType)));
+        lineChartInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataType)));
+
+        const compareMetric: FormInput.IFormInput = metricToCompare(Object.keys(dataFrame.dataType));
+
+        if (typeof (compareMetric.items) != "undefined") {
+            for (const item of compareMetric.items) {
+                if (dataFrame.dataType[item.toString()] == "String") {
+                    //const child = FormInput.generateAutocomplete(item.toString(), )
+                }
+            }
+        }
+    }
 
     //TODO: replace example code
     lineChartInputs.default.push(xAxisMetric(["Dimension", "Training Size", "n"]));
@@ -73,7 +108,7 @@ export function getLineChartInputs(): {
  * @todo implement
  * @returns the form input for bar charts
  */
-export function getBarChart(): {
+export function getBarChart(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
@@ -84,6 +119,10 @@ export function getBarChart(): {
         default: [],
         otherMetrics: [],
     };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        //TODO implement
+    }
 
     //TODO: implement
 
@@ -96,7 +135,7 @@ export function getBarChart(): {
  * @todo implement
  * @returns the form input for scatter plots
  */
-export function getScatterPlot(): {
+export function getScatterPlot(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
@@ -107,6 +146,10 @@ export function getScatterPlot(): {
         default: [],
         otherMetrics: [],
     };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        //TODO implement
+    }
 
     //TODO: implement
 
@@ -119,7 +162,7 @@ export function getScatterPlot(): {
  * @todo implement
  * @returns the form input for heat maps
  */
-export function getHeatMap(): {
+export function getHeatMap(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
@@ -130,6 +173,10 @@ export function getHeatMap(): {
         default: [],
         otherMetrics: [],
     };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        //TODO implement
+    }
 
     //TODO: implement
 
@@ -142,7 +189,7 @@ export function getHeatMap(): {
  * @todo implement
  * @returns the form input for confusion matrices
  */
-export function getConfusionMatrix(): {
+export function getConfusionMatrix(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
@@ -153,6 +200,10 @@ export function getConfusionMatrix(): {
         default: [],
         otherMetrics: [],
     };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        //TODO implement
+    }
 
     //TODO: implement
 

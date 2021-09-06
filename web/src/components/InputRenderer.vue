@@ -5,6 +5,7 @@
             :items="formInput.items"
             dense
             filled
+            clearable
             v-model="formInput.model"
             :label="formInput.label"
             @change="$emit('currentValue', formInput)"

@@ -102,7 +102,6 @@ import * as FormInput from "../data/FormInput";
 import * as form from "../components/form";
 import InputRenderer from "../components/InputRenderer.vue";
 import * as api from "../data/api";
-import { getDataFrame } from "../components/util";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -121,9 +120,11 @@ export default class ComputePlotForm extends Vue {
     @Prop({ type: Function })
     compute!: void;
 
-    //??? How do I know the ID of the data frame to be rendered? ???
-    private dataFrameID?: number | null = null;
-    private dataFrame?: api.DataFrame | null = null;
+    /**
+     * Available data for plot and input form rendering.
+     */
+    @Prop()
+    dataFrame!: api.DataFrame;
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -206,24 +207,20 @@ export default class ComputePlotForm extends Vue {
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
         if (this.typeOfPlotOptions.model == "Line Chart") {
-            this.selectedFormInputs = form.getLineChartInputs();
+            this.selectedFormInputs = form.getLineChartInputs(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == "Bar Chart") {
-            this.selectedFormInputs = form.getBarChart();
+            this.selectedFormInputs = form.getBarChart(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == "Scatter Plot") {
-            this.selectedFormInputs = form.getScatterPlot();
+            this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == "Heat Map") {
-            this.selectedFormInputs = form.getHeatMap();
+            this.selectedFormInputs = form.getHeatMap(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == "Confusion Matrix") {
-            this.selectedFormInputs = form.getConfusionMatrix();
-        }
-    }
-
-    /**
-     * Determines the data frame which should be explored on the Web UI.
-     */
-    async determineDataFrame(): Promise<void> {
-        if (this.dataFrameID != null) {
-            this.dataFrame = await getDataFrame(this.dataFrameID);
+            this.selectedFormInputs = form.getConfusionMatrix(this.dataFrame);
+        } else {
+            this.selectedFormInputs = {
+                default: [],
+                otherMetrics: [],
+            };
         }
     }
 }

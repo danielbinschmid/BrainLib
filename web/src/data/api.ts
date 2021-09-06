@@ -30,7 +30,7 @@ export interface Connection {
 }
 export interface DataFrame {
     id: number;
-    data: (string | number | boolean | string[] | number[] | boolean[])[];
+    data: {[name:string]: string | number | boolean | string[] | number[] | boolean[];}[];
     dataType: {
         [name: string]: "String" | "Int" | "Float" | "Bool" | "List[string]" | "List[int]" | "List[float]" | "List[bool]";
     };

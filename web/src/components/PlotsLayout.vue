@@ -1,6 +1,9 @@
 <template>
     <div>
-        <compute-plot-form :compute="addMoreExamplePlots" />
+        <compute-plot-form
+            :compute="addMoreExamplePlots"
+            :dataFrame="dataFrame"
+        />
 
         <v-container fluid>
             <v-row>
@@ -41,12 +44,13 @@
 
 <script lang="ts">
 import Vue from "vue";
-import Component from "vue-class-component";
+import { Component, Prop } from "vue-property-decorator";
 import ComputePlotForm from "../components/ComputePlotForm.vue";
 import PlotCard from "../components/PlotCard.vue";
 import PlotEditView from "../components/PlotEditView.vue";
 import exampleData, { IPlot } from "../data/Plot";
 import { PlotType } from "../components/PlotType";
+import * as api from "../data/api";
 /**
  * Main component of the plots' layout for the Web UI.
  */
@@ -65,11 +69,18 @@ export default class PlotsLayout extends Vue {
     private defaultNumberOfPlots = 6;
 
     /**
+     * Available data for plot and input form rendering.
+     */
+    @Prop()
+    dataFrame!: api.DataFrame;
+
+    /**
      * Getter for the plots' data.
      */
     get plots(): IPlot[] {
         return this.plotsData;
     }
+
     /**
      * Returns true if there is no plots' data available.
      */
@@ -78,6 +89,7 @@ export default class PlotsLayout extends Vue {
             ? false
             : true;
     }
+
     /**
      * Getter of the number of plots, which should be displayed on the Web UI.
      */
@@ -95,6 +107,7 @@ export default class PlotsLayout extends Vue {
             this.numberOfDisplayedPlots = this.plots.length;
         }
     }
+
     /**
      * Decrease the number of shown plots on the Web UI.
      */
