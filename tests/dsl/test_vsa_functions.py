@@ -1,3 +1,4 @@
+from numpy.testing import assert_almost_equal
 import numpy
 import pytest
 from brainlib.dsl import *
@@ -50,6 +51,113 @@ def test_bind(setup):
     result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
     result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 4, 9]) - result).any()
+
+
+def test_unpermutate_as_circular_shift(setup):
+    """Tests if the unpermutate operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Unpermutate().with_input(VectorType())
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function(vector_ref)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([2, 3, 1]) - result).any()
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3, 4, 5, 6, 7, 8, 9]))
+    result_vector_ref = dsl_function(vector_ref)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([2, 3, 4, 5, 6, 7, 8, 9, 1]) - result).any()
+
+
+def test_unbundle(setup):
+    """Tests if the unbundle operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Unbundle().with_input(ArrayType(VectorType()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([3, 6, 9]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([2, 4, 6]) - result).any()
+
+
+def test_unbind(setup):
+    """Tests if the unbind operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Unbind().with_input(ArrayType(VectorType()))
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([3, 6, 9]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([3, 3, 3]))
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - result).any()
+
+
+def test_normalize():
+    """Tests if the normalize operation behaves as expected."""
+    mapi_config = MAPIConfig(normalization_length=3)
+    mapi_numpy = MAPINumpy(mapi_config)
+    mapi = MAPI([implementations])
+    example_dsl_operation = Normalize().with_input(VectorType())
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 1]))
+    result_vector_ref = dsl_function(vector_ref)
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([9, 9]) - result).any()
+
+
+def test_calc_similarity(setup):
+    """Tests if the similarity calculation operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = CalcSimilarity().with_input(
+        TupleType(VectorType(), VectorType())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    assert_almost_equal(dsl_function((vector_ref_1, vector_ref_2)), 1)
+
+
+def test_random_vector():
+    """Tests if the random vector operation behaves as expected."""
+    mapi_config = MAPIConfig(vector_length=3)
+    mapi_numpy = MAPINumpy(mapi_config)
+    mapi = MAPI([implementations])
+    example_dsl_operation = RandomVector().with_input(None)
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert len(dsl_function()) == 3
+
+
+def test_set_vector(setup):
+    """Tests if the set vector operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = CalcSimilarity().with_input(
+        TupleType(VectorType(), VectorType())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([2, 6, 9]))
+    (result_vector_ref_1, result_vector_ref_2) = dsl_function(
+        (vector_ref_1, vector_ref_2)
+    )
+    result_1 = mapi_numpy.export_vector(result_vector_ref_1)
+    result_2 = mapi_numpy.export_vector(result_vector_ref_2)
+    assert result_vector_ref_1 != result_vector_ref_2
+    assert not (result1 - result2).any()
+    assert not (numpy.array([1, 2, 3]) - result2).any()
+
+
+def test_copy(setup):
+    """Tests if the copy operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Copy().with_input(VectorType())
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    (result_vector_ref_1, result_vector_ref_2) = dsl_function(vector_ref)
+    result_1 = mapi_numpy.export_vector(result_vector_ref_1)
+    result_2 = mapi_numpy.export_vector(result_vector_ref_2)
+    assert result_vector_ref_1 != result_vector_ref_2
+    assert not (result1 - result2).any()
+    assert not (numpy.array([1, 2, 3]) - result2).any()
 
 
 def test_pipe_operator_with_bundle_and_permutate(setup):

@@ -191,6 +191,7 @@ class MAPINumpy(
     def _internal_normalization(self, vector: numpy.typing.NDArray[numpy.intc]):
         norm = numpy.linalg.norm(vector)
         vector = vector * (self.config.vector_length / norm)
+        vector = vector.astype(numpy.intc)
         return vector
 
     def dsl_function_calc_similarity(
