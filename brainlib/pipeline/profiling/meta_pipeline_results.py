@@ -12,9 +12,15 @@ from collections import defaultdict
 class MetaPipelineResults:
     """Collects profiling results for a pipeline.
 
-    Each metric has exactly one value type. To ensure uniformity among one metric, the method add_key_result_mapping
-    should be used to add one (well allocated) profiling result to the results. To export the results into an
+    Each key/metric has exactly one value type. To export the results into an
     interpretable data format, the method to_data_frame can be used.
+
+    Also Ensures, that each row in the dataframe / list entry has following uniform scheme:
+    (meta_node, x_1, ..., x_c, y_1, ..., y_l, metric_1, metric_2, ...)
+    where x_1, ..., x_c are all ConfigParams from the MetaPipelineConfigSchema with c as the number of ConfigParams,
+    y_1, ..., y_l are all local keys ever used in each collected profiling result with l as the number of
+    local keys, where metric_1, metric_2, ... are the metrics of the profiling result
+    and meta_node is the identifier of the meta node.
     """
 
     pipeline: pipeline_meta_pipeline.MetaPipeline
@@ -123,7 +129,7 @@ class MetaPipelineResults:
         )
 
     def to_pandas_data_frame(self, prefixes: bool = False) -> pd.DataFrame:
-        """Converts the collected results to an pandas data frame.
+        """Converts the collected results to a pandas data frame.
 
         Args:
             prefixes: Whether key identifier prefixes should be used.
