@@ -100,7 +100,7 @@ def test_vsa_vector_import_and_export(setup):
     assert not (numpy.array([1, 2, 3]) - vector_1).any()
 
 
-def test_vsa_implementation_vector_import_and_export(setup):
+def test_vsa_implementation_vector_import_and_export_with_change(setup):
     """Tests VSAImplementation vector import and export behaviour."""
     mapi_numpy, mapi = setup
     internal_vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
@@ -111,7 +111,7 @@ def test_vsa_implementation_vector_import_and_export(setup):
     assert not (numpy.array([2, 3, 1]) - vector_1).any()
 
 
-def test_vsa_vector_import_and_export(setup):
+def test_vsa_vector_import_and_export_with_change(setup):
     """Tests VSAImplementation vector import and export behaviour."""
     mapi_numpy, mapi = setup
     vector_ref_1 = mapi.import_vector(numpy.array([1, 2, 3]))
