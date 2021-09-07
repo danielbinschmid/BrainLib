@@ -3,8 +3,7 @@ from typing import List, Tuple, Optional, Any
 from collections.abc import Callable
 from .dsl_types import DSLType
 from copy import copy
-import brainlib.dsl.core_functions as core_functions
-import brainlib.dsl.math_functions as math_functions
+import brainlib.dsl as dsl
 
 
 class DSLFunctionDef:
@@ -163,7 +162,7 @@ class DSLFunctionDef:
         Behavior:
             A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        return core_functions.Perm(self, permutation=list(key))
+        return dsl.Perm(self, permutation=list(key))
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -180,54 +179,50 @@ class DSLFunctionDef:
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
         if self.active_io_configuration is not None:
-            return core_functions.Perm(self, list(range(lower_bound, upper_bound)))
+            return dsl.Perm(self, list(range(lower_bound, upper_bound)))
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
-    def __add__(self, other: DSLFunctionDef) -> math_functions.Add:
-        return math_functions.Add([self, other])
+    def __add__(self, other: DSLFunctionDef) -> dsl.Add:
+        return dsl.Add(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
 
-    def __sub__(self, other: DSLFunctionDef) -> math_functions.Sub:
-        return math_functions.Sub([self, other])
+    def __sub__(self, other: DSLFunctionDef) -> dsl.Sub:
+        return dsl.Sub(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
 
-    def __mul__(self, other: DSLFunctionDef) -> math_functions.Mul:
-        return math_functions.Mul([self, other])
+    def __mul__(self, other: DSLFunctionDef) -> dsl.Mul:
+        return dsl.Mul(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
 
-    def __truediv__(self, other: DSLFunctionDef) -> math_functions.TrueDiv:
-        return math_functions.TrueDiv([self, other])
+    def __truediv__(self, other: DSLFunctionDef) -> dsl.TrueDiv:
+        return dsl.TrueDiv(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
 
-    def __floordiv__(self, other: DSLFunctionDef) -> math_functions.FloorDiv:
-        return math_functions.FloorDiv([self, other])
+    def __floordiv__(self, other: DSLFunctionDef) -> dsl.FloorDiv:
+        return dsl.FloorDiv(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
 
-    def __and__(self, other: DSLFunctionDef) -> math_functions.And:
-        return math_functions.And((self, other))
+    def __and__(self, other: DSLFunctionDef) -> dsl.And:
+        return dsl.And(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
-    def __or__(self, other: DSLFunctionDef) -> math_functions.Or:
-        return math_functions.Or((self, other))
+    def __or__(self, other: DSLFunctionDef) -> dsl.Or:
+        return dsl.Or(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
-    def __xor__(self, other: DSLFunctionDef) -> math_functions.Xor:
-        return math_functions.Xor((self, other))
+    def __xor__(self, other: DSLFunctionDef) -> dsl.Xor:
+        return dsl.Xor(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
-    def __invert__(self) -> math_functions.Not:
-        return math_functions.Not(self)
+    def __invert__(self) -> dsl.Not:
+        return dsl.Not(self)
 
-    def __lt__(self, other: DSLFunctionDef) -> math_functions.LesserThan:
-        return math_functions.LesserThan((self, other))
+    def __lt__(self, other: DSLFunctionDef) -> dsl.LesserThan:
+        return dsl.LesserThan(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
-    def __le__(self, other: DSLFunctionDef) -> math_functions.LesserEquals:
-        return math_functions.LesserEquals((self, other))
+    def __le__(self, other: DSLFunctionDef) -> dsl.LesserEquals:
+        return dsl.LesserEquals(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
-    def __gt__(self, other: DSLFunctionDef) -> math_functions.GreaterThan:
-        return math_functions.GreaterThan((self, other))
+    def __gt__(self, other: DSLFunctionDef) -> dsl.GreaterThan:
+        return dsl.GreaterThan(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
-    def __ge__(self, other: DSLFunctionDef) -> math_functions.GreaterEquals:
-        return math_functions.GreaterEquals((self, other))
-
-    def __eq__(self, other: DSLFunctionDef) -> math_functions.Equals:
-        return math_functions.Equals((self, other))
-
-    def __ne__(self, other: DSLFunctionDef) -> math_functions.NotEquals:
-        return math_functions.NotEquals((self, other))
+    def __ge__(self, other: DSLFunctionDef) -> dsl.GreaterEquals:
+        return dsl.GreaterEquals(
+            dsl.ComposeTuple(inner_dsl_function_defs=[self, other])
+        )
 
     def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.

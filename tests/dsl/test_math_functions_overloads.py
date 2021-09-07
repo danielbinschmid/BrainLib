@@ -1,8 +1,7 @@
 from __future__ import annotations
 from numpy.testing import assert_almost_equal
 import pytest
-from .dsl_function import Ident
-from .dsl_types import TupleType, ArrayType, BoolType, IntType, FloatType
+from brainlib.dsl import Ident, TupleType, ArrayType, BoolType, IntType, FloatType
 from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
 
 
@@ -104,36 +103,6 @@ def test_greater_equals(setup):
     assert not dsl_function((1.0, 2.0))
     assert dsl_function((1.0, 1.0))
     assert dsl_function((2.0, 1.0))
-
-
-def test_equals(setup):
-    mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
-        Ident()[0] == Ident()[1]
-    )
-    dsl_function = mapi.compile(example_dsl_operation)
-    assert dsl_function((1, 1))
-    assert not dsl_function((1, 2))
-    example_dsl_operation = Ident().with_input(TupleType(FloatType(), FloatType())) >> (
-        Ident()[0] == Ident()[1]
-    )
-    assert dsl_function((1.0, 1.0))
-    assert not dsl_function((1.0, 2.0))
-
-
-def test_not_equals(setup):
-    mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
-        Ident()[0] != Ident()[1]
-    )
-    dsl_function = mapi.compile(example_dsl_operation)
-    assert not dsl_function((1, 1))
-    assert dsl_function((1, 2))
-    example_dsl_operation = Ident().with_input(TupleType(FloatType(), FloatType())) >> (
-        Ident()[0] != Ident()[1]
-    )
-    assert not dsl_function((1.0, 1.0))
-    assert dsl_function((1.0, 2.0))
 
 
 def test_and(setup):
