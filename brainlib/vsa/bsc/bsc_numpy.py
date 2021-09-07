@@ -30,9 +30,7 @@ from .. import InternalVectorRef
 class BSCNumpy(
     BSCPython[numpy.typing.NDArray[bool], Tuple[numpy.typing.NDArray[numpy.intc], int]]
 ):
-    """The documentation for all functions `dsl_function_` following the DSLFunctionDef refomatted in Python convention.
-
-    """
+    """The documentation for all functions `dsl_function_` following the DSLFunctionDef refomatted in Python convention."""
 
     def __init__(self, config: brainlib_vsa.VSAConfig):
         """Create new VSAImplementation

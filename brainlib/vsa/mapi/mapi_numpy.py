@@ -14,8 +14,14 @@ from brainlib.dsl import (
     Normalize,
     RandomVector,
     SetVector,
-    Copy, PermutateInternal, CalcSimilarityInternal, UnpermutateInternal, UnbundleInternal, UnbindInternal,
-    BundleInternal, BindInternal,
+    Copy,
+    PermutateInternal,
+    CalcSimilarityInternal,
+    UnpermutateInternal,
+    UnbundleInternal,
+    UnbindInternal,
+    BundleInternal,
+    BindInternal,
 )
 import brainlib.vsa as brainlib_vsa
 
@@ -68,7 +74,7 @@ class MAPINumpy(
                 self.get_current_vector(vector_ref) for vector_ref in input_argument
             ]
             vector = numpy.multiply(*vectors)
-            assert isinstance(dsl_function_def, Bind)
+            assert isinstance(dsl_function_def, BindInternal)
             if dsl_function_def.new_vector:
                 next_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
                 self.set_current_vector(next_vector_ref, vector)
@@ -87,7 +93,7 @@ class MAPINumpy(
                 self.get_current_vector(vector_ref) for vector_ref in input_argument
             ]
             vector = sum(vectors)
-            assert isinstance(dsl_function_def, Bundle)
+            assert isinstance(dsl_function_def, BundleInternal)
             if dsl_function_def.new_vector:
                 next_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
                 self.set_current_vector(next_vector_ref, vector)
@@ -124,7 +130,7 @@ class MAPINumpy(
             for vector in vectors[1:]:
                 vectors[0] = vectors[0] / vector
                 vectors[0] = vectors[0].astype(numpy.intc)
-                assert isinstance(dsl_function_def, Unbind)
+                assert isinstance(dsl_function_def, UnbindInternal)
                 if dsl_function_def.normalize:
                     vectors[0] = self._internal_normalization(vectors[0])
             if dsl_function_def.new_vector:
@@ -146,7 +152,7 @@ class MAPINumpy(
             ]
             for vector in vectors[1:]:
                 vectors[0] = vectors[0] - vector
-                assert isinstance(dsl_function_def, Unbundle)
+                assert isinstance(dsl_function_def, UnbundleInternal)
                 if dsl_function_def.normalize:
                     vectors[0] = self._internal_normalization(vectors[0])
             if dsl_function_def.new_vector:

@@ -74,7 +74,7 @@ def test_dsl_function_registry_recusive_support_check(setup):
     """Tests if a recursive support check is working as expected."""
     dsl_core_function_registry, dsl_function_registry = setup
 
-    class NewDSLFunctionDef(Permutate):
+    class NewDSLFunctionDef(PermutateInternal):
         pass
 
     example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(

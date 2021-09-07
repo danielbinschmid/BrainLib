@@ -1,6 +1,5 @@
 from typing import Optional, Union, Tuple
 
-from . import Ident
 from .dsl_function import DSLFunctionDef
 from .dsl_types import (
     ArrayType,
@@ -137,10 +136,10 @@ class BundleInternal(DSLFunctionDef):
          - UVector[]
          - (UVector, UVector[])
          - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true and new_vector=true
+       * - normalize=true
          - (UVector[], Vector[])
          - (Vector, (UVector[], Vector[]))
-         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - (UVector, (UVector[], Vector[]))
@@ -161,10 +160,10 @@ class BundleInternal(DSLFunctionDef):
          - (UVector, float)[]
          - (UVector, (UVector, float)[])
          - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true and new_vector=true
+       * - normalize=true
          - ((UVector, float)[], (Vector, float)[])
          - (Vector, ((UVector, float)[], (Vector, float)[]))
-         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - (UVector, ((UVector, float)[], (Vector, float)[]))
@@ -218,26 +217,18 @@ class BundleInternal(DSLFunctionDef):
                 _create_io_configuration(
                     ArrayType(TupleType(output_type, FloatType())), output_type
                 ),
+                _create_io_configuration(
+                    TupleType(ArrayType(UVectorType()), ArrayType(VectorType())),
+                    output_type,
+                ),
+                _create_io_configuration(
+                    TupleType(
+                        ArrayType(TupleType(UVectorType(), FloatType())),
+                        ArrayType(TupleType(VectorType(), FloatType())),
+                    ),
+                    output_type,
+                ),
             ]
-
-            if not normalize:
-                io_configurations.extend(
-                    [
-                        _create_io_configuration(
-                            TupleType(
-                                ArrayType(UVectorType()), ArrayType(VectorType())
-                            ),
-                            UVectorType(),
-                        ),
-                        _create_io_configuration(
-                            TupleType(
-                                ArrayType(TupleType(UVectorType(), FloatType())),
-                                ArrayType(TupleType(VectorType(), FloatType())),
-                            ),
-                            UVectorType(),
-                        ),
-                    ]
-                )
 
         super().__init__(
             io_configurations,
@@ -279,10 +270,10 @@ def Bundle(
          - UVector[]
          - UVector
          - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true and new_vector=true
+       * - normalize=true
          - (UVector[], Vector[])
          - Vector
-         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - UVector
@@ -303,10 +294,10 @@ def Bundle(
          - (UVector, float)[]
          - UVector
          - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true and new_vector=true
+       * - normalize=true
          - ((UVector, float)[], (Vector, float)[])
          - Vector
-         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - UVector
@@ -501,52 +492,52 @@ class UnbundleInternal(DSLFunctionDef):
          - Description
        * - normalize=true
          - Vector[]
-         - Vector
-         - Unbundle all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=false
+         - (Vector, Vector[])
+         - Unbundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false and new_vector=true
          - Vector[]
-         - UVector
-         - Unbundle all except the first vector from the first vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+         - (UVector, Vector[])
+         - Unbundles an array of vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
          - UVector[]
          - Vector
-         - Unbundle all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Unbundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - UVector[]
-         - UVector
-         - Unbundle all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector, the weighting for each vector = 1
+         - (UVector, UVector[])
+         - Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=true
          - (UVector[], Vector[])
-         - Vector
-         - Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - (Vector, (UVector[], Vector[]))
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
-         - UVector
-         - Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+         - (UVector, (UVector[], Vector[]))
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=true
          - (Vector, float)[]
-         - Vector
-         - Unbundle all except the first vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector
-       * - normalize=false
+         - (Vector, (Vector, float)[])
+         - Unbundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
          - (Vector, float)[]
-         - UVector
-         - Unbundle all except the first vector-weighting-pairs from the first one, creates a new vector if new_vector
-       * - normalize=true
+         - (UVector, (Vector, float)[])
+         - Unbundles an array of vector-weighting-pairs
+       * - normalize=true and new_vector=true
          - (UVector, float)[]
-         - Vector
-         - Unbundle all except the first unnormalized vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector
+         - (Vector, (UVector, float)[])
+         - Unbundles an array of unnormalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - (UVector, float)[]
-         - UVector
-         - Unbundle all except the first unnormalized vector-weighting-pairs from the first one, creates a new vector if new_vector
+         - (UVector, (UVector, float)[])
+         - Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
        * - normalize=true
          - ((UVector, float)[], (Vector, float)[])
-         - Vector
-         - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one and normalizes the result, creates a new vector if new_vector
+         - (Vector, ((UVector, float)[], (Vector, float)[]))
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
-         - UVector
-         - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
+         - (UVector, ((UVector, float)[], (Vector, float)[]))
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
 
     normalize: bool
@@ -596,26 +587,18 @@ class UnbundleInternal(DSLFunctionDef):
                 _create_io_configuration(
                     ArrayType(TupleType(output_type, FloatType())), output_type
                 ),
+                _create_io_configuration(
+                    TupleType(ArrayType(UVectorType()), ArrayType(VectorType())),
+                    output_type,
+                ),
+                _create_io_configuration(
+                    TupleType(
+                        ArrayType(TupleType(UVectorType(), FloatType())),
+                        ArrayType(TupleType(VectorType(), FloatType())),
+                    ),
+                    output_type,
+                ),
             ]
-
-            if not normalize:
-                io_configurations.extend(
-                    [
-                        _create_io_configuration(
-                            TupleType(
-                                ArrayType(UVectorType()), ArrayType(VectorType())
-                            ),
-                            UVectorType(),
-                        ),
-                        _create_io_configuration(
-                            TupleType(
-                                ArrayType(TupleType(UVectorType(), FloatType())),
-                                ArrayType(TupleType(VectorType(), FloatType())),
-                            ),
-                            UVectorType(),
-                        ),
-                    ]
-                )
         super().__init__(
             io_configurations,
             input_argument,
@@ -656,10 +639,10 @@ def Unbundle(
          - UVector[]
          - UVector
          - Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true and new_vector=true
+       * - normalize=true
          - (UVector[], Vector[])
          - Vector
-         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - UVector
@@ -680,10 +663,10 @@ def Unbundle(
          - (UVector, float)[]
          - UVector
          - Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true and new_vector=true
+       * - normalize=true
          - ((UVector, float)[], (Vector, float)[])
          - Vector
-         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - UVector
