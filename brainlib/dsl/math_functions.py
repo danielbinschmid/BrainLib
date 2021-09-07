@@ -13,6 +13,8 @@ class Add(DSLCoreFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
+                (TupleType(FloatType(), FloatType()), FloatType()),
+                (TupleType(IntType(), IntType()), IntType()),
             ],
             input_argument,
         )
@@ -34,6 +36,8 @@ class Sub(DSLCoreFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
+                (TupleType(FloatType(), FloatType()), FloatType()),
+                (TupleType(IntType(), IntType()), IntType()),
             ],
             input_argument,
         )
@@ -55,6 +59,8 @@ class Mul(DSLCoreFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
+                (TupleType(FloatType(), FloatType()), FloatType()),
+                (TupleType(IntType(), IntType()), IntType()),
             ],
             input_argument,
         )
@@ -76,6 +82,8 @@ class TrueDiv(DSLCoreFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), FloatType()),
+                (TupleType(FloatType(), FloatType()), FloatType()),
+                (TupleType(IntType(), IntType()), FloatType()),
             ],
             input_argument,
         )
@@ -97,6 +105,8 @@ class FloorDiv(DSLCoreFunctionDef):
             [
                 (ArrayType(FloatType()), FloatType()),
                 (ArrayType(IntType()), IntType()),
+                (TupleType(FloatType(), FloatType()), FloatType()),
+                (TupleType(IntType(), IntType()), IntType()),
             ],
             input_argument,
         )

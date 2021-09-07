@@ -131,14 +131,14 @@ def test_or(setup):
 
 def test_add(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
         Ident()[0] + Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((1, 2)) == 3
     assert dsl_function((1, 1)) == 2
     assert dsl_function((2, 1)) == 3
-    example_dsl_operation = Ident().with_input(ArrayType(FloatType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(FloatType(), FloatType())) >> (
         Ident()[0] + Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -149,14 +149,14 @@ def test_add(setup):
 
 def test_sub(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
         Ident()[0] - Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((1, 2)) == -1
     assert dsl_function((1, 1)) == 0
     assert dsl_function((2, 1)) == 1
-    example_dsl_operation = Ident().with_input(ArrayType(FloatType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(FloatType(), FloatType())) >> (
         Ident()[0] - Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -167,14 +167,14 @@ def test_sub(setup):
 
 def test_mul(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
         Ident()[0] * Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((1, 2)) == 2
     assert dsl_function((1, 1)) == 1
     assert dsl_function((2, 1)) == 2
-    example_dsl_operation = Ident().with_input(ArrayType(FloatType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(FloatType(), FloatType())) >> (
         Ident()[0] * Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -185,7 +185,7 @@ def test_mul(setup):
 
 def test_true_div(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
         Ident()[0] / Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -196,7 +196,7 @@ def test_true_div(setup):
 
 def test_floor_div(setup):
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(IntType())) >> (
+    example_dsl_operation = Ident().with_input(TupleType(IntType(), IntType())) >> (
         Ident()[0] // Ident()[1]
     )
     dsl_function = mapi.compile(example_dsl_operation)

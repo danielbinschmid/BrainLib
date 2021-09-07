@@ -184,19 +184,19 @@ class DSLFunctionDef:
         return self
 
     def __add__(self, other: DSLFunctionDef) -> dsl.Add:
-        return dsl.Add(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
+        return dsl.Add(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
     def __sub__(self, other: DSLFunctionDef) -> dsl.Sub:
-        return dsl.Sub(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
+        return dsl.Sub(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
     def __mul__(self, other: DSLFunctionDef) -> dsl.Mul:
-        return dsl.Mul(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
+        return dsl.Mul(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
     def __truediv__(self, other: DSLFunctionDef) -> dsl.TrueDiv:
-        return dsl.TrueDiv(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
+        return dsl.TrueDiv(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
     def __floordiv__(self, other: DSLFunctionDef) -> dsl.FloorDiv:
-        return dsl.FloorDiv(dsl.ComposeArray(inner_dsl_function_defs=[self, other]))
+        return dsl.FloorDiv(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
 
     def __and__(self, other: DSLFunctionDef) -> dsl.And:
         return dsl.And(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
