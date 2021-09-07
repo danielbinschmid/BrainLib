@@ -50,5 +50,10 @@ export default function addPlotsExampleData(): IPlot[] {
         type: PlotType.LINE_CHART,
         minimized: false,
     });
+    plotsData.push({
+        name: "Confusion Matrix Test",
+        type: PlotType.CONFUSION_MATRIX,
+        minimized: false,
+    });
     return plotsData;
 }

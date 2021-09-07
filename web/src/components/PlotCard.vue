@@ -34,7 +34,7 @@
                         @click.stop="$emit('selectPlot', plot)"
                     >
                         <div class="plot-no-events">
-                            <plot-renderer :plotType="plot.type" />
+                            <plot-renderer :plot="plot" />
                         </div>
                     </div>
                 </v-expand-transition>

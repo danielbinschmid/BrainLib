@@ -75,7 +75,7 @@
                     </v-row>
                     <v-row>
                         <v-col>
-                            <v-btn color="accent" @click="$emit('compute', getFormData)"
+                            <v-btn color="accent" @click="compute"
                                 >Compute</v-btn
                             >
                         </v-col>
@@ -106,8 +106,7 @@ import { getExampleDataFrame } from "../data/ExampleDataFrames";
     },
 })
 export default class ComputePlotForm extends Vue {
-   
-     /**
+    /**
      * Available data for plot and input form rendering.
      */
     @Prop()
@@ -130,6 +129,15 @@ export default class ComputePlotForm extends Vue {
             "Heat Map",
             "Confusion Matrix",
         ]);
+
+    /**
+     *
+     */
+    compute(): void {
+        if(this.isFormIncomplete()){
+            this.$emit("compute", this.getFormData());
+        }
+    }
 
     /**
      * Getter for the available form inputs and controls.
@@ -171,11 +179,26 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
+     *
+     */
+    isFormIncomplete(): boolean {
+        let complete = true;
+
+        for (let key of this.getFormData().keys()) {
+            if (this.getFormData().get(key) == undefined || this.getFormData().get(key) == "") {
+                complete = false;
+            }
+        }
+
+        return complete;
+    }
+
+    /**
      * Getter for the filled in data in the form.
      *
      * @returns a map of all filled in data in the form
      */
-    get getFormData(): Map<
+    getFormData(): Map<
         string,
         string | number | boolean | string[] | number[] | boolean[]
     > {
@@ -184,12 +207,18 @@ export default class ComputePlotForm extends Vue {
             string | number | boolean | string[] | number[] | boolean[]
         > = new Map();
 
+        formData.set(this.typeOfPlotOptions.name, this.typeOfPlotOptions.model);
+
         for (const data of this.formInputs.default) {
-            formData.set(data.name, data.model);
+            if (data.visible) {
+                formData.set(data.name, data.model);
+            }
         }
 
         for (const data of this.formInputs.otherMetrics) {
-            formData.set(data.name, data.model);
+            if (data.visible) {
+                formData.set(data.name, data.model);
+            }
         }
 
         return formData;
@@ -212,15 +241,21 @@ export default class ComputePlotForm extends Vue {
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
         if (this.typeOfPlotOptions.model == "Line Chart") {
-            this.selectedFormInputs = form.getLineChartInputs(this.exampleDataFrame);
+            this.selectedFormInputs = form.getLineChartInputs(
+                this.exampleDataFrame
+            );
         } else if (this.typeOfPlotOptions.model == "Bar Chart") {
             this.selectedFormInputs = form.getBarChart(this.exampleDataFrame);
         } else if (this.typeOfPlotOptions.model == "Scatter Plot") {
-            this.selectedFormInputs = form.getScatterPlot(this.exampleDataFrame);
+            this.selectedFormInputs = form.getScatterPlot(
+                this.exampleDataFrame
+            );
         } else if (this.typeOfPlotOptions.model == "Heat Map") {
             this.selectedFormInputs = form.getHeatMap(this.exampleDataFrame);
         } else if (this.typeOfPlotOptions.model == "Confusion Matrix") {
-            this.selectedFormInputs = form.getConfusionMatrix(this.exampleDataFrame);
+            this.selectedFormInputs = form.getConfusionMatrix(
+                this.exampleDataFrame
+            );
         } else {
             this.selectedFormInputs = {
                 default: [],

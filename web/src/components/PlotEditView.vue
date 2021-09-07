@@ -40,7 +40,7 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plotType="activePlot.type" />
+                        <plot-renderer :plot="activePlot" />
                     </v-card>
                 </div>
             </v-fade-transition>

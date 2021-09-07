@@ -6,6 +6,7 @@
             dense
             filled
             clearable
+            :rules="[val => (val || '').length > 0 || 'This field is required']"
             v-model="formInput.model"
             :label="formInput.label"
             @change="$emit('currentValue', formInput)"
@@ -18,6 +19,7 @@
             clearable
             chips
             multiple
+            :rules="[val => (val || '').length > 0 || 'This field is required']"
             v-model="formInput.model"
             :label="formInput.label"
             @change="$emit('currentValue', formInput)"

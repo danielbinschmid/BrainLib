@@ -135,6 +135,7 @@ export default class PlotsLayout extends Vue {
         >
     ): void {
         this.formData = formData;
+        console.log(this.formData);
         this.plotsData.push({
             name: "Test: " + this.plotsData.length,
             type: PlotType.LINE_CHART,
