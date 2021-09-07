@@ -9,15 +9,13 @@ from brainlib.dsl import (
     DSLFunction,
     Bind,
     Bundle,
-    Permutate,
     Unbind,
     Unbundle,
-    Unpermutate,
     Normalize,
-    CalcSimilarity,
     RandomVector,
     SetVector,
-    Copy,
+    Copy, PermutateInternal, CalcSimilarityInternal, UnpermutateInternal, UnbundleInternal, UnbindInternal,
+    BundleInternal, BindInternal,
 )
 import brainlib.vsa as brainlib_vsa
 
@@ -42,14 +40,14 @@ class MAPINumpy(
         super().__init__(config)
         self.implementations.update(
             {
-                Bind: self.dsl_function_bind,
-                Bundle: self.dsl_function_bundle,
-                Permutate: self.dsl_function_permutate,
-                Unbind: self.dsl_function_unbind,
-                Unbundle: self.dsl_function_unbundle,
-                Unpermutate: self.dsl_function_unpermutate,
+                BindInternal: self.dsl_function_bind,
+                BundleInternal: self.dsl_function_bundle,
+                PermutateInternal: self.dsl_function_permutate,
+                UnbindInternal: self.dsl_function_unbind,
+                UnbundleInternal: self.dsl_function_unbundle,
+                UnpermutateInternal: self.dsl_function_unpermutate,
                 Normalize: self.dsl_function_normalize,
-                CalcSimilarity: self.dsl_function_calc_similarity,
+                CalcSimilarityInternal: self.dsl_function_calc_similarity,
                 RandomVector: self.dsl_function_random_vector,
                 SetVector: self.dsl_function_set_vector,
                 Copy: self.dsl_function_copy,
