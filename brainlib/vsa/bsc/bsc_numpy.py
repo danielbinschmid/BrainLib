@@ -159,7 +159,7 @@ class BSCNumpy(
         Returns:
             The compiled function
         """
-        if input_type == ArrayType(VectorType()):
+        if input_type.is_subtype_of(ArrayType(VectorType())):
 
             def dsl_function_tmp(input_argument: List[InternalVectorRef]) -> Any:
                 return dsl_function(
@@ -172,7 +172,7 @@ class BSCNumpy(
                     )
                 )
 
-        elif input_type == ArrayType(UVectorType()):
+        elif input_type.is_subtype_of(ArrayType(UVectorType())):
 
             def dsl_function_tmp(input_argument: List[InternalVectorRef]) -> Any:
                 return dsl_function(
@@ -185,7 +185,7 @@ class BSCNumpy(
                     )
                 )
 
-        elif input_type == ArrayType(TupleType(VectorType(), FloatType())):
+        elif input_type.is_subtype_of(ArrayType(TupleType(VectorType(), FloatType()))):
 
             def dsl_function_tmp(
                 input_argument: List[Tuple[InternalVectorRef, float]]
@@ -200,7 +200,7 @@ class BSCNumpy(
                     )
                 )
 
-        elif input_type == ArrayType(TupleType(UVectorType(), FloatType())):
+        elif input_type.is_subtype_of(ArrayType(TupleType(UVectorType(), FloatType()))):
 
             def dsl_function_tmp(
                 input_argument: List[Tuple[InternalVectorRef, float]]
@@ -215,7 +215,7 @@ class BSCNumpy(
                     )
                 )
 
-        elif input_type == TupleType(ArrayType(UVectorType()), ArrayType(VectorType())):
+        elif input_type.is_subtype_of(TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))):
 
             def dsl_function_tmp(
                 input_argument: Tuple[List[InternalVectorRef], List[InternalVectorRef]]
