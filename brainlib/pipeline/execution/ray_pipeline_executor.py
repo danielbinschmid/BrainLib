@@ -32,6 +32,14 @@ class RayPipelineExecutor(PipelineExecutor):
         executor = RayExecutor(pipeline, meta_pipeline, pipeline_config, config)
         return executor.execute()
 
+    @staticmethod
+    def shutdown() -> None:
+        """Shut down ray.
+
+        Keep in mind that there is only one ray-instance.
+        Shutting that down will terminate all pipelines using ray!"""
+        ray.shutdown()
+
 
 class RayExecutor(ExecutorBasis):
     """Executes tasks using ray"""

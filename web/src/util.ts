@@ -1,6 +1,6 @@
 /**
  * Helper function to partition an array into a map of subarrays
- * Each item of the original array gets put into the array with the 
+ * Each item of the original array is put into the array with the 
  * key the filter function calculated
  * 
  * @param array The array to split into chunks

@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import List, Tuple, Optional, Any
 from collections.abc import Callable
 from .dsl_types import DSLType
+from copy import copy
 import brainlib.dsl.core_functions as core_functions
 
 
@@ -19,20 +20,20 @@ class DSLFunctionDef:
     input_argument: Optional[DSLFunctionDef]
     """Function input argument. Usually passed from subclass."""
 
-    inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]]
+    inner_dsl_function_defs: Optional[List[DSLFunctionDef]]
     """Specific inner DSLFunctionDef for compilation usage."""
 
-    active_io_configuration: Tuple[DSLType, DSLType]
+    active_io_configuration: Optional[Tuple[DSLType, DSLType]]
     """A specific input and output configuration that is set due to outer constraints."""
 
-    postponed_methods: List[Callable]
+    postponed_methods: List[Tuple[Callable, Tuple]]
     """Methods that need to be reinvoked later, due to missing information."""
 
     def __init__(
         self,
         io_configurations: List[Tuple[DSLType, DSLType]],
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[Tuple[DSLFunctionDef, ...]] = None,
+        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """
         Behavior:
@@ -44,7 +45,27 @@ class DSLFunctionDef:
         self.active_io_configuration = None
         self.postponed_methods = []
 
-    def check_composition(self, input_argument: DSLFunctionDef) -> None:
+    @staticmethod
+    def from_composition(composition: List[DSLFunctionDef]) -> Optional[DSLFunctionDef]:
+        """Constructs a composed DSLFunctionDef out of a composition.
+
+        Args:
+            composition: The given composition including functions that need to be atomic.
+
+        Returns:
+            A composed DSLFunctionDef.
+        """
+        if len(composition) == 0:
+            return None
+        dsl_function_def = composition[0]
+        outer_dsl_function_def = dsl_function_def
+        if len(composition) > 1:
+            for atomic_dsl_function_def in composition[1:]:
+                dsl_function_def.input_argument = atomic_dsl_function_def
+                dsl_function_def = dsl_function_def.input_argument
+        return outer_dsl_function_def
+
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
         """Checks if the composed DSLFunctionDef is type safe.
 
         Args:
@@ -117,7 +138,7 @@ class DSLFunctionDef:
         inner_dsl_function_def = other.traverse_to_inner()
         inner_dsl_function_def.check_composition(self)
         inner_dsl_function_def.input_argument = self
-        composition = other.composition_to_list()
+        composition = other.composition_to_non_atomic_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
         other._continue_method(other.__getitem__)
@@ -135,7 +156,7 @@ class DSLFunctionDef:
         Behavior:
             A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        return core_functions.Perm(self, key)
+        return core_functions.Perm(self, permutation=list(key))
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -152,11 +173,11 @@ class DSLFunctionDef:
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
         if self.active_io_configuration is not None:
-            return core_functions.Perm(self, range(lower_bound, upper_bound))
+            return core_functions.Perm(self, list(range(lower_bound, upper_bound)))
         self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
         return self
 
-    def _postpone_method(self, method: Callable[Any], parameters: Tuple) -> None:
+    def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
 
         Args:
@@ -173,7 +194,7 @@ class DSLFunctionDef:
         else:
             self.postponed_methods.append((method, parameters))
 
-    def _continue_method(self, method: Callable[Any]) -> None:
+    def _continue_method(self, method: Callable) -> None:
         """Continues a postponed method execution.
 
         Args:
@@ -182,7 +203,7 @@ class DSLFunctionDef:
         Behavior:
             Acts like `pass` if the input parameter `method` is not part of `self.postponed_methods`.
         """
-        method, parameters = next(
+        queried_method, parameters = next(
             (
                 postponed_method
                 for postponed_method in self.postponed_methods
@@ -190,11 +211,12 @@ class DSLFunctionDef:
             ),
             (None, None),
         )
-        if method is not None:
-            self.postponed_methods.remove((method, parameters))
-            method(*parameters)
+        if queried_method is not None:
+            self.postponed_methods.remove((queried_method, parameters))
+            assert parameters is not None
+            queried_method(*parameters)
 
-    def traverse_to_inner(self) -> Tuple[DSLFunctionDef, ...]:
+    def traverse_to_inner(self) -> DSLFunctionDef:
         """
         Returns:
             Tuple of most inner atomic `dsl_function_def`.
@@ -205,9 +227,37 @@ class DSLFunctionDef:
         return dsl_function_def
 
     def composition_to_list(self) -> List[DSLFunctionDef]:
-        """
+        """Iterates from top to bottom through `input_argument` and adds
+        all DSLFunctionDef to a list, which is then returned.
+
+        Behaviour:
+            All list elements are atomized DSLFunctionDef.
+            Creates a copy for each atomic DSLFunctionDef.
+
         Returns:
             Composition of atomic `dsl_function_def`.
+        """
+        dsl_function_def = self
+        composition = []
+        atomic_dsl_function_def = dsl_function_def.to_atomic_dsl_function_def()
+        composition.append(atomic_dsl_function_def)
+        while dsl_function_def.input_argument is not None:
+            atomic_dsl_function_def = (
+                dsl_function_def.input_argument.to_atomic_dsl_function_def()
+            )
+            composition.append(atomic_dsl_function_def)
+            dsl_function_def = dsl_function_def.input_argument
+        return composition
+
+    def composition_to_non_atomic_list(self) -> List[DSLFunctionDef]:
+        """Behaves as `composition_to_list` without atomizing DSLFunctionDef instances
+        before adding them to the list.
+
+        Behaviour:
+            The hierarchy of each DSLFunctionDef with its corresponding `input_argument` parameter is kept.
+
+        Returns:
+            Composition of non-atomic `dsl_function_def`.
         """
         dsl_function_def = self
         composition = []
@@ -216,6 +266,79 @@ class DSLFunctionDef:
             composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
         return composition
+
+    def composition_with_inner_dsl_function_defs_to_list(self) -> List[DSLFunctionDef]:
+        """Creates a list of all recursive inner functions.
+
+        Behaviour:
+            Similar to `composition_to_list`, with respect to DSLFunctionDef inner functions.
+
+        Returns:
+            Composition of atomic DSLFunctionDef.
+        """
+
+        def recursive_query(
+            dsl_function_def: DSLFunctionDef,
+            inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
+        ) -> List[DSLFunctionDef]:
+            """Recursive helper function.
+
+            Behaviour:
+                Preorder traversal of inner DSLFunctionDef instances.
+
+            Args:
+                dsl_function_def: DSLFunctionDef input to recurse.
+                inner_dsl_function_defs: A list to append inner_dsl_function_defs recursively.
+
+            Returns:
+                List of atomic DSLFunctionDef.
+            """
+            if inner_dsl_function_defs is None:
+                inner_dsl_function_defs = []
+            for atomic_dsl_function_def in dsl_function_def.composition_to_list():
+                inner_dsl_function_defs.append(atomic_dsl_function_def)
+                if atomic_dsl_function_def.inner_dsl_function_defs is not None:
+                    for (
+                        inner_dsl_function_def
+                    ) in atomic_dsl_function_def.inner_dsl_function_defs:
+                        recursive_query(inner_dsl_function_def, inner_dsl_function_defs)
+            return inner_dsl_function_defs
+
+        return recursive_query(self)
+
+    def to_atomic_dsl_function_def(self) -> DSLFunctionDef:
+        """Removes all internal DSLFunctionDef by creating a new instance of itself,
+        without the `input_argument`.
+
+        Behaviour:
+            Creates a deepcopy for each atomic DSLFunctionDef.
+
+        Returns:
+            An atomic version of `self`
+        """
+        atomic_dsl_function_def = copy(self)
+        atomic_dsl_function_def.input_argument = None
+        return atomic_dsl_function_def
+
+    def cut_dsl_function_def(
+        self,
+        depth: int,
+    ) -> Tuple[Optional[DSLFunctionDef], Optional[DSLFunctionDef]]:
+        """Cuts DSLFunctionDef at input argument.
+
+        Args:
+            depth: The depth where to cut the non atomic DSLFunctionDef.
+
+        Returns:
+            A tuple of both DSLFunctionDef pieces
+        """
+        composition = self.composition_to_list()
+        outer_composition = composition[:depth]
+        inner_composition = composition[depth:]
+        self.input_argument = None
+        outer_dsl_function_def = DSLFunctionDef.from_composition(outer_composition)
+        inner_dsl_function_def = DSLFunctionDef.from_composition(inner_composition)
+        return (outer_dsl_function_def, inner_dsl_function_def)
 
 
 class IncompatibleFunctionInputError(ValueError):
@@ -234,8 +357,5 @@ class DoubleBranchingError(RecursionError):
     """Maximum recursion depth in compilation exceeded. Branching of a maximum depth of one is allowed."""
 
 
-class DSLFunction:
-    """Executable that is returned after DSLFunctionDef compilation."""
-
-    def __call__(input_argument: Optional[Any] = None) -> Any:
-        raise NotImplementedError
+DSLFunction = Callable
+"""Executable that is returned after DSLFunctionDef compilation."""
