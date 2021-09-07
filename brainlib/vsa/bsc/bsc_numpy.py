@@ -3,6 +3,7 @@ import numpy
 import numpy.typing
 from scipy import spatial
 from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
+from .bsc import BSCConfig
 from .bsc_python import BSCPython
 from brainlib.dsl import (
     DSLFunctionDef,
@@ -21,6 +22,9 @@ from brainlib.dsl import (
     UnpermutateInternal,
     ArrayType,
     CalcSimilarityInternal,
+    VectorType,
+    FloatType,
+    DSLType,
 )
 import random
 import brainlib.vsa as brainlib_vsa
@@ -112,7 +116,7 @@ class BSCNumpy(
             vectors = [
                 self.get_current_vector(vector_ref) for vector_ref in vector_refs
             ]
-        vectors_sum = numpy.sum(vectors)
+        vectors_sum = numpy.sum(vectors, axis=0)
         normalized_result = numpy.where(vectors_sum % 2 == 0, False, True)
         if normalize:
             result = normalized_result
@@ -128,7 +132,202 @@ class BSCNumpy(
     def dsl_function_bundle(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        pass
+        assert isinstance(dsl_function_def, BundleInternal)
+        new_vector = dsl_function_def.new_vector
+        normalize = dsl_function_def.normalize
+        input_type, _ = dsl_function_def.active_io_configuration
+        return self._dsl_function_bundle_internal(dsl_function, input_type, new_vector, normalize, False)
+
+    def _dsl_function_bundle_internal(
+        self,
+        dsl_function: DSLFunction,
+        input_type: DSLType,
+        new_vector: bool,
+        normalize: bool,
+        subtract: bool,
+    ) -> DSLFunction:
+        """Compiles a BundleInternal or UnbundleInternal function
+
+        Args:
+            dsl_function: outer function
+            input_type: Input type of the function to compile
+            new_vector: If True, a new vector is created
+            normalize: If True, the resulting vector is normalized
+            subtract: If true, all vectors except the first are subtracted from the first vector
+                Unnormalized vectors come before normalized vectors
+
+        Returns:
+            The compiled function
+        """
+        if input_type == ArrayType(VectorType()):
+
+            def dsl_function_tmp(input_argument: List[InternalVectorRef]) -> Any:
+                return dsl_function(
+                    self._bundle_internal(
+                        [(vector_ref, 1) for vector_ref in input_argument],
+                        [],
+                        new_vector,
+                        normalize,
+                        subtract,
+                    )
+                )
+
+        elif input_type == ArrayType(UVectorType()):
+
+            def dsl_function_tmp(input_argument: List[InternalVectorRef]) -> Any:
+                return dsl_function(
+                    self._bundle_internal(
+                        [],
+                        [(vector_ref, 1) for vector_ref in input_argument],
+                        new_vector,
+                        normalize,
+                        subtract,
+                    )
+                )
+
+        elif input_type == ArrayType(TupleType(VectorType(), FloatType())):
+
+            def dsl_function_tmp(
+                input_argument: List[Tuple[InternalVectorRef, float]]
+            ) -> Any:
+                return dsl_function(
+                    self._bundle_internal(
+                        input_argument,
+                        [],
+                        new_vector,
+                        normalize,
+                        subtract,
+                    )
+                )
+
+        elif input_type == ArrayType(TupleType(UVectorType(), FloatType())):
+
+            def dsl_function_tmp(
+                input_argument: List[Tuple[InternalVectorRef, float]]
+            ) -> Any:
+                return dsl_function(
+                    self._bundle_internal(
+                        [],
+                        input_argument,
+                        new_vector,
+                        normalize,
+                        subtract,
+                    )
+                )
+
+        elif input_type == TupleType(ArrayType(UVectorType()), ArrayType(VectorType())):
+
+            def dsl_function_tmp(
+                input_argument: Tuple[List[InternalVectorRef], List[InternalVectorRef]]
+            ) -> Any:
+                normalized_vector_refs, unnormalized_vector_refs = input_argument
+                return dsl_function(
+                    self._bundle_internal(
+                        [(vector_ref, 1) for vector_ref in normalized_vector_refs],
+                        [(vector_ref, 1) for vector_ref in unnormalized_vector_refs],
+                        new_vector,
+                        normalize,
+                        subtract,
+                    )
+                )
+
+        else:
+
+            def dsl_function_tmp(
+                input_argument: Tuple[
+                    List[Tuple[InternalVectorRef, float]],
+                    List[Tuple[InternalVectorRef, float]],
+                ]
+            ) -> Any:
+                normalized_vector_refs, unnormalized_vector_refs = input_argument
+                return dsl_function(
+                    self._bundle_internal(
+                        normalized_vector_refs,
+                        unnormalized_vector_refs,
+                        new_vector,
+                        normalize,
+                        subtract,
+                    )
+                )
+
+        return dsl_function_tmp
+
+    def _bundle_internal(
+        self,
+        normalized_vector_refs: List[Tuple[InternalVectorRef, float]],
+        unnormalized_vector_refs: List[Tuple[InternalVectorRef, float]],
+        new_vector: bool,
+        normalize: bool,
+        subtract: bool,
+    ) -> InternalVectorRef:
+        """Bundles normalized and unnormalized vectors
+
+        Args:
+            normalized_vector_refs: A list of InternalVectorRef-weight-pairs, that should be bundled
+            unnormalized_vector_refs: A list of InternalVectorRef-weight-pairs that should be bundled
+            new_vector: If true, a new vector is created. Otherwise, the first normalized or unnormalized
+                vector (depends on normalize) is taken and updated
+            normalize: If true, the result is a normalized InternalVectorRef
+            subtract: If true, all vectors except the first are subtracted from the first vector
+                Unnormalized vectors come before normalized vectors
+
+        Returns:
+            The InternalVectorRef which holds the result
+        """
+        assert isinstance(self.config, BSCConfig)
+        all_vectors = []
+        weight_sum = 0
+        use_float_weighting = self.config.bundle_use_float_weighting
+
+        for vector_ref, weight in unnormalized_vector_refs:
+            if not use_float_weighting:
+                weight = round(weight)
+            if weight == 1:
+                all_vectors.append(self.get_current_vector(vector_ref))
+            else:
+                all_vectors.append(self.get_current_vector(vector_ref) * weight)
+            weight_sum += weight
+        for vector_ref, weight in normalized_vector_refs:
+            if not use_float_weighting:
+                weight = round(weight)
+            all_vectors.append(self.get_current_vector(vector_ref) * weight)
+            weight_sum += weight
+
+        sum_vector = numpy.sum(all_vectors, axis=0)
+
+        if subtract:
+            all_vectors[0] = all_vectors[0] * -1
+            if len(normalized_vector_refs) > 0:
+                _, first_weight = normalized_vector_refs[0]
+            else:
+                _, first_weight = unnormalized_vector_refs[0]
+            weight_sum = -weight_sum + 2 * first_weight
+            sum_vector *= -1
+
+        if normalize:
+            if use_float_weighting:
+                result_vector = numpy.around(sum_vector / weight_sum).astype(numpy.intc)
+            else:
+                result_vector = numpy.floor_divide(sum_vector, weight_sum).astype(
+                    numpy.intc
+                )
+        else:
+            if use_float_weighting:
+                result_vector = (
+                    numpy.around(sum_vector).astype(numpy.intc),
+                    round(weight_sum),
+                )
+            else:
+                result_vector = (sum_vector.astype(numpy.intc), weight_sum)
+        if new_vector:
+            update_vector_ref = self.next_vector_ref(not normalize)
+        else:
+            if normalize:
+                update_vector_ref, _ = normalized_vector_refs[0]
+            else:
+                update_vector_ref, _ = unnormalized_vector_refs[0]
+        self.set_current_vector(update_vector_ref, result_vector)
+        return update_vector_ref
 
     def dsl_function_permutate(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -201,7 +400,11 @@ class BSCNumpy(
     def dsl_function_unbundle(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        pass
+        assert isinstance(dsl_function_def, UnbundleInternal)
+        new_vector = dsl_function_def.new_vector
+        normalize = dsl_function_def.normalize
+        input_type, _ = dsl_function_def.active_io_configuration
+        return self._dsl_function_bundle_internal(dsl_function, input_type, new_vector, normalize, False)
 
     def dsl_function_unpermutate(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
