@@ -8,7 +8,7 @@ class CustomTask(Task):
     def __init__(self, node: Node):
         super().__init__(node)
 
-    def run(self, input_properties: List[int]):
+    def run(self, input_properties: List[int], result_acceptor: ResultAcceptor):
         print(input_properties)
 
 

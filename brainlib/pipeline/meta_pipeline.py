@@ -17,15 +17,16 @@ class MetaPipeline:
 
     id: str
     """Identifier of the MetaPipeline."""
+    description: str
+    """Describes what the MetaPipeline is for"""
     meta_nodes: List[pipeline_meta_node.MetaNode]
     """The list of MetaNodes out of which the meta pipeline consists of."""
-    key_generator: pipeline_key_generator.KeyGenerator
-    """The key generator of a meta node. Is used to collect local keys of profiling results collected within the meta 
-    node."""
     config_schema: MetaPipelineConfigSchema
     """Contains the config schemas for all MetaNodes"""
 
-    def __init__(self, id_: str, meta_nodes: List[pipeline_meta_node.MetaNode]):
+    def __init__(
+        self, id_: str, meta_nodes: List[pipeline_meta_node.MetaNode], description=""
+    ):
         """Creates a new meta pipeline instance.
 
         Args:
@@ -34,11 +35,13 @@ class MetaPipeline:
             meta_nodes: The meta nodes of which the pipeline consists of. Since the meta pipeline is an acyclic
                 directed graph, the order of the lists represents the execution order of the pipeline.
                 Must have different ids
+            description: Describes what this MetaPipeline is for
 
         Raises:
             NonUniqueMetaNodeIdException: If multiple MetaNodes have the same id
         """
 
+        self.description = description
         meta_node_ids: Set[str] = set()
         for meta_node in meta_nodes:
             if meta_node.id in meta_node_ids:
@@ -53,7 +56,6 @@ class MetaPipeline:
         for meta_node in meta_nodes:
             meta_node.pipeline = self
         self.config_schema = MetaPipelineConfigSchema(self)
-        self.key_generator = pipeline_key_generator.KeyGenerator(self)
 
 
 class NonUniqueMetaNodeIdException(Exception):

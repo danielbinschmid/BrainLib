@@ -10,6 +10,7 @@ from brainlib.pipeline.configuration.instance_meta_node_config import (
 )
 from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from typing_inspect import is_tuple_type, get_args
+from .profiling.result_acceptor import ResultAcceptor
 
 
 class Task(metaclass=abc.ABCMeta):
@@ -35,15 +36,17 @@ class Task(metaclass=abc.ABCMeta):
 
     @abc.abstractmethod
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         """Method to execute the task.
         Args:
             inputs: The inputs for the task execution.
+            result_acceptor: Can be used to add results
+
         Returns:
             - Dict[str, Any]: The outputs with the output variable identifier as keys from the node above.
             - Optional[str]: The output case.
-            - List[KeyResultMapping]: Profiling results generated during task execution."""
+        """
         raise NotImplementedError()
 
 
@@ -59,11 +62,11 @@ class ConfigTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         """Run method to distribute the configuration values."""
         assert isinstance(self.config, InstanceMetaNodeConfig)
-        return self.config.values, None, []
+        return self.config.values, None
 
 
 class TaskExtended(Task, ABC):
@@ -100,6 +103,19 @@ class TaskExtended(Task, ABC):
             return pipeline_node_schema.NodeSchemaFromTask(cls)
 
 
+class DefaultTask(TaskExtended):
+    """Default task which does nothing, and has no Input or OutputAdapters"""
+
+    input_variables = {}
+    output_variables = {}
+    schema_name = "default"
+
+    def run(
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
+        return {}, None
+
+
 class InputVariablesNotSpecifiedException(Exception):
     """Raised if input variables are not specified but are needed."""
 
@@ -115,13 +131,19 @@ class RawTask(Task):
     def __init__(
         self, node: pipeline_node.Node, schema: pipeline_node_schema.RawNodeSchema
     ):
+        """Creates a new RawTask
+
+        Args:
+            node: The node which is executed
+            schema: The NodeSchema which node has
+        """
         super().__init__(node)
         self.schema = schema
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        task_input = []
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
+        task_input = {}
         for input_var in self.schema.input_variables:
             if input_var.identifier not in inputs.keys():
                 raise MissingInputException(
@@ -130,8 +152,10 @@ class RawTask(Task):
                     + " no parameter in inputs was found."
                 )
             else:
-                task_input.append(inputs[input_var.identifier])
-        outputs = self.schema.task_function(*task_input)
+                task_input[input_var.identifier] = inputs[input_var.identifier]
+        if self.schema.result_acceptor_param is not None:
+            task_input[self.schema.result_acceptor_param] = result_acceptor
+        outputs = self.schema.task_function(**task_input)
         result = {}
         case = None
         if isinstance(outputs, tuple):
@@ -140,31 +164,42 @@ class RawTask(Task):
                 result[output_var.identifier] = outputs[i]
         else:
             result[self.schema.output_variables[case][0].identifier] = outputs
-        return result, None, []
+        return result, None
 
 
 def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     """Function decorator to convert a function into a RawNodeSchema.
+
+    If a parameter is of type ResultAcceptor, a ResultAcceptor is automatically injected
+
     Args:
         func: The function to be converted.
+
     Returns:
         A class (RawNodeSchema) which is a subclass of NodeSchema including the function
         the task will carry out.
-    Restrictions:
-    - needs to be at top level of file and not nested into any functions or classes
+
+    Throws:
+        DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice
     """
     input_variable_names: List[str] = func.__code__.co_varnames
     input_annotations: Dict[str, Type] = {}
     output_annotations: Dict[Optional[str], Dict[str, Any]] = {None: {}}
     output_variable_names: List[str] = []
     schema_name = func.__name__
+    result_acceptor_param: Optional[str] = None
     for input_variable_name in input_variable_names:
         if input_variable_name not in func.__annotations__:
             input_annotations[input_variable_name] = Any
         else:
-            input_annotations[input_variable_name] = func.__annotations__[
-                input_variable_name
-            ]
+            input_type = func.__annotations__[input_variable_name]
+            if input_type != ResultAcceptor:
+                input_annotations[input_variable_name] = input_type
+            else:
+                if result_acceptor_param is not None:
+                    raise DuplicateInjectedResultAcceptorException()
+                else:
+                    result_acceptor_param = input_variable_name
 
     if "return" not in func.__annotations__:
         output_annotations[None]["return_0"] = Any
@@ -184,6 +219,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     return pipeline_node_schema.RawNodeSchema(
         schema_name,
         func,
+        result_acceptor_param,
         input_variables=input_annotations,
         output_variables=output_annotations,
     )
@@ -191,3 +227,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
 
 class MissingInputException(Exception):
     """Raised if an input is missing."""
+
+
+class DuplicateInjectedResultAcceptorException(Exception):
+    """Raised if a ResultAcceptor should be injected twice"""

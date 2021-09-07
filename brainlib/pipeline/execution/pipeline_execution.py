@@ -1,3 +1,4 @@
+from __future__ import annotations
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
 from . import PipelineExecutor
 from .pipeline_execution_status import PipelineExecutionStatus
@@ -6,7 +7,9 @@ from typing import Optional, Tuple
 from .. import MetaPipelineConfigSet, InstanceMetaPipelineConfig
 from concurrent.futures import ThreadPoolExecutor
 from ..constraints import ParsedPipeline
-import pandas as pd
+import pandas
+import itertools
+import brainlib
 
 
 class PipelineExecution:
@@ -47,7 +50,7 @@ class PipelineExecution:
         return self.config_set.pipeline
 
     @property
-    def dataframe(self) -> Optional[pd.DataFrame]:
+    def dataframe(self) -> Optional[pandas.DataFrame]:
         """Dataframe created by result if result exists"""
         if self.result is not None:
             return self.result.to_pandas_data_frame(self.prefixes)
@@ -59,14 +62,16 @@ def execute_pipeline(
     executor: PipelineExecutor,
     execution: PipelineExecution,
     parsed_pipeline: ParsedPipeline,
+    config: brainlib.Config,
 ) -> None:
     """Executes a pipeline on a set of configuration instances.
 
     Args:
         executor: used to execute the pipeline
-        execution: PipelineExecution instance associated with this exeuction,
+        execution: PipelineExecution instance associated with this execution,
             should be updated with results and status changes
         parsed_pipeline: parsed version of the pipeline associated with execution
+        config: Defines type checking for both pipeline parsing and execution
 
     Returns:
         int - the number of failed executions
@@ -84,9 +89,7 @@ def execute_pipeline(
 
     execution.status = PipelineExecutionStatus.INITIALIZING
     meta_pipeline_config_set = execution.config_set
-    execution_result = MetaPipelineResults(meta_pipeline_config_set.pipeline, [])
     instance_configs = meta_pipeline_config_set.create_instances()
-    print(f"instance configs: {len(instance_configs)}")
     pool = ThreadPoolExecutor()
 
     assert all(
@@ -98,7 +101,7 @@ def execute_pipeline(
         pool.map(
             lambda args: _execute_pipeline_on_instance(*args),
             (
-                (executor, parsed_pipeline, instance_config)
+                (executor, parsed_pipeline, instance_config, config)
                 for instance_config in instance_configs
             ),
         )
@@ -109,9 +112,13 @@ def execute_pipeline(
         if has_failures
         else PipelineExecutionStatus.SUCCESS
     )
-    for _, result in results:
-        for key_result_mapping in result.results:
-            execution_result.add_key_result_mapping(key_result_mapping)
+    result_mappings = [result.results for _, result in results]
+    execution_result = MetaPipelineResults(
+        meta_pipeline_config_set.pipeline,
+        list(itertools.chain(*result_mappings)),
+        config.profiling_type_checking,
+        config.profiling_interfere_types,
+    )
     execution.result = execution_result
 
 
@@ -119,6 +126,7 @@ def _execute_pipeline_on_instance(
     executor: PipelineExecutor,
     parsed_pipeline: ParsedPipeline,
     instance_config: InstanceMetaPipelineConfig,
+    config: brainlib.Config,
 ) -> Tuple[bool, MetaPipelineResults]:
     """Executes a ParsesPipeline with a specified executor
 
@@ -126,6 +134,7 @@ def _execute_pipeline_on_instance(
         executor: The PipelineExecutor used to execute the pipeline
         parsed_pipeline: parsed version of the pipeline, must not have any errors
         instance_config: config parameters used to execute the pipeline
+        config: Defines profiling type checking and interference
 
     Returns:
         First result defines if the execution has errors, second parameter
@@ -134,7 +143,7 @@ def _execute_pipeline_on_instance(
 
     # TODO: better error handling
     return False, executor.execute_pipeline(
-        parsed_pipeline, instance_config.pipeline, instance_config
+        parsed_pipeline, instance_config.pipeline, instance_config, config
     )
 
 
