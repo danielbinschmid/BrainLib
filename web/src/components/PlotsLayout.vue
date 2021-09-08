@@ -1,6 +1,10 @@
 <template>
     <div>
-        <compute-plot-form @compute="computePlot" :dataFrame="dataFrame" />
+        <compute-plot-form
+            @compute="formData = $event"
+            :dataFrame="dataFrame"
+            :plotNames="allPlotNames"
+        />
 
         <v-container fluid>
             <v-row>
@@ -41,11 +45,11 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import ComputePlotForm from "../components/ComputePlotForm.vue";
 import PlotCard from "../components/PlotCard.vue";
 import PlotEditView from "../components/PlotEditView.vue";
-import exampleData, { IPlot } from "../data/Plot";
+import { IPlot } from "../data/Plot";
 import { PlotType } from "../components/PlotType";
 import * as api from "../data/api";
 /**
@@ -64,10 +68,10 @@ export default class PlotsLayout extends Vue {
     private activePlot: IPlot | null = null;
     private numberOfDisplayedPlots = 6;
     private defaultNumberOfPlots = 6;
-    private formData!: Map<
+    private formData: Map<
         string,
         string | number | boolean | string[] | number[] | boolean[]
-    >;
+    > = new Map();
 
     /**
      * Available data for plot and input form rendering.
@@ -77,9 +81,25 @@ export default class PlotsLayout extends Vue {
 
     /**
      * Getter for the plots' data.
+     *
+     * @returns the IPlot[] list of plots' data
      */
     get plots(): IPlot[] {
         return this.plotsData;
+    }
+
+    /**
+     * Getter for the form data.
+     *
+     * @returns the Map<key, value> with form data,
+     *          where key is the name of form input
+     *          and value the value of the form input
+     */
+    get getFormData(): Map<
+        string,
+        string | number | boolean | string[] | number[] | boolean[]
+    > {
+        return this.formData;
     }
 
     /**
@@ -96,6 +116,61 @@ export default class PlotsLayout extends Vue {
      */
     get numberOfPlots(): number {
         return this.numberOfDisplayedPlots;
+    }
+
+    /**
+     * Getter for all existing plot names without whitespaces.
+     * 
+     * @returns the list of all plot names without whitespaces
+     */
+    get allPlotNames(): string[] {
+        return this.plots.map((data) => {
+            return data.name.replace(/\s/g, "");
+        });
+    }
+
+    /**
+     * Get the plot type out of the form data.
+     *
+     * @param formData which contains the type of the plot
+     * @returns the PlotType
+     */
+    getPlotType(
+        formData: Map<
+            string,
+            string | number | boolean | string[] | number[] | boolean[]
+        >
+    ): PlotType {
+        let plotType: PlotType = PlotType.LINE_CHART;
+
+        if (formData.get("Type of Plot") == PlotType.BAR_CHART) {
+            plotType = PlotType.BAR_CHART;
+        } else if (formData.get("Type of Plot") == PlotType.SCATTER_PLOT) {
+            plotType = PlotType.SCATTER_PLOT;
+        } else if (formData.get("Type of Plot") == PlotType.HEAT_MAP) {
+            plotType = PlotType.HEAT_MAP;
+        } else if (formData.get("Type of Plot") == PlotType.CONFUSION_MATRIX) {
+            plotType = PlotType.CONFUSION_MATRIX;
+        }
+
+        return plotType;
+    }
+
+    /**
+     * Get the plot name out of the form data.
+     *
+     * @param formData which contains the name
+     * @returns the name of the plot
+     */
+    getPlotName(
+        formData: Map<
+            string,
+            string | number | boolean | string[] | number[] | boolean[]
+        >
+    ): string {
+        return (
+            String(formData.get("Name of Plot")) ?? "Plot" + this.plots.length
+        );
     }
 
     /**
@@ -128,28 +203,18 @@ export default class PlotsLayout extends Vue {
     /**
      * Add more examples of plots to the Web UI.
      */
-    computePlot(
-        formData: Map<
-            string,
-            string | number | boolean | string[] | number[] | boolean[]
-        >
-    ): void {
-        this.formData = formData;
-        console.log(this.formData);
+    @Watch("formData")
+    computePlot(): void {
+        console.log("von layout");
+        console.log(this.getFormData);
         this.plotsData.push({
-            name: "Test: " + this.plotsData.length,
-            type: PlotType.LINE_CHART,
+            name: this.getPlotName(this.getFormData),
+            type: this.getPlotType(this.getFormData),
             minimized: false,
+            data: this.getFormData,
         });
+        console.log(this.allPlotNames);
         this.numberOfDisplayedPlots = this.plotsData.length;
-    }
-
-    /**
-     * Vue: Run code after an instance is created.
-     * (Loading the example data into the array before rendering the page.)
-     */
-    created(): void {
-        this.plotsData = exampleData();
     }
 }
 </script>

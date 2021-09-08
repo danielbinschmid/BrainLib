@@ -10,7 +10,6 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import VueApexCharts from "vue-apexcharts";
 import * as api from "../data/api";
 
 @Component({

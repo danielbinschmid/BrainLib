@@ -36,7 +36,7 @@
                             </v-tooltip>
 
                             <v-btn icon @click="closeEditView" color="white">
-                                <v-icon>mdi-close-outline</v-icon>
+                                <v-icon>mdi-close-thick</v-icon>
                             </v-btn>
                         </v-card-title>
 
