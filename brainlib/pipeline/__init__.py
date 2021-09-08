@@ -20,6 +20,7 @@ from .meta_pipeline import MetaPipeline
 from .configuration.meta_pipeline_config import MetaPipelineConfig
 from .configuration.meta_pipeline_config_schema import MetaPipelineConfigSchema
 from .configuration.meta_pipeline_config_set import MetaPipelineConfigSet
+from .configuration.meta_pipeline_config_set_like import MetaPipelineConfigSetLike
 from .node import Node
 from .node_schema import NodeSchema, default_node_schema
 from .property import Property, InputProperty, OutputProperty
@@ -53,6 +54,7 @@ __all__ = [
     "MetaPipeline",
     "MetaPipelineConfig",
     "MetaPipelineConfigSet",
+    "MetaPipelineConfigSetLike",
     "MetaPipelineConfigSchema",
     "MetaPipelineResults",
     "WrongTypeException",

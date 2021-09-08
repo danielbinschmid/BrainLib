@@ -24,6 +24,8 @@ class PipelineParseErrorType(Enum):
     """The pipeline has no end node"""
     MISSING_INGOING_CONNECTIONS = auto()
     """An InputProperty has no ingoing connections"""
+    MISSING_INPUT_ADAPTERS = auto()
+    """A Node with a schema that requires inputs has no InputAdapters"""
     MISSING_CYCLE_CONDITION = auto()
     """A loop is missing a condition"""
     UNREACHABLE_NODE = auto()

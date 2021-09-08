@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Optional, Dict, Callable
+from typing import Optional, Dict, Callable, List
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
@@ -8,7 +8,7 @@ import brainlib.webserver
 from .pipeline import (
     NodeSchema,
     MetaPipeline,
-    MetaPipelineConfigSet,
+    MetaPipelineConfigSetLike,
     generate_node_schema,
     default_node_schema,
 )
@@ -99,7 +99,7 @@ class BrainLib:
 
     def execute_pipeline(
         self,
-        config_set: MetaPipelineConfigSet,
+        config_set: MetaPipelineConfigSetLike,
         executor: Optional[PipelineExecutor] = None,
         blocking: bool = True,
     ) -> PipelineExecution:
@@ -121,9 +121,10 @@ class BrainLib:
         """
 
         executor = executor or self.config.default_executor
-        execution = PipelineExecution(uuid.uuid4().hex, config_set)
+        meta_pipeline_config_set = config_set.to_meta_pipeline_config_set()
+        execution = PipelineExecution(uuid.uuid4().hex, meta_pipeline_config_set)
         self.pipeline_executions[execution.id] = execution
-        parsed_pipeline = ParsedPipeline(config_set.pipeline)
+        parsed_pipeline = ParsedPipeline(meta_pipeline_config_set.pipeline)
         if blocking:
             execute_pipeline(executor, execution, parsed_pipeline, self.config)
         else:
@@ -151,6 +152,23 @@ class BrainLib:
         node_schema = generate_node_schema(func)
         self.register_node_schema(node_schema)
         return node_schema
+
+    def get_pipeline_executions(
+        self, meta_pipeline: MetaPipeline
+    ) -> List[PipelineExecution]:
+        """Gets all Executions of a specific pipeline
+
+        Args:
+            meta_pipeline: The MetaPipeline to get executions from
+
+        Returns:
+            A list with all executions of the specified MetaPipeline
+        """
+        return [
+            execution
+            for execution in self.pipeline_executions.values()
+            if execution.pipeline == meta_pipeline
+        ]
 
 
 def _start_webserver(host: str, port: int, app: Flask, log: bool) -> None:

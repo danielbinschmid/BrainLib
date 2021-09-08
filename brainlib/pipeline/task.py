@@ -146,7 +146,7 @@ class RawTask(Task):
     def run(
         self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
     ) -> Tuple[Dict[str, Any], Optional[str]]:
-        task_input = []
+        task_input = {}
         for input_var in self.schema.input_variables:
             if input_var.identifier not in inputs.keys():
                 raise MissingInputException(
@@ -155,10 +155,10 @@ class RawTask(Task):
                     + " no parameter in inputs was found."
                 )
             else:
-                task_input.append(inputs[input_var.identifier])
+                task_input[input_var.identifier] = inputs[input_var.identifier]
         if self.schema.result_acceptor_param is not None:
             task_input[self.schema.result_acceptor_param] = result_acceptor
-        outputs = self.schema.task_function(*task_input)
+        outputs = self.schema.task_function(**task_input)
         result = {}
         case = None
         if isinstance(outputs, tuple):
@@ -174,8 +174,6 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     """Function decorator to convert a function into a RawNodeSchema.
 
     If a parameter is of type ResultAcceptor, a ResultAcceptor is automatically injected
-    Restrictions:
-    - needs to be at top level of file and not nested into any functions or classes
 
     Args:
         func: The function to be converted.
