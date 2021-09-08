@@ -47,11 +47,11 @@ def test_index_operator_incompatible(setup):
     """Tests if unnecessary use of index operator raises an exception a expected."""
     mapi_numpy, mapi = setup
     with pytest.raises(SingularTypeError):
-        mapi.compile(Bundle().with_input(ArrayType(UVectorType()))[0])
+        mapi.compile(Bundle().with_input(ArrayType(UVectorType()))[0] >> Permutate())
     with pytest.raises(SingularTypeError):
-        mapi.compile(Bind().with_input(ArrayType(UVectorType()))[0])
+        mapi.compile(Bind().with_input(ArrayType(UVectorType()))[0] >> Permutate())
     with pytest.raises(SingularTypeError):
-        mapi.compile(Permutate().with_input(UVectorType())[0])
+        mapi.compile(Permutate().with_input(UVectorType())[0] >> Permutate())
     with pytest.raises(ValueError):
         Ident().with_input(ArrayType(UVectorType()))[0]
 
@@ -440,18 +440,16 @@ def test_if_function(setup):
 def test_seq_function(setup):
     """Tests sequence operation on vectors. The result of the first operation is carried over using a store."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(
-        TupleType(UVectorType(), UVectorType())
-    ) >> Seq(inner_dsl_function_defs=[Perm(Bind()), Bundle()])
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
+        inner_dsl_function_defs=[Perm(Bind()), Bundle()]
+    )
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
     result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([2, 6, 12]) - result).any()
-    example_dsl_operation = Ident().with_input(
-        TupleType(UVectorType(), UVectorType())
-    ) >> Seq(
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[
             Perm(Permutate(Bundle())),
             Perm(Permutate(Bundle())),
@@ -470,9 +468,7 @@ def test_seq_function(setup):
 def test_seq_function_with_new_vector(setup):
     """Tests sequence operation on vectors. A new vector is created for the result."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(
-        TupleType(UVectorType(), UVectorType())
-    ) >> Seq(
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[Perm(Bind(new_vector=True)), Bundle(new_vector=True)]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -481,9 +477,7 @@ def test_seq_function_with_new_vector(setup):
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
     result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([2, 4, 6]) - result).any()
-    example_dsl_operation = Ident().with_input(
-        TupleType(UVectorType(), UVectorType())
-    ) >> Seq(
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[
             Perm(Permutate(Bundle(new_vector=True))),
             Perm(Permutate(Bundle(new_vector=True))),

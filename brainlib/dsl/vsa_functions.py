@@ -583,7 +583,7 @@ class UnbundleInternal(DSLFunctionDef):
 
         else:
             io_configurations = [
-                _create_io_configuration(ArrayType(VectorType()), output_type),
+                _create_io_configuration(ArrayType(output_type), output_type),
                 _create_io_configuration(
                     ArrayType(TupleType(output_type, FloatType())), output_type
                 ),

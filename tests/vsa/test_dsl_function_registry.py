@@ -32,7 +32,7 @@ def setup():
 def test_dsl_function_registry_supports_function(setup):
     """Checks for initial DSLFunctionRegistry and DSLCoreFunctionRegistry support."""
     dsl_core_function_registry, dsl_function_registry = setup
-    example_dsl_operation = Bind() >> Permutate()
+    example_dsl_operation = Normalize().with_input(UVectorType())
     assert dsl_function_registry.supports_function_without_core_function_registry(
         example_dsl_operation
     )
@@ -58,11 +58,11 @@ def test_dsl_function_registry_does_not_support_function(setup):
     )
     assert dsl_function_registry.supports_function(example_dsl_operation)
 
-    class NewDSLFunctionDef(Bundle):
+    class NewDSLFunctionDef(BundleInternal):
         pass
 
     example_dsl_operation = (
-        Ident().with_input(TupleType(VectorType())) >> NewDSLFunctionDef()
+        Ident().with_input(ArrayType(UVectorType())) >> NewDSLFunctionDef()
     )
     assert not dsl_function_registry.supports_function_without_core_function_registry(
         example_dsl_operation

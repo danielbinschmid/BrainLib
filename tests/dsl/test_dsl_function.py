@@ -14,8 +14,8 @@ def setup():
 
 def test_dsl_composition_check():
     """Tests if incompatible DSLType headers raise an exception as expected."""
-    Permutate(Permutate().with_input(VectorType()))
-    Permutate(Bundle().with_input(ArrayType(VectorType())))
+    Permutate(Permutate().with_input(UVectorType()))
+    Permutate(Bundle().with_input(ArrayType(UVectorType())))
     with pytest.raises(Exception):
         Bundle().with_input(ArrayType(IntType()))
     with pytest.raises(Exception):
@@ -34,18 +34,18 @@ def test_multi_io_configuration():
 def test_dsl_function_def_type_safety(setup):
     """Tests if composed DSL function definitions are type safe."""
     with pytest.raises(Exception):
-        ComposeTuple(VectorType())
+        ComposeTuple(UVectorType())
     with pytest.raises(Exception):
-        ComposeArray(VectorType())
+        ComposeArray(UVectorType())
     with pytest.raises(Exception):
-        Bundle(TupleType(VectorType(), VectorType()))
+        Bundle(TupleType(UVectorType(), UVectorType()))
 
 
 def test_ident_function_composition_conversion(setup):
     """Tests if composition conversion works properly."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Permutate().with_input(VectorType())
+        Permutate().with_input(UVectorType())
         >> Ident()
         >> Permutate()
         >> Ident()
@@ -84,14 +84,14 @@ def test_dsl_function_atomicity_conversion(setup):
 def test_dsl_function_composition_conversion_atomicity(setup):
     """Tests composition to list conversion for atomicity correctness."""
     example_dsl_operation = (
-        Permutate().with_input(VectorType())
+        Permutate().with_input(UVectorType())
         >> Ident()
         >> Permutate()
         >> Ident()
         >> Permutate()
     )
     composition = example_dsl_operation.composition_to_list()
-    assert len(composition) == 5
+    assert len(composition) == 8
     for atomic_dsl_function_def in composition:
         assert len(atomic_dsl_function_def.composition_to_list()) == 1
 
@@ -100,7 +100,7 @@ def test_composition_with_inner_dsl_function_defs_to_list(setup):
     """Tests if composition conversion with respect to inner DSLFunctionDef works as expected."""
     example_dsl_operation = ComposeTuple(
         inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
-    ).with_input(VectorType())
+    ).with_input(UVectorType())
     dsl_function_defs = (
         example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
     )
@@ -109,7 +109,7 @@ def test_composition_with_inner_dsl_function_defs_to_list(setup):
         assert dsl_function_def.input_argument is None
     example_dsl_operation = Ident() >> ComposeTuple(
         inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
-    ).with_input(VectorType())
+    ).with_input(UVectorType())
     dsl_function_defs = (
         example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
     )

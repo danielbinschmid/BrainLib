@@ -41,6 +41,21 @@ def test_bundle(setup):
     assert not (numpy.array([2, 4, 6]) - result).any()
 
 
+def test_bundle_with_normalization(setup):
+    """Tests if the bundle operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bundle(normalize=True, new_vector=True).with_input(
+        ArrayType(UVectorType())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    (result, counter) = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - result).any()
+    assert counter == 2
+
+
 def test_bind(setup):
     """Tests if the bind operation behaves as expected."""
     mapi_numpy, mapi = setup
@@ -50,8 +65,23 @@ def test_bind(setup):
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
     result = mapi_numpy.export_vector(result_vector_ref)
-    print(result)
     assert not (numpy.array([1, 4, 9]) - result).any()
+
+
+def test_bind_with_normalization(setup):
+    """Tests if the bundle operation behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bind(normalize=True, new_vector=True).with_input(
+        ArrayType(UVectorType())
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
+    (result, counter) = mapi_numpy.export_vector(result_vector_ref)
+    print(result, counter)
+    assert not (numpy.array([0, 2, 4]) - result).any()
+    assert counter == 2
 
 
 def test_unpermutate_as_circular_shift(setup):
