@@ -29,16 +29,27 @@ export interface IFormInput {
     value?: string | number | boolean | string[] | number[] | boolean[];
     min?: number;
     max?: number;
+    required?: boolean;
 }
 
 /**
- * Checks whether the variable is undefined.
+ * Checks whether the visibility is undefined.
  * 
- * @param visible is the variable that is being checked
- * @returns true if the variable is undefined
+ * @param visible is being checked
+ * @returns true if visible is undefined else value of visible itself
  */
 function isVisibleUndefined(visible: boolean | undefined): boolean {
     return typeof (visible) == "boolean" ? visible : true;
+}
+
+/**
+ * Checks if required is defined.
+ * 
+ * @param required which is checked 
+ * @returns false if required is undefined, else the value of required itself
+ */
+function isRequiredDefined(required: boolean | undefined): boolean {
+    return typeof (required) != "undefined" ? required : false;
 }
 
 /**
@@ -46,10 +57,11 @@ function isVisibleUndefined(visible: boolean | undefined): boolean {
  * 
  * @param name /id of the autocomplete
  * @param items whit which the autocomplete should be filled with
- * @param visible in the Web UI if true, else not
+ * @param visible (optional) in the Web UI if true, else not
+ * @param required (optional) autocomplete input
  * @returns the IFormInput for the type autocomplete
  */
-export function generateAutocomplete(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
+export function generateAutocomplete(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean, required?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.AUTOCOMPLETE,
@@ -60,6 +72,7 @@ export function generateAutocomplete(name: string, items: (string | number | boo
         condition: null,
         label: name,
         items: items,
+        required: isRequiredDefined(required),
     }
 }
 
@@ -68,10 +81,11 @@ export function generateAutocomplete(name: string, items: (string | number | boo
  * 
  * @param name /id of the autocomplete
  * @param items whit which the autocomplete should be filled with
- * @param visible in the Web UI if true, else not
+ * @param visible (optional) in the Web UI if true, else not
+ * @param required (optional) autocomplete with multiple selections
  * @returns the IFormInput for the type autocomplete
  */
- export function generateAutocompleteChips(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
+export function generateAutocompleteChips(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean, required?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.AUTOCOMPLETE_CHIPS,
@@ -82,6 +96,7 @@ export function generateAutocomplete(name: string, items: (string | number | boo
         condition: null,
         label: name,
         items: items,
+        required: isRequiredDefined(required),
     }
 }
 
@@ -89,6 +104,7 @@ export function generateAutocomplete(name: string, items: (string | number | boo
  * Generates a checkbox form input.
  * 
  * @param name /id of the checkbox
+ * @param visible (optional) in the Web UI if true, else not 
  * @returns the IFormInput for the type checkbox
  */
 export function generateCheckbox(name: string, visible?: boolean): IFormInput {
@@ -110,6 +126,7 @@ export function generateCheckbox(name: string, visible?: boolean): IFormInput {
  * 
  * @param name /id of the checkbox group
  * @param items are the members of the checkbox group
+ * @param visible (optional) in the Web UI if true, else not
  * @returns the IFormInput for the type checkbox group
  */
 export function generateCheckboxGroup(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
@@ -129,9 +146,11 @@ export function generateCheckboxGroup(name: string, items: (string | number | bo
  * Generates a text field form input.
  * 
  * @param name /id of the text field
+ * @param visible (optional) in the Web UI if true, else not
+ * @param required (optional) text field
  * @returns the IFormInput for the type text field
  */
-export function generateTextField(name: string, visible?: boolean): IFormInput {
+export function generateTextField(name: string, visible?: boolean, required?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.TEXT,
@@ -141,6 +160,7 @@ export function generateTextField(name: string, visible?: boolean): IFormInput {
         depends: null,
         condition: null,
         label: name,
+        required: isRequiredDefined(required),
     }
 }
 
@@ -148,9 +168,11 @@ export function generateTextField(name: string, visible?: boolean): IFormInput {
  * Generate a textarea form input.
  * 
  * @param name /id of the textarea
+ * @param visible (optional) in the Web UI if true, else not
+ * @param required (optional) textarea
  * @returns the IFormInput for the type textarea
  */
-export function generateTextarea(name: string, visible?: boolean): IFormInput {
+export function generateTextarea(name: string, visible?: boolean, required?: boolean): IFormInput {
     return {
         name: name,
         type: FormType.TEXTAREA,
@@ -160,6 +182,7 @@ export function generateTextarea(name: string, visible?: boolean): IFormInput {
         depends: null,
         condition: null,
         label: name,
+        required: isRequiredDefined(required),
     }
 }
 
@@ -168,6 +191,7 @@ export function generateTextarea(name: string, visible?: boolean): IFormInput {
  * 
  * @param name /id of the radio button group
  * @param items are the members of the radio button group
+ * @param visible (optional) in the Web UI if true, else not
  * @returns the IFormInput for the type radio
  */
 export function generateRadioButtonGroup(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
@@ -189,6 +213,7 @@ export function generateRadioButtonGroup(name: string, items: (string | number |
  * @param name /id of the slider
  * @param min value of the slider limit
  * @param max value of the slider limit
+ * @param visible (optional) in the Web UI if true, else not
  * @returns the IFormInput for the type slider
  */
 export function generateSlider(name: string, min: number, max: number, visible?: boolean): IFormInput {
@@ -210,6 +235,7 @@ export function generateSlider(name: string, min: number, max: number, visible?:
  * Generate a switch input.
  * 
  * @param name /id of the switch
+ * @param visible (optional) in the Web UI if true, else not
  * @returns the IFormInput for the type switch
  */
 export function generateSwitch(name: string, visible?: boolean): IFormInput {
@@ -256,7 +282,6 @@ export function connectFormInputs(parent: IFormInput, child: IFormInput, conditi
     child.depends = parent.name;
     child.condition = condition;
 }
-
 
 /**
  * Overrides the old label of the form input with the new specified label.
@@ -314,6 +339,16 @@ export function setSliderMax(input: IFormInput, max: number): void {
  */
 export function setValue(input: IFormInput, value: string | number | boolean | string[] | number[] | boolean[]): void {
     input.value = value;
+}
+
+/**
+ * Set new required for the form input.
+ * 
+ * @param input which required should be set
+ * @param required form input
+ */
+export function setRequired(input: IFormInput, required: boolean): void {
+    input.required = required;
 }
 
 /**

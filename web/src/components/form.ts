@@ -8,7 +8,7 @@ import * as api from "../data/api";
  * @returns the IFormInput of the type autocomplete for the x-axis of the plot
  */
 function xAxisMetric(options: (string | number | boolean | string[] | number[] | boolean[])[]): FormInput.IFormInput {
-    return FormInput.generateAutocomplete("x-Axis Metric", options);
+    return FormInput.generateAutocomplete("x-Axis Metric", options, true, true);
 }
 
 /**
@@ -18,7 +18,7 @@ function xAxisMetric(options: (string | number | boolean | string[] | number[] |
  * @returns the IFormInput of the type autocomplete for the y-axis of the plot
  */
 function yAxisMetric(options: (string | number | boolean | string[] | number[] | boolean[])[]): FormInput.IFormInput {
-    return FormInput.generateAutocomplete("y-Axis Metric", options);
+    return FormInput.generateAutocomplete("y-Axis Metric", options, true, true);
 }
 
 /**
@@ -28,7 +28,7 @@ function yAxisMetric(options: (string | number | boolean | string[] | number[] |
  * @returns the IFormInput of the type autocomplete for the metrics to compare of the plot
  */
 function metricToCompare(options: (string | number | boolean | string[] | number[] | boolean[])[]): FormInput.IFormInput {
-    return FormInput.generateAutocomplete("Metric to Compare", options);
+    return FormInput.generateAutocomplete("Metric to Compare", options, true, true);
 }
 
 /**
@@ -101,7 +101,7 @@ function defaultForm(dataFrame: api.DataFrame | null | undefined): {
             if (typeof (compareMetric.items) != "undefined") {
                 for (const item of compareMetric.items) {
                     if (dataFrame.dataType[item.toString()] == "String" || dataFrame.dataType[item.toString()] == "Int" || dataFrame.dataType[item.toString()] == "Float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
+                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
                         FormInput.connectFormInputs(compareMetric, child, item.toString());
                         inputs.otherMetrics.push(child);
                     } else if (dataFrame.dataType[item.toString()] == "Bool") {
@@ -196,16 +196,7 @@ export function getConfusionMatrix(dataFrame: api.DataFrame | null | undefined):
     const confusionMatrixInputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
-    } = {
-        default: [],
-        otherMetrics: [],
-    };
-
-    if (dataFrame != null && dataFrame != undefined) {
-        confusionMatrixInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataType)));
-        confusionMatrixInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataType)));
-        confusionMatrixInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
-    }
+    } = getHeatMap(dataFrame);
 
     return confusionMatrixInputs;
 }

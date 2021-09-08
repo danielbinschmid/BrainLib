@@ -128,10 +128,11 @@ export default class ComputePlotForm extends Vue {
             "Scatter Plot",
             "Heat Map",
             "Confusion Matrix",
-        ]);
+        ], true, true);
 
     /**
-     *
+     * Get the data for plot computation out of the form, only if 
+     * all required inputs are filled out.
      */
     compute(): void {
         if(this.isFormIncomplete()){
@@ -179,7 +180,7 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
-     *
+     * Checks if the form is incomplete.
      */
     isFormIncomplete(): boolean {
         let complete = true;

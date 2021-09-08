@@ -6,7 +6,7 @@
             dense
             filled
             clearable
-            :rules="[val => (val || '').length > 0 || 'This field is required']"
+            :rules="[rule]"
             v-model="formInput.model"
             :label="formInput.label"
             @change="$emit('currentValue', formInput)"
@@ -19,7 +19,7 @@
             clearable
             chips
             multiple
-            :rules="[val => (val || '').length > 0 || 'This field is required']"
+            :rules="[rule]"
             v-model="formInput.model"
             :label="formInput.label"
             @change="$emit('currentValue', formInput)"
@@ -59,6 +59,7 @@
             v-model="formInput.model"
             filled
             :label="formInput.label"
+            :rules="[rule]"
             clearable
             @change="$emit('currentValue', formInput)"
         ></v-text-field>
@@ -66,6 +67,7 @@
             v-else-if="formInput.type == 'textarea'"
             clearable
             filled
+            :rules="[rule]"
             clear-icon="mdi-close-circle"
             :label="formInput.label"
         ></v-textarea>
@@ -117,5 +119,17 @@ export default class InputRenderer extends Vue {
      */
     @Prop({ type: Object })
     formInput!: IFormInput;
+
+    rule(): string | boolean {
+        if (typeof this.formInput.required != undefined) {
+            if (this.formInput.required) {
+                return this.formInput.model != "" || "This field is required";
+            } else {
+                return true;
+            }
+        } else {
+            return true;
+        }
+    }
 }
 </script>
