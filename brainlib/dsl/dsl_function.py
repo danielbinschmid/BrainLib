@@ -117,7 +117,7 @@ class DSLFunctionDef:
         """
         if self.input_argument is not None:
             self.input_argument.with_input(input_type)
-            self._continue_method(self.check_composition)
+            # self._continue_method(self.check_composition)
         else:
             io_configuration = next(
                 (

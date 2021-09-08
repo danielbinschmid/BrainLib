@@ -17,7 +17,7 @@ def setup():
 def test_permutation_as_circular_shift(setup):
     """Tests if the permutate implementation using a circular shift is correct."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Permutate().with_input(VectorType())
+    example_dsl_operation = Permutate().with_input(UVectorType())
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function(vector_ref)
@@ -32,7 +32,7 @@ def test_permutation_as_circular_shift(setup):
 def test_bundle(setup):
     """Tests if the bundle operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Bundle().with_input(ArrayType(VectorType()))
+    example_dsl_operation = Bundle().with_input(ArrayType(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
@@ -44,19 +44,20 @@ def test_bundle(setup):
 def test_bind(setup):
     """Tests if the bind operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Bind().with_input(ArrayType(VectorType()))
+    example_dsl_operation = Bind().with_input(ArrayType(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
     result = mapi_numpy.export_vector(result_vector_ref)
+    print(result)
     assert not (numpy.array([1, 4, 9]) - result).any()
 
 
 def test_unpermutate_as_circular_shift(setup):
     """Tests if the unpermutate operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Unpermutate().with_input(VectorType())
+    example_dsl_operation = Unpermutate().with_input(UVectorType())
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function(vector_ref)
@@ -71,7 +72,7 @@ def test_unpermutate_as_circular_shift(setup):
 def test_unbundle(setup):
     """Tests if the unbundle operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Unbundle().with_input(ArrayType(VectorType()))
+    example_dsl_operation = Unbundle().with_input(ArrayType(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([3, 6, 9]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
@@ -83,7 +84,7 @@ def test_unbundle(setup):
 def test_unbind(setup):
     """Tests if the unbind operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Unbind().with_input(ArrayType(VectorType()))
+    example_dsl_operation = Unbind().with_input(ArrayType(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([3, 6, 9]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([3, 3, 3]))
@@ -92,24 +93,22 @@ def test_unbind(setup):
     assert not (numpy.array([1, 2, 3]) - result).any()
 
 
-def test_normalize():
+def test_normalize(setup):
     """Tests if the normalize operation behaves as expected."""
-    mapi_config = MAPIConfig(normalization_length=100)
-    mapi_numpy = MAPINumpy(mapi_config)
-    mapi = MAPI([mapi_numpy])
-    example_dsl_operation = Normalize().with_input(VectorType())
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Normalize().with_input(UVectorType())
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref = mapi_numpy.import_vector(numpy.array([1, 1]))
-    result_vector_ref = dsl_function(vector_ref)
+    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    (result_vector_ref, _) = dsl_function(vector_ref)
     result = mapi_numpy.export_vector(result_vector_ref)
-    assert_almost_equal(numpy.linalg.norm([result]), 100, decimal=0)
+    assert not (numpy.array([1, 2, 3]) - result).any()
 
 
 def test_calc_similarity(setup):
     """Tests if the similarity calculation operation behaves as expected."""
     mapi_numpy, mapi = setup
     example_dsl_operation = CalcSimilarity().with_input(
-        TupleType(VectorType(), VectorType())
+        TupleType(UVectorType(), UVectorType())
     )
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
@@ -133,7 +132,7 @@ def test_set_vector(setup):
     """Tests if the set vector operation behaves as expected."""
     mapi_numpy, mapi = setup
     example_dsl_operation = SetVector().with_input(
-        TupleType(VectorType(), VectorType())
+        TupleType(UVectorType(), UVectorType())
     )
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
@@ -151,7 +150,7 @@ def test_set_vector(setup):
 def test_copy(setup):
     """Tests if the copy operation behaves as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Copy().with_input(VectorType())
+    example_dsl_operation = Copy().with_input(UVectorType())
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     (result_vector_ref_1, result_vector_ref_2) = dsl_function(vector_ref)
@@ -165,7 +164,7 @@ def test_copy(setup):
 def test_pipe_operator_with_bundle_and_permutate(setup):
     """Tests if the bundle operation works using the pipe operator."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Bundle().with_input(ArrayType(VectorType())) >> Permutate()
+    example_dsl_operation = Bundle().with_input(ArrayType(UVectorType())) >> Permutate()
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
@@ -178,7 +177,7 @@ def test_pipe_operator_permutation_chain(setup):
     """Tests if the permutate operation works using the pipe operator."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Permutate().with_input(VectorType()) >> Permutate() >> Permutate()
+        Permutate().with_input(UVectorType()) >> Permutate() >> Permutate()
     )
     vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     dsl_function = mapi.compile(example_dsl_operation)
@@ -191,7 +190,7 @@ def test_pipe_operator_with_traversion(setup):
     """Tests if a mixed sequence of pipe operators and compositions function properly."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Ident().with_input(VectorType())
+        Ident().with_input(UVectorType())
         >> Ident(Ident(Ident()))
         >> Permutate(Permutate(Permutate()))
         >> Ident(Ident())

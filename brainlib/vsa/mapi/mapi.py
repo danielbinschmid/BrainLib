@@ -25,14 +25,11 @@ class MAPIConfig(VSAConfig):
     def __init__(
         self,
         vector_length: int = 10000,
-        normalization_length: int = 10000,
         random_value_range: Tuple[int, int] = [0, 1],
     ):
         """
         Args:
-            normalization_length: Length of normalized vectors.
             random_value_range: Minimum and maximum integer for random vector creation.
         """
         super().__init__("MAPI", vector_length)
-        self.normalization_length = normalization_length
         self.random_value_range = random_value_range
