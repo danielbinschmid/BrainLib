@@ -3,8 +3,8 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import pi
 from brainlib.dsl import *
+from brainlib.dsl.core_functions import SingularTypeError
 from brainlib.dsl.dsl_function import IncompatibleCompositionError
-from brainlib.vsa import DSLFunctionRegistry
 from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
 
 
@@ -46,13 +46,13 @@ def test_ident_with_input(setup):
 def test_index_operator_incompatible(setup):
     """Tests if unnecessary use of index operator raises an exception a expected."""
     mapi_numpy, mapi = setup
-    with pytest.raises(Exception):
-        mapi.compile(Bundle()[0])
-    with pytest.raises(Exception):
-        mapi.compile(Bind()[0])
-    with pytest.raises(Exception):
-        mapi.compile(Permutate()[0])
-    with pytest.raises(Exception):
+    with pytest.raises(SingularTypeError):
+        mapi.compile(Bundle().with_input(TupleType(VectorType(), VectorType()))[0])
+    with pytest.raises(SingularTypeError):
+        mapi.compile(Bind().with_input(TupleType(VectorType(), VectorType()))[0])
+    with pytest.raises(SingularTypeError):
+        mapi.compile(Permutate().with_input(VectorType())[0])
+    with pytest.raises(ValueError):
         Ident().with_input(ArrayType(VectorType()))[0]
 
 
