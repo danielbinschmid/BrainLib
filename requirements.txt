@@ -7,3 +7,4 @@ typing_utils
 build
 typing_inspect
 cloudpickle
+scipy

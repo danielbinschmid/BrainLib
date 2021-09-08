@@ -33,6 +33,7 @@ setup(
         "typing_inspect",
         "pandas",
         "cloudpickle",
+        "scipy",
     ],
     classifiers=[
         "Programming Language :: Python :: 3.8",
