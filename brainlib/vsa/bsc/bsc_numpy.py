@@ -549,23 +549,23 @@ class BSCNumpy(
         return dsl_function_tmp
 
     def internal_to_external_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
-    ) -> numpy.typing.NDArray[numpy.intc]:
+        self, vector: numpy.typing.NDArray[bool]
+    ) -> numpy.typing.NDArray[bool]:
         return vector
 
     def internal_to_external_unnormalized_vector(
-        self, vector: Tuple[numpy.typing.NDArray[bool], int]
-    ) -> Tuple[numpy.typing.NDArray[bool], int]:
+        self, vector: Tuple[numpy.typing.NDArray[numpy.intc], int]
+    ) -> Tuple[numpy.typing.NDArray[numpy.intc], int]:
         return vector
 
     def external_to_internal_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
-    ) -> numpy.typing.NDArray[numpy.intc]:
+        self, vector: numpy.typing.NDArray[bool]
+    ) -> numpy.typing.NDArray[bool]:
         return vector
 
     def external_to_internal_unnormalized_vector(
-        self, vector: Tuple[numpy.typing.NDArray[bool], int]
-    ) -> Tuple[numpy.typing.NDArray[bool], int]:
+        self, vector: Tuple[numpy.typing.NDArray[numpy.intc], int]
+    ) -> Tuple[numpy.typing.NDArray[numpy.intc], int]:
         return vector
 
     def start_profiling(self, *profilers: List[Hashable]) -> None:
