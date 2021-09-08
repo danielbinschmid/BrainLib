@@ -136,7 +136,9 @@ class BSCNumpy(
         new_vector = dsl_function_def.new_vector
         normalize = dsl_function_def.normalize
         input_type, _ = dsl_function_def.active_io_configuration
-        return self._dsl_function_bundle_internal(dsl_function, input_type, new_vector, normalize, False)
+        return self._dsl_function_bundle_internal(
+            dsl_function, input_type, new_vector, normalize, False
+        )
 
     def _dsl_function_bundle_internal(
         self,
@@ -215,7 +217,9 @@ class BSCNumpy(
                     )
                 )
 
-        elif input_type.is_subtype_of(TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))):
+        elif input_type.is_subtype_of(
+            TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))
+        ):
 
             def dsl_function_tmp(
                 input_argument: Tuple[List[InternalVectorRef], List[InternalVectorRef]]
@@ -404,7 +408,9 @@ class BSCNumpy(
         new_vector = dsl_function_def.new_vector
         normalize = dsl_function_def.normalize
         input_type, _ = dsl_function_def.active_io_configuration
-        return self._dsl_function_bundle_internal(dsl_function, input_type, new_vector, normalize, False)
+        return self._dsl_function_bundle_internal(
+            dsl_function, input_type, new_vector, normalize, False
+        )
 
     def dsl_function_unpermutate(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -543,23 +549,23 @@ class BSCNumpy(
         return dsl_function_tmp
 
     def internal_to_external_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
-    ) -> numpy.typing.NDArray[numpy.intc]:
+        self, vector: numpy.typing.NDArray[bool]
+    ) -> numpy.typing.NDArray[bool]:
         return vector
 
     def internal_to_external_unnormalized_vector(
-        self, vector: Tuple[numpy.typing.NDArray[bool], int]
-    ) -> Tuple[numpy.typing.NDArray[bool], int]:
+        self, vector: Tuple[numpy.typing.NDArray[numpy.intc], int]
+    ) -> Tuple[numpy.typing.NDArray[numpy.intc], int]:
         return vector
 
     def external_to_internal_vector(
-        self, vector: numpy.typing.NDArray[numpy.intc]
-    ) -> numpy.typing.NDArray[numpy.intc]:
+        self, vector: numpy.typing.NDArray[bool]
+    ) -> numpy.typing.NDArray[bool]:
         return vector
 
     def external_to_internal_unnormalized_vector(
-        self, vector: Tuple[numpy.typing.NDArray[bool], int]
-    ) -> Tuple[numpy.typing.NDArray[bool], int]:
+        self, vector: Tuple[numpy.typing.NDArray[numpy.intc], int]
+    ) -> Tuple[numpy.typing.NDArray[numpy.intc], int]:
         return vector
 
     def start_profiling(self, *profilers: List[Hashable]) -> None:
