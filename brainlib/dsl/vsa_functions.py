@@ -130,7 +130,7 @@ class BundleInternal(DSLFunctionDef):
          - Bundles an array of vector, the weighting for each vector = 1
        * - normalize=true and new_vector=true
          - UVector[]
-         - Vector
+         - (Vector, UVector[])
          - Bundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - UVector[]
@@ -500,7 +500,7 @@ class UnbundleInternal(DSLFunctionDef):
          - Unbundles an array of vector, the weighting for each vector = 1
        * - normalize=true and new_vector=true
          - UVector[]
-         - Vector
+         - (Vector, UVector[])
          - Unbundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - UVector[]
