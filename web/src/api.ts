@@ -88,9 +88,9 @@ export async function deleteMetaPipeline(id: string): Promise<void> {
 export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
     try {
         await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
-        return true;
-    } catch {
         return false;
+    } catch {
+        return true;
     }
 }
 
@@ -102,8 +102,8 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
  export async function isPipelineExecutionIdAvailable(id: string): Promise<boolean> {
     try {
         await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
-        return true;
-    } catch {
         return false;
+    } catch {
+        return true;
     }
 }
