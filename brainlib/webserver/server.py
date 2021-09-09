@@ -204,7 +204,7 @@ class BrainLibServer:
             validation_result = self.get_validation_result(meta_pipeline, True)
             return jsonify(validation_result)
 
-        @app.route("/api/meta-pipeline/<meta_pipeline_id>/validation", methods=["POST"])
+        @app.route("/api/meta-pipelines/<meta_pipeline_id>/validation", methods=["POST"])
         def validate_pipeline_by_id(meta_pipeline_id: str):
             """Validates the MetaPipeline associated with the given id
 
@@ -221,7 +221,7 @@ class BrainLibServer:
             )
             return jsonify(validation_result)
 
-        @app.route("/api/meta-pipeline/<meta_pipeline_id>/executions", methods=["GET"])
+        @app.route("/api/meta-pipelines/<meta_pipeline_id>/executions", methods=["GET"])
         def get_pipeline_executions_by_pipeline(meta_pipeline_id: str):
             """Gets all PipelineExecutions associated with a specific MetaPipeline
 
@@ -243,7 +243,7 @@ class BrainLibServer:
                 ]
             }
 
-        @app.route("/api/meta-pipeline/<meta_pipeline_id>/executions", methods=["POST"])
+        @app.route("/api/meta-pipelines/<meta_pipeline_id>/executions", methods=["POST"])
         def execute_pipeline(meta_pipeline_id: str):
             """Gets all PipelineExecutions associated with a specific MetaPipeline
 
@@ -271,7 +271,7 @@ class BrainLibServer:
             return {"id": pipeline_execution.id}
 
         @app.route(
-            "/api/meta-pipeline/<meta_pipeline_id>/config-schema", methods=["GET"]
+            "/api/meta-pipelines/<meta_pipeline_id>/config-schema", methods=["GET"]
         )
         def get_config_schema(meta_pipeline_id: str):
             """Gets the ConfigSchema of a specific MetaPipeline
