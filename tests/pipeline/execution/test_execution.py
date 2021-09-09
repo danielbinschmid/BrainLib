@@ -136,6 +136,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(sum_ints_pipeline)
         result = instance.execute_pipeline(
+            "",
             MetaPipelineConfigSet(
                 sum_ints_pipeline,
                 [
@@ -203,6 +204,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
+            "",
             MetaPipelineConfigSet(
                 pipeline,
                 [
@@ -299,6 +301,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
+            "",
             MetaPipelineConfigSet(
                 pipeline,
                 [
@@ -398,7 +401,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
+            "", MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
         )
         status = execution_result.status
         result = execution_result.result
@@ -478,7 +481,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
+            "", MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
         )
         status = execution_result.status
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
@@ -489,7 +492,9 @@ class TestExecutionWorkflow(unittest.TestCase):
         pipeline = self.create_test_pipeline()
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
-        execution_result = instance.execute_pipeline(MetaPipelineConfig(pipeline, []))
+        execution_result = instance.execute_pipeline(
+            "", MetaPipelineConfig(pipeline, [])
+        )
         status = execution_result.status
         self.assertEqual(status, PipelineExecutionStatus.SUCCESS)
         self.assertEqual(len(instance.get_pipeline_executions(pipeline)), 1)
@@ -501,13 +506,14 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
+            "",
             InstanceMetaPipelineConfig(
                 pipeline,
                 [
                     InstanceMetaNodeConfig(meta_node, {})
                     for meta_node in pipeline.meta_nodes
                 ],
-            )
+            ),
         )
         status = execution_result.status
         self.assertEqual(status, PipelineExecutionStatus.SUCCESS)
@@ -535,7 +541,9 @@ class TestExecutionWorkflow(unittest.TestCase):
         pipeline = MetaPipeline("meta_pipeline", [meta_node])
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
-        execution_result = instance.execute_pipeline(MetaPipelineConfig(pipeline, []))
+        execution_result = instance.execute_pipeline(
+            "", MetaPipelineConfig(pipeline, [])
+        )
         results = execution_result.result.to_list()
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["local"], 1)
