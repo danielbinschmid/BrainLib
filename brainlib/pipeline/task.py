@@ -171,8 +171,6 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     """Function decorator to convert a function into a RawNodeSchema.
 
     If a parameter is of type ResultAcceptor, a ResultAcceptor is automatically injected
-    Restrictions:
-    - needs to be at top level of file and not nested into any functions or classes
 
     Args:
         func: The function to be converted.
