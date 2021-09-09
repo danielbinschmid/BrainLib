@@ -21,6 +21,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfMetaPipelineSummaries'
+    
+    post:
+      operationId: add_pipeline
+      summary: Adds a meta pipeline to the API.
+      requestBody:
+        $ref: '#/components/requestBodies/MetaPipelineBody'
+      responses:
+        '201':
+          description: Successfully added a meta pipeline.
+        '400':
+          $ref: '#/components/responses/BadRequest'
 
   /api/meta-pipelines/{metaPipelineID}:
     get:
@@ -35,21 +46,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaPipeline'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    post:
-      operationId: add_pipeline
-      summary: Adds a meta pipeline to the API.
-      parameters:
-        - $ref: '#/components/parameters/metaPipelineID'
-      requestBody:
-        $ref: '#/components/requestBodies/MetaPipelineBody'
-      responses:
-        '201':
-          description: Successfully added a meta pipeline.
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
     
@@ -153,19 +149,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-                properties:
-                  id:
-                    type: string
-                  config:
-                    $ref: '#/components/schemas/MetaPipelineConfigSet'
-                required:
-                  - id
-                  - config
+        $ref: '#/components/requestBodies/ExecutionBody'
       responses:
         '200':
           description: The meta pipeline was executed successfully. The executionID is {executionID}.
@@ -251,6 +235,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DataFrame'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/plots:
+    get:
+      operationId: get_plots
+      summary: Returns a list of plots.
+      responses:
+        '200':
+          description: A JSON array of plots.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfPlots'
+    
+    post:
+      operationId: add_plot
+      summary: Adds a plot to the API.
+      requestBody:
+        $ref: '#/components/requestBodies/PlotBody'
+      responses:
+        '201':
+          description: Successfully added a plote.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/plots/{plotID}:
+    put:
+      operationId: update_plot
+      summary: Updates a specified plot
+      parameters:
+        - $ref: '#/components/parameters/plotID'
+      requestBody:
+        $ref: '#/components/requestBodies/PlotBody'
+      responses:
+        '200':
+          description: The updated plot is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plot'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: delete_plot
+      summary: Deletes the specified plot from the API.
+      parameters:
+        - $ref: '#/components/parameters/plotID'
+      responses:
+        '200':
+          description: The deleted plot is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plot'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -594,11 +636,11 @@ components:
         type: 
           type: string
           enum:
-            - String
-            - Int
-            - Float
-            - Bool
-            - List[string]
+            - str
+            - int
+            - float
+            - bool
+            - List[str]
             - List[int]
             - List[float]
             - List[bool]
@@ -787,11 +829,11 @@ components:
           additionalProperties:
             type: string
             enum:
-              - String
-              - Int
-              - Float
-              - Bool
-              - List[string]
+              - str
+              - int
+              - float
+              - bool
+              - List[str]
               - List[int]
               - List[float]
               - List[bool]
@@ -818,6 +860,16 @@ components:
         - type
         - data
 
+    ArrayOfPlots:
+      type: object
+      properties:
+        array:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plot'
+      required:
+        - array
+
 
   requestBodies:
 
@@ -830,7 +882,7 @@ components:
             $ref: '#/components/schemas/MetaPipeline'
 
     PlotBody:
-      description: A JSON object containing 
+      description: A JSON object containing a Plot
       required: true
       content:
         application/json:
@@ -848,6 +900,22 @@ components:
               - executionID
               - type
               - data
+
+    ExecutionBody:
+      description: A JSON object used to start a Pipeline execution
+      required: true
+        content:
+          application/json:
+            schema:
+              type: object
+                properties:
+                  id:
+                    type: string
+                  config:
+                    $ref: '#/components/schemas/MetaPipelineConfigSet'
+                required:
+                  - id
+                  - config
 
   responses:
 
