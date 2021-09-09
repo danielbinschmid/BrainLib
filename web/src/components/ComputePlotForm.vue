@@ -120,7 +120,6 @@ import * as FormInput from "../data/FormInput";
 import * as form from "../components/form";
 import InputRenderer from "../components/InputRenderer.vue";
 import * as api from "../data/api";
-import { getExampleDataFrame } from "../data/ExampleDataFrames";
 import { PlotType } from "../components/PlotType";
 
 /**
@@ -144,8 +143,6 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     plotNames!: string[];
-
-    exampleDataFrame: api.DataFrame = getExampleDataFrame();
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -258,7 +255,7 @@ export default class ComputePlotForm extends Vue {
 
     /**
      * Checks if the plot name already exists.
-     * 
+     *
      * @returns the name unchanged if it doesn't exist, adds "_counter" to the name otherwise
      */
     plotNameAlreadyExists(): string {
@@ -268,9 +265,10 @@ export default class ComputePlotForm extends Vue {
 
         let counter = 0;
         for (let name of this.plotNames) {
+            let suffixLength = counter.toString().length + 1;
             if (name == nameInput) {
                 counter++;
-            } else if (name.slice(0, -2) == nameInput) {
+            } else if (name.slice(0, -suffixLength) == nameInput) {
                 counter++;
             }
         }
@@ -329,21 +327,15 @@ export default class ComputePlotForm extends Vue {
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
         if (this.typeOfPlotOptions.model == PlotType.LINE_CHART) {
-            this.selectedFormInputs = form.getLineChartInputs(
-                this.exampleDataFrame
-            );
+            this.selectedFormInputs = form.getLineChartInputs(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == PlotType.BAR_CHART) {
-            this.selectedFormInputs = form.getBarChart(this.exampleDataFrame);
+            this.selectedFormInputs = form.getBarChart(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == PlotType.SCATTER_PLOT) {
-            this.selectedFormInputs = form.getScatterPlot(
-                this.exampleDataFrame
-            );
+            this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == PlotType.HEAT_MAP) {
-            this.selectedFormInputs = form.getHeatMap(this.exampleDataFrame);
+            this.selectedFormInputs = form.getHeatMap(this.dataFrame);
         } else if (this.typeOfPlotOptions.model == PlotType.CONFUSION_MATRIX) {
-            this.selectedFormInputs = form.getConfusionMatrix(
-                this.exampleDataFrame
-            );
+            this.selectedFormInputs = form.getConfusionMatrix(this.dataFrame);
         } else {
             this.selectedFormInputs = {
                 default: [],

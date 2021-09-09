@@ -2,7 +2,7 @@
     <div>
         <compute-plot-form
             @compute="formData = $event"
-            :dataFrame="dataFrame"
+            :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
         />
 
@@ -21,6 +21,7 @@
                     <plot-card
                         :isVisible="index < numberOfPlots"
                         :plot="plot"
+                        :dataFrame="exampleDataFrame"
                         @selectPlot="activePlot = plot"
                         @update:minimized="plot.minimized = $event"
                     />
@@ -38,6 +39,7 @@
 
         <plot-edit-view
             :activePlot="activePlot"
+            :dataFrame="exampleDataFrame"
             @closePlot="activePlot = null"
         />
     </div>
@@ -52,6 +54,8 @@ import PlotEditView from "../components/PlotEditView.vue";
 import { IPlot } from "../data/Plot";
 import { PlotType } from "../components/PlotType";
 import * as api from "../data/api";
+import { getExampleDataFrame } from "../data/ExampleDataFrames";
+
 /**
  * Main component of the plots' layout for the Web UI.
  */
@@ -72,6 +76,8 @@ export default class PlotsLayout extends Vue {
         string,
         string | number | boolean | string[] | number[] | boolean[]
     > = new Map();
+
+    exampleDataFrame: api.DataFrame = getExampleDataFrame();
 
     /**
      * Available data for plot and input form rendering.

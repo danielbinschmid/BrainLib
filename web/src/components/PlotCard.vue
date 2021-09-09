@@ -34,7 +34,7 @@
                         @click.stop="$emit('selectPlot', plot)"
                     >
                         <div class="plot-no-events">
-                            <plot-renderer :plot="plot" />
+                            <plot-renderer :plot="plot" :dataFrame="dataFrame"/>
                         </div>
                     </div>
                 </v-expand-transition>
@@ -49,6 +49,7 @@ import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
 import PlotRenderer from "../components/PlotRenderer.vue";
 import { IPlot } from "../data/Plot";
+import * as api from "../data/api";
 
 /**
  * Component of the plot cards for the Web UI.
@@ -71,6 +72,12 @@ export default class PlotCard extends Vue {
      */
     @Prop({ type: Object })
     plot!: IPlot;
+    
+    /**
+     * 
+     */
+    @Prop()
+    dataFrame!: api.DataFrame;
 }
 </script>
 <style>

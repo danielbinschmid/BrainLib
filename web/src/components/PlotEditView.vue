@@ -40,7 +40,7 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plot="activePlot" />
+                        <plot-renderer :plot="activePlot" :dataFrame="dataFrame" />
                     </v-card>
                 </div>
             </v-fade-transition>
@@ -54,6 +54,7 @@ import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
 import PlotRenderer from "../components/PlotRenderer.vue";
 import { IPlot } from "../data/Plot";
+import * as api from "../data/api";
 
 /**
  * Main component for editing plots on the Web UI.
@@ -70,6 +71,12 @@ export default class PlotEditView extends Vue {
      */
     @Prop({ type: Object })
     activePlot!: IPlot;
+
+    /**
+     * 
+     */
+    @Prop()
+    dataFrame!: api.DataFrame;
 
     /**
      * Event closes the plots edit view.
