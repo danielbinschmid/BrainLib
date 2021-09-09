@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 24/08/2021
+  version: 09/09/2021
 
 
 paths:
@@ -932,10 +932,10 @@ components:
     PipelineExecutionBody:
       description: A JSON object used to start a Pipeline execution
       required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PipelineExecutionInput'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PipelineExecutionInput'
 
   responses:
 
