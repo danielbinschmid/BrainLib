@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+import uuid
+
 from flask import Flask, make_response, jsonify, request
 from flask.json import JSONEncoder
 import brainlib
@@ -14,7 +17,9 @@ from .dtos import (
     DataFrameDTO,
     PipelineExecutionDTO,
     MetaPipelineConfigSchemaDTO,
-    MetaPipelineConfigSetDTO,
+    PipelineExecutionInputDTO,
+    PlotInputDTO,
+    PlotDTO,
 )
 from ..pipeline import MetaPipeline
 from ..pipeline.constraints import ParsedPipeline
@@ -97,6 +102,25 @@ class BrainLibServer:
                 ]
             }
 
+        @app.route("/api/meta-pipelines", methods=["POST"])
+        def add_pipeline():
+            """Adds a MetaPipeline with a specific id"""
+            meta_pipeline_dto: MetaPipelineDTO
+            try:
+                meta_pipeline_dto = dacite.from_dict(
+                    MetaPipelineDTO, request.json, dacite.Config(cast=[Enum])
+                )
+            except dacite.DaciteError:
+                return make_response("invalid MetaPipeline", 400)
+            meta_pipeline_id = meta_pipeline_dto.id
+            if meta_pipeline_id in instance.pipelines:
+                return make_response(
+                    "there is already a MetaPipeline with the specified id", 400
+                )
+            meta_pipeline = meta_pipeline_dto.to_meta_pipeline(instance.node_schemas)
+            instance.pipelines[meta_pipeline_id] = meta_pipeline
+            return make_response("", 201)
+
         @app.route("/api/meta-pipelines/<meta_pipeline_id>", methods=["GET"])
         def get_pipeline(meta_pipeline_id: str):
             """Gets a MetaPipeline by id
@@ -112,32 +136,6 @@ class BrainLibServer:
             else:
                 pipeline = instance.pipelines[meta_pipeline_id]
                 return jsonify(MetaPipelineDTO.from_meta_pipeline(pipeline))
-
-        @app.route("/api/meta-pipelines/<meta_pipeline_id>", methods=["POST"])
-        def add_pipeline(meta_pipeline_id: str):
-            """Adds a MetaPipeline with a specific id
-
-            Args:
-                meta_pipeline_id: The id of the MetaPipeline to add
-            """
-            if meta_pipeline_id in instance.pipelines:
-                return make_response(
-                    "there is already a MetaPipeline with the specified id", 400
-                )
-            meta_pipeline_dto: MetaPipelineDTO
-            try:
-                meta_pipeline_dto = dacite.from_dict(
-                    MetaPipelineDTO, request.json, dacite.Config(cast=[Enum])
-                )
-            except dacite.DaciteError:
-                return make_response("invalid MetaPipeline", 400)
-            if meta_pipeline_id != meta_pipeline_dto.id:
-                return make_response(
-                    "id of provided MetaPipeline does not match path id", 400
-                )
-            meta_pipeline = meta_pipeline_dto.to_meta_pipeline(instance.node_schemas)
-            instance.pipelines[meta_pipeline_id] = meta_pipeline
-            return make_response("", 201)
 
         @app.route("/api/meta-pipelines/<meta_pipeline_id>", methods=["PUT"])
         def update_pipeline(meta_pipeline_id: str):
@@ -184,8 +182,7 @@ class BrainLibServer:
                 return make_response(
                     "meta-pipeline with requested id was not found", 404
                 )
-            meta_pipeline = instance.pipelines[meta_pipeline_id]
-            instance.pipelines.pop(meta_pipeline_id)
+            meta_pipeline = instance.pipelines.pop(meta_pipeline_id)
             meta_pipeline_dto = MetaPipelineDTO.from_meta_pipeline(meta_pipeline)
             return jsonify(meta_pipeline_dto)
 
@@ -204,7 +201,9 @@ class BrainLibServer:
             validation_result = self.get_validation_result(meta_pipeline, True)
             return jsonify(validation_result)
 
-        @app.route("/api/meta-pipelines/<meta_pipeline_id>/validation", methods=["POST"])
+        @app.route(
+            "/api/meta-pipelines/<meta_pipeline_id>/validation", methods=["POST"]
+        )
         def validate_pipeline_by_id(meta_pipeline_id: str):
             """Validates the MetaPipeline associated with the given id
 
@@ -243,7 +242,9 @@ class BrainLibServer:
                 ]
             }
 
-        @app.route("/api/meta-pipelines/<meta_pipeline_id>/executions", methods=["POST"])
+        @app.route(
+            "/api/meta-pipelines/<meta_pipeline_id>/executions", methods=["POST"]
+        )
         def execute_pipeline(meta_pipeline_id: str):
             """Gets all PipelineExecutions associated with a specific MetaPipeline
 
@@ -256,15 +257,25 @@ class BrainLibServer:
                     "meta-pipeline with requested id was not found", 404
                 )
             meta_pipeline = instance.pipelines[meta_pipeline_id]
-            meta_pipeline_config_set_dto: MetaPipelineConfigSetDTO
+            pipeline_execution_input_dto: PipelineExecutionInputDTO
             try:
-                meta_pipeline_config_set_dto = dacite.from_dict(
-                    MetaPipelineConfigSetDTO, request.json, dacite.Config(cast=[Enum])
+                pipeline_execution_input_dto = dacite.from_dict(
+                    PipelineExecutionInputDTO, request.json, dacite.Config(cast=[Enum])
                 )
             except dacite.DaciteError:
-                return make_response("invalid MetaPipelineConfigSetDTO", 400)
+                return make_response("invalid PipelineExecutionInputDTO", 400)
+
+            pipeline_execution_id = pipeline_execution_input_dto.id
+            if pipeline_execution_id in instance.pipeline_executions:
+                return make_response(
+                    "there is already a PipelineExecution with the specified id", 400
+                )
+
             pipeline_execution = instance.execute_pipeline(
-                meta_pipeline_config_set_dto.to_meta_pipeline_config_set(meta_pipeline),
+                pipeline_execution_input_dto.id,
+                pipeline_execution_input_dto.config.to_meta_pipeline_config_set(
+                    meta_pipeline
+                ),
                 None,
                 False,
             )
@@ -342,6 +353,85 @@ class BrainLibServer:
                 instance.config.profiling_prefixes,
             )
             return jsonify(dataframe)
+
+        @app.route("/api/plots", methods=["GET"])
+        def get_plots():
+            """Gets all plots"""
+
+            return {"array": list(instance.plots.values())}
+
+        @app.route("/api/plots", methods=["POST"])
+        def add_plot():
+            """Adds a plot"""
+
+            plot_input_dto: PlotInputDTO
+            try:
+                plot_input_dto = dacite.from_dict(
+                    PlotInputDTO, request.json, dacite.Config(cast=[Enum])
+                )
+            except dacite.DaciteError:
+                return make_response("invalid PlotInputDTO", 400)
+
+            plot_id = uuid.uuid4().hex
+            instance.plots[plot_id] = PlotDTO(
+                id=plot_id,
+                type=plot_input_dto.type,
+                executionID=plot_input_dto.executionID,
+                data=plot_input_dto.data,
+            )
+
+        @app.route("/api/plots/<plot_id>", methods=["GET"])
+        def get_plot(plot_id: str):
+            """Get a plot by id
+
+            Args:
+                plot_id: the id of the plot to get
+            """
+
+            if plot_id not in instance.plots:
+                return make_response("plots with requested id was not found", 404)
+            else:
+                plot = instance.plots[plot_id]
+                return jsonify(plot)
+
+        @app.route("/api/plots/<plot_id>", methods=["PUT"])
+        def update_plot(plot_id: str):
+            """Updates / replaces the plot with the specified id
+
+            Args:
+                plot_id: The id of the plot to update
+            """
+
+            if plot_id not in instance.plots:
+                return make_response("plot with requested id was not found", 404)
+            plot_input_dto: PlotInputDTO
+            try:
+                plot_input_dto = dacite.from_dict(
+                    PlotInputDTO, request.json, dacite.Config(cast=[Enum])
+                )
+            except dacite.DaciteError:
+                return make_response("invalid PlotInputDTO", 400)
+
+            instance.plots[plot_id] = PlotDTO(
+                id=plot_id,
+                type=plot_input_dto.type,
+                executionID=plot_input_dto.executionID,
+                data=plot_input_dto.data,
+            )
+            return jsonify(instance.plots[plot_id])
+
+        @app.route("/api/plots/<plot_id>", methods=["DELETE"])
+        def delete_plot(plot_id: str):
+            """Deletes the plot with the specified id
+
+            Args:
+                plot_id: The id of the plot to delete
+            """
+
+            if plot_id not in instance.plots:
+                return make_response("plot with requested id was not found", 404)
+            plot = instance.plots.pop(plot_id)
+            return jsonify(plot)
 
     def get_validation_result(
         self, pipeline: MetaPipeline, force_recalculation: bool = False

@@ -149,7 +149,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/metaPipelineID'
       requestBody:
-        $ref: '#/components/requestBodies/ExecutionBody'
+        $ref: '#/components/requestBodies/PipelineExecutionBody'
       responses:
         '200':
           description: The meta pipeline was executed successfully. The executionID is {executionID}.
@@ -262,6 +262,20 @@ paths:
           $ref: '#/components/responses/BadRequest'
 
   /api/plots/{plotID}:
+    get:
+      operationId: get_plot
+      summary: Returns a plot by ID.
+      parameters:
+        - $ref: '#/components/parameters/plotID'
+      responses:
+        '200':
+          description: A plot object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plot'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       operationId: update_plot
       summary: Updates a specified plot
@@ -429,6 +443,17 @@ components:
         - executionStatus
         - metaPipelineID
         - metaPipelineConfigSet
+
+    PipelineExecutionInput:
+      type: object
+      properties:
+        id:
+          type: string
+        config:
+          $ref: '#/components/schemas/MetaPipelineConfigSet'
+      required:
+        - id
+        - config
 
     ArrayOfPipelineExecutionStatus:
       type: object
@@ -869,6 +894,21 @@ components:
             $ref: '#/components/schemas/Plot'
       required:
         - array
+    
+    PlotInput:
+      type: object
+      properties:
+        executionID:
+          type: string
+        type:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+      required:
+        - executionID
+        - type
+        - data
 
 
   requestBodies:
@@ -887,35 +927,15 @@ components:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              executionID:
-                type: string
-              type:
-                type: string
-              data:
-                type: object
-                additionalProperties: true
-            required:
-              - executionID
-              - type
-              - data
+            $ref: '#/components/schemas/PlotInput'
 
-    ExecutionBody:
+    PipelineExecutionBody:
       description: A JSON object used to start a Pipeline execution
       required: true
         content:
           application/json:
             schema:
-              type: object
-                properties:
-                  id:
-                    type: string
-                  config:
-                    $ref: '#/components/schemas/MetaPipelineConfigSet'
-                required:
-                  - id
-                  - config
+              $ref: '#/components/schemas/PipelineExecutionInput'
 
   responses:
 
