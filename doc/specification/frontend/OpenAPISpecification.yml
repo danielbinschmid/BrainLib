@@ -129,7 +129,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ArrayOfPipelineExecutions'
+                $ref: '#/components/schemas/ArrayOfPipelineExecutionStatus'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -143,7 +143,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ArrayOfPipelineExecutions'
+                $ref: '#/components/schemas/ArrayOfPipelineExecutionStatus'
         '404':
           $ref: '#/components/responses/NotFound'
                 
@@ -157,14 +157,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MetaPipelineConfigSet'
+              type: object
+                properties:
+                  id:
+                    type: string
+                  config:
+                    $ref: '#/components/schemas/MetaPipelineConfigSet'
+                required:
+                  - id
+                  - config
       responses:
         '200':
           description: The meta pipeline was executed successfully. The executionID is {executionID}.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ExecutionID' # executionID
+                $ref: '#/components/schemas/PipelineExecutionStatus'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -182,7 +190,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PipelineExecutionStatus'
+                $ref: '#/components/schemas/PipelineExecution'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -283,6 +291,13 @@ components:
         type: string
       description: The DataFrame ID parameter denotes the ID of a DataFrame.
 
+    plotID:
+      in: path
+      name: plotID
+      required: true
+      schema:
+        type: string
+      description: The Plot ID parameter denotes the ID of a plot
 
   schemas:
 
@@ -373,13 +388,13 @@ components:
         - metaPipelineID
         - metaPipelineConfigSet
 
-    ArrayOfPipelineExecutions:
+    ArrayOfPipelineExecutionStatus:
       type: object
       properties:
         array:
           type: array
           items:
-            $ref: '#/components/schemas/PipelineExecution'
+            $ref: '#/components/schemas/PipelineExecutionStatus'
       required:
         - array
     
@@ -405,14 +420,6 @@ components:
         - id
         - executionStatus
         - metaPipelineID
-    
-    ExecutionID:
-      type: object
-      properties:
-        id:
-          type: string
-      required:
-        - id
 
     MetaPipeline:
       type: object
@@ -756,7 +763,7 @@ components:
       type: object
       properties:
         id:
-          type: integer
+          type: string
         data:
           type: array
           items:
@@ -793,6 +800,24 @@ components:
         - data
         - dataType
 
+    Plot:
+      type: object
+      properties:
+        id:
+          type: string
+        executionID:
+          type: string
+        type:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - executionID
+        - type
+        - data
+
 
   requestBodies:
 
@@ -804,6 +829,25 @@ components:
           schema:
             $ref: '#/components/schemas/MetaPipeline'
 
+    PlotBody:
+      description: A JSON object containing 
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              executionID:
+                type: string
+              type:
+                type: string
+              data:
+                type: object
+                additionalProperties: true
+            required:
+              - executionID
+              - type
+              - data
 
   responses:
 
