@@ -197,10 +197,17 @@
 import Vue from "vue";
 //import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-import { Dictionary } from "vue-router/types/router";
 import PipelineCard from "../components/PipelineCard.vue";
 import exampleData, { IPipeline } from "../data/Pipeline";
 import { IPageSizes } from "../data/PageSizes";
+import axios from "axios";
+import * as api from "../data/api";
+import {
+    deleteMetaPipeline,
+    getMetaPipeline,
+    getMetaPipelines,
+    addMetaPipeline,
+} from "../api";
 
 /**
  * Main component of the pipeline list layout for the Web UI.
@@ -214,9 +221,8 @@ import { IPageSizes } from "../data/PageSizes";
 export default class PipelinesLayout extends Vue {
     //Pipeline variables in general
     private pipelineData: IPipeline[] = [];
+    private metaPipelineData: api.MetaPipelineSummary[] | undefined; ///////////////
     private activePipeline: IPipeline | null = null;
-    private numberOfDisplayedPipelines = 8;
-    private defaultNumberOfPipelines = 8;
 
     //Add Pipeline variables
     private addPipelineDialog = false;
@@ -232,51 +238,66 @@ export default class PipelinesLayout extends Vue {
     private selectedItem = "";
 
     /**
+     * Vue: Run code after an instance is created.
+     * (Loading the example data into the array before rendering the page.)
+     */
+    private async created(): Promise<void> {
+        this.pipelineData = exampleData();
+        //this.metaPipelineData = await getMetaPipelines(); //////////////////////
+    }
+
+    private get metaPipelines(): api.MetaPipelineSummary[] {
+        ///////////////////
+        const metaPipelineSummaries = this.metaPipelineData;
+        if (metaPipelineSummaries != undefined) {
+            return metaPipelineSummaries;
+        } else {
+            return [];
+        }
+    }
+
+    /**
      * Getter for the pipelines' data.
      */
     private get pipelines(): IPipeline[] {
         return this.pipelineData;
     }
 
-    /**
-     * Getter of the number of pipelines, which should be displayed on the Web UI.
-     */
-    private get numberOfPipelines(): number {
-        return this.numberOfDisplayedPipelines;
-    }
+    private deleteMetaPipeline(metaPipeline: api.MetaPipelineSummary): void {
+        //////////////////////////
+        var pageChangeValue = 0;
+        var pageSizeChange = { key: "0", value: 0 };
 
-    /**
-     * Increase the number of shown pipelines on the Web UI.
-     */
-    private displayMorePipelines(): void {
-        this.numberOfDisplayedPipelines += this.defaultNumberOfPipelines;
-
-        if (this.numberOfPipelines > this.pipelines.length) {
-            this.numberOfDisplayedPipelines = this.pipelines.length;
-        }
-    }
-
-    /**
-     * Decrease the number of shown pipelines on the Web UI.
-     */
-    private displayLessPipelines(): void {
-        if (this.numberOfPipelines % this.defaultNumberOfPipelines != 0) {
-            this.numberOfDisplayedPipelines -=
-                this.numberOfPipelines % this.defaultNumberOfPipelines;
+        if (
+            this.previousPaginationLength < this.paginationLength &&
+            this.page == this.paginationLength &&
+            this.selectedItem != "All"
+        ) {
+            pageChangeValue = this.previousPaginationLength;
+            pageSizeChange = {
+                key: this.pageSize.toString(),
+                value: this.pageSize,
+            };
         } else {
-            this.numberOfDisplayedPipelines -= this.defaultNumberOfPipelines;
+            pageChangeValue = this.page;
+            if (this.selectedItem == "All") {
+                pageSizeChange = {
+                    key: (this.metaPipelines.length - 1).toString(),
+                    value: this.metaPipelines.length - 1,
+                };
+            } else {
+                pageSizeChange = {
+                    key: this.pageSize.toString(),
+                    value: this.pageSize,
+                };
+            }
         }
-        if (this.numberOfPipelines < this.defaultNumberOfPipelines) {
-            this.numberOfDisplayedPipelines = this.defaultNumberOfPipelines;
-        }
-    }
 
-    /**
-     * Vue: Run code after an instance is created.
-     * (Loading the example data into the array before rendering the page.)
-     */
-    private created(): void {
-        this.pipelineData = exampleData();
+        const arrayPosition = this.metaPipelines.indexOf(metaPipeline);
+        this.metaPipelines.splice(arrayPosition, 1);
+
+        this.handlePageSizeChange(pageSizeChange);
+        this.handlePageChange(pageChangeValue);
     }
 
     /**
@@ -318,12 +339,64 @@ export default class PipelinesLayout extends Vue {
         this.handlePageChange(pageChangeValue);
     }
 
+    private addMetaPipeline(): void {
+        ///////////////////////////////////
+        var pageChangeValue = 0;
+        var pageSizeChange = { key: "0", value: 0 };
+
+        var trimmedID = this.id.replace(/\s/g, "");
+        var trimmedDescription = this.description.trim();
+
+        if (
+            this.nextPaginationLength > this.page &&
+            this.selectedItem != "All"
+        ) {
+            pageChangeValue = this.nextPaginationLength;
+            pageSizeChange = {
+                key: this.pageSize.toString(),
+                value: this.pageSize,
+            };
+        } else {
+            pageChangeValue = this.page;
+
+            if (this.selectedItem == "All") {
+                pageSizeChange = {
+                    key: (this.metaPipelines.length + 1).toString(),
+                    value: this.metaPipelines.length + 1,
+                };
+            } else {
+                pageSizeChange = {
+                    key: this.pageSize.toString(),
+                    value: this.pageSize,
+                };
+            }
+        }
+
+        if (this.metaPipelineData != undefined) {
+            this.metaPipelineData.push({
+                id: trimmedID,
+                description: trimmedDescription,
+                validationResult: { validationResult: true },
+                minimized: false,
+                columnSize: 4,
+            });
+        }
+
+        this.resetForm();
+
+        this.handlePageSizeChange(pageSizeChange);
+        this.handlePageChange(pageChangeValue);
+    }
+
     /**
      * Adds a new pipeline to the data.
      */
     private addPipeline(): void {
         var pageChangeValue = 0;
         var pageSizeChange = { key: "0", value: 0 };
+
+        var trimmedID = this.id.replace(/\s/g, "");
+        var trimmedDescription = this.description.trim();
 
         if (
             this.nextPaginationLength > this.page &&
@@ -349,10 +422,6 @@ export default class PipelinesLayout extends Vue {
                 };
             }
         }
-        console.log(pageSizeChange.value);
-
-        var trimmedID = this.id.replace(/\s/g, "");
-        var trimmedDescription = this.description.trim();
 
         this.pipelineData.push({
             id: trimmedID,
@@ -362,12 +431,30 @@ export default class PipelinesLayout extends Vue {
             columnSize: 4,
         });
 
-        this.numberOfDisplayedPipelines = this.pipelineData.length;
-
         this.resetForm();
 
         this.handlePageSizeChange(pageSizeChange);
         this.handlePageChange(pageChangeValue);
+    }
+
+    private uniqueIDCheck2(): boolean { /////////////////////////////////////////////////
+        var trimmedID = this.id.replace(/\s/g, "");
+        this.idUnique = true;
+
+        if (this.metaPipelineData != undefined) {
+        this.metaPipelineData.forEach((metaPipeline) => {
+                var trimmedExistingID = metaPipeline.id.replace(/\s/g, "");
+                if (trimmedExistingID === trimmedID) {
+                    this.idUnique = false;
+                }
+            });
+        }
+
+        if (!this.idUnique) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -455,6 +542,18 @@ export default class PipelinesLayout extends Vue {
             1,
             Math.ceil((this.pipelines.length + 1) / Math.max(1, this.pageSize))
         );
+    }
+
+    private get pageSizes2(): IPageSizes[] { /////////////////////////////
+        var pageSizes = [
+            { key: "5", value: 5 },
+            { key: "10", value: 10 },
+            { key: "15", value: 15 },
+            { key: "20", value: 20 },
+            { key: "25", value: 25 },
+            { key: "All", value: this.metaPipelines.length },
+        ];
+        return pageSizes;
     }
 
     /**
