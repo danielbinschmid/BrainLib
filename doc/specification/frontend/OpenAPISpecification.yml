@@ -944,6 +944,8 @@ components:
       properties:
         available:
           type: boolean
+      required:
+        - available
 
   requestBodies:
 

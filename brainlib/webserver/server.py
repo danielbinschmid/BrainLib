@@ -137,6 +137,17 @@ class BrainLibServer:
                 pipeline = instance.pipelines[meta_pipeline_id]
                 return jsonify(MetaPipelineDTO.from_meta_pipeline(pipeline))
 
+        @app.route("/api/meta-pipelines/<meta_pipeline_id>/id-status", methods=["GET"])
+        def get_pipeline_id_status(meta_pipeline_id: str):
+            """Gets the status of this MetaPipeline id
+
+            Args:
+                meta_pipeline_id: the id where to check the status
+            """
+            return {
+                "available": meta_pipeline_id not in instance.pipelines
+            }
+
         @app.route("/api/meta-pipelines/<meta_pipeline_id>", methods=["PUT"])
         def update_pipeline(meta_pipeline_id: str):
             """Updates / replaces the MetaPipeline with the specific id
@@ -332,6 +343,17 @@ class BrainLibServer:
                     instance.pipeline_executions[execution_id]
                 )
                 return jsonify(execution_response)
+
+        @app.route("/api/pipeline-executions/<execution_id>/id-status", methods=["GET"])
+        def get_execution_id_status(execution_id: str):
+            """Gets the status of this PipelineExecution id
+
+            Args:
+                execution_id: the id where to check the status
+            """
+            return {
+                "available": execution_id not in instance.pipeline_executions
+            }
 
         @app.route("/api/data-frames/<data_frame_id>", methods=["GET"])
         def get_data_frame(data_frame_id: str):

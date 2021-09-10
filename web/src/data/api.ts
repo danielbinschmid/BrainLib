@@ -44,6 +44,9 @@ export interface Error {
     code: string;
     message: string;
 }
+export interface IdStatus {
+    available: boolean;
+}
 export interface InputAdapter {
     id: string;
     position?: Position;
