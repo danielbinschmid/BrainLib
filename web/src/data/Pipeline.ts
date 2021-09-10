@@ -1,9 +1,9 @@
-import { PipelineStatus } from "../components/PipelineStatus";
+import { PipelineStatus } from "./PipelineStatus";
 
 /**
  * Interface with data, current status and column size of the pipeline.
  */
- export interface IPipeline {
+ export interface Pipeline {
     id: string;
     description: string;
     //validationResult: object;
@@ -16,8 +16,8 @@ import { PipelineStatus } from "../components/PipelineStatus";
 /**
 * Add example data to the pipelines array.
 */
-export default function addPipelinesExampleData(): IPipeline[] {
-    const pipelinesData: IPipeline[] = [];
+export default function addPipelinesExampleData(): Pipeline[] {
+    const pipelinesData: Pipeline[] = [];
     pipelinesData.push({
         id: "Pipeline_1",
         description: "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",

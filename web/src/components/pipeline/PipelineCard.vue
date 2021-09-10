@@ -4,8 +4,7 @@
             <v-card
                 :ripple="false"
                 class="pa-md-4 mx-auto"
-                v-if="isVisible"
-                @click.stop="$emit('update:minimized', !pipeline.minimized)"
+                @click.stop="pipeline.minimized = !pipeline.minimized"
             >
                 <v-card-title>
                     <v-tooltip top>
@@ -288,7 +287,7 @@
 import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-import { IPipeline } from "../data/Pipeline";
+import { Pipeline } from "@/data/Pipeline";
 
 /**
  * Pipeline card component of the pipeline list layout for the Web UI.
@@ -310,7 +309,7 @@ export default class PipelineCard extends Vue {
      * The pipeline, which should be rendered in the card.
      */
     @Prop({ type: Object })
-    pipeline!: IPipeline;
+    pipeline!: Pipeline;
 }
 </script>
 

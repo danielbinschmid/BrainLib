@@ -106,8 +106,8 @@
 import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-import PlotRenderer from "../components/PlotRenderer.vue";
-import { IPlot } from "../data/Plot";
+import PlotRenderer from "./PlotRenderer.vue";
+import { IPlot } from "../../data/Plot";
 
 /**
  * Component of the plot cards for the Web UI.

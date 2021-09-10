@@ -1,40 +1,130 @@
 <template>
     <div>
-        <v-container>
-            <v-row class="text-center d-flex align-center justify-space-around">
-                <v-select :items="perPageStepSizes"></v-select>
-            </v-row>
-        </v-container>
+        <v-row class="d-flex">
+            <v-col
+                class="shrink align-center"
+                v-for="(item, index) in currentItems"
+                :key="startIndex + index"
+                xl="3"
+                lg="4"
+                md="6"
+                sm="12"
+                xs="12"
+            >
+                <slot :item="item"/>
+            </v-col>
+        </v-row>
+
+        <v-row class="text-center d-flex align-center justify-center">
+            <v-pagination
+                v-model="internalPage"
+                :length="paginationLength"
+                :total-visible="6"
+                color="accent"
+            ></v-pagination>
+            <v-select
+                v-model="pageSize"
+                :items="pageSizes"
+                item-text="key"
+                item-value="value"
+                label="Items per Page"
+                color="accent"
+            ></v-select>
+        </v-row>
     </div>
 </template>
+
 <script lang="ts">
 import Vue from "vue";
-import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
+import { Prop, Watch } from "vue-property-decorator";
 
+/**
+ * Pagination control to paginate different items
+ * Has a slot which can be used to display the item.
+ */
 @Component({
     name: "Pagination",
 })
 export default class Pagination extends Vue {
     /**
-     * Declares which objects (e.g. plots per page) should be shown per page.
+     * All items which are displayed
      */
-    @Prop({ type: String })
-    perPageType!: string;
+    @Prop({ default: () => [] })
+    private items!: any[];
 
     /**
-     * The maximal number of objects per page.
+     * Possible Page sizes
      */
-    @Prop({ type: Number})
-    maxPerPage!: number;
+    private readonly pageSizes: PageSize[] = [
+        { key: "5", value: 5 },
+        { key: "10", value: 10 },
+        { key: "15", value: 15 },
+        { key: "20", value: 20 },
+        { key: "25", value: 25 },
+        { key: "All", value: Number.MAX_SAFE_INTEGER },
+    ];
 
     /**
-     * Getter for the different number of objects per page options.
+     * The internal current page index, indexed from 1
      */
-    get perPageStepSizes(): string[]{
-        return ["6", "8", "10", "20", "All"];
+    private internalPage = 1;
+    /**
+     * The current page size
+     */
+    private pageSize = 5;
+
+    /**
+     * Getter for the page, indexed from 0
+     */
+    private get page(): number {
+        return this.internalPage -1;
     }
 
-    
+    /**
+     * Setter for the page, indexed from 0
+     */
+    private set page(value: number) {
+        this.internalPage = value + 1;
+    }
+
+    /**
+     * The current page count
+     */
+    private get paginationLength(): number {
+        return Math.ceil(this.items.length / this.pageSize);
+    }
+
+    /**
+     * The first index displayed
+     */
+    private get startIndex(): number {
+        return this.page * this.pageSize;
+    }
+
+    /**
+     * Gets the items on the current page
+     */
+    private get currentItems(): any[] {
+        return this.items.slice(this.startIndex, this.startIndex + this.pageSize);
+    }
+
+    /**
+     * If the amount of items per page is changed, the page size needs to be adapted.
+     * Updates the page, so that the current first item will still be displayed
+     */
+    @Watch("pageSize")
+    private handlePageSizeChange(newSize: number, oldSize: number): void {
+        const currentFirstItem = this.page * oldSize;
+        this.page = Math.floor(currentFirstItem / newSize);
+    }
+}
+
+/**
+ * Defines a PageSize
+ */
+interface PageSize {
+    key: string;
+    value: number;
 }
 </script>

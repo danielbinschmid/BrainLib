@@ -55,11 +55,11 @@
 <script lang="ts">
 import Vue from "vue";
 import Component from "vue-class-component";
-import ComputePlotForm from "../components/ComputePlotForm.vue";
-import PlotCard from "../components/PlotCard.vue";
-import PlotEditView from "../components/PlotEditView.vue";
-import exampleData, { IPlot } from "../data/Plot";
-import { PlotType } from "../components/PlotType";
+import ComputePlotForm from "./ComputePlotForm.vue";
+import PlotCard from "./PlotCard.vue";
+import PlotEditView from "./PlotEditView.vue";
+import exampleData, { IPlot } from "@/data/Plot";
+import { PlotType } from "@/data/PlotType";
 /**
  * Main component of the plots' layout for the Web UI.
  */

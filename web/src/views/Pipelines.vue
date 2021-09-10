@@ -7,7 +7,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component } from "vue-property-decorator";
-import PipelinesLayout from "../components/PipelinesLayout.vue";
+import PipelinesLayout from "@/components/pipeline/PipelinesLayout.vue";
 
 @Component({
     name: "Pipelines",
