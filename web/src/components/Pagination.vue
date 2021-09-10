@@ -15,12 +15,11 @@
             </v-col>
         </v-row>
 
-        <v-row class="text-center d-flex align-center justify-center">
+        <v-row class="d-flex align-center justify-center mt-8">
             <v-pagination
                 v-model="internalPage"
                 :length="paginationLength"
                 :total-visible="6"
-                color="accent"
             ></v-pagination>
             <v-select
                 v-model="pageSize"
@@ -28,7 +27,7 @@
                 item-text="key"
                 item-value="value"
                 label="Items per Page"
-                color="accent"
+                style="flex: 0 1 100px"
             ></v-select>
         </v-row>
     </div>
@@ -114,9 +113,17 @@ export default class Pagination extends Vue {
      * Updates the page, so that the current first item will still be displayed
      */
     @Watch("pageSize")
-    private handlePageSizeChange(newSize: number, oldSize: number): void {
+    private handlePageSizeChanged(newSize: number, oldSize: number): void {
         const currentFirstItem = this.page * oldSize;
         this.page = Math.floor(currentFirstItem / newSize);
+    }
+
+    /**
+     * Watches pagination length and ensures that the page is always in bounds
+     */
+    @Watch("paginationLength")
+    private handlePaginationLengthChanged(): void {
+        this.page = Math.max(0, Math.min(this.page, this.paginationLength - 1));
     }
 }
 

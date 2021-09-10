@@ -1,18 +1,34 @@
 <template>
     <div>
-        <v-container fluid>
-            <h1>Pipelines</h1>
-            <br />
-            <pagination :items="pipelines">
-                <template v-slot:default="{ item }">
-                    <pipeline-card
-                        :pipeline="item"
-                        @selectPipeline="activePipeline = pipeline"
-                        @deletePipeline="deletePipeline"
-                    />
+        <div class="titlebar">
+            <label class="text-h4">Pipelines</label>
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        class="ml-2"
+                        color="primary"
+                        @click="addPipeline"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-plus-circle
+                        </v-icon>
+                    </v-btn>
                 </template>
-            </pagination>
-        </v-container>
+                <span>Add pipeline</span>
+            </v-tooltip>
+        </div>
+        <br />
+        <pagination :items="pipelines">
+            <template v-slot:default="{ item }">
+                <pipeline-card
+                    :pipeline="item"
+                    @deletePipeline="deletePipeline"
+                />
+            </template>
+        </pagination>
     </div>
 </template>
 
@@ -58,41 +74,7 @@ export default class PipelinesLayout extends Vue {
      * Deletes the specified pipeline.
      */
     private deletePipeline(pipeline: Pipeline): void {
-        var pageChangeValue = 0;
-        var pageSizeChange = { key: "0", value: 0 };
-
-        /*
-        if (
-            this.previousPaginationLength < this.paginationLength &&
-            this.page == this.paginationLength &&
-            this.selectedItem != "All"
-        ) {
-            pageChangeValue = this.previousPaginationLength;
-            pageSizeChange = {
-                key: this.pageSize.toString(),
-                value: this.pageSize,
-            };
-        } else {
-            pageChangeValue = this.page;
-            if (this.selectedItem == "All") {
-                pageSizeChange = {
-                    key: (this.pipelines.length - 1).toString(),
-                    value: this.pipelines.length - 1,
-                };
-            } else {
-                pageSizeChange = {
-                    key: this.pageSize.toString(),
-                    value: this.pageSize,
-                };
-            }
-        }
-
-        const arrayPosition = this.pipelines.indexOf(pipeline);
-        this.pipelines.splice(arrayPosition, 1);
-
-        this.handlePageSizeChange(pageSizeChange);
-        this.handlePageChange(pageChangeValue);
-        */
+        this.pipelines = this.pipelines.filter(item => item != pipeline);
     }
 
     /**
@@ -149,3 +131,9 @@ export default class PipelinesLayout extends Vue {
     }
 }
 </script>
+<style scoped>
+.titlebar {
+    display: flex;
+    align-items:center;
+}
+</style>

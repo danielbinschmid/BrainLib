@@ -1,7 +1,7 @@
 <template>
-    <v-container>
+    <div class="mx-5 my-3">
         <pipelines-layout />
-    </v-container>
+    </div>
 </template>
 
 <script lang="ts">

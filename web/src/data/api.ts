@@ -86,8 +86,6 @@ export interface MetaPipelineSummary {
     id: string;
     description: string;
     validationResult: PipelineValidationResult;
-    minimized?: boolean;
-    columnSize?: number;
 }
 export interface Node {
     id: string;

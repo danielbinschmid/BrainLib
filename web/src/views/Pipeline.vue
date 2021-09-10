@@ -1,54 +1,81 @@
 <template>
     <div v-if="pipeline">
-        <div class="titlebar">
-            <label class="pipeline-id-label text-h6 ml-3">
+        <div class="titlebar mx-5 mt-3 mb-1">
+            <label class="pipeline-id-label text-h4">
                 {{ pipeline.id }}
             </label>
-            <v-btn 
-                icon
-                class="ml-2 mr-4"
-            >
-                <v-icon>
-                    mdi-pencil
-                </v-icon>
-            </v-btn>
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        class="ml-2 mr-4"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-pencil
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Edit id &amp; description</span>
+            </v-tooltip>
             <v-card 
                 :elevation="validationResult.validationResult ? 0 : undefined" 
                 class="error-card"
             >
-                <v-btn 
-                    icon
-                    class="mr-2 ml-1"
-                    :color="validationResult.validationResult ? undefined : 'error'"
-                    @click="onValidateClick()"
-                >
-                    <v-icon>
-                        {{ validationResult.validationResult ? "mdi-reload" : "mdi-reload-alert" }}
-                    </v-icon>
-                </v-btn>
+                <v-tooltip bottom>
+                    <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                            icon
+                            class="mr-2 ml-1"
+                            :color="validationResult.validationResult ? undefined : 'error'"
+                            @click="onValidateClick()"
+                            v-bind="attrs"
+                            v-on="on"
+                        >
+                            <v-icon>
+                                {{ validationResult.validationResult ? "mdi-reload" : "mdi-reload-alert" }}
+                            </v-icon>
+                        </v-btn>
+                    </template>
+                    <span>Validate</span>
+                </v-tooltip>
                 <label class="mr-3 text-body error-message-label">
                     {{ errorMessage }}
                 </label>
             </v-card>
             <div style="flex-grow: 1;"/>
-            <v-btn 
-                icon
-                @click="onSaveClick()"
-            >
-                <v-icon>
-                    mdi-content-save
-                </v-icon>
-            </v-btn>
-            <v-btn 
-                icon
-                color="error"
-                class="mr-3"
-                @click="onDeleteClick()"
-            >
-                <v-icon>
-                    mdi-delete
-                </v-icon>
-            </v-btn>
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        @click="onSaveClick()"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-content-save
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Save</span>
+            </v-tooltip>
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        color="error"
+                        @click="onDeleteClick()"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-delete
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Delete</span>
+            </v-tooltip>
         </div>
         <div class="pipeline-designer">
             <pipeline-designer
@@ -202,14 +229,12 @@ export default class Pipeline extends Vue {
 </script>
 <style scoped>
 .titlebar {
-    height: 50px;
     display:flex;
     align-items:center;
-    padding-left: 10px;
 }
 .pipeline-designer {
     width: 100%;
-    height: calc(100vh - 64px - 50px);
+    height: calc(100vh - 64px - 56px);
 }
 .pipeline-id-label {
     overflow: hidden;
