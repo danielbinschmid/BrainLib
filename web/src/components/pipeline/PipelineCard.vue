@@ -89,7 +89,7 @@
                 <v-expand-transition>
                     <div
                         v-show="!pipeline.minimized"
-                        @click.stop="$emit('selectPipeline', pipeline)"
+                        @click.stop="redirectToPipelineDesigner"
                     >
                         <v-divider></v-divider>
 

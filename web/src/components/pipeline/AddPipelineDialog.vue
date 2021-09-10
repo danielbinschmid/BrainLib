@@ -19,6 +19,7 @@
                                     :rules="[
                                         () => !!id || 'This field is required',
                                         emptyIDCheck,
+                                        noWhitespaceIDCheck,
                                     ]"
                                     :error-messages="errorMessages"
                                     @input="uniqueIDCheck()"
@@ -156,6 +157,13 @@ export default class PipelinesLayout extends Vue {
      */
     private emptyIDCheck(): boolean | string {
         return this.trimmedId != "" || "The id must not be blank or empty";
+    }
+
+    /**
+     * Checks that the id does not contain whitespace
+     */
+    private noWhitespaceIDCheck(): boolean | string {
+        return !/\s/.test(this.trimmedId) || "The id must not contain whitespace characters";
     }
 
     /**
