@@ -1,9 +1,8 @@
-from typing import Dict, Hashable, Any, List, Union
+from typing import Dict, Hashable, Any, List
 
 import numpy
 import numpy.typing
 from typing import Tuple
-from dataclasses import dataclass
 from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
 from .mapi_python import MAPIPython
 from brainlib.dsl import (
@@ -28,26 +27,7 @@ from brainlib.dsl import (
     DSLType,
 )
 import brainlib.vsa as brainlib_vsa
-from .. import InternalVectorRef, VSAPythonImplementation, TVector, TUnnormalizedVector
-
-
-@dataclass
-class _ExtendedInternalVectorRef:
-    """Saves vector ref with associated misc information."""
-
-    ref: InternalVectorRef
-    """The original vector """
-
-    weight: float
-    """An optional weight. Default is 1."""
-
-    normalization_count: int
-    """Approximately how many other vector reference this reference consists of. Default is 1."""
-
-    def get_current_vector(
-        self, implementation: VSAPythonImplementation
-    ) -> Union[TVector, TUnnormalizedVector]:
-        return implementation.get_current_vector(self)
+from .. import InternalVectorRef
 
 
 class MAPINumpy(
@@ -181,19 +161,7 @@ class MAPINumpy(
     def _dsl_function_bundle_internal(
         self, vector_refs: List[Any], dsl_function_def: DSLFunctionDef
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
-        raw_vector_refs = vector_refs
-        if dsl_function_def.active_io_configuration[0].is_subtype_of(
-            ArrayType(TupleType(DSLType(), FloatType()))
-        ):
-            vectors = [
-                (self.get_current_vector(vector_ref[0]), vector_ref[1])
-                for vector_ref in vector_refs
-            ]
-        else:
-            vectors = [
-                self.get_current_vector(vector_ref) for vector_ref in vector_refs
-            ]
-        print(dsl_function_def.active_io_configuration[0].dsl_type)
+        vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         if dsl_function_def.active_io_configuration[0] == ArrayType(
             UVectorType()
         ) or dsl_function_def.active_io_configuration[0] == ArrayType(
@@ -202,7 +170,6 @@ class MAPINumpy(
             if dsl_function_def.active_io_configuration[0] == ArrayType(
                 TupleType(UVectorType(), FloatType())
             ):
-
                 vectors = [vector[0] * vector[1] for vector in vectors]
             vector = sum(vectors)
             if dsl_function_def.normalize:
