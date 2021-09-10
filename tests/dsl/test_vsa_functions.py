@@ -67,6 +67,7 @@ def test_bundle_with_weights(setup):
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([(vector_ref_1, 1), (vector_ref_2, 2)])
     result = mapi_numpy.export_vector(result_vector_ref)
+    print(result)
     assert not (numpy.array([3, 6, 9]) - result).any()
 
 
@@ -80,8 +81,10 @@ def test_bundle_with_weights_and_normalization(setup):
     vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([(vector_ref_1, 1), (vector_ref_2, 2)])
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, counter) = mapi_numpy.export_vector(result_vector_ref)
+    print(result)
     assert not (numpy.array([1, 2, 3]) - result).any()
+    assert counter == 2
 
 
 def test_bundle_tuple_overload(setup):

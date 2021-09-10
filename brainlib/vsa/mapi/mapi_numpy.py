@@ -170,8 +170,13 @@ class MAPINumpy(
             if dsl_function_def.active_io_configuration[0] == ArrayType(
                 TupleType(UVectorType(), FloatType())
             ):
-                vectors = [vector[0] * vector[1] for vector in vectors]
+                vectors = [
+                    vector * vector_ref[1]
+                    for vector, vector_ref in zip(vectors, vector_refs)
+                ]
+                print(vectors)
             vector = sum(vectors)
+            print(vector)
             if dsl_function_def.normalize:
                 normalization_count = len(vectors)
                 normalization_countless_vector = vector / normalization_count
@@ -184,8 +189,10 @@ class MAPINumpy(
                 TupleType(VectorType(), FloatType())
             ):
                 vectors = [
-                    (vector[0][0] * vector[1], vector[0][1]) for vector in vectors
+                    (vector[0] * vector_ref[1], vector[0])
+                    for vector, vector_ref in zip(vectors, vector_refs)
                 ]
+
             if dsl_function_def.normalize:
                 normalization_count = sum(vector[1] for vector in vectors)
                 weighted_normalization_countless_vectors = [
@@ -207,6 +214,8 @@ class MAPINumpy(
             update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
         else:
             update_vector_ref = vector_refs[0]
+            if isinstance(update_vector_ref, tuple):
+                (update_vector_ref, _) = update_vector_ref
 
         self.set_current_vector(update_vector_ref, vector)
         return update_vector_ref, vector_refs
