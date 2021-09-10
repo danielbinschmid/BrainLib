@@ -56,6 +56,48 @@ def test_bundle_with_normalization(setup):
     assert counter == 2
 
 
+def test_bundle_with_weights(setup):
+    """Tests if weighted bundling behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bundle().with_input(
+        ArrayType(TupleType(UVectorType(), FloatType()))
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function([(vector_ref_1, 1), (vector_ref_2, 2)])
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([3, 6, 9]) - result).any()
+
+
+def test_bundle_with_weights_and_normalization(setup):
+    """Tests if weighted bundling behaves as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bundle(normalize=True, new_vector=True).with_input(
+        ArrayType(TupleType(UVectorType(), FloatType()))
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function([(vector_ref_1, 1), (vector_ref_2, 2)])
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - result).any()
+
+
+def test_bundle_tuple_overload(setup):
+    """Test if the bundling unnormalized and normalized vectors works as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bundle().with_input(
+        TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    result_vector_ref = dsl_function(([vector_ref_1], [vector_ref_2]))
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([1, 2, 3]) - result).any()
+
+
 def test_bind(setup):
     """Tests if the bind operation behaves as expected."""
     mapi_numpy, mapi = setup
