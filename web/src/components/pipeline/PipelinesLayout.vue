@@ -32,7 +32,7 @@
         <add-pipeline-dialog
             :value="addPipelineDialog"
             @accept="addPipeline"
-            @cancel="addPipelineDialog = False"
+            @cancel="addPipelineDialog = false"
         />
     </div>
 </template>
@@ -88,7 +88,7 @@ export default class PipelinesLayout extends Vue {
     private async addPipeline(pipeline: { id: string, description: string }): Promise<void> {
         await addMetaPipeline(pipeline.id, pipeline.description);
         this.addPipelineDialog = false;
-        this.$router.push(`/api/pipelines/${fixedEncodeURIComponent(pipeline.id)}`);
+        this.$router.push(`/pipelines/${fixedEncodeURIComponent(pipeline.id)}`);
     }
 }
 </script>

@@ -88,7 +88,7 @@ export async function updateMetaPipeline(id: string, pipeline: api.MetaPipeline)
  */
 export async function addMetaPipeline(id: string, description: string): Promise<void> {
     try {
-        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`, {
+        await axios.post(`/api/meta-pipelines`, {
             id: id,
             description: description,
             metaNodes: [],
@@ -119,10 +119,9 @@ export async function deleteMetaPipeline(id: string): Promise<void> {
  */
 export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
     try {
-        await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
-        return false;
+        return (await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/id-status`)).data.available;
     } catch {
-        return true;
+        return false;
     }
 }
 
@@ -133,9 +132,8 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
  */
 export async function isPipelineExecutionIdAvailable(id: string): Promise<boolean> {
     try {
-        await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
-        return false;
+        return (await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}/id-status`)).data.available;
     } catch {
-        return true;
+        return false;
     }
 }
