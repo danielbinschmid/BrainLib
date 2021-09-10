@@ -101,7 +101,7 @@ import PipelineDesigner from "@/components/pipeline-designer/PipelineDesigner.vu
 import AddPipelineDialog from "@/components/pipeline/AddPipelineDialog.vue";
 import axios from "axios";
 import * as api from "@/data/api";
-import { deleteMetaPipeline, getMetaPipeline, getNodeSchemas, updateMetaPipeline } from "@/api";
+import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline } from "@/api";
 
 @Component({
     name: "Pipeline",
@@ -217,7 +217,7 @@ export default class Pipeline extends Vue {
             }
             await updateMetaPipeline(this.pipelineId, metaPipeline);
             if (this.pipelineId != metaPipeline.id) {
-                this.$router.push(`/pipelines/${metaPipeline.id}`);
+                this.$router.push(`/pipelines/${fixedEncodeURIComponent(metaPipeline.id)}`);
             }
         }
     }

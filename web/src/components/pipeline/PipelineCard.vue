@@ -328,6 +328,7 @@ import {
     getMetaPipeline,
     getMetaPipelines,
     addMetaPipeline,
+    fixedEncodeURIComponent,
 } from "@/api";
 
 /**
@@ -356,7 +357,7 @@ export default class PipelineCard extends Vue {
     metaPipeline!: api.MetaPipelineSummary;
 
     private redirectToPipelineDesigner(): void {
-        this.$router.push("/pipelines/" + this.pipeline.id); //this.metaPipeline.id
+        this.$router.push(`/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}`); //this.metaPipeline.id
         getMetaPipeline(this.pipeline.id); //this.metaPipeline.id
     }
 
