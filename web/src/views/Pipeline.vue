@@ -11,6 +11,7 @@
                         class="ml-2 mr-4"
                         v-bind="attrs"
                         v-on="on"
+                        @click="updatePipelineDialog = true"
                     >
                         <v-icon>
                             mdi-pencil
@@ -84,6 +85,12 @@
                 :pipelineValidationError="validationError"
             />
         </div>
+        <add-pipeline-dialog 
+            :value="updatePipelineDialog"
+            :currentMetaPipelineSummary="pipeline"
+            @accept="onUpdatePipeline"
+            @cancel="updatePipelineDialog = false"
+        />
     </div>
 </template>
 
@@ -91,6 +98,7 @@
 import Vue from "vue";
 import { Component, Watch } from "vue-property-decorator";
 import PipelineDesigner from "@/components/pipeline-designer/PipelineDesigner.vue";
+import AddPipelineDialog from "@/components/pipeline/AddPipelineDialog.vue";
 import axios from "axios";
 import * as api from "@/data/api";
 import { deleteMetaPipeline, getMetaPipeline, getNodeSchemas, updateMetaPipeline } from "@/api";
@@ -98,7 +106,8 @@ import { deleteMetaPipeline, getMetaPipeline, getNodeSchemas, updateMetaPipeline
 @Component({
     name: "Pipeline",
     components: {
-        PipelineDesigner
+        PipelineDesigner,
+        AddPipelineDialog
     },
 })
 export default class Pipeline extends Vue {
@@ -125,6 +134,11 @@ export default class Pipeline extends Vue {
     private validationResult: api.PipelineValidationResult = {
         validationResult: true
     }
+
+    /**
+     * Controls the dialog used to update the name and description of the MetaPipeline
+     */
+    private updatePipelineDialog = false;
 
     /**
      * Current pipeline validation error, null if not existing
@@ -214,6 +228,19 @@ export default class Pipeline extends Vue {
     private async onDeleteClick(): Promise<void> {
         await deleteMetaPipeline(this.pipelineId);
         this.$router.push("/pipelines");
+    }
+
+    /**
+     * Updates the id and description of this MetaPipeline
+     * 
+     * @param pipeline new id and description of the pipeline to update
+     */
+    private onUpdatePipeline(pipeline: { id: string, description: string }): void {
+        if (this.pipeline != null) {
+            this.pipeline.id = pipeline.id;
+            this.pipeline.description = pipeline.description;
+        }
+        this.updatePipelineDialog = false;
     }
 
     /**

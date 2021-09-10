@@ -2,7 +2,9 @@
     <v-dialog v-model="value" persistent max-width="600px">
         <v-card>
             <v-card-title>
-                <span class="text-h5">New Pipeline</span>
+                <span class="text-h5">
+                    {{ updateMode ? "Update Pipeline" : "New Pipeline" }}
+                </span>
             </v-card-title>
             <v-card-text>
                 <v-form v-model="inputValid">
@@ -82,7 +84,7 @@ export default class PipelinesLayout extends Vue {
      * If this is not null, the dialog is in new mode
      * Otherwise it is in update mode
      */
-    @Prop({ default: null })
+    @Prop({ default: null, type: Object })
     currentMetaPipelineSummary!: api.MetaPipelineSummary | null;
 
     /**
@@ -120,6 +122,13 @@ export default class PipelinesLayout extends Vue {
      */
     private get updateMode(): boolean {
         return this.currentMetaPipelineSummary != null;
+    }
+
+    /**
+     * Called after mount
+     */
+    mounted(): void {
+        this.currentMetaPipelineSummaryChanged();
     }
 
     /**
