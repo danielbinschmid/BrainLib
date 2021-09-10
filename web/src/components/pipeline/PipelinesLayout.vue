@@ -25,7 +25,7 @@
             <template v-slot:default="{ item }">
                 <pipeline-card
                     :pipeline="item"
-                    @deletePipeline="deletePipeline()"
+                    @deletePipeline="deletePipeline"
                 />
             </template>
         </pagination>
@@ -45,6 +45,7 @@ import AddPipelineDialog from "./AddPipelineDialog.vue";
 import Pagination from "../Pagination.vue";
 import { addMetaPipeline, deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipelines } from "@/api";
 import { MetaPipelineSummary } from "@/data/api";
+import { Pipeline } from "@/data/Pipeline";
 
 /**
  * Main component of the pipeline list layout for the Web UI.
@@ -59,7 +60,7 @@ import { MetaPipelineSummary } from "@/data/api";
 })
 export default class PipelinesLayout extends Vue {
     //Pipeline variables in general
-    private pipelines: MetaPipelineSummary[] = [];
+    private pipelines: Pipeline[] = [];
 
     //Add Pipeline variables
     private addPipelineDialog = false;
@@ -69,7 +70,10 @@ export default class PipelinesLayout extends Vue {
      * (Loading the example data into the array before rendering the page.)
      */
     private async mounted(): Promise<void> {
-        this.pipelines = (await getMetaPipelines()) ?? [];
+        this.pipelines = ((await getMetaPipelines()) ?? []).map(pipeline => ({
+            ...pipeline,
+            minimized: false
+        }));
     }
 
     /**

@@ -330,6 +330,7 @@ import {
     addMetaPipeline,
     fixedEncodeURIComponent,
 } from "@/api";
+import { Pipeline } from "@/data/Pipeline";
 
 /**
  * Pipeline card component of the pipeline list layout for the Web UI.
@@ -351,14 +352,11 @@ export default class PipelineCard extends Vue {
      * The pipeline, which should be rendered in the card.
      */
     @Prop({ type: Object })
-    pipeline!: api.MetaPipelineSummary;
-
-    @Prop({ type: Object }) 
-    metaPipeline!: api.MetaPipelineSummary;
+    pipeline!: Pipeline;
 
     private redirectToPipelineDesigner(): void {
-        this.$router.push(`/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}`); //this.metaPipeline.id
-        getMetaPipeline(this.pipeline.id); //this.metaPipeline.id
+        this.$router.push(`/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}`);
+        getMetaPipeline(this.pipeline.id);
     }
 
     private redirectToConfigurePage(): void { // ID missing?
