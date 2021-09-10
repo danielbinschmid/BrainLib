@@ -17,13 +17,13 @@ export function fixedEncodeURIComponent(str: string): string {
  * 
  * @returns An array of all MetaPipelineSummaries
  */
- export async function getMetaPipelines(): Promise<api.MetaPipelineSummary[] | undefined> {
-     try {
+export async function getMetaPipelines(): Promise<api.MetaPipelineSummary[] | undefined> {
+    try {
         return (await axios.get("/api/meta-pipelines")).data.array
-     } catch {
-         return undefined
+    } catch {
+        return undefined
     }
- }
+}
 
 /**
  * Makes a get request to the api to get a node schema by id
@@ -60,7 +60,7 @@ export async function getMetaPipeline(id: string): Promise<api.MetaPipeline | un
     try {
         const result = await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
         return result.data
-    } catch(e) {
+    } catch (e) {
         //TODO error notification
         return undefined
     }
@@ -84,11 +84,16 @@ export async function updateMetaPipeline(id: string, pipeline: api.MetaPipeline)
  * Adds a MetaPipeline
  *
  * @param id  The id of the MetaPipeline
- * @param pipeline The new MetaPipeline
+ * @param description description of the pipeline to add
  */
-export async function addMetaPipeline(id: string, pipeline: api.MetaPipeline): Promise<void> {
+export async function addMetaPipeline(id: string, description: string): Promise<void> {
     try {
-        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`, pipeline);
+        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`, {
+            id: id,
+            description: description,
+            metaNodes: [],
+            connections: []
+        });
     } catch {
         //TODO error notification
     }
@@ -126,7 +131,7 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
  * @param id The id to check
  * @returns True if the id is still available, otherwise false
  */
- export async function isPipelineExecutionIdAvailable(id: string): Promise<boolean> {
+export async function isPipelineExecutionIdAvailable(id: string): Promise<boolean> {
     try {
         await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
         return false;

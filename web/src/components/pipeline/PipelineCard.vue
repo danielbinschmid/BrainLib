@@ -321,7 +321,6 @@
 import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-import { Pipeline } from "@/data/Pipeline";
 import axios from "axios";
 import * as api from "@/data/api";
 import {
@@ -351,7 +350,7 @@ export default class PipelineCard extends Vue {
      * The pipeline, which should be rendered in the card.
      */
     @Prop({ type: Object })
-    pipeline!: Pipeline;
+    pipeline!: api.MetaPipelineSummary;
 
     @Prop({ type: Object }) 
     metaPipeline!: api.MetaPipelineSummary;

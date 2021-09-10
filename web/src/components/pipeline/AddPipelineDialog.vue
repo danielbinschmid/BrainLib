@@ -1,119 +1,55 @@
 <template>
-    <v-dialog
-        v-model="addPipelineDialog"
-        persistent
-        max-width="600px"
-    >
-        <template
-            v-slot:activator="{ on: dialog, attrs }"
-        >
-            <v-tooltip top>
-                <template
-                    v-slot:activator="{
-                        on: tooltip,
-                    }"
-                >
-                    <v-btn
-                        icon
-                        color="accent"
-                        v-bind="attrs"
-                        v-on="{
-                            ...tooltip,
-                            ...dialog,
-                        }"
-                        x-large
-                    >
-                        <v-icon x-large
-                            >mdi-plus-circle
-                        </v-icon>
-                    </v-btn>
-                </template>
-                <span>
-                    {{ "Add New Pipeline" }}
-                </span>
-            </v-tooltip>
-        </template>
+    <v-dialog v-model="value" persistent max-width="600px">
         <v-card>
             <v-card-title>
-                <span class="text-h5"
-                    >New Pipeline</span
-                >
+                <span class="text-h5">New Pipeline</span>
             </v-card-title>
             <v-card-text>
-                <v-container>
-                    <v-row>
-                        <v-col cols="12" sm="8" md="6">
-                            <v-text-field
-                                v-model="id"
-                                label="ID*"
-                                hint="WARNING: Spaces will be deleted from the input."
-                                persistent-hint
-                                :rules="[
-                                    () =>
-                                        !!id ||
-                                        'This field is required',
-                                    uniqueIDCheck,
-                                    idCheck,
-                                ]"
-                                :error-messages="
-                                    errorMessages
-                                "
-                                @input="emptyIDCheck"
-                                required
-                            ></v-text-field>
-                        </v-col>
-                        <v-col cols="12">
-                            <v-text-field
-                                v-model="description"
-                                label="Description"
-                                hint="Can also be added later on."
-                                clearable
-                            ></v-text-field>
-                        </v-col>
-                    </v-row>
-                </v-container>
+                <v-form v-model="inputValid">
+                    <v-container>
+                        <v-row>
+                            <v-col cols="12">
+                                <v-text-field
+                                    v-model="id"
+                                    label="ID*"
+                                    hint="WARNING: Leading and trailing spaces will be deleted from the input."
+                                    persistent-hint
+                                    :rules="[
+                                        () => !!id || 'This field is required',
+                                        emptyIDCheck,
+                                    ]"
+                                    :error-messages="errorMessages"
+                                    @input="uniqueIDCheck()"
+                                    required
+                                ></v-text-field>
+                            </v-col>
+                            <v-col cols="12">
+                                <v-text-field
+                                    v-model="description"
+                                    label="Description"
+                                    hint="Can also be added later on."
+                                    clearable
+                                ></v-text-field>
+                            </v-col>
+                        </v-row>
+                    </v-container>
+                </v-form>
                 <small>*indicates required field</small>
             </v-card-text>
             <v-card-actions>
                 <v-spacer></v-spacer>
-                <div
-                    v-if="
-                        !this.idUnique || this.idEmpty
-                    "
+                <v-btn 
+                    color="primary" 
+                    text 
+                    :disabled="!inputValid"
+                    @click.stop="accept()"
                 >
-                    <v-btn
-                        color="accent"
-                        text
-                        @click="
-                            addPipelineDialog = false
-                        "
-                        @click.stop="addPipeline"
-                        disabled
-                    >
-                        Create
-                    </v-btn>
-                </div>
-                <div
-                    v-if="
-                        this.idUnique && !this.idEmpty
-                    "
-                >
-                    <v-btn
-                        color="accent"
-                        text
-                        @click="
-                            addPipelineDialog = false
-                        "
-                        @click.stop="addPipeline"
-                    >
-                        Create
-                    </v-btn>
-                </div>
-                <v-btn
-                    color="grey"
+                    {{ updateMode ? "Update" : "Create" }}
+                </v-btn>
+                <v-btn 
+                    color="grey" 
                     text
-                    @click="addPipelineDialog = false"
-                    @click.stop="resetForm"
+                    @click.stop="cancel()"
                 >
                     Cancel
                 </v-btn>
@@ -126,7 +62,9 @@ import Vue from "vue";
 import Component from "vue-class-component";
 import PipelineCard from "./PipelineCard.vue";
 import Pagination from "../Pagination.vue";
-import exampleData, { Pipeline } from "@/data/Pipeline";
+import { Prop, Watch } from "vue-property-decorator";
+import * as api from "@/data/api";
+import { isMetaPipelineIdAvailable } from "@/api";
 
 /**
  * Main component of the pipeline list layout for the Web UI.
@@ -135,74 +73,97 @@ import exampleData, { Pipeline } from "@/data/Pipeline";
     name: "AddPipelineDialog",
     components: {
         PipelineCard,
-        Pagination
+        Pagination,
     },
 })
 export default class PipelinesLayout extends Vue {
-    //Add Pipeline variables
-    private addPipelineDialog = false;
-    private id = "";
-    private description = "";
-    private idUnique = true;
-    private idEmpty = true;
-    private errorMessages = "";
+    /**
+     * The current MetaPipeline
+     * If this is not null, the dialog is in new mode
+     * Otherwise it is in update mode
+     */
+    @Prop({ default: null })
+    currentMetaPipelineSummary!: api.MetaPipelineSummary | null;
 
+    /**
+     * Controls if the dialog is open
+     */
+    @Prop()
+    value!: boolean;
+
+    /**
+     * Id of the MetaPipeline
+     */
+    private id = "";
+    /**
+     * Description of the MetaPipeline
+     */
+    private description = "";
+    /**
+     * Error messages for id input
+     */
+    private errorMessages: string[] = [];
+    /**
+     * Is the id valid
+     */
+    private inputValid = false;
+
+    /**
+     * Trimmed id
+     */
+    private get trimmedId(): string {
+        return this.id.trim();
+    }
+
+    /**
+     * Returns true if this dialog is in update mode
+     */
+    private get updateMode(): boolean {
+        return this.currentMetaPipelineSummary != null;
+    }
+
+    /**
+     * Watches the current meta pipeline and update id and description if necessary
+     */
+    @Watch("currentMetaPipelineSummary", { deep: true })
+    private currentMetaPipelineSummaryChanged(): void {
+        this.id = this.currentMetaPipelineSummary?.id ?? "";
+        this.description = this.currentMetaPipelineSummary?.description ?? "";
+    }
 
     /**
      * Checks whether the specified pipeline id is already taken.
      */
-    private uniqueIDCheck(): boolean {
-        var trimmedID = this.id.replace(/\s/g, "");
-        this.idUnique = true;
-
-        this.pipelineData.forEach((pipeline) => {
-            var trimmedExistingID = pipeline.id.replace(/\s/g, "");
-            if (trimmedExistingID === trimmedID) {
-                this.idUnique = false;
-            }
-        });
-
-        if (!this.idUnique) {
-            return false;
+    private async uniqueIDCheck(): Promise<void> {
+        if (this.trimmedId != this.currentMetaPipelineSummary?.id && !await isMetaPipelineIdAvailable(this.trimmedId)) {
+            this.errorMessages = ["This id is not available"];
+        } else {
+            this.errorMessages = [];
         }
-
-        return true;
-    }
-
-    /**
-     * Sets the error message to "ID must be unique." when there is input on the id field and this input is already taken (= not unique).
-     */
-    private idCheck(): boolean {
-        this.errorMessages =
-            this.id && !this.idUnique ? "ID must be unique." : "";
-        return true;
     }
 
     /**
      * Checks whether the id input field is empty.
      */
-    private emptyIDCheck(): boolean {
-        var trimmedID = this.id.replace(/\s/g, "");
-
-        if (trimmedID != "") {
-            this.idEmpty = false;
-        } else {
-            this.idEmpty = true;
-        }
-        if (!this.idEmpty) {
-            return false;
-        }
-
-        return true;
+    private emptyIDCheck(): boolean | string {
+        return this.trimmedId != "" || "The id must not be blank or empty";
     }
 
     /**
-     * Resets the add pipeline form.
+     * Called when a new MetaPipeline should be crated or the existing updated
      */
-    private resetForm(): void {
-        this.id = "";
-        this.description = "";
-        this.idEmpty = true;
+    private accept(): void {
+        this.$emit("accept", {
+            id: this.id,
+            description: this.description
+        });
+    }
+
+    /**
+     * Called when the dialog is canceled
+     */
+    private cancel(): void {
+        this.$emit("cancel");
     }
 }
 </script>

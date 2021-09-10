@@ -8,7 +8,7 @@
                         icon
                         class="ml-2"
                         color="primary"
-                        @click="addPipeline"
+                        @click="addPipelineDialog = true"
                         v-bind="attrs"
                         v-on="on"
                     >
@@ -25,10 +25,15 @@
             <template v-slot:default="{ item }">
                 <pipeline-card
                     :pipeline="item"
-                    @deletePipeline="deletePipeline"
+                    @deletePipeline="deletePipeline()"
                 />
             </template>
         </pagination>
+        <add-pipeline-dialog
+            :value="addPipelineDialog"
+            @accept="addPipeline"
+            @cancel="addPipelineDialog = False"
+        />
     </div>
 </template>
 
@@ -36,8 +41,10 @@
 import Vue from "vue";
 import Component from "vue-class-component";
 import PipelineCard from "./PipelineCard.vue";
+import AddPipelineDialog from "./AddPipelineDialog.vue";
 import Pagination from "../Pagination.vue";
-import exampleData, { Pipeline } from "@/data/Pipeline";
+import { addMetaPipeline, deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipelines } from "@/api";
+import { MetaPipelineSummary } from "@/data/api";
 
 /**
  * Main component of the pipeline list layout for the Web UI.
@@ -46,88 +53,42 @@ import exampleData, { Pipeline } from "@/data/Pipeline";
     name: "PipelinesLayout",
     components: {
         PipelineCard,
-        Pagination
+        Pagination,
+        AddPipelineDialog
     },
 })
 export default class PipelinesLayout extends Vue {
     //Pipeline variables in general
-    private pipelines: Pipeline[] = [];
-    private activePipeline: Pipeline | null = null;
+    private pipelines: MetaPipelineSummary[] = [];
 
     //Add Pipeline variables
     private addPipelineDialog = false;
-    private id = "";
-    private description = "";
-    private idUnique = true;
-    private idEmpty = true;
-    private errorMessages = "";
 
     /**
-     * Vue: Run code after an instance is created.
+     * Vue: Run code after an instance is mounted.
      * (Loading the example data into the array before rendering the page.)
      */
-    private created(): void {
-        this.pipelines = exampleData();
+    private async mounted(): Promise<void> {
+        this.pipelines = (await getMetaPipelines()) ?? [];
     }
 
     /**
      * Deletes the specified pipeline.
      */
-    private deletePipeline(pipeline: Pipeline): void {
+    private async deletePipeline(pipeline: MetaPipelineSummary): Promise<void> {
+        await deleteMetaPipeline(pipeline.id);
         this.pipelines = this.pipelines.filter(item => item != pipeline);
     }
 
     /**
      * Adds a new pipeline to the data.
+     * 
+     * @param pipeline Id and description of the pipeline to create
      */
-    private addPipeline(): void {
-        var pageChangeValue = 0;
-        var pageSizeChange = { key: "0", value: 0 };
-        /*
-        if (
-            this.nextPaginationLength > this.page &&
-            this.selectedItem != "All"
-        ) {
-            pageChangeValue = this.nextPaginationLength;
-            pageSizeChange = {
-                key: this.pageSize.toString(),
-                value: this.pageSize,
-            };
-        } else {
-            pageChangeValue = this.page;
-
-            if (this.selectedItem == "All") {
-                pageSizeChange = {
-                    key: (this.pipelines.length + 1).toString(),
-                    value: this.pipelines.length + 1,
-                };
-            } else {
-                pageSizeChange = {
-                    key: this.pageSize.toString(),
-                    value: this.pageSize,
-                };
-            }
-        }
-        console.log(pageSizeChange.value);
-
-        var trimmedID = this.id.replace(/\s/g, "");
-        var trimmedDescription = this.description.trim();
-
-        this.pipelineData.push({
-            id: trimmedID,
-            description: trimmedDescription,
-            status: "New",
-            minimized: false,
-            columnSize: 4,
-        });
-
-        this.numberOfDisplayedPipelines = this.pipelineData.length;
-
-        this.resetForm();
-
-        this.handlePageSizeChange(pageSizeChange);
-        this.handlePageChange(pageChangeValue);
-        */
+    private async addPipeline(pipeline: { id: string, description: string }): Promise<void> {
+        await addMetaPipeline(pipeline.id, pipeline.description);
+        this.addPipelineDialog = false;
+        this.$router.push(`/api/pipelines/${fixedEncodeURIComponent(pipeline.id)}`);
     }
 }
 </script>
