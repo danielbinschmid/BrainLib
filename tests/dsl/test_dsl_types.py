@@ -1,15 +1,15 @@
 import numpy
 import pytest
 from brainlib.dsl import *
-from brainlib.vsa import VSAPluginRegistry, MAPINumpyDef, MAPI
+from brainlib.vsa import DSLFunctionRegistry, MAPI, MAPIConfig, MAPINumpy
 
 
 @pytest.fixture
 def setup():
-    registry = VSAPluginRegistry()
-    registry.register_implementation(MAPINumpyDef())
-    mapi = MAPI(registry)
-    return [mapi._implementation, mapi]
+    mapi_config = MAPIConfig()
+    implementations = [MAPINumpy(mapi_config)]
+    mapi = MAPI(implementations)
+    return [mapi.implementations[0], mapi]
 
 
 def test_type_conversion(setup):

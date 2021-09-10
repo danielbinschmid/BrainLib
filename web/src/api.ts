@@ -13,10 +13,23 @@ function fixedEncodeURIComponent(str: string): string {
 }
 
 /**
+ * Gets all meta pipelines and returns them as array of MetaPipelineSummaries.
+ * 
+ * @returns An array of all MetaPipelineSummaries
+ */
+ export async function getMetaPipelines(): Promise<api.MetaPipelineSummary[] | undefined> {
+     try {
+        return (await axios.get("/api/meta-pipelines")).data.array
+     } catch {
+         return undefined
+    }
+ }
+
+/**
  * Makes a get request to the api to get a node schema by id
  * 
  * @param id the name/id of the node schema to get
- * @returns the NodeSchema, ur undefined if loading was not possible
+ * @returns the NodeSchema, or undefined if loading was not possible
  */
 export async function getNodeSchema(id: string): Promise<api.NodeSchema | undefined> {
     try {
@@ -62,6 +75,20 @@ export async function getMetaPipeline(id: string): Promise<api.MetaPipeline | un
 export async function updateMetaPipeline(id: string, pipeline: api.MetaPipeline): Promise<void> {
     try {
         await axios.put(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`, pipeline);
+    } catch {
+        //TODO error notification
+    }
+}
+
+/**
+ * Adds a MetaPipeline
+ *
+ * @param id  The id of the MetaPipeline
+ * @param pipeline The new MetaPipeline
+ */
+export async function addMetaPipeline(id: string, pipeline: api.MetaPipeline): Promise<void> {
+    try {
+        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`, pipeline);
     } catch {
         //TODO error notification
     }

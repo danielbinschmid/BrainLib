@@ -21,7 +21,7 @@ export interface ConfigParam {
 }
 export interface ConfigParamValues {
     identifier: string;
-    values: string | number | boolean | string[] | number[] | boolean[];
+    values: (string | number | boolean | string[] | number[] | boolean[])[];
 }
 export interface Connection {
     type: "NoSplit" | "Merge" | "Split";
@@ -30,7 +30,9 @@ export interface Connection {
 }
 export interface DataFrame {
     id: number;
-    data: (string | number | boolean | string[] | number[] | boolean[])[];
+    data: {
+        [name: string]: string | number | boolean | string[] | number[] | boolean[];
+    }[];
     dataType: {
         [name: string]: "String" | "Int" | "Float" | "Bool" | "List[string]" | "List[int]" | "List[float]" | "List[bool]";
     };
@@ -84,6 +86,8 @@ export interface MetaPipelineSummary {
     id: string;
     description: string;
     validationResult: PipelineValidationResult;
+    minimized?: boolean;
+    columnSize?: number;
 }
 export interface Node {
     id: string;

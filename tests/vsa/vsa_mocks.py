@@ -1,7 +1,16 @@
 from __future__ import annotations
-from brainlib.vsa import *
+from brainlib.vsa import (
+    VSAImplementation,
+    VSAConfig,
+    VSAPlugin,
+    VSA,
+    VSAData,
+    VSAPluginConfig,
+    VSAPluginData,
+    InternalVectorRef,
+)
 from brainlib.dsl import DSLFunctionDef, DSLFunction
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Iterable, Type
 from collections.abc import Hashable
 from dataclasses import dataclass
 
@@ -13,9 +22,8 @@ class MockVSAConfig(VSAConfig):
         self,
         vsa_id: Hashable = "MockVSA",
         vector_length: int = 1,
-        force_implementation: Optional[Hashable] = None,
     ):
-        super().__init__(vsa_id, vector_length, force_implementation)
+        super().__init__(vsa_id, vector_length)
 
 
 @dataclass
@@ -24,105 +32,79 @@ class MockVSAData(VSAData):
     value: str = "Value"
 
 
-class MockVSA(VSA[List[int]]):
+class MockVSA(VSA[List[int], List[int]]):
     """Mock VSA for testing"""
 
     value: str = "Value"
 
     def __init__(
         self,
-        registry: VSAPluginRegistry,
+        implementations: List[VSAImplementation],
         config: VSAConfig = MockVSAConfig(),
         data: Optional[VSAData] = None,
     ):
-        super().__init__(registry, config, data)
+        super().__init__(implementations, config, None, data)
 
-    def __setstate__(self, state: VSAData) -> None:
-        super().__setstate__(state)
+    def setstate(self, state: VSAData) -> None:
+        super().setstate(state)
+        assert isinstance(state, MockVSAData)
         self.value = state.value
 
-    def __getstate__(self) -> MockVSAData:
+    def getstate(self) -> MockVSAData:
+        super_state = super().getstate()
         return MockVSAData(
-            config=self.config,
-            plugins=[plugin.__getstate__() for plugin in self.plugins],
+            config=super_state.config,
+            plugins=super_state.plugins,
+            vector_refs=super_state.vector_refs,
+            vector_datas=super_state.vector_datas,
+            unnormalized_vector_datas=super_state.unnormalized_vector_datas,
             value=self.value,
         )
 
 
-class MockVSAImplementation(VSAImplementation[List[int]]):
+class MockVSAImplementation(VSAImplementation[List[int], List[int]]):
     """Mock VSAImplementation for testing"""
 
-    implementation_def: MockVSAImplementationDef
-    """ImplementationDef used to create this implementation"""
-
-    def __init__(self, config: VSAConfig, implementation_def: MockVSAImplementationDef):
+    def __init__(self, config: VSAConfig):
         super().__init__(config)
-        self.implementation_def = implementation_def
+
+    @property
+    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
+        return []
 
     def supports_function(self, function_def: DSLFunctionDef) -> bool:
         return True
 
-    def supports_plugin(self, plugin_def: VSAPluginDef) -> bool:
-        return False
+    def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
+        return True
 
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+        return MockVSAPlugin(config)
+
+    def export_vector(self, ref: InternalVectorRef) -> List[int]:
         raise NotImplementedError()
 
-    def export_vector(self, ref: VectorRef) -> List[int]:
+    def import_vector(self, vector: List[int]) -> InternalVectorRef:
         raise NotImplementedError()
 
-    def import_vector(self, vector: List[int]) -> VectorRef:
+    def import_unnormalized_vector(self, vector: List[int]) -> InternalVectorRef:
         raise NotImplementedError()
 
-    def delete_vector(self, ref: VectorRef) -> None:
+    def delete_vector(self, ref: InternalVectorRef) -> None:
         raise NotImplementedError()
 
     def compile(self, dsl_function_def: DSLFunctionDef) -> DSLFunction:
         raise NotImplementedError()
 
-    def start_profiling(*profilers: List[Hashable]) -> None:
+    def start_profiling(self, *profilers: List[Hashable]) -> None:
         raise NotImplementedError()
 
-    def end_profiling() -> Dict[Hashable, Any]:
+    def end_profiling(self) -> Dict[Hashable, Any]:
         raise NotImplementedError()
-
-
-class MockVSAImplementationDef(VSAImplementationDef):
-    """Mock VSAImplementationDef for testing"""
-
-    _is_hardware_supported: bool
-    _supports_config: bool
-    _efficiency: int
-
-    def __init__(
-        self,
-        vsa_id: Hashable = "MockVSA",
-        implementation_id: Hashable = "MockVSAImplementation",
-        is_hardware_supported: bool = True,
-        supports_config: bool = True,
-        efficiency: int = 1,
-    ):
-        super().__init__(vsa_id, implementation_id)
-        self._is_hardware_supported = is_hardware_supported
-        self._supports_config = supports_config
-        self._efficiency = efficiency
-
-    def is_hardware_supported(self) -> bool:
-        return self._is_hardware_supported
-
-    def supports_config(self, vsa_config: VSAConfig) -> bool:
-        return self._supports_config
-
-    def calc_efficiency(self, vsa_config: VSAConfig) -> float:
-        return self._efficiency
-
-    def create_implementation(self, vsa_config: VSAConfig) -> VSAImplementation:
-        return MockVSAImplementation(vsa_config, self)
 
 
 @dataclass
 class MockVSAPluginData(VSAPluginData):
-
     value: str = "Value"
 
 
@@ -140,44 +122,15 @@ class MockVSAPlugin(VSAPlugin):
 
     value: str = "Value"
     """A simple value used to test serialization"""
-    plugin_def: MockVSAPluginDef
-    """PluginDef used to create this plugin"""
 
-    def __init__(self, config: VSAPluginConfig, plugin_def: MockVSAPluginDef):
+    def get_vectors(self) -> List[InternalVectorRef]:
+        return []
+
+    def __init__(self, config: VSAPluginConfig):
         super().__init__(config)
-        self.plugin_def = plugin_def
 
-    def __setstate__(self, state: MockVSAPluginData) -> None:
+    def setstate(self, state: MockVSAPluginData, _) -> None:
         self.value = state.value
 
-    def __getstate__(self) -> MockVSAPluginData:
+    def getstate(self) -> MockVSAPluginData:
         return MockVSAPluginData(config=self.config, value=self.value)
-
-
-class MockVSAPluginDef(VSAPluginDef):
-    """Mock VSAPluginDef"""
-
-    def __init__(
-        self,
-        plugin_id: Hashable = "MockVSAPlugin",
-        plugin_implementation_id: Hashable = "MockPluginImplementation",
-        is_hardware_supported: bool = True,
-        supports_config: bool = True,
-        efficiency: int = 1,
-    ):
-        super().__init__(plugin_id, plugin_implementation_id)
-        self._is_hardware_supported = is_hardware_supported
-        self._supports_config = supports_config
-        self._efficiency = efficiency
-
-    def is_hardware_supported(self) -> bool:
-        return self._is_hardware_supported
-
-    def supports_config(self, config: VSAPluginConfig) -> bool:
-        return self._supports_config
-
-    def calc_efficiency(self, config: VSAPluginConfig, vsa: VSA) -> float:
-        return self._efficiency
-
-    def create_plugin(self, config: VSAPluginConfig, vsa: VSA) -> VSAPlugin:
-        return MockVSAPlugin(config, self)

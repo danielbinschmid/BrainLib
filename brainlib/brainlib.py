@@ -1,4 +1,5 @@
-from typing import Optional, Dict, Callable
+from __future__ import annotations
+from typing import Optional, Dict, Callable, List
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
@@ -7,8 +8,8 @@ import brainlib.webserver
 from .pipeline import (
     NodeSchema,
     MetaPipeline,
-    MetaPipelineConfigSet,
-    task_decorator,
+    MetaPipelineConfigSetLike,
+    generate_node_schema,
     default_node_schema,
 )
 from .pipeline.constraints import ParsedPipeline
@@ -94,7 +95,7 @@ class BrainLib:
 
     def execute_pipeline(
         self,
-        config_set: MetaPipelineConfigSet,
+        config_set: MetaPipelineConfigSetLike,
         executor: Optional[PipelineExecutor] = None,
         blocking: bool = True,
     ) -> PipelineExecution:
@@ -115,9 +116,10 @@ class BrainLib:
         """
 
         executor = executor or self.config.default_executor
-        execution = PipelineExecution(uuid.uuid4().hex, config_set)
+        meta_pipeline_config_set = config_set.to_meta_pipeline_config_set()
+        execution = PipelineExecution(uuid.uuid4().hex, meta_pipeline_config_set)
         self.pipeline_executions[execution.id] = execution
-        parsed_pipeline = ParsedPipeline(config_set.pipeline)
+        parsed_pipeline = ParsedPipeline(meta_pipeline_config_set.pipeline)
         if blocking:
             execute_pipeline(executor, execution, parsed_pipeline, self.config)
         else:
@@ -129,30 +131,39 @@ class BrainLib:
             thread.start()
         return execution
 
-    def task_decorator(self, func: Callable):
-        """Function decorator to convert a function to a TaskExtended class.
+    def generate_node_schema(self, func: Callable) -> NodeSchema:
+        """Function decorator to convert a function into a RawNodeSchema.
 
-        Also registers the NodeSchema
+        Also registers the generated NodeSchema
 
         Args:
             func: The function to be converted.
-
-        Returns: A class (TaskFromFunction) which implements the abstract class TaskExtended.
-
-        Rules:
-        - Iterable objects must be annotated
-        - No annotation will be handled as Any annotation
-        - Every annotation given is interpreted as the type of the variable
-        - Using this decorator only one output adapter (the default one) is possible
-        - Don't use assert within the function.
-
+        Returns:
+            A class (RawNodeSchema) which is a subclass of NodeSchema including the function
+            the task will carry out.
         Restrictions:
-        - only one output adapter with default case is possible
-        - no profiling results can be intercepted
+        - needs to be at top level of file and not nested into any functions or classes
         """
-        task_class = task_decorator(func)
-        self.register_node_schema(task_class.get_node_schema())
-        return task_class
+        node_schema = generate_node_schema(func)
+        self.register_node_schema(node_schema)
+        return node_schema
+
+    def get_pipeline_executions(
+        self, meta_pipeline: MetaPipeline
+    ) -> List[PipelineExecution]:
+        """Gets all Executions of a specific pipeline
+
+        Args:
+            meta_pipeline: The MetaPipeline to get executions from
+
+        Returns:
+            A list with all executions of the specified MetaPipeline
+        """
+        return [
+            execution
+            for execution in self.pipeline_executions.values()
+            if execution.pipeline == meta_pipeline
+        ]
 
 
 def _start_webserver(host: str, port: int, app: Flask, log: bool) -> None:
@@ -162,7 +173,7 @@ def _start_webserver(host: str, port: int, app: Flask, log: bool) -> None:
 
     Args:
         host: The host on which the server is started
-        port: The port on which the server ist started
+        port: The port on which the server is started
         app: the Flask instance to start
     """
     http_server = (

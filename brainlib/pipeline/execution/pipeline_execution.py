@@ -71,7 +71,7 @@ def execute_pipeline(
         execution: PipelineExecution instance associated with this execution,
             should be updated with results and status changes
         parsed_pipeline: parsed version of the pipeline associated with execution
-        config: Defines type checking for both pipeline paring and execution
+        config: Defines type checking for both pipeline parsing and execution
 
     Returns:
         int - the number of failed executions

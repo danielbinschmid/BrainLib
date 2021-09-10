@@ -104,6 +104,11 @@
 
                             <br />
 
+                            <b> Executions: </b>
+
+                            <br />
+                            <br />
+
                             <b> Status: </b>
 
                             <v-tooltip top>
@@ -258,22 +263,51 @@
                             <v-row
                                 class="ma-auto text-center d-flex align-end justify-end"
                             >
-                                <v-tooltip top>
-                                    <template v-slot:activator="{ on, attrs }">
-                                        <div class="text-center">
-                                            <span
-                                                class="card-title-flex-box"
-                                                v-bind="attrs"
-                                                v-on="on"
-                                            >
-                                                <v-btn color="accent">
-                                                    Validate
-                                                </v-btn>
-                                            </span>
-                                        </div>
-                                    </template>
-                                    <span>{{ "Validate " + pipeline.id }}</span>
-                                </v-tooltip>
+                                <div class="px-1">
+                                    <v-tooltip top>
+                                        <template
+                                            v-slot:activator="{ on, attrs }"
+                                        >
+                                            <div class="text-center">
+                                                <span
+                                                    class="card-title-flex-box"
+                                                    v-bind="attrs"
+                                                    v-on="on"
+                                                >
+                                                    <v-btn color="accent" @click="redirectToConfigurePage">
+                                                        Configure
+                                                    </v-btn>
+                                                </span>
+                                            </div>
+                                        </template>
+                                        <span>{{
+                                            "Configure " + pipeline.id
+                                        }}</span>
+                                    </v-tooltip>
+                                </div>
+
+                                <div class="px-1">
+                                    <v-tooltip top>
+                                        <template
+                                            v-slot:activator="{ on, attrs }"
+                                        >
+                                            <div class="text-center">
+                                                <span
+                                                    class="card-title-flex-box"
+                                                    v-bind="attrs"
+                                                    v-on="on"
+                                                >
+                                                    <v-btn color="accent">
+                                                        Validate
+                                                    </v-btn>
+                                                </span>
+                                            </div>
+                                        </template>
+                                        <span>{{
+                                            "Validate " + pipeline.id
+                                        }}</span>
+                                    </v-tooltip>
+                                </div>
                             </v-row>
                         </v-card-actions>
                     </div>
@@ -288,6 +322,14 @@ import Vue from "vue";
 import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
 import { Pipeline } from "@/data/Pipeline";
+import axios from "axios";
+import * as api from "@/data/api";
+import {
+    deleteMetaPipeline,
+    getMetaPipeline,
+    getMetaPipelines,
+    addMetaPipeline,
+} from "@/api";
 
 /**
  * Pipeline card component of the pipeline list layout for the Web UI.
@@ -310,14 +352,22 @@ export default class PipelineCard extends Vue {
      */
     @Prop({ type: Object })
     pipeline!: Pipeline;
+
+    @Prop({ type: Object }) 
+    metaPipeline!: api.MetaPipelineSummary;
+
+    private redirectToPipelineDesigner(): void {
+        this.$router.push("/pipelines/" + this.pipeline.id); //this.metaPipeline.id
+        getMetaPipeline(this.pipeline.id); //this.metaPipeline.id
+    }
+
+    private redirectToConfigurePage(): void { // ID missing?
+        this.$router.push("/configure/");
+    }
 }
 </script>
 
 <style>
-.pipeline-no-events {
-    cursor: not-allowed;
-    pointer-events: none;
-}
 .card-title-flex-box {
     flex: 1 0 0px;
     overflow: hidden;
