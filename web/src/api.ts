@@ -8,7 +8,7 @@ import * as api from "@/data/api";
  * @param str The string to escape
  * @returns The escaped string
  */
-function fixedEncodeURIComponent(str: string): string {
+export function fixedEncodeURIComponent(str: string): string {
     return encodeURIComponent(str).replace(/[!'()*]/g, character => '%' + character.charCodeAt(0).toString(16));
 }
 
@@ -104,5 +104,33 @@ export async function deleteMetaPipeline(id: string): Promise<void> {
         await axios.delete(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
     } catch {
         //TODO error notification
+    }
+}
+
+/**
+ * Checks if an id for a MetaPipeline is still available
+ * @param id The id to check
+ * @returns True if the id is still available, otherwise false
+ */
+export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
+    try {
+        await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
+        return false;
+    } catch {
+        return true;
+    }
+}
+
+/**
+ * Checks if an id for a PipelineExecution is still available
+ * @param id The id to check
+ * @returns True if the id is still available, otherwise false
+ */
+ export async function isPipelineExecutionIdAvailable(id: string): Promise<boolean> {
+    try {
+        await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
+        return false;
+    } catch {
+        return true;
     }
 }
