@@ -52,8 +52,13 @@ class VSAPythonImplementation(
         return self.implementations.keys()
 
     def get_current_vector(
-        self, vector_ref: InternalVectorRef
-    ) -> Union[TVector, TUnnormalizedVector]:
+        self, vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]]
+    ) -> Union[
+        TVector,
+        Tuple[TVector, int],
+        TUnnormalizedVector,
+        Tuple[TUnnormalizedVector, int],
+    ]:
         """Gets the current data of a vector
 
         If necessary, loads if from other VSAImplementations
@@ -65,9 +70,14 @@ class VSAPythonImplementation(
             The loaded vector
         """
 
+        raw_vector_ref = vector_ref
+        if isinstance(raw_vector_ref, tuple):
+            (vector_ref, normalization_count) = vector_ref
         if vector_ref in self.vectors:
             current_counter, vector_data = self.vectors[vector_ref]
             if vector_ref.update_counter == current_counter:
+                if isinstance(raw_vector_ref, tuple):
+                    vector_data = (vector_data, normalization_count)
                 return vector_data
         if vector_ref.unnormalized:
             vector_data = self.external_to_internal_unnormalized_vector(
@@ -78,10 +88,14 @@ class VSAPythonImplementation(
                 vector_ref.owning_implementation.export_vector(vector_ref)
             )
         self.vectors[vector_ref] = (vector_ref.update_counter, vector_data)
+        if isinstance(raw_vector_ref, tuple):
+            vector_data = (vector_data, normalization_count)
         return vector_data
 
     def set_current_vector(
-        self, vector_ref: InternalVectorRef, value: Union[TVector, TUnnormalizedVector]
+        self,
+        vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]],
+        value: Union[TVector, TUnnormalizedVector],
     ) -> None:
         """Sets the current data of a vector
 
@@ -89,6 +103,9 @@ class VSAPythonImplementation(
             vector_ref: The vector to set
             value: The value of the vector
         """
+
+        if isinstance(vector_ref, tuple):
+            (vector_ref, _) = vector_ref
         vector_ref.update_counter += 1
         self.vectors[vector_ref] = (vector_ref.update_counter, value)
 
