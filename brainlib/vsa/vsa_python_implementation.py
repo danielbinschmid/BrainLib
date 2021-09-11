@@ -93,9 +93,7 @@ class VSAPythonImplementation(
         return vector_data
 
     def set_current_vector(
-        self,
-        vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]],
-        value: Union[TVector, TUnnormalizedVector],
+        self, vector_ref: InternalVectorRef, value: Union[TVector, TUnnormalizedVector]
     ) -> None:
         """Sets the current data of a vector
 
@@ -103,9 +101,6 @@ class VSAPythonImplementation(
             vector_ref: The vector to set
             value: The value of the vector
         """
-
-        if isinstance(vector_ref, tuple):
-            (vector_ref, _) = vector_ref
         vector_ref.update_counter += 1
         self.vectors[vector_ref] = (vector_ref.update_counter, value)
 
