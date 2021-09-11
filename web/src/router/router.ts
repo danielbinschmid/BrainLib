@@ -5,7 +5,6 @@ import Pipeline from "../views/Pipeline.vue"
 import Configure from "../views/Configure.vue"
 import Executions from "../views/Executions.vue"
 import Plots from "../views/Plots.vue"
-import Plot from "../views/Plot.vue"
 
 Vue.use(VueRouter)
 
@@ -39,11 +38,6 @@ const routes: Array<RouteConfig> = [
         path: "/plots",
         name: "Plots",
         component: Plots
-    },
-    {
-        path: "/plots/:id",
-        name: "Plot",
-        component: Plot
     },
 ]
 

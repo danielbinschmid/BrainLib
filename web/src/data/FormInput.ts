@@ -1,4 +1,4 @@
-import { FormType } from "@/components/FormType";
+import { FormType } from "./FormType"
 
 /**
  * Interface of a from input and control.

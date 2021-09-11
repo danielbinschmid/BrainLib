@@ -8,7 +8,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import ConfusionMatrix from "../../components/ConfusionMatrix.vue";
+import ConfusionMatrix from "./ConfusionMatrix.vue";
 import { IPlot } from "../../data/Plot";
 import LineChart from "./LineChart.vue";
 

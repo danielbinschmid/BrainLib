@@ -114,7 +114,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import {Component , Prop, Watch } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import * as FormInput from "../../data/FormInput";
 import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
@@ -174,8 +174,6 @@ export default class ComputePlotForm extends Vue {
      */
     compute(): void {
         if (this.isFormComplete()) {
-            console.log("von ComputeForm");
-            console.log(this.getFormData());
             this.$emit("compute", this.getFormData());
         }
     }
@@ -257,7 +255,7 @@ export default class ComputePlotForm extends Vue {
 
     /**
      * Checks if the plot name already exists.
-     * 
+     *
      * @returns the name unchanged if it doesn't exist, adds "_counter" to the name otherwise
      */
     plotNameAlreadyExists(): string {

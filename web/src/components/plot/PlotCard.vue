@@ -4,7 +4,6 @@
             <v-card
                 :ripple="false"
                 class="pa-md-4 mx-auto"
-                v-if="isVisible"
                 @click.stop="$emit('update:minimized', !plot.minimized)"
             >
                 <v-card-title>
@@ -67,7 +66,6 @@
                                     text
                                     @click="deleteDialog = false"
                                     @click.stop="$emit('deletePlot', plot)"
-                                    :isVisible="false"
                                 >
                                     Delete
                                 </v-btn>
@@ -114,12 +112,6 @@ import { IPlot } from "../../data/Plot";
 })
 export default class PlotCard extends Vue {
     private deleteDialog = false;
-
-    /**
-     * Defines the visibility of the card.
-     */
-    @Prop({ type: Boolean })
-    isVisible!: boolean;
 
     /**
      * The plot, which should be rendered in the card.
