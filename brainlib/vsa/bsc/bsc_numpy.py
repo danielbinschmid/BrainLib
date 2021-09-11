@@ -496,8 +496,8 @@ class BSCNumpy(
     def dsl_function_calc_similarity(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
-        if dsl_function_def.active_io_configuration[0] == TupleType(
-            UVectorType(), UVectorType()
+        if dsl_function_def.active_io_configuration[0].is_subtype_of(
+            TupleType(UVectorType(), UVectorType())
         ):
 
             def dsl_function_tmp(
@@ -505,12 +505,16 @@ class BSCNumpy(
             ) -> Any:
                 vector_ref_1, vector_ref_2 = input_argument
                 return dsl_function(
-                    self._calc_similarity_internal(
-                        self._normalize_internal(vector_ref_1),
-                        self._normalize_internal(vector_ref_2),
-                    ),
-                    vector_ref_1,
-                    vector_ref_2,
+                    (
+                        self._calc_similarity_internal(
+                            self._normalize_internal(vector_ref_1),
+                            self._normalize_internal(vector_ref_2),
+                        ),
+                        (
+                            vector_ref_1,
+                            vector_ref_2,
+                        ),
+                    )
                 )
 
         else:
@@ -520,9 +524,15 @@ class BSCNumpy(
             ) -> Any:
                 vector_ref_1, vector_ref_2 = input_argument
                 return dsl_function(
-                    self._calc_similarity_internal(
-                        self.get_current_vector(vector_ref_1),
-                        self.get_current_vector(vector_ref_2),
+                    (
+                        self._calc_similarity_internal(
+                            self.get_current_vector(vector_ref_1),
+                            self.get_current_vector(vector_ref_2),
+                        ),
+                        (
+                            vector_ref_1,
+                            vector_ref_2,
+                        ),
                     )
                 )
 
@@ -547,9 +557,12 @@ class BSCNumpy(
         self, dsl_function: DSLFunction, _: DSLFunctionDef
     ) -> DSLFunction:
         def dsl_function_tmp(_: Any) -> Any:
-            return dsl_function(
-                numpy.random.choice([True, False], self.config.vector_length)
+            new_vector_ref = self.next_vector_ref(False)
+            self.set_current_vector(
+                new_vector_ref,
+                numpy.random.choice([True, False], self.config.vector_length),
             )
+            return dsl_function(new_vector_ref)
 
         return dsl_function_tmp
 
@@ -560,7 +573,7 @@ class BSCNumpy(
             input_argument: Tuple[InternalVectorRef, InternalVectorRef]
         ) -> Any:
             vector_ref_1, vector_ref_2 = input_argument
-            self.set_current_vector(vector_ref_1, self.get_current_vector(vector_ref_2))
+            self.set_current_vector(vector_ref_2, self.get_current_vector(vector_ref_1))
             return dsl_function(input_argument)
 
         return dsl_function_tmp

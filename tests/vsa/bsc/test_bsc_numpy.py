@@ -9,7 +9,14 @@ from brainlib.dsl import (
     FloatType,
     Unbundle,
     Bind,
-    Unbind, Permutate, IntType, Unpermutate,
+    Unbind,
+    Permutate,
+    IntType,
+    Unpermutate,
+    CalcSimilarity,
+    Copy,
+    SetVector,
+    RandomVector,
 )
 from brainlib.vsa.bsc.bsc import BSC, BSCConfig
 from brainlib.vsa.bsc.bsc_numpy import BSCNumpy
@@ -403,9 +410,7 @@ def test_unbind_unnormalized_vectors():
 def test_permutate_normalized_new_vector():
     """Tests permutating a normalized vector, create new vector"""
     bsc = get_bsc(True)
-    dsl_function = bsc.compile(
-        Permutate(new_vector=True).with_input(VectorType())
-    )
+    dsl_function = bsc.compile(Permutate(new_vector=True).with_input(VectorType()))
     v1 = bsc.import_vector(numpy.array([True, False, False]))
     result_vector = dsl_function(v1)
     array = bsc.export_vector(result_vector)
@@ -416,9 +421,7 @@ def test_permutate_normalized_new_vector():
 def test_permutate_normalized():
     """Tests permutating a normalized vector, update vector"""
     bsc = get_bsc(True)
-    dsl_function = bsc.compile(
-        Permutate(new_vector=False).with_input(VectorType())
-    )
+    dsl_function = bsc.compile(Permutate(new_vector=False).with_input(VectorType()))
     v1 = bsc.import_vector(numpy.array([True, False, False]))
     result_vector = dsl_function(v1)
     array = bsc.export_vector(result_vector)
@@ -442,9 +445,7 @@ def test_permutate_normalized_new_vector_variable_count():
 def test_permutate_unnormalized_new_vector():
     """Tests permutating an unnormalized vector, create new vector"""
     bsc = get_bsc(True)
-    dsl_function = bsc.compile(
-        Permutate(new_vector=True).with_input(UVectorType())
-    )
+    dsl_function = bsc.compile(Permutate(new_vector=True).with_input(UVectorType()))
     v1 = bsc.import_unnormalized_vector((numpy.array([1, 2, 3]), 3))
     result_vector = dsl_function(v1)
     array, count = bsc.export_vector(result_vector)
@@ -456,9 +457,7 @@ def test_permutate_unnormalized_new_vector():
 def test_unpermutate_normalized_new_vector():
     """Tests unpermutating a normalized vector, create new vector"""
     bsc = get_bsc(True)
-    dsl_function = bsc.compile(
-        Unpermutate(new_vector=True).with_input(VectorType())
-    )
+    dsl_function = bsc.compile(Unpermutate(new_vector=True).with_input(VectorType()))
     v1 = bsc.import_vector(numpy.array([True, False, False]))
     result_vector = dsl_function(v1)
     array = bsc.export_vector(result_vector)
@@ -469,9 +468,7 @@ def test_unpermutate_normalized_new_vector():
 def test_unpermutate_unnormalized_new_vector():
     """Tests unpermutating an unnormalized vector, create new vector"""
     bsc = get_bsc(True)
-    dsl_function = bsc.compile(
-        Unpermutate(new_vector=True).with_input(UVectorType())
-    )
+    dsl_function = bsc.compile(Unpermutate(new_vector=True).with_input(UVectorType()))
     v1 = bsc.import_unnormalized_vector((numpy.array([1, 2, 3]), 3))
     result_vector = dsl_function(v1)
     array, count = bsc.export_vector(result_vector)
@@ -491,3 +488,105 @@ def test_unpermutate_normalized_new_vector_variable_count():
     array = bsc.export_vector(result_vector)
     assert (array == [False, True, False]).all()
     assert v1 != result_vector
+
+
+def test_calculate_similarity_identical():
+    """Tests that the similarity of two identical vectors is 1"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(
+        CalcSimilarity().with_input(TupleType(VectorType(), VectorType()))
+    )
+    v1 = bsc.import_vector(numpy.array([True, False, False]))
+    assert dsl_function((v1, v1)) == 1
+
+
+def test_calculate_similarity_identical_unnormalized():
+    """Tests that the similarity of two identical vectors is 1
+    As BSC similarity is only defined for normalized vectors, unnormalized
+    vectors which normalize to the same vector will be treated as identical"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(
+        CalcSimilarity().with_input(TupleType(UVectorType(), UVectorType()))
+    )
+    v1 = bsc.import_unnormalized_vector((numpy.array([1, 0, 0]), 1))
+    v2 = bsc.import_unnormalized_vector((numpy.array([3, 1, 0]), 3))
+    assert dsl_function((v1, v2)) == 1
+
+
+def test_calculate_similarity_opposite():
+    """Tests that the similarity of two opposite vectors is -1"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(
+        CalcSimilarity().with_input(TupleType(VectorType(), VectorType()))
+    )
+    v1 = bsc.import_vector(numpy.array([True, False, False]))
+    v2 = bsc.import_vector(numpy.array([False, True, True]))
+    assert dsl_function((v1, v2)) == -1
+
+
+def test_copy_normalized():
+    """Test copying a normalized vector"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(Copy().with_input(VectorType()))
+    v1 = bsc.import_vector(numpy.array([True, False, False]))
+    result_vector, original_vector = dsl_function(v1)
+    array = bsc.export_vector(result_vector)
+    assert v1 != result_vector
+    assert (array == [True, False, False]).all()
+
+
+def test_copy_unnormalized():
+    """Test copying an unnormalized vector"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(Copy().with_input(UVectorType()))
+    v1 = bsc.import_unnormalized_vector((numpy.array([1, 2, 3]), 3))
+    result_vector, original_vector = dsl_function(v1)
+    array, count = bsc.export_vector(result_vector)
+    assert v1 != result_vector
+    assert (array == [1, 2, 3]).all()
+    assert count == 3
+
+
+def test_set_vector_normalized():
+    """Tests setting a normalized vector"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(
+        SetVector().with_input(TupleType(VectorType(), VectorType()))
+    )
+    v1 = bsc.import_vector(numpy.array([True, False, False]))
+    v2 = bsc.import_vector(numpy.array([True, True, True]))
+    value_vector, updated_vector = dsl_function((v1, v2))
+    updated_array = bsc.export_vector(updated_vector)
+    value_array = bsc.export_vector(value_vector)
+    assert v1 == value_vector
+    assert v2 == updated_vector
+    assert (value_array == [True, False, False]).all()
+    assert (updated_array == [True, False, False]).all()
+
+
+def test_set_vector_unnormalized():
+    """Tests setting an unnormalized vector"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(
+        SetVector().with_input(TupleType(UVectorType(), UVectorType()))
+    )
+    v1 = bsc.import_unnormalized_vector((numpy.array([1, 2, 3]), 3))
+    v2 = bsc.import_unnormalized_vector((numpy.array([1, 2, 1]), 5))
+    value_vector, updated_vector = dsl_function((v1, v2))
+    updated_array, updated_count = bsc.export_vector(updated_vector)
+    value_array, value_count = bsc.export_vector(value_vector)
+    assert v1 == value_vector
+    assert v2 == updated_vector
+    assert (value_array == [1, 2, 3]).all()
+    assert (updated_array == [1, 2, 3]).all()
+    assert updated_count == 3
+    assert value_count == 3
+
+
+def test_random_vector():
+    """Tests that RandomVector creates a random vector of correct length"""
+    bsc = get_bsc(True)
+    dsl_function = bsc.compile(RandomVector())
+    result_vector = dsl_function(None)
+    array = bsc.export_vector(result_vector)
+    assert len(array) == 3
