@@ -137,3 +137,16 @@ export async function isPipelineExecutionIdAvailable(id: string): Promise<boolea
         return false;
     }
 }
+
+/**
+ * Gets all pipeline executions and returns them as array of PipelineExecutionStatus.
+ * 
+ * @returns An array of all PipelineExecutionStatus
+ */
+ export async function getPipelineExecutions(): Promise<api.PipelineExecutionStatus[] | undefined> {
+    try {
+        return (await axios.get("/api/pipeline-executions")).data.array
+    } catch {
+        return undefined
+    }
+}
