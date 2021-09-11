@@ -177,7 +177,6 @@ class MAPINumpy(
                 normalization_count = sum(vector_ref[1] for vector_ref in vector_refs)
             else:
                 normalization_count = len(vectors)
-                print(normalization_count)
             vector = sum(vectors)
             if dsl_function_def.normalize:
                 normalization_countless_vector = vector / normalization_count
@@ -187,30 +186,46 @@ class MAPINumpy(
                 normalization_count = int(normalization_count)
                 vector = (normalization_countless_vector, normalization_count)
         else:
+            normalization_count_sum = 0
             if dsl_function_def.active_io_configuration[0] == ArrayType(
                 TupleType(VectorType(), FloatType())
             ):
-                vectors = [
-                    (vector[0] * vector_ref[1], vector[0])
-                    for vector, vector_ref in zip(vectors, vector_refs)
-                ]
-
+                for i, vector in enumerate(vectors):
+                    (
+                        (
+                            normalization_countless_vector,
+                            normalization_count,
+                        ),
+                        weight,
+                    ) = vector
+                    vectors[i] = (
+                        normalization_countless_vector * weight,
+                        normalization_count,
+                    )
+                    normalization_count_sum += normalization_count
+            else:
+                for vector in vectors:
+                    (
+                        normalization_countless_vector,
+                        normalization_count,
+                    ) = vector
+                    normalization_count_sum += normalization_count
             if dsl_function_def.normalize:
-                normalization_count = sum(vector[1] for vector in vectors)
-                weighted_normalization_countless_vectors = [
-                    (vector[0] * (normalization_count / vector[1]))
-                    for vector in vectors
-                ]
-                normalization_countless_vector = numpy.sum(
-                    weighted_normalization_countless_vectors
-                )
-                normalization_countless_vector = normalization_countless_vector.astype(
-                    numpy.intc
-                )
+                for i, vector in enumerate(vectors):
+
+                    (
+                        normalization_countless_vector,
+                        normalization_count,
+                    ) = vector
+                    vectors[i] = normalization_countless_vector * (
+                        normalization_count / normalization_count_sum
+                    )
+                print(vectors)
+                vector = sum(vectors)
+                vector = normalization_countless_vector.astype(numpy.intc)
                 vector = (normalization_countless_vector, normalization_count)
             else:
-                vectors = [vector[0] for vector in vectors]
-                vector = sum(vectors)
+                vector = sum(vector[0] for vector in vectors)
 
         if dsl_function_def.new_vector:
             update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
@@ -227,6 +242,7 @@ class MAPINumpy(
         input_argument: Tuple[List[Any], List[Any]],
         dsl_function_def: DSLFunctionDef,
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+        """Resolves tuple overload with existing functionality."""
         (unnormalized_vector_refs, normalized_vector_refs) = input_argument
         (
             unnormalized_dsl_types,
@@ -256,16 +272,17 @@ class MAPINumpy(
         ).with_input(ArrayType(TupleType(VectorType(), FloatType())))
         if dsl_function_def.normalize:
             (
-                _,
+                res1,
                 unnormalized_normalization_count,
             ) = self.get_current_vector(unnormalized_update_vector_ref)
             (
-                _,
+                res2,
                 normalized_normalization_count,
             ) = self.get_current_vector(normalized_update_vector_ref)
             normalization_count = (
                 unnormalized_normalization_count + normalized_normalization_count
             )
+            print(res1, res2)
             (vector_ref, merging_vector_refs) = self._dsl_function_bundle_internal(
                 [
                     (
@@ -280,6 +297,10 @@ class MAPINumpy(
                 merging_dsl_function_def,
             )
         else:
+            normalization_count = sum(
+                self.get_current_vector(normalized_vector_ref)[1]
+                for normalized_vector_ref in normalized_vector_refs
+            )
             (vector_ref, merging_vector_refs) = self._dsl_function_bundle_internal(
                 [
                     (
@@ -288,7 +309,7 @@ class MAPINumpy(
                     ),
                     (
                         normalized_update_vector_ref,
-                        len(normalized_vector_refs),
+                        normalization_count,
                     ),
                 ],
                 merging_dsl_function_def,

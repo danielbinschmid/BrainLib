@@ -69,7 +69,6 @@ def test_bundle_with_weights(setup):
     vector_ref_2 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([(vector_ref_1, 1), (vector_ref_2, 2)])
     result = mapi_numpy.export_vector(result_vector_ref)
-    print(result)
     assert not (numpy.array([3, 6, 9]) - result).any()
 
 
@@ -84,7 +83,6 @@ def test_bundle_with_weights_and_normalization(setup):
     vector_ref_2 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([(vector_ref_1, 1), (vector_ref_2, 2)])
     (result, counter) = mapi_numpy.export_vector(result_vector_ref)
-    print(result)
     assert not (numpy.array([1, 2, 3]) - result).any()
     assert counter == 3
 
@@ -95,10 +93,23 @@ def test_bundle_tuple_overload(setup):
     example_dsl_operation = Bundle().with_input(
         TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))
     )
-    print(example_dsl_operation.composition_to_list())
     dsl_function = mapi.compile(example_dsl_operation)
     vector_ref_1 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector((numpy.array([1, 2, 3]), 1))
+    result_vector_ref = dsl_function(([vector_ref_1], [vector_ref_2]))
+    result = mapi_numpy.export_vector(result_vector_ref)
+    assert not (numpy.array([2, 4, 6]) - result).any()
+
+
+def test_bundle_tuple_overload_with_normalization(setup):
+    """Test if the bundling unnormalized and normalized vectors and normalization works as expected."""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Bundle(normalize=True).with_input(
+        TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))
+    )
+    dsl_function = mapi.compile(example_dsl_operation)
+    vector_ref_1 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi_numpy.import_vector((numpy.array([1, 2, 3]), 1))
     result_vector_ref = dsl_function(([vector_ref_1], [vector_ref_2]))
     result = mapi_numpy.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
@@ -139,7 +150,6 @@ def test_bind_with_normalization(setup):
     vector_ref_2 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
     (result, counter) = mapi_numpy.export_vector(result_vector_ref)
-    print(result, counter)
     assert not (numpy.array([0, 2, 4]) - result).any()
     assert counter == 2
 
@@ -208,7 +218,6 @@ def test_unbind_with_normalization(setup):
     vector_ref_2 = mapi_numpy.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
     (result, counter) = mapi_numpy.export_vector(result_vector_ref)
-    print(result, counter)
     assert not (numpy.array([2, 2, 2]) - result).any()
     assert counter == 2
 

@@ -70,11 +70,14 @@ class VSAPythonImplementation(
             The loaded vector
         """
 
-        if isinstance(vector_ref, tuple):
+        raw_vector_ref = vector_ref
+        if isinstance(raw_vector_ref, tuple):
             (vector_ref, normalization_count) = vector_ref
         if vector_ref in self.vectors:
             current_counter, vector_data = self.vectors[vector_ref]
             if vector_ref.update_counter == current_counter:
+                if isinstance(raw_vector_ref, tuple):
+                    vector_data = (vector_data, normalization_count)
                 return vector_data
         if vector_ref.unnormalized:
             vector_data = self.external_to_internal_unnormalized_vector(
@@ -85,8 +88,8 @@ class VSAPythonImplementation(
                 vector_ref.owning_implementation.export_vector(vector_ref)
             )
         self.vectors[vector_ref] = (vector_ref.update_counter, vector_data)
-        if isinstance(vector_ref, tuple):
-            vector_data = (vector_ref, normalization_count)
+        if isinstance(raw_vector_ref, tuple):
+            vector_data = (vector_data, normalization_count)
         return vector_data
 
     def set_current_vector(
