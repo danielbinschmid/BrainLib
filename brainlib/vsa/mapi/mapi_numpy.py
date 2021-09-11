@@ -1,5 +1,4 @@
 from typing import Dict, Hashable, Any, List
-
 import numpy
 import numpy.typing
 from typing import Tuple
@@ -177,7 +176,6 @@ class MAPINumpy(
                     normalization_count += weight
             else:
                 normalization_count = len(vectors)
-            print(vectors)
             vector = sum(vectors)
             if dsl_function_def.normalize:
                 normalization_countless_vector = vector / normalization_count
@@ -192,7 +190,6 @@ class MAPINumpy(
                 TupleType(VectorType(), FloatType())
             ):
                 for i, vector in enumerate(vectors):
-                    print(vector)
                     (
                         (
                             normalization_countless_vector,
