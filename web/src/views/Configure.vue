@@ -39,7 +39,7 @@ export default class Configure extends Vue {
     private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
 
     @Prop()
-    private freeze = true;
+    private freeze = false;
 
     private loaded = false;
     private meta_nodes: MetaNode[] =  []
