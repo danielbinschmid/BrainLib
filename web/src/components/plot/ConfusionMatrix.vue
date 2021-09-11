@@ -10,7 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import * as api from "../data/api";
+import * as api from "../../data/api";
 
 @Component({
     name: "ConfusionMatrix",

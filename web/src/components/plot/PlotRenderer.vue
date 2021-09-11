@@ -7,11 +7,10 @@
 
 <script lang="ts">
 import Vue from "vue";
-import Component from "vue-class-component";
-import { Prop } from "vue-property-decorator";
-import LineChart from "../components/LineChart.vue";
-import ConfusionMatrix from "../components/ConfusionMatrix.vue";
-import { IPlot } from "../data/Plot";
+import { Component, Prop } from "vue-property-decorator";
+import ConfusionMatrix from "../../components/ConfusionMatrix.vue";
+import { IPlot } from "../../data/Plot";
+import LineChart from "./LineChart.vue";
 
 /**
  * Component for rendering the different plots, depending on the selected type on the Web UI.

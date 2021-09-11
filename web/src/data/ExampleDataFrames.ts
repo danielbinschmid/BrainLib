@@ -2,7 +2,7 @@ import * as api from "../data/api";
 
 export function getExampleDataFrame(): api.DataFrame{
     return {
-        "id": 1,
+        "id": "1",
         "data": [
             {
                 "c:VSA": "BSC",
@@ -582,16 +582,16 @@ export function getExampleDataFrame(): api.DataFrame{
             }
         ],
         dataType: {
-            "c:VSA": "String",
-            "c:dimension": "Int",
-            "c:encoding": "String",
-            "c:n-gram": "Int",
-            "meta_node": "String",
-            "l:gold_truth_lang": "String",
-            "l:estimated_lang": "String",
-            "task_exec_time": "Float",
-            "classification_acc": "Float",
-            "classifcation_hits": "Int",
+            "c:VSA": "str",
+            "c:dimension": "int",
+            "c:encoding": "str",
+            "c:n-gram": "int",
+            "meta_node": "str",
+            "l:gold_truth_lang": "str",
+            "l:estimated_lang": "str",
+            "task_exec_time": "float",
+            "classification_acc": "float",
+            "classifcation_hits": "int",
         }
     }
 }

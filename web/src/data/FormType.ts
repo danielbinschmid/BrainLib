@@ -1,7 +1,7 @@
 /**
  * Available form inputs and control types.
  */
-export enum FormType {
+ export enum FormType {
     AUTOCOMPLETE = "autocomplete",
     AUTOCOMPLETE_CHIPS = "autocomplete-chips",
     CHECKBOX = "checkbox",

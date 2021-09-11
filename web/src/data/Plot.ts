@@ -1,4 +1,4 @@
-import { PlotType } from "../components/PlotType";
+import { PlotType } from "./PlotType";
 
 /**
  * Interface of a plot. Contains name, data, type and current display status. 

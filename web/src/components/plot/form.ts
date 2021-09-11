@@ -1,5 +1,5 @@
-import * as FormInput from "../data/FormInput";
-import * as api from "../data/api";
+import * as FormInput from "../../data/FormInput";
+import * as api from "../../data/api";
 
 /**
  * Generates a form input of the type autocomplete for the x-axis metric.
@@ -62,7 +62,7 @@ export function onlyNumberOptions(dataFrame: api.DataFrame): string[] {
     const metricToCompareOptions: string[] = [];
 
     for (const key of Object.keys(dataFrame.dataType)) {
-        if (dataFrame.dataType[key] == "Int" || dataFrame.dataType[key] == "Float") {
+        if (dataFrame.dataType[key] == "int" || dataFrame.dataType[key] == "float") {
             metricToCompareOptions.push(key);
         }
     }
@@ -100,11 +100,11 @@ function defaultForm(dataFrame: api.DataFrame | null | undefined): {
         if (compareMetric != null) {
             if (typeof (compareMetric.items) != "undefined") {
                 for (const item of compareMetric.items) {
-                    if (dataFrame.dataType[item.toString()] == "String" || dataFrame.dataType[item.toString()] == "Int" || dataFrame.dataType[item.toString()] == "Float") {
+                    if (dataFrame.dataType[item.toString()] == "str" || dataFrame.dataType[item.toString()] == "int" || dataFrame.dataType[item.toString()] == "float") {
                         const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
                         FormInput.connectFormInputs(compareMetric, child, item.toString());
                         inputs.otherMetrics.push(child);
-                    } else if (dataFrame.dataType[item.toString()] == "Bool") {
+                    } else if (dataFrame.dataType[item.toString()] == "bool") {
                         const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
                         FormInput.connectFormInputs(compareMetric, child, item.toString());
                         inputs.otherMetrics.push(child);
