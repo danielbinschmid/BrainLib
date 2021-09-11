@@ -29,6 +29,9 @@ from brainlib.dsl import (
 import random
 import brainlib.vsa as brainlib_vsa
 from .. import InternalVectorRef
+from ..stores.autoassociative_store import PythonAutoassociativeStore
+from ..stores.general_store import PythonGeneralStore
+from ..stores.heteroassociative_store import PythonHeteroassociativeStore
 
 
 class BSCNumpy(
@@ -63,10 +66,21 @@ class BSCNumpy(
         )
 
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
-        return False
+        return super().supports_plugin(plugin_config) or plugin_config.plugin_id in [
+            "AutoassociativeStore",
+            "HeteroassociativeStore",
+            "GeneralStore",
+        ]
 
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
-        raise NotImplementedError()
+        if config.plugin_id == "AutoassociativeStore":
+            return PythonAutoassociativeStore(config)
+        elif config.plugin_id == "HeteroassociativeStore":
+            return PythonHeteroassociativeStore(config)
+        elif config.plugin_id == "GeneralStore":
+            return PythonGeneralStore(config)
+        else:
+            return super().create_plugin(config)
 
     def dsl_function_bind(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef

@@ -1,5 +1,5 @@
 from .vector_ref import VectorRef, InternalVectorRef
-from .vsa_implementation import VSAImplementation
+from .vsa_implementation import VSAImplementation, PluginNotSupportedError
 from .vsa import (
     VSA,
     VSAConfig,
@@ -25,6 +25,7 @@ __all__ = [
     "VSAData",
     "HasPluginsError",
     "VSAImplementation",
+    "PluginNotSupportedError",
     "VSAPlugin",
     "VSAPluginConfig",
     "VSAPluginData",

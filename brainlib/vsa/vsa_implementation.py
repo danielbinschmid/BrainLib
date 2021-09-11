@@ -94,7 +94,6 @@ class VSAImplementation(
     def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
         """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
 
-    @abstractmethod
     def supports_plugin(self, plugin_def: VSAPluginConfig) -> bool:
         """Checks if a VSAPluginConfig is supported
 
@@ -107,8 +106,8 @@ class VSAImplementation(
         Returns:
             True if plugin_def is supported, otherwise False
         """
+        return False
 
-    @abstractmethod
     def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
         """Create a VSAPlugin
 
@@ -120,7 +119,11 @@ class VSAImplementation(
 
         Returns:
             The created plugin
+
+        Raises:
+            PluginNotSupportedError: If the plugin is not supported
         """
+        raise PluginNotSupportedError(f"The plugin {config.plugin_id} is not supported")
 
     @abstractmethod
     def start_profiling(self, *profilers: Hashable) -> None:
@@ -161,3 +164,7 @@ class VSAImplementation(
             unnormalized,
             self,
         )
+
+
+class PluginNotSupportedError(Exception):
+    "Raised if a plugin cannot be created as it is not supported"

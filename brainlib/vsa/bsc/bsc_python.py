@@ -1,21 +1,11 @@
 import numpy.typing
 from typing import (
-    List,
     Tuple,
-    Optional,
-    Dict,
-    Any,
-    Callable,
-    Type,
     TypeVar,
     Generic,
 )
-from collections.abc import Hashable
-from abc import abstractmethod, ABC
+from abc import ABC
 from brainlib.vsa.vsa_python_implementation import VSAPythonImplementation
-from brainlib.vsa.vector_ref import InternalVectorRef
-from brainlib.dsl import *
-from brainlib.dsl.dsl_function import DoubleBranchingError
 
 
 TVectorImplementation = TypeVar("TVectorImplementation")
