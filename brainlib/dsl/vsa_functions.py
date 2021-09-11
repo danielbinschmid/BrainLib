@@ -136,10 +136,10 @@ class BundleInternal(DSLFunctionDef):
          - UVector[]
          - (UVector, UVector[])
          - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - (UVector[], Vector[])
          - (Vector, (UVector[], Vector[]))
-         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - (UVector, (UVector[], Vector[]))
@@ -160,10 +160,10 @@ class BundleInternal(DSLFunctionDef):
          - (UVector, float)[]
          - (UVector, (UVector, float)[])
          - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - ((UVector, float)[], (Vector, float)[])
          - (Vector, ((UVector, float)[], (Vector, float)[]))
-         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - (UVector, ((UVector, float)[], (Vector, float)[]))
@@ -217,18 +217,25 @@ class BundleInternal(DSLFunctionDef):
                 _create_io_configuration(
                     ArrayType(TupleType(output_type, FloatType())), output_type
                 ),
-                _create_io_configuration(
-                    TupleType(ArrayType(UVectorType()), ArrayType(VectorType())),
-                    output_type,
-                ),
-                _create_io_configuration(
-                    TupleType(
-                        ArrayType(TupleType(UVectorType(), FloatType())),
-                        ArrayType(TupleType(VectorType(), FloatType())),
-                    ),
-                    output_type,
-                ),
             ]
+            if not normalize:
+                io_configurations.extend(
+                    [
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(UVectorType()), ArrayType(VectorType())
+                            ),
+                            output_type,
+                        ),
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(TupleType(UVectorType(), FloatType())),
+                                ArrayType(TupleType(VectorType(), FloatType())),
+                            ),
+                            output_type,
+                        ),
+                    ]
+                )
 
         super().__init__(
             io_configurations,
@@ -270,10 +277,10 @@ def Bundle(
          - UVector[]
          - UVector
          - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - (UVector[], Vector[])
          - Vector
-         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - UVector
@@ -294,10 +301,10 @@ def Bundle(
          - (UVector, float)[]
          - UVector
          - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - ((UVector, float)[], (Vector, float)[])
          - Vector
-         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - UVector
@@ -368,7 +375,7 @@ def Permutate(
          - Output
          - Description
        * - Vector
-         - (Vector, Vector
+         - Vector
          - Permutates a vector with the specified permutation one time, creates a new vector if new_vector
        * - UVector
          - UVector
@@ -506,10 +513,10 @@ class UnbundleInternal(DSLFunctionDef):
          - UVector[]
          - (UVector, UVector[])
          - Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - (UVector[], Vector[])
          - (Vector, (UVector[], Vector[]))
-         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - (UVector, (UVector[], Vector[]))
@@ -530,10 +537,10 @@ class UnbundleInternal(DSLFunctionDef):
          - (UVector, float)[]
          - (UVector, (UVector, float)[])
          - Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - ((UVector, float)[], (Vector, float)[])
          - (Vector, ((UVector, float)[], (Vector, float)[]))
-         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - (UVector, ((UVector, float)[], (Vector, float)[]))
@@ -587,18 +594,25 @@ class UnbundleInternal(DSLFunctionDef):
                 _create_io_configuration(
                     ArrayType(TupleType(output_type, FloatType())), output_type
                 ),
-                _create_io_configuration(
-                    TupleType(ArrayType(UVectorType()), ArrayType(VectorType())),
-                    output_type,
-                ),
-                _create_io_configuration(
-                    TupleType(
-                        ArrayType(TupleType(UVectorType(), FloatType())),
-                        ArrayType(TupleType(VectorType(), FloatType())),
-                    ),
-                    output_type,
-                ),
             ]
+            if not normalize:
+                io_configurations.extend(
+                    [
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(UVectorType()), ArrayType(VectorType())
+                            ),
+                            output_type,
+                        ),
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(TupleType(UVectorType(), FloatType())),
+                                ArrayType(TupleType(VectorType(), FloatType())),
+                            ),
+                            output_type,
+                        ),
+                    ]
+                )
         super().__init__(
             io_configurations,
             input_argument,
@@ -639,10 +653,10 @@ def Unbundle(
          - UVector[]
          - UVector
          - Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - (UVector[], Vector[])
          - Vector
-         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - UVector
@@ -663,10 +677,10 @@ def Unbundle(
          - (UVector, float)[]
          - UVector
          - Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - ((UVector, float)[], (Vector, float)[])
          - Vector
-         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - UVector
@@ -687,7 +701,7 @@ class UnpermutateInternal(DSLFunctionDef):
          - (Vector, Vector)
          - Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector
        * - UVector
-         - UVector, UVector)
+         - (UVector, UVector)
          - Unpermutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector
        * - (Vector, int)
          - Vector, Vector)
@@ -737,7 +751,7 @@ def Unpermutate(
          - Output
          - Description
        * - Vector
-         - (Vector, Vector
+         - Vector
          - Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector
        * - UVector
          - UVector

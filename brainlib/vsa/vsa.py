@@ -82,7 +82,9 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             self.setstate(data)
 
     def compile(self, dsl_function_def: dsl.DSLFunctionDef) -> dsl.DSLFunction:
-        return self.dsl_function_registry.compile(dsl_function_def)
+        return self._dsl_function_wrapper(
+            self.dsl_function_registry.compile(dsl_function_def)
+        )
 
     def _dsl_function_wrapper(self, dsl_function: dsl.DSLFunction) -> dsl.DSLFunction:
         """Replaces input VectorRefs with their internal counterpart

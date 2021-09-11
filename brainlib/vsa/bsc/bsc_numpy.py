@@ -72,8 +72,8 @@ class BSCNumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         assert isinstance(dsl_function_def, BindInternal)
-        input_unnormalized = dsl_function_def.active_io_configuration == ArrayType(
-            UVectorType()
+        input_unnormalized = dsl_function_def.active_io_configuration[0].is_subtype_of(
+            ArrayType(UVectorType())
         )
         new_vector = dsl_function_def.new_vector
         normalize = dsl_function_def.normalize
@@ -164,27 +164,33 @@ class BSCNumpy(
         if input_type.is_subtype_of(ArrayType(VectorType())):
 
             def dsl_function_tmp(input_argument: List[InternalVectorRef]) -> Any:
-                return dsl_function(
-                    self._bundle_internal(
-                        [(vector_ref, 1) for vector_ref in input_argument],
-                        [],
-                        new_vector,
-                        normalize,
-                        subtract,
-                    )
+                return (
+                    dsl_function(
+                        self._bundle_internal(
+                            [(vector_ref, 1) for vector_ref in input_argument],
+                            [],
+                            new_vector,
+                            normalize,
+                            subtract,
+                        )
+                    ),
+                    input_argument,
                 )
 
         elif input_type.is_subtype_of(ArrayType(UVectorType())):
 
             def dsl_function_tmp(input_argument: List[InternalVectorRef]) -> Any:
-                return dsl_function(
-                    self._bundle_internal(
-                        [],
-                        [(vector_ref, 1) for vector_ref in input_argument],
-                        new_vector,
-                        normalize,
-                        subtract,
-                    )
+                return (
+                    dsl_function(
+                        self._bundle_internal(
+                            [],
+                            [(vector_ref, 1) for vector_ref in input_argument],
+                            new_vector,
+                            normalize,
+                            subtract,
+                        )
+                    ),
+                    input_argument,
                 )
 
         elif input_type.is_subtype_of(ArrayType(TupleType(VectorType(), FloatType()))):
@@ -192,14 +198,17 @@ class BSCNumpy(
             def dsl_function_tmp(
                 input_argument: List[Tuple[InternalVectorRef, float]]
             ) -> Any:
-                return dsl_function(
-                    self._bundle_internal(
-                        input_argument,
-                        [],
-                        new_vector,
-                        normalize,
-                        subtract,
-                    )
+                return (
+                    dsl_function(
+                        self._bundle_internal(
+                            input_argument,
+                            [],
+                            new_vector,
+                            normalize,
+                            subtract,
+                        )
+                    ),
+                    input_argument,
                 )
 
         elif input_type.is_subtype_of(ArrayType(TupleType(UVectorType(), FloatType()))):
@@ -207,14 +216,17 @@ class BSCNumpy(
             def dsl_function_tmp(
                 input_argument: List[Tuple[InternalVectorRef, float]]
             ) -> Any:
-                return dsl_function(
-                    self._bundle_internal(
-                        [],
-                        input_argument,
-                        new_vector,
-                        normalize,
-                        subtract,
-                    )
+                return (
+                    dsl_function(
+                        self._bundle_internal(
+                            [],
+                            input_argument,
+                            new_vector,
+                            normalize,
+                            subtract,
+                        )
+                    ),
+                    input_argument,
                 )
 
         elif input_type.is_subtype_of(
@@ -224,15 +236,21 @@ class BSCNumpy(
             def dsl_function_tmp(
                 input_argument: Tuple[List[InternalVectorRef], List[InternalVectorRef]]
             ) -> Any:
-                normalized_vector_refs, unnormalized_vector_refs = input_argument
-                return dsl_function(
-                    self._bundle_internal(
-                        [(vector_ref, 1) for vector_ref in normalized_vector_refs],
-                        [(vector_ref, 1) for vector_ref in unnormalized_vector_refs],
-                        new_vector,
-                        normalize,
-                        subtract,
-                    )
+                unnormalized_vector_refs, normalized_vector_refs = input_argument
+                return (
+                    dsl_function(
+                        self._bundle_internal(
+                            [(vector_ref, 1) for vector_ref in normalized_vector_refs],
+                            [
+                                (vector_ref, 1)
+                                for vector_ref in unnormalized_vector_refs
+                            ],
+                            new_vector,
+                            normalize,
+                            subtract,
+                        )
+                    ),
+                    input_argument,
                 )
 
         else:
@@ -243,15 +261,18 @@ class BSCNumpy(
                     List[Tuple[InternalVectorRef, float]],
                 ]
             ) -> Any:
-                normalized_vector_refs, unnormalized_vector_refs = input_argument
-                return dsl_function(
-                    self._bundle_internal(
-                        normalized_vector_refs,
-                        unnormalized_vector_refs,
-                        new_vector,
-                        normalize,
-                        subtract,
-                    )
+                unnormalized_vector_refs, normalized_vector_refs = input_argument
+                return (
+                    dsl_function(
+                        self._bundle_internal(
+                            normalized_vector_refs,
+                            unnormalized_vector_refs,
+                            new_vector,
+                            normalize,
+                            subtract,
+                        )
+                    ),
+                    input_argument,
                 )
 
         return dsl_function_tmp
@@ -280,49 +301,42 @@ class BSCNumpy(
         """
         assert isinstance(self.config, BSCConfig)
         all_vectors = []
-        weight_sum = 0
+        all_weights = []
         use_float_weighting = self.config.bundle_use_float_weighting
 
         for vector_ref, weight in unnormalized_vector_refs:
             if not use_float_weighting:
                 weight = round(weight)
+            vector, count = self.get_current_vector(vector_ref)
             if weight == 1:
-                all_vectors.append(self.get_current_vector(vector_ref))
+                all_vectors.append(vector)
             else:
-                all_vectors.append(self.get_current_vector(vector_ref) * weight)
-            weight_sum += weight
+                all_vectors.append(vector * weight)
+            all_weights.append(weight * count)
         for vector_ref, weight in normalized_vector_refs:
             if not use_float_weighting:
                 weight = round(weight)
             all_vectors.append(self.get_current_vector(vector_ref) * weight)
-            weight_sum += weight
-
-        sum_vector = numpy.sum(all_vectors, axis=0)
+            all_weights.append(weight)
 
         if subtract:
             all_vectors[0] = all_vectors[0] * -1
-            if len(normalized_vector_refs) > 0:
-                _, first_weight = normalized_vector_refs[0]
-            else:
-                _, first_weight = unnormalized_vector_refs[0]
-            weight_sum = -weight_sum + 2 * first_weight
-            sum_vector *= -1
+            all_weights[0] *= -1
 
+        sum_vector = numpy.sum(all_vectors, axis=0)
+        weight_sum = sum(all_weights)
+
+        if subtract:
+            sum_vector *= -1
+            weight_sum *= -1
+
+        if use_float_weighting:
+            sum_vector = numpy.around(sum_vector).astype(numpy.intc)
+            weight_sum = round(weight_sum)
         if normalize:
-            if use_float_weighting:
-                result_vector = numpy.around(sum_vector / weight_sum).astype(numpy.intc)
-            else:
-                result_vector = numpy.floor_divide(sum_vector, weight_sum).astype(
-                    numpy.intc
-                )
+            result_vector = self._calc_normalized_vector(sum_vector, weight_sum)
         else:
-            if use_float_weighting:
-                result_vector = (
-                    numpy.around(sum_vector).astype(numpy.intc),
-                    round(weight_sum),
-                )
-            else:
-                result_vector = (sum_vector.astype(numpy.intc), weight_sum)
+            result_vector = (sum_vector, weight_sum)
         if new_vector:
             update_vector_ref = self.next_vector_ref(not normalize)
         else:
@@ -386,8 +400,8 @@ class BSCNumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         assert isinstance(dsl_function_def, UnbindInternal)
-        input_unnormalized = dsl_function_def.active_io_configuration == ArrayType(
-            UVectorType()
+        input_unnormalized = dsl_function_def.active_io_configuration[0].is_subtype_of(
+            ArrayType(UVectorType())
         )
         new_vector = dsl_function_def.new_vector
         normalize = dsl_function_def.normalize
@@ -409,7 +423,7 @@ class BSCNumpy(
         normalize = dsl_function_def.normalize
         input_type, _ = dsl_function_def.active_io_configuration
         return self._dsl_function_bundle_internal(
-            dsl_function, input_type, new_vector, normalize, False
+            dsl_function, input_type, new_vector, normalize, True
         )
 
     def dsl_function_unpermutate(
@@ -458,6 +472,21 @@ class BSCNumpy(
             The normalized vector (no reference)
         """
         vector, count = self.get_current_vector(vector_ref)
+        return self._calc_normalized_vector(vector, count)
+
+    @staticmethod
+    def _calc_normalized_vector(
+        vector: numpy.typing.NDArray[numpy.intc], count: int
+    ) -> numpy.typing.NDArray[bool]:
+        """Normalizes the vector
+
+        Args:
+            vector: The vector part of the unnormalized vector
+            count: The count part of the unnormalized vector
+
+        Returns:
+            The normalized vector
+        """
         return numpy.select(
             [vector < (count / 2), vector > (count / 2)],
             [False, True],

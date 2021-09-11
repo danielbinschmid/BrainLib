@@ -1,3 +1,4 @@
+from __future__ import annotations
 import numpy.typing
 from typing import List, Tuple
 from brainlib.vsa.vsa import VSA, VSAConfig
@@ -14,8 +15,8 @@ class BSC(
     Permutation is implemented as rotary shift.
     """
 
-    def __init__(self, implementations: List[VSAImplementation]):
-        super().__init__(implementations, BSCConfig())
+    def __init__(self, implementations: List[VSAImplementation], config: BSCConfig):
+        super().__init__(implementations, config)
 
 
 class BSCConfig(VSAConfig):
