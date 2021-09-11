@@ -47,10 +47,6 @@ class VSAPythonImplementation(
         self.vectors = {}
         self.implementations = {}
 
-    @property
-    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
-        return self.implementations.keys()
-
     def get_current_vector(
         self, vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]]
     ) -> Union[

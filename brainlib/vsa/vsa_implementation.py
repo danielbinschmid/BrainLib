@@ -89,10 +89,18 @@ class VSAImplementation(
             return False
         return True
 
-    @property
     @abstractmethod
-    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
-        """Builds list of supported atomic DSLFunctionDef types from `self.implementations` dictionary."""
+    def supports_atomic_dsl_function_def(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> bool:
+        """Checks if certain atomic DSLFunctionDef is supported by implementation.
+
+        Args:
+            dsl_function_def: The DSLFunctionDef to check support upon.
+
+        Returns:
+            True, if supported.
+        """
 
     def supports_plugin(self, plugin_def: VSAPluginConfig) -> bool:
         """Checks if a VSAPluginConfig is supported

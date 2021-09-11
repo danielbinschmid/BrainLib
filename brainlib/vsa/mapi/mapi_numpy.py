@@ -65,6 +65,11 @@ class MAPINumpy(
             }
         )
 
+    def supports_atomic_dsl_function_def(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> bool:
+        return dsl_function_def in self.implementations.keys()
+
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return False
 
