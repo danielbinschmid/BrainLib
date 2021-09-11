@@ -64,7 +64,7 @@
                             <v-card-actions>
                                 <v-spacer></v-spacer>
                                 <v-btn
-                                    color="grey"
+                                    color="red"
                                     text
                                     @click="deleteDialog = false"
                                     @click.stop="
@@ -89,7 +89,7 @@
                 <v-expand-transition>
                     <div
                         v-show="!pipeline.minimized"
-                        @click.stop="redirectToPipelineDesigner"
+                        @click="redirectToPipelineDesigner"
                     >
                         <v-divider></v-divider>
 
@@ -107,154 +107,17 @@
                             <b> Executions: </b>
 
                             <br />
-                            <br />
 
-                            <b> Status: </b>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="
-                                            pipeline.status === 'Initializing'
-                                        "
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-icon x-large color="accent">
-                                                mdi-cached
-                                            </v-icon>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "Initializing" }}</span>
-                            </v-tooltip>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="pipeline.status === 'Pending'"
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-icon x-large color="accent">
-                                                mdi-history
-                                            </v-icon>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "Pending" }}</span>
-                            </v-tooltip>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="pipeline.status === 'Running'"
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-progress-circular
-                                                indeterminate
-                                                color="accent"
-                                                :size="35"
-                                            >
-                                            </v-progress-circular>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "Running" }}</span>
-                            </v-tooltip>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="pipeline.status === 'Paused'"
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-icon x-large color="accent">
-                                                mdi-pause-circle
-                                            </v-icon>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "Paused" }}</span>
-                            </v-tooltip>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="pipeline.status === 'Failed'"
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-icon x-large color="red">
-                                                mdi-close-circle
-                                            </v-icon>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "Failed" }}</span>
-                            </v-tooltip>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="pipeline.status === 'Success'"
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-icon x-large color="green">
-                                                mdi-checkbox-marked-circle
-                                            </v-icon>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "Success" }}</span>
-                            </v-tooltip>
-
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <div
-                                        class="text-center"
-                                        v-if="pipeline.status === 'New'"
-                                    >
-                                        <span
-                                            class="card-title-flex-box"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                        >
-                                            <v-icon x-large color="pink">
-                                                mdi-new-box
-                                            </v-icon>
-                                        </span>
-                                    </div>
-                                </template>
-                                <span>{{ "New" }}</span>
-                            </v-tooltip>
+                            <div class="text-center">
+                                <span :style="{ color: '#0692FD' }">{{
+                                    this.finishedExecutions
+                                }}</span>
+                                of
+                                <span :style="{ color: '#0692FD' }">{{
+                                    this.pipelineExecutionStatus.length
+                                }}</span>
+                                executions finished.
+                            </div>
                         </v-card-text>
 
                         <v-spacer></v-spacer>
@@ -274,7 +137,12 @@
                                                     v-bind="attrs"
                                                     v-on="on"
                                                 >
-                                                    <v-btn color="accent" @click="redirectToConfigurePage">
+                                                    <v-btn
+                                                        color="accent"
+                                                        @click.stop="
+                                                            redirectToConfigurePage
+                                                        "
+                                                    >
                                                         Configure
                                                     </v-btn>
                                                 </span>
@@ -286,28 +154,107 @@
                                     </v-tooltip>
                                 </div>
 
-                                <div class="px-1">
-                                    <v-tooltip top>
-                                        <template
-                                            v-slot:activator="{ on, attrs }"
-                                        >
-                                            <div class="text-center">
-                                                <span
-                                                    class="card-title-flex-box"
-                                                    v-bind="attrs"
-                                                    v-on="on"
+                                <v-dialog
+                                    v-model="validationDialog"
+                                    max-width="450"
+                                >
+                                    <template
+                                        v-slot:activator="{
+                                            on: dialog,
+                                            attrs,
+                                        }"
+                                    >
+                                        <div class="px-1">
+                                            <v-tooltip top>
+                                                <template
+                                                    v-slot:activator="{
+                                                        on: tooltip,
+                                                    }"
                                                 >
-                                                    <v-btn color="accent">
-                                                        Validate
-                                                    </v-btn>
+                                                    <div class="text-center">
+                                                        <v-btn
+                                                            color="accent"
+                                                            v-bind="attrs"
+                                                            v-on="{
+                                                                ...tooltip,
+                                                                ...dialog,
+                                                            }"
+                                                            @click.stop="
+                                                                onValidateClick()
+                                                            "
+                                                        >
+                                                            Validate
+                                                        </v-btn>
+                                                    </div>
+                                                </template>
+                                                <span>
+                                                    {{
+                                                        "Validate " +
+                                                            pipeline.id
+                                                    }}
                                                 </span>
-                                            </div>
-                                        </template>
-                                        <span>{{
-                                            "Validate " + pipeline.id
-                                        }}</span>
-                                    </v-tooltip>
-                                </div>
+                                            </v-tooltip>
+                                        </div>
+                                    </template>
+                                    <v-card>
+                                        <div
+                                            v-if="
+                                                this.validationResult
+                                                    .validationResult
+                                            "
+                                        >
+                                            <br />
+                                            <v-card-text class="text-center">
+                                                <v-icon color="success" x-large>
+                                                    mdi-checkbox-marked-circle
+                                                </v-icon>
+
+                                                <br />
+                                                <br />
+
+                                                This pipeline ({{
+                                                    this.pipeline.id
+                                                }}) is valid.
+                                            </v-card-text>
+                                        </div>
+                                        <div
+                                            v-if="
+                                                !this.validationResult
+                                                    .validationResult
+                                            "
+                                        >
+                                            <br />
+                                            <v-card-text class="text-center">
+                                                <v-icon color="error" x-large>
+                                                    mdi-alert-circle
+                                                </v-icon>
+
+                                                <br />
+                                                <br />
+
+                                                This pipeline ({{
+                                                    this.pipeline.id
+                                                }}) is <b>not</b> valid. Please,
+                                                edit {{ this.pipeline.id }}.
+                                                <br />
+                                                <b>Error Message:</b>
+                                                {{ this.errorMessage }}
+                                            </v-card-text>
+                                        </div>
+                                        <v-card-actions>
+                                            <v-spacer></v-spacer>
+                                            <v-btn
+                                                color="primary"
+                                                text
+                                                @click="
+                                                    validationDialog = false
+                                                "
+                                            >
+                                                Close
+                                            </v-btn>
+                                        </v-card-actions>
+                                    </v-card>
+                                </v-dialog>
                             </v-row>
                         </v-card-actions>
                     </div>
@@ -319,7 +266,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Prop } from "vue-property-decorator";
+import { Watch, Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
 import axios from "axios";
 import * as api from "@/data/api";
@@ -327,7 +274,8 @@ import {
     deleteMetaPipeline,
     getMetaPipeline,
     getMetaPipelines,
-    addMetaPipeline,
+    validatePipelineById,
+    getPipelineExecutions,
     fixedEncodeURIComponent,
 } from "@/api";
 import { Pipeline } from "@/data/Pipeline";
@@ -341,6 +289,48 @@ import { Pipeline } from "@/data/Pipeline";
 })
 export default class PipelineCard extends Vue {
     private deleteDialog = false;
+    private validationDialog = false;
+    private pipelineExecutionStatus: api.PipelineExecutionStatus[] = [];
+    private finishedExecutions = 0;
+
+    /**
+     * Current pipeline validation result
+     */
+    private validationResult: api.PipelineValidationResult = {
+        validationResult: true,
+    };
+
+    /**
+     * Current pipeline validation error, null if not existing
+     */
+    private get validationError(): api.PipelineValidationError | null {
+        return this.validationResult.pipelineValidationError ?? null;
+    }
+
+    /**
+     * Current pipeline validation error message, empty if not existing
+     */
+    private get errorMessage(): string {
+        return this.validationError?.message ?? "";
+    }
+
+    /**
+     * Validates the MetaPipeline
+     */
+    private async onValidateClick(): Promise<void> {
+        const metaPipeline = await getMetaPipeline(this.pipeline.id);
+        if (metaPipeline != undefined) {
+            try {
+                const result = await axios.post(
+                    "/api/validation",
+                    metaPipeline
+                );
+                this.validationResult = result.data as api.PipelineValidationResult;
+            } catch {
+                // TODO global error handling
+            }
+        }
+    }
 
     /**
      * Defines the visibility of the card.
@@ -354,13 +344,50 @@ export default class PipelineCard extends Vue {
     @Prop({ type: Object })
     pipeline!: Pipeline;
 
+    /**
+     * Vue: Run code after an instance is mounted.
+     * (Loading the example data into the array before rendering the page.)
+     */
+    private async mounted(): Promise<void> {
+        this.pipelineExecutionStatus =
+            (await getPipelineExecutions(this.pipeline.id)) ?? [];
+    }
+
+    /**
+     * Filters the pipeline execution status into just those whose status is either "Failed" or "Success" indicating that the pipeline execution has finished.
+     */
+    private get filteredExecutions(): api.PipelineExecutionStatus[] {
+        return this.pipelineExecutionStatus.filter(
+            (input) =>
+                input.executionStatus == "Failed" ||
+                input.executionStatus == "Success"
+        );
+    }
+
+    /**
+     * Computes the number of finished pipeline executions.
+     */
+    private get computeFinishedExecutions(): number {
+        this.finishedExecutions = this.filteredExecutions.length;
+        return this.finishedExecutions;
+    }
+
+    /**
+     * Redirects the user to the pipeline designer of the current meta pipeline.
+     */
     private redirectToPipelineDesigner(): void {
-        this.$router.push(`/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}`);
+        this.$router.push(
+            `/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}`
+        );
         getMetaPipeline(this.pipeline.id);
     }
 
-    private redirectToConfigurePage(): void { // ID missing?
-        this.$router.push("/configure/");
+    /**
+     * Redirects the user to the configure page of the current meta pipeline.
+     */
+    private redirectToConfigurePage(): void {
+        // ID missing?
+        this.$router.push("/configure");
     }
 }
 </script>

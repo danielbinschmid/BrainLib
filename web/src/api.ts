@@ -3,37 +3,46 @@ import * as api from "@/data/api";
 
 /**
  * Escapes a string so that it can be used in a url
- * 
+ *
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
  * @param str The string to escape
  * @returns The escaped string
  */
 export function fixedEncodeURIComponent(str: string): string {
-    return encodeURIComponent(str).replace(/[!'()*]/g, character => '%' + character.charCodeAt(0).toString(16));
+    return encodeURIComponent(str).replace(
+        /[!'()*]/g,
+        (character) => "%" + character.charCodeAt(0).toString(16)
+    );
 }
 
 /**
  * Gets all meta pipelines and returns them as array of MetaPipelineSummaries.
- * 
+ *
  * @returns An array of all MetaPipelineSummaries
  */
-export async function getMetaPipelines(): Promise<api.MetaPipelineSummary[] | undefined> {
+export async function getMetaPipelines(): Promise<
+    api.MetaPipelineSummary[] | undefined
+> {
     try {
-        return (await axios.get("/api/meta-pipelines")).data.array
+        return (await axios.get("/api/meta-pipelines")).data.array;
     } catch {
-        return undefined
+        return undefined;
     }
 }
 
 /**
  * Makes a get request to the api to get a node schema by id
- * 
+ *
  * @param id the name/id of the node schema to get
  * @returns the NodeSchema, or undefined if loading was not possible
  */
-export async function getNodeSchema(id: string): Promise<api.NodeSchema | undefined> {
+export async function getNodeSchema(
+    id: string
+): Promise<api.NodeSchema | undefined> {
     try {
-        const response = await axios.get(`/api/node-schemas/${fixedEncodeURIComponent(id)}`);
+        const response = await axios.get(
+            `/api/node-schemas/${fixedEncodeURIComponent(id)}`
+        );
         return response.data;
     } catch {
         //TODO error notification
@@ -43,38 +52,48 @@ export async function getNodeSchema(id: string): Promise<api.NodeSchema | undefi
 
 /**
  * Gets the ids of all NodeSchemas
- * 
+ *
  * @returns An array of all NodeSchemas
  */
 export async function getNodeSchemas(): Promise<string[] | undefined> {
-    return (await axios.get("/api/node-schemas")).data.array
+    return (await axios.get("/api/node-schemas")).data.array;
 }
 
 /**
  * Gets a MetaPipeline by id
- * 
+ *
  * @param id the id of the MetaPipeline
  * @returns The MetaPipeline if found, otherwise undefined
  */
-export async function getMetaPipeline(id: string): Promise<api.MetaPipeline | undefined> {
+export async function getMetaPipeline(
+    id: string
+): Promise<api.MetaPipeline | undefined> {
     try {
-        const result = await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
-        return result.data
+        const result = await axios.get(
+            `/api/meta-pipelines/${fixedEncodeURIComponent(id)}`
+        );
+        return result.data;
     } catch (e) {
         //TODO error notification
-        return undefined
+        return undefined;
     }
 }
 
 /**
  * Updates a MetaPipeline
- * 
+ *
  * @param id The old id of the MetaPipeline
  * @param pipeline The new MetaPipeline, id may have changed
  */
-export async function updateMetaPipeline(id: string, pipeline: api.MetaPipeline): Promise<void> {
+export async function updateMetaPipeline(
+    id: string,
+    pipeline: api.MetaPipeline
+): Promise<void> {
     try {
-        await axios.put(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`, pipeline);
+        await axios.put(
+            `/api/meta-pipelines/${fixedEncodeURIComponent(id)}`,
+            pipeline
+        );
     } catch {
         //TODO error notification
     }
@@ -86,13 +105,16 @@ export async function updateMetaPipeline(id: string, pipeline: api.MetaPipeline)
  * @param id  The id of the MetaPipeline
  * @param description description of the pipeline to add
  */
-export async function addMetaPipeline(id: string, description: string): Promise<void> {
+export async function addMetaPipeline(
+    id: string,
+    description: string
+): Promise<void> {
     try {
         await axios.post(`/api/meta-pipelines`, {
             id: id,
             description: description,
             metaNodes: [],
-            connections: []
+            connections: [],
         });
     } catch {
         //TODO error notification
@@ -101,14 +123,37 @@ export async function addMetaPipeline(id: string, description: string): Promise<
 
 /**
  * Deletes a MetaPipeline by id
- * 
+ *
  * @param id The id of the MetaPipeline to delete
  */
 export async function deleteMetaPipeline(id: string): Promise<void> {
     try {
-        await axios.delete(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}`);
+        await axios.delete(
+            `/api/meta-pipelines/${fixedEncodeURIComponent(id)}`
+        );
     } catch {
         //TODO error notification
+    }
+}
+
+/**
+ * Validates the specified MetaPipeline by id.
+ * 
+ * @param id The id of the MetaPipeline to validate
+ * @returns the PipelineValidationResult
+ */
+export async function validatePipelineById(
+    id: string
+): Promise<api.PipelineValidationResult | undefined> {
+    try {
+        return await (
+            await axios.post(
+                `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/validate`
+            )
+        ).data;
+    } catch {
+        //TODO error notification
+        return undefined;
     }
 }
 
@@ -119,7 +164,11 @@ export async function deleteMetaPipeline(id: string): Promise<void> {
  */
 export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
     try {
-        return (await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/id-status`)).data.available;
+        return (
+            await axios.get(
+                `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/id-status`
+            )
+        ).data.available;
     } catch {
         return false;
     }
@@ -130,10 +179,38 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
  * @param id The id to check
  * @returns True if the id is still available, otherwise false
  */
-export async function isPipelineExecutionIdAvailable(id: string): Promise<boolean> {
+export async function isPipelineExecutionIdAvailable(
+    id: string
+): Promise<boolean> {
     try {
-        return (await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}/id-status`)).data.available;
+        return (
+            await axios.get(
+                `/api/pipeline-executions/${fixedEncodeURIComponent(
+                    id
+                )}/id-status`
+            )
+        ).data.available;
     } catch {
         return false;
+    }
+}
+
+/**
+ * Requests all pipeline executions of the specified meta pipeline.
+ *
+ * @param id the id of the meta pipeline
+ * @returns an array of PipelineExecutionStatus
+ */
+export async function getPipelineExecutions(
+    id: string
+): Promise<api.PipelineExecutionStatus[] | undefined> {
+    try {
+        return (
+            await axios.get(
+                `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/executions`
+            )
+        ).data.array;
+    } catch {
+        return undefined;
     }
 }
