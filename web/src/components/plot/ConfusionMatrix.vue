@@ -10,9 +10,9 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { IPlot } from "../data/Plot";
-import * as form from "../components/form";
-import * as api from "../data/api";
+import { IPlot } from "../../data/Plot";
+import * as form from "./form";
+import * as api from "../../data/api";
 
 @Component({
     name: "ConfusionMatrix",
@@ -123,11 +123,11 @@ export default class ConfusionMatrix extends Vue {
      * @returns the type of the metric to compare input
      */
     private getMetricToCompareType():
-        | "String"
-        | "Int"
-        | "Float"
-        | "Bool"
-        | "List[string]"
+        | "str"
+        | "int"
+        | "float"
+        | "bool"
+        | "List[str]"
         | "List[int]"
         | "List[float]"
         | "List[bool]" {
@@ -233,12 +233,12 @@ export default class ConfusionMatrix extends Vue {
                         metricToCompare != undefined &&
                         metricToCompare != ""
                     ) {
-                        if (this.getMetricToCompareType() == "Int") {
+                        if (this.getMetricToCompareType() == "int") {
                             seriesData.push({
                                 x: x.toString(),
                                 y: parseInt(metricToCompare.toString()),
                             });
-                        } else if (this.getMetricToCompareType() == "Float") {
+                        } else if (this.getMetricToCompareType() == "float") {
                             seriesData.push({
                                 x: x.toString(),
                                 y: parseFloat(metricToCompare.toString()),

@@ -11,12 +11,11 @@
 
 <script lang="ts">
 import Vue from "vue";
-import Component from "vue-class-component";
-import { Prop, Watch } from "vue-property-decorator";
-import LineChart from "../components/LineChart.vue";
-import ConfusionMatrix from "../components/ConfusionMatrix.vue";
-import { IPlot } from "../data/Plot";
-import * as api from "../data/api";
+import { Component, Prop, Watch } from "vue-property-decorator";
+import * as api from "../../data/api";
+import ConfusionMatrix from "./ConfusionMatrix.vue";
+import { IPlot } from "../../data/Plot";
+import LineChart from "./LineChart.vue";
 
 /**
  * Component for rendering the different plots, depending on the selected type on the Web UI.
@@ -36,13 +35,13 @@ export default class PlotRenderer extends Vue {
     plot!: IPlot;
 
     /**
-     *
+     * Data frame containing the data for plot rendering.
      */
     @Prop()
     dataFrame!: api.DataFrame;
 
     @Watch("this.plot.type")
-    test():void{
+    test(): void {
         console.log(this.plot.type);
     }
 }

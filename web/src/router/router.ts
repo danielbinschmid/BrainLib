@@ -3,9 +3,8 @@ import VueRouter, { RouteConfig } from "vue-router"
 import Pipelines from "../views/Pipelines.vue"
 import Pipeline from "../views/Pipeline.vue"
 import Configure from "../views/Configure.vue"
-import Loading from "../views/Loading.vue"
+import Executions from "../views/Executions.vue"
 import Plots from "../views/Plots.vue"
-import Plot from "../views/Plot.vue"
 
 Vue.use(VueRouter)
 
@@ -31,19 +30,14 @@ const routes: Array<RouteConfig> = [
         component: Configure
     },
     {
-        path: "/loading",
-        name: "Loading",
-        component: Loading
+        path: "/executions",
+        name: "Executions",
+        component: Executions
     },
     {
         path: "/plots",
         name: "Plots",
         component: Plots
-    },
-    {
-        path: "/plots/:id",
-        name: "Plot",
-        component: Plot
     },
 ]
 

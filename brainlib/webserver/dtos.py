@@ -479,7 +479,7 @@ class VariableDTO:
 class ConfigVariableType(Enum):
     """Different types of config variables"""
 
-    STRING = "string"
+    STRING = "str"
     """string config variable, represented as a string"""
     INT = "int"
     """int config variable, represented as a number"""
@@ -487,7 +487,7 @@ class ConfigVariableType(Enum):
     """float config variable, represented as a number"""
     BOOL = "bool"
     """bool config variable, represented as a boolean"""
-    LIST_STRING = "List[string]"
+    LIST_STRING = "List[str]"
     """string list config variable, represented as an array of strings"""
     LIST_INT = "List[int]"
     """int list config variable, represented as an array of numbers"""
@@ -1000,6 +1000,38 @@ class DataFrameDTO(IdentifiableDTO):
             ],
             dataTypes=data_types,
         )
+
+
+@dataclass
+class PipelineExecutionInputDTO(IdentifiableDTO):
+    """Input to start a PipelineExecution"""
+
+    config: MetaPipelineConfigSetDTO
+    """Config for the execution"""
+
+
+@dataclass
+class PlotDTO(IdentifiableDTO):
+    """Plot displayed in the frontend"""
+
+    executionID: str
+    """id of the execution associated with the Plot"""
+    type: str
+    """The type of the plot"""
+    data: Dict[str, Any]
+    """Additional data which depends on plot type"""
+
+
+@dataclass
+class PlotInputDTO:
+    """Used to create/update plots"""
+
+    executionID: str
+    """id of the execution associated with the Plot"""
+    type: str
+    """The type of the plot"""
+    data: Dict[str, Any]
+    """Additional data which depends on plot type"""
 
 
 def type_to_str(type_: Any) -> str:

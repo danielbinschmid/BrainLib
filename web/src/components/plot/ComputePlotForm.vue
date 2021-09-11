@@ -114,13 +114,12 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Prop, Watch } from "vue-property-decorator";
-import Component from "vue-class-component";
-import * as FormInput from "../data/FormInput";
-import * as form from "../components/form";
-import InputRenderer from "../components/InputRenderer.vue";
-import * as api from "../data/api";
-import { PlotType } from "../components/PlotType";
+import { Component, Prop, Watch } from "vue-property-decorator";
+import * as FormInput from "../../data/FormInput";
+import * as form from "./form";
+import InputRenderer from "./InputRenderer.vue";
+import * as api from "../../data/api";
+import { PlotType } from "../../data/PlotType";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -172,8 +171,6 @@ export default class ComputePlotForm extends Vue {
      */
     compute(): void {
         if (this.isFormComplete()) {
-            console.log("von ComputeForm");
-            console.log(this.getFormData());
             this.$emit("compute", this.getFormData());
         }
     }

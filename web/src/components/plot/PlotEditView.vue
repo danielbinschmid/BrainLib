@@ -40,7 +40,10 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plot="activePlot" :dataFrame="dataFrame" />
+                        <plot-renderer
+                            :plot="activePlot"
+                            :dataFrame="dataFrame"
+                        />
                     </v-card>
                 </div>
             </v-fade-transition>
@@ -50,11 +53,10 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Prop } from "vue-property-decorator";
-import Component from "vue-class-component";
-import PlotRenderer from "../components/PlotRenderer.vue";
-import { IPlot } from "../data/Plot";
-import * as api from "../data/api";
+import { Component, Prop } from "vue-property-decorator";
+import { IPlot } from "../../data/Plot";
+import * as api from "../../data/api";
+import PlotRenderer from "./PlotRenderer.vue";
 
 /**
  * Main component for editing plots on the Web UI.
@@ -73,7 +75,7 @@ export default class PlotEditView extends Vue {
     activePlot!: IPlot;
 
     /**
-     * 
+     * Data frame containing the data for plot rendering.
      */
     @Prop()
     dataFrame!: api.DataFrame;

@@ -104,9 +104,8 @@
 </template>
 <script lang="ts">
 import Vue from "vue";
-import Component from "vue-class-component";
-import { Prop } from "vue-property-decorator";
-import { IFormInput } from "../data/FormInput";
+import { Component, Prop } from "vue-property-decorator";
+import { IFormInput } from "../../data/FormInput";
 
 @Component({
     name: "InputRenderer",
