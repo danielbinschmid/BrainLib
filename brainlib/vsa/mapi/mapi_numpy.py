@@ -262,9 +262,9 @@ class MAPINumpy(
         return dsl_function_tmp
 
     def _dsl_function_unbind_internal(
-        self, vector_refs: List[Any], dsl_function_def: DSLFunctionDef
-    ) -> DSLFunction:
-        """Unbinds vectors together
+        self, vector_refs: List[InternalVectorRef], dsl_function_def: DSLFunctionDef
+    ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+        """Binds vectors together
 
         Uses the sum of all vectors for calculation (hopefully) faster with numpy
 
@@ -278,56 +278,28 @@ class MAPINumpy(
         """
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
-            vector = self._calculate_vector_division(vectors)
-            if dsl_function_def.normalize:
-                normalization_count = len(vectors)
-                normalization_countless_vector = vector * normalization_count
-                normalization_countless_vector = normalization_countless_vector.astype(
-                    numpy.intc
-                )
-                vector = (normalization_countless_vector, normalization_count)
+            denominator_vector = numpy.multiply(vector[0] for vector in vectors[1:])
+            vector = vectors[0] / denominator_vector
+            denominator_normalization_count = numpy.prod(
+                vector[1] for vector in vectors[1:]
+            )
+            normalization_count = vector[1] / denominator_normalization_count
+            vector = (vector, normalization_count)
         else:
-            if dsl_function_def.normalize:
-                normalization_count = numpy.prod(vector[1] for vector in vectors)
-                weighted_normalization_countless_vectors = [
-                    vector[0] * (normalization_count / vector[1]) for vector in vectors
-                ]
-                normalization_countless_vector = self._calculate_vector_division(
-                    weighted_normalization_countless_vectors
-                )
-                vector = (normalization_countless_vector, normalization_count)
-            else:
-                vectors = [vector[0] for vector in vectors]
-                vector = self._calculate_vector_division(vectors)
+            denominator_vector = numpy.multiply(*vectors)
+            vector = vectors[0] / denominator_vector
+            vector = (vector, 1)
+
+        if dsl_function_def.normalize:
+            vector = self._dsl_function_normalize_internal(vector)
 
         if dsl_function_def.new_vector:
             update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
         else:
             update_vector_ref = vector_refs[0]
-            if isinstance(update_vector_ref, tuple):
-                (update_vector_ref, _) = update_vector_ref
 
         self.set_current_vector(update_vector_ref, vector)
         return update_vector_ref, vector_refs
-
-    def _calculate_vector_division(
-        self,
-        vectors: numpy.typing.NDArray[numpy.intc],
-    ) -> numpy.typing.NDArray[numpy.intc]:
-        """Calculates the vector division and pads with ones if necessary to realize a unit mulitplication.
-
-        Args:
-            vectors: The vectors to apply the division on.
-
-        Returns:
-            A result vector.
-        """
-        denominator_vectors = vectors[1:]
-        vector_length = len(vectors[0])
-        denominator_vectors.append(numpy.ones(vector_length))
-        denominator_vector = numpy.multiply(*denominator_vectors)
-        vector = vectors[0] / denominator_vector
-        return vector.astype(numpy.intc)
 
     def dsl_function_unbundle_internal(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -451,7 +423,12 @@ class MAPINumpy(
         return dsl_function_tmp
 
     def import_unnormalized_vector(
-        self, vector: Union[numpy.typing.NDArray[numpy.intc], int, Tuple[numpy.typing.NDArray[numpy.intc], int]]
+        self,
+        vector: Union[
+            numpy.typing.NDArray[numpy.intc],
+            int,
+            Tuple[numpy.typing.NDArray[numpy.intc], int],
+        ],
     ) -> numpy.typing.NDArray[numpy.intc]:
         if not isinstance(vector, Tuple):
             vector = (vector, 1)
