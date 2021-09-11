@@ -52,6 +52,9 @@ export default class InputBox extends Vue {
 
     @Prop()
     private other_values!: string[];
+
+    @Prop()
+    private freeze!: boolean;
     
     private int_list = ConfigType.INT_LIST;
     private float_list = ConfigType.FLOAT_LIST;
@@ -106,7 +109,7 @@ export default class InputBox extends Vue {
                     return pattern.test(value) || 'Invalid int. Use only numbers' 
                 } 
                 case ConfigType.FLOAT: { 
-                    const pattern = /^(([+-]?)(([1-9])([0-9])*)|0)\.([0-9])+$/
+                    const pattern = /^(([+-]?)(([1-9])([0-9])*)|0)((\.([0-9])+)?)+$/
                     return pattern.test(value) || 'Invalid int. Use only floating point values. E.g. 0.1' 
                 } 
                 case ConfigType.STRING: { 
@@ -123,7 +126,7 @@ export default class InputBox extends Vue {
                     return pattern.test(value) || 'Invalid int list element.' 
                 } 
                 case ConfigType.FLOAT_LIST: { 
-                    const pattern = /^((([+-]?)(([1-9])([0-9])*)|0)\.([0-9])+((\s)*,(\s)*(([+-]?)(([1-9])([0-9])*)|0)\.([0-9])+)*)?$/
+                    const pattern = /^((([+-]?)(([1-9])([0-9])*)|0)((\.([0-9])+)?)+((\s)*,(\s)*(([+-]?)(([1-9])([0-9])*)|0)((\.([0-9])+)?)+)*)?$/
                     return pattern.test(value) || 'Invalid float list element. E.g. 0.1' 
                 } 
                 case ConfigType.STRING_LIST: { 
@@ -251,7 +254,11 @@ export default class InputBox extends Vue {
                     break;
                 }
             }
-            this.$emit("changed_value", emit_value);
+
+            if (!this.freeze) {
+                this.$emit("changed_value", emit_value); 
+            }
+            
         }
     }
 }

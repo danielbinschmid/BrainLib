@@ -2,7 +2,9 @@
     <v-container class="main-container">
         <configure-template v-if="loaded"
         :meta_nodes="meta_nodes"
-        @execute="executePipeline" />
+        :freeze="freeze"
+        @execute="executePipeline" 
+        @pipeline_config_set= "pipeline_config_set"/>
         <div v-if="!loaded">
             loading..
         </div>
@@ -29,8 +31,15 @@ import { getMetaPipelineConfigSchema } from "@/api";
 
 export default class Configure extends Vue {
     //dummy test values
+    //@Prop()
+    //private pipelineId!: string;
+    private pipelineId = "pipeline";
+
     @Prop()
-    private pipelineId!: string;
+    private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
+
+    @Prop()
+    private freeze = true;
 
     private loaded = false;
     private meta_nodes: MetaNode[] =  []
@@ -42,16 +51,16 @@ export default class Configure extends Vue {
             
             for (let param_id of Object.keys(node_schema.configSchema)){
                 let converted_type: ConfigType;
-                switch(node_schema.configSchema[param_id].type) { 
-                    case "Int": { 
+                switch(node_schema.configSchema[param_id].type as any) { 
+                    case "int": { 
                         converted_type = ConfigType.INT
                         break; 
                     } 
-                    case "String": {
+                    case "string": {
                         converted_type = ConfigType.STRING
                         break;
                     } 
-                    case "Float": { 
+                    case "float": { 
                         converted_type = ConfigType.FLOAT
                         break;
                     } 

@@ -2,6 +2,7 @@
     <v-container>
         <v-row v-for="(value, index) in values" :key="index + param_id">
             <input-box :param_type="param_type" :value="value"
+            :freeze="freeze"
             @changed_value="onChangedValue(index, $event)"/>
         </v-row>
         <v-row :style="{margin:'0px'}">
@@ -73,39 +74,46 @@ export default class InputBoxHandler extends Vue {
     @Prop()
     private values!: string[]
 
+    @Prop()
+    private freeze!: boolean;
+
     onAddDefault(): void {
-        switch(this.param_type) { 
-            case ConfigType.INT: { 
-                this.$emit("addedValue", undefined);
-                break; 
+        if (!this.freeze) {
+            switch(this.param_type) { 
+                case ConfigType.INT: { 
+                    this.$emit("addedValue", undefined);
+                    break; 
+                } 
+                case ConfigType.FLOAT: {
+                    this.$emit("addedValue", undefined);
+                    break;
+                } 
+                case ConfigType.STRING: { 
+                    this.$emit("addedValue", undefined);
+                    break;
+                } 
+                case ConfigType.BOOL: { 
+                    this.$emit("addedValue", undefined);
+                    break; 
+                } 
+                default: { 
+                    this.$emit("addedValue", undefined);
+                    break; 
+                } 
             } 
-            case ConfigType.FLOAT: {
-                this.$emit("addedValue", undefined);
-                break;
-            } 
-            case ConfigType.STRING: { 
-                this.$emit("addedValue", undefined);
-                break;
-            } 
-            case ConfigType.BOOL: { 
-                this.$emit("addedValue", undefined);
-                break; 
-            } 
-            default: { 
-                this.$emit("addedValue", undefined);
-                break; 
-            } 
-        }    
+        }
+           
     }
 
     onChangedValue(index: number, value: string): void {
         this.$emit("changedValue", {index: index, value: value});
     }
     onRemove(): void {
-        if (this.values.length > 1) {
-            this.$emit("removeLastValue");
+        if (!this.freeze) {
+            if (this.values.length > 1) {
+                this.$emit("removeLastValue");
+            }
         }
-        
     }
 }
 </script>

@@ -141,6 +141,9 @@ export default class PipelineConfigOverview extends Vue {
     @Prop()
     private param_value_info!: any[];
 
+    @Prop()
+    private freeze!: boolean;
+
     mounted(): void {
         Vue.nextTick(() => {
             this.configurations = this.no_configs;
@@ -171,23 +174,34 @@ export default class PipelineConfigOverview extends Vue {
     }
 
     insertConfiguration(previous_index: number): void {
-        this.configurations += 1;
-        this.$emit("insert", previous_index)
+        if (!this.freeze) {
+            this.configurations += 1;
+            this.$emit("insert", previous_index)
+        }
+        
     }
 
     copyConfiguration(index: number): void {
-        this.configurations += 1;
-        this.$emit("copy", index)
+        if (!this.freeze) {
+            this.configurations += 1;
+            this.$emit("copy", index)
+        }
     }
     addConfiguration(): void {
-        this.configurations += 1;
-        this.config_width = this.getWidth();
-        this.$emit("add_config");
+        if (!this.freeze) {
+            this.configurations += 1;
+            this.config_width = this.getWidth();
+            this.$emit("add_config");
+        }
+        
 
     }
     removeConfiguration(index: number): void {
-        this.configurations -= 1;
-        this.$emit("remove", index)
+        if (!this.freeze) {
+            this.configurations -= 1;
+            this.$emit("remove", index);
+        }
+        
     }
 
     onMetaNodeCard(meta_node_id: string): void {
@@ -203,8 +217,10 @@ export default class PipelineConfigOverview extends Vue {
     }
 
     onRun(): void {
-        console.log("erunn")
-        this.$emit("execute")
+        if (!this.freeze) {
+            console.log("erunn")
+            this.$emit("execute")
+        }
     }
 }
 </script>

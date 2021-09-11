@@ -84,6 +84,7 @@
 						:param_types="param_types"
 						:param_default_values="default_param_values"
 						:values_for_params="values_for_params_for_configs[index]"
+						:freeze="freeze"
 						@addValue="addValue(...$event, index)"
 						@changedValue="changedValue(...$event, index)"
 						@removeLastValue="removeLastValue($event, index)"/>
@@ -108,7 +109,7 @@ import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
 import { ConfigType } from '@/data/ConfigData'
-import {ParamValue} from '@/data/ConfigData';
+import { ParamValue } from '@/data/ConfigData';
 import AddNewConfig from "./overview_view/AddNewConfig.vue";
 import { mdiPagePreviousOutline } from '@mdi/js'; 
 
@@ -149,6 +150,9 @@ export default class DetailedConfigView extends Vue {
 
     @Prop()
     private configurations_per_config!: number[]
+
+	@Prop()
+	private freeze!: boolean;
 
     getWidth(): number {
         var summed_width = Math.ceil(this.param_ids.length * this.param_proportion * window.innerWidth);
@@ -201,7 +205,10 @@ export default class DetailedConfigView extends Vue {
     }
 
     appendConfig(): void {
-        this.$emit("appendConfig");
+		if (!this.freeze) {
+			this.$emit("appendConfig");
+		}
+        
     }
 
     insertConfig(index: number) {

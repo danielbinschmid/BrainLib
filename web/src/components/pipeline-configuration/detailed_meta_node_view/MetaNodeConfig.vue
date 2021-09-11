@@ -53,6 +53,7 @@
                         :param_type="param_types[index]"
                         :param_default_value="param_default_values[index]"
                         :values="values_for_params[index]"
+                        :freeze="freeze"
                         @addedValue="addValue($event, index)"
                         @changedValue="changedValue($event, index)"
                         @removeLastValue="removeLastValue(index)"/>
@@ -114,6 +115,9 @@ export default class MetaNodeConfig extends Vue {
     @Prop()
     private values_for_params!: any[]
 
+    @Prop()
+    private freeze!: boolean;
+
     private param_values: number[] = []
     private folded = false;
     private container_width = 1000;
@@ -134,7 +138,10 @@ export default class MetaNodeConfig extends Vue {
     }
 
     addValue(new_value: string, param_index: number ): void {
-        this.$emit("addValue", [param_index,new_value]);
+        if (!this.freeze) {
+            this.$emit("addValue", [param_index,new_value]);
+        }
+        
     }
 
     changedValue(new_value: ParamValue, param_index: number ): void {
@@ -142,8 +149,11 @@ export default class MetaNodeConfig extends Vue {
     }
 
     removeLastValue(index: number): void {
-        console.log("removing");
-        this.$emit("removeLastValue", index);
+        if (!this.freeze) {
+            console.log("removing");
+            this.$emit("removeLastValue", index);
+        }
+        
     }
 }
 </script>
