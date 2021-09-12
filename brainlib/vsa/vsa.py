@@ -82,7 +82,9 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             self.setstate(data)
 
     def compile(self, dsl_function_def: dsl.DSLFunctionDef) -> dsl.DSLFunction:
-        return self.dsl_function_registry.compile(dsl_function_def)
+        return self._dsl_function_wrapper(
+            self.dsl_function_registry.compile(dsl_function_def)
+        )
 
     def _dsl_function_wrapper(self, dsl_function: dsl.DSLFunction) -> dsl.DSLFunction:
         """Replaces input VectorRefs with their internal counterpart
@@ -95,9 +97,13 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             A new created function including the escapes
         """
 
-        return lambda input_: self._escape_internal(
-            dsl_function(self._escape_external(input_))
-        )
+        def dsl_function_tmp(input_argument: Optional[Any] = None) -> Any:
+            """Wraps DSLFunction with Optional input."""
+            return self._escape_internal(
+                dsl_function(self._escape_external(input_argument))
+            )
+
+        return dsl_function_tmp
 
     def _escape_internal(self, internal: Any) -> Any:
         """Escapes an internal object

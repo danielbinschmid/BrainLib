@@ -3,8 +3,8 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import pi
 from brainlib.dsl import *
+from brainlib.dsl.core_functions import SingularTypeError
 from brainlib.dsl.dsl_function import IncompatibleCompositionError
-from brainlib.vsa import DSLFunctionRegistry
 from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
 
 
@@ -20,23 +20,23 @@ def test_ident_function(setup):
     """Tests if multiple ident functions are working in a chain."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Permutate().with_input(VectorType())
+        Permutate().with_input(UVectorType())
         >> Ident()
         >> Permutate()
         >> Ident()
         >> Permutate()
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function(vector_ref)
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
 
 
 def test_ident_with_input(setup):
     """Tests DSLFunctionDef header for DSLType."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(ArrayType(VectorType()))
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
     assert not (numpy.array([1, 2, 3]) - result[0]).any()
@@ -46,20 +46,22 @@ def test_ident_with_input(setup):
 def test_index_operator_incompatible(setup):
     """Tests if unnecessary use of index operator raises an exception a expected."""
     mapi_numpy, mapi = setup
-    with pytest.raises(Exception):
-        mapi.compile(Bundle()[0])
-    with pytest.raises(Exception):
-        mapi.compile(Bind()[0])
-    with pytest.raises(Exception):
-        mapi.compile(Permutate()[0])
-    with pytest.raises(Exception):
-        Ident().with_input(ArrayType(VectorType()))[0]
+    with pytest.raises(SingularTypeError):
+        mapi.compile(Bundle().with_input(ArrayType(UVectorType()))[0] >> Permutate())
+    with pytest.raises(SingularTypeError):
+        mapi.compile(Bind().with_input(ArrayType(UVectorType()))[0] >> Permutate())
+    with pytest.raises(SingularTypeError):
+        mapi.compile(Permutate().with_input(UVectorType())[0] >> Permutate())
+    with pytest.raises(ValueError):
+        Ident().with_input(ArrayType(UVectorType()))[0]
 
 
 def test_index_operator(setup):
     """Tests index operator usage with DSLFunctionDef header."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(TupleType(VectorType(), VectorType()))[0]
+    example_dsl_operation = Ident().with_input(TupleType(UVectorType(), UVectorType()))[
+        0
+    ]
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
     assert not (numpy.array([1, 2, 3]) - result).any()
@@ -69,7 +71,7 @@ def test_repeated_index_operator(setup):
     """Tests if index operator chaining works properly."""
     mapi_numpy, mapi = setup
     example_dsl_operation = Ident().with_input(
-        TupleType(TupleType(VectorType(), VectorType()), VectorType())
+        TupleType(TupleType(UVectorType(), UVectorType()), UVectorType())
     )[0][0]
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function(
@@ -83,7 +85,7 @@ def test_index_operator_after_pipe_operator(setup):
     mapi_numpy, mapi = setup
     test = Ident()[0][0]
     example_dsl_operation = (
-        Ident().with_input(TupleType(VectorType(), VectorType())) >> Ident()[0]
+        Ident().with_input(TupleType(UVectorType(), UVectorType())) >> Ident()[0]
     )
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]), numpy.array([1, 2, 3])))
@@ -95,7 +97,7 @@ def test_repeated_index_piping(setup):
     mapi_numpy, mapi = setup
     example_dsl_operation = (
         Ident().with_input(
-            TupleType(TupleType(VectorType(), VectorType()), VectorType())
+            TupleType(TupleType(UVectorType(), UVectorType()), UVectorType())
         )
         >> Ident()[0]
         >> Ident()[0]
@@ -110,7 +112,7 @@ def test_repeated_index_piping(setup):
 def test_compose_tuple_for_initial_type(setup):
     """Tests if wrapping a simple type with a tuple works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = ComposeTuple(Ident().with_input(VectorType()))
+    example_dsl_operation = ComposeTuple(Ident().with_input(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function(numpy.array([1, 2, 3]))
     assert isinstance(result, tuple)
@@ -120,7 +122,7 @@ def test_compose_tuple_for_initial_type(setup):
 def test_compose_tuple_invalid_composition():
     """Tests if invalid composition is recognized."""
     with pytest.raises(IncompatibleCompositionError):
-        Ident().with_input(TupleType(VectorType(), VectorType())) >> ComposeTuple(
+        Ident().with_input(TupleType(UVectorType(), UVectorType())) >> ComposeTuple(
             inner_dsl_function_defs=[Permutate()]
         )
     with pytest.raises(IncompatibleCompositionError):
@@ -130,7 +132,7 @@ def test_compose_tuple_invalid_composition():
 def test_piped_compose_tuple_for_initial_type(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple()
+    example_dsl_operation = Ident().with_input(UVectorType()) >> ComposeTuple()
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function(numpy.array([1, 2, 3]))
     assert isinstance(result, tuple)
@@ -141,7 +143,7 @@ def test_piped_compose_tuple_for_indexed_value(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Ident().with_input(TupleType(VectorType())) >> Ident()[0] >> ComposeTuple()
+        Ident().with_input(TupleType(UVectorType())) >> Ident()[0] >> ComposeTuple()
     )
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
@@ -152,7 +154,7 @@ def test_piped_compose_tuple_for_indexed_value(setup):
 def test_piped_compose_tuple_for_initial_type_with_traversion(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
+    example_dsl_operation = Ident().with_input(UVectorType()) >> ComposeTuple(
         inner_dsl_function_defs=[Ident()]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -164,9 +166,9 @@ def test_piped_compose_tuple_for_initial_type_with_traversion(setup):
 def test_piped_compose_tuple_for_initial_type_and_indexed_value_with_traversion(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(TupleType(VectorType())) >> ComposeTuple(
-        inner_dsl_function_defs=[Ident()[0]]
-    )
+    example_dsl_operation = Ident().with_input(
+        TupleType(UVectorType())
+    ) >> ComposeTuple(inner_dsl_function_defs=[Ident()[0]])
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
     assert isinstance(result, tuple)
@@ -177,10 +179,10 @@ def test_compose_tuple_out_of_ident(setup):
     """Tests if the composition of tuple indices works properly."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Ident().with_input(TupleType(VectorType())) >> Ident()[0] >> ComposeTuple()
+        Ident().with_input(TupleType(UVectorType())) >> Ident()[0] >> ComposeTuple()
     )
     example_dsl_operation2 = Ident().with_input(
-        TupleType(VectorType())
+        TupleType(UVectorType())
     ) >> ComposeTuple(inner_dsl_function_defs=[Ident()[0]])
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
@@ -235,7 +237,7 @@ def test_compose_tuple_sin_cos_tuple_example(setup):
 def test_compose_array_for_initial_type(setup):
     """Tests if wrapping a simple type with a tuple works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = ComposeArray(Ident().with_input(VectorType()))
+    example_dsl_operation = ComposeArray(Ident().with_input(UVectorType()))
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function(numpy.array([1, 2, 3]))
     assert isinstance(result, list)
@@ -245,7 +247,7 @@ def test_compose_array_for_initial_type(setup):
 def test_compose_array_invalid_composition():
     """Tests if invalid composition is recognized."""
     with pytest.raises(IncompatibleCompositionError):
-        Ident().with_input(TupleType(VectorType(), VectorType())) >> ComposeArray(
+        Ident().with_input(TupleType(UVectorType(), UVectorType())) >> ComposeArray(
             inner_dsl_function_defs=[Permutate()]
         )
     with pytest.raises(IncompatibleCompositionError):
@@ -261,7 +263,7 @@ def test_piped_compose_array_for_indexed_value(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Ident().with_input(TupleType(VectorType())) >> Ident()[0] >> ComposeArray()
+        Ident().with_input(TupleType(UVectorType())) >> Ident()[0] >> ComposeArray()
     )
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
@@ -272,7 +274,7 @@ def test_piped_compose_array_for_indexed_value(setup):
 def test_piped_compose_array_for_initial_type_with_traversion(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(VectorType()) >> ComposeArray(
+    example_dsl_operation = Ident().with_input(UVectorType()) >> ComposeArray(
         inner_dsl_function_defs=[Ident()]
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -284,9 +286,9 @@ def test_piped_compose_array_for_initial_type_with_traversion(setup):
 def test_piped_compose_array_for_initial_type_and_indexed_value_with_traversion(setup):
     """Tests if wrapping a simple type with a tuple while piping this type works."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(TupleType(VectorType())) >> ComposeArray(
-        inner_dsl_function_defs=[Ident()[0]]
-    )
+    example_dsl_operation = Ident().with_input(
+        TupleType(UVectorType())
+    ) >> ComposeArray(inner_dsl_function_defs=[Ident()[0]])
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
     assert isinstance(result, list)
@@ -297,10 +299,10 @@ def test_compose_array_out_of_ident(setup):
     """Tests if the composition of tuple indices works properly."""
     mapi_numpy, mapi = setup
     example_dsl_operation = (
-        Ident().with_input(TupleType(VectorType())) >> Ident()[0] >> ComposeArray()
+        Ident().with_input(TupleType(UVectorType())) >> Ident()[0] >> ComposeArray()
     )
     example_dsl_operation2 = Ident().with_input(
-        TupleType(VectorType())
+        TupleType(UVectorType())
     ) >> ComposeArray(inner_dsl_function_defs=[Ident()[0]])
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function((numpy.array([1, 2, 3]),))
@@ -373,8 +375,8 @@ def test_python_function(setup):
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function(5) == 25
     example_dsl_operation = PythonFunction(
-        lambda x: sum(x), (VectorType(), IntType())
-    ).with_input(VectorType())
+        lambda x: sum(x), (UVectorType(), IntType())
+    ).with_input(UVectorType())
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function(numpy.array([1, 2, 3])) == 6
 
@@ -438,18 +440,16 @@ def test_if_function(setup):
 def test_seq_function(setup):
     """Tests sequence operation on vectors. The result of the first operation is carried over using a store."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(
-        TupleType(VectorType(), VectorType())
-    ) >> Seq(inner_dsl_function_defs=[Perm(Bind()), Bundle()])
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
+        inner_dsl_function_defs=[Perm(Bind()), Bundle()]
+    )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([2, 6, 12]) - result).any()
-    example_dsl_operation = Ident().with_input(
-        TupleType(VectorType(), VectorType())
-    ) >> Seq(
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[
             Perm(Permutate(Bundle())),
             Perm(Permutate(Bundle())),
@@ -458,30 +458,26 @@ def test_seq_function(setup):
         ]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([8, 18, 21]) - result).any()
 
 
 def test_seq_function_with_new_vector(setup):
     """Tests sequence operation on vectors. A new vector is created for the result."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Ident().with_input(
-        TupleType(VectorType(), VectorType())
-    ) >> Seq(
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[Perm(Bind(new_vector=True)), Bundle(new_vector=True)]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([2, 4, 6]) - result).any()
-    example_dsl_operation = Ident().with_input(
-        TupleType(VectorType(), VectorType())
-    ) >> Seq(
+    example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[
             Perm(Permutate(Bundle(new_vector=True))),
             Perm(Permutate(Bundle(new_vector=True))),
@@ -490,16 +486,16 @@ def test_seq_function_with_new_vector(setup):
         ]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([1, 4, 9]) - result).any()
 
 
 def test_seq_function_invalid_composition():
     with pytest.raises(IncompatibleCompositionError):
-        Ident().with_input(TupleType(VectorType(), VectorType())) >> Seq(
+        Ident().with_input(TupleType(UVectorType(), UVectorType())) >> Seq(
             inner_dsl_function_defs=[Permutate()]
         )
     with pytest.raises(IncompatibleCompositionError):
