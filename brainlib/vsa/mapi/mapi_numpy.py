@@ -105,12 +105,12 @@ class MAPINumpy(
         """
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
-            vector = numpy.multiply(vector[0] for vector in vectors)
-            normalization_count = numpy.prod(vector[1] for vector in vectors)
-            vector = (vector, normalization_count)
+            vector = numpy.multiply(*[vector[0] for vector in vectors])
+            normalization_count = numpy.prod([vector[1] for vector in vectors])
         else:
-            vector = numpy.mulitply(vectors)
-            vector = (vector, len(vectors))
+            vector = numpy.multiply(*vectors)
+            normalization_count = len(vectors)
+        vector = (vector, normalization_count)
 
         if dsl_function_def.normalize:
             vector = self._dsl_function_normalize_internal(vector)
@@ -171,23 +171,29 @@ class MAPINumpy(
                     vectors[i] = vector * weight
                     normalization_count_sum += normalization_count * weight
             else:
-                normalization_count_sum = sum(vector[1] for vector in vectors)
+                normalization_count_sum = 0
+                for i, vector in enumerate(vectors):
+                    (
+                        vector,
+                        normalization_count,
+                    ) = vector
+                    vectors[i] = vector
+                    normalization_count_sum += normalization_count
         else:
             if dsl_function_def.active_io_configuration[0] == ArrayType(
                 TupleType(VectorType(), FloatType())
             ):
                 for i, vector in enumerate(vectors):
-                    vector, weight = vector
-                    vectors[i] = (
-                        vector * weight,
-                        normalization_count,
-                    )
+                    (vector, weight) = vector
+                    vectors[i] = vector * weight
                 normalization_count_sum = sum(vector[1] for vector in vectors)
             else:
                 normalization_count_sum = len(vectors)
 
         vector = sum(vectors)
         vector = (vector, normalization_count_sum)
+        if dsl_function_def.normalize:
+            vector = self._dsl_function_normalize_internal(vector)
 
         if dsl_function_def.new_vector:
             update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
@@ -242,17 +248,35 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         def dsl_function_tmp(input_argument: Any) -> Any:
-            vector = self.get_current_vector(input_argument)
-            vector = numpy.roll(vector, 1)
-            if dsl_function_def.new_vector:
-                next_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
-                self.set_current_vector(next_vector_ref, vector)
-                return dsl_function((next_vector_ref, input_argument))
-            else:
-                self.set_current_vector(input_argument, vector)
-                return dsl_function((input_argument, input_argument))
+            return self._dsl_function_permutate_internal(
+                input_argument, dsl_function_def
+            )
 
         return dsl_function_tmp
+
+    def _dsl_function_permutate_internal(
+        self, vector_ref: InternalVectorRef, dsl_function_def: DSLFunctionDef
+    ) -> InternalVectorRef:
+        vector = self.get_current_vector(vector_ref)
+        if dsl_function_def.active_io_configuration[0] == UVectorType():
+            (
+                vector,
+                normalization_count,
+            ) = vector
+            vector = numpy.roll(vector, 1)
+            vector = (vector, normalization_count)
+        else:
+            vector = numpy.roll(vector, 1)
+
+        if dsl_function_def.new_vector:
+            update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
+        else:
+            update_vector_ref = vector_ref
+            if isinstance(update_vector_ref, tuple):
+                (update_vector_ref, _) = update_vector_ref
+
+        self.set_current_vector(update_vector_ref, vector)
+        return update_vector_ref, vector_ref
 
     def dsl_function_unbind_internal(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -332,17 +356,35 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         def dsl_function_tmp(input_argument: Any) -> Any:
-            vector = self.get_current_vector(input_argument)
-            vector = numpy.roll(vector, -1)
-            if dsl_function_def.new_vector:
-                next_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
-                self.set_current_vector(next_vector_ref, vector)
-                return dsl_function((next_vector_ref, input_argument))
-            else:
-                self.set_current_vector(input_argument, vector)
-                return dsl_function((input_argument, input_argument))
+            return self._dsl_function_unpermutate_internal(
+                input_argument, dsl_function_def
+            )
 
         return dsl_function_tmp
+
+    def _dsl_function_unpermutate_internal(
+        self, vector_ref: InternalVectorRef, dsl_function_def: DSLFunctionDef
+    ) -> InternalVectorRef:
+        vector = self.get_current_vector(vector_ref)
+        if dsl_function_def.active_io_configuration[0] == UVectorType():
+            (
+                vector,
+                normalization_count,
+            ) = vector
+            vector = numpy.roll(vector, -1)
+            vector = (vector, normalization_count)
+        else:
+            vector = numpy.roll(vector, -1)
+
+        if dsl_function_def.new_vector:
+            update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
+        else:
+            update_vector_ref = vector_ref
+            if isinstance(update_vector_ref, tuple):
+                (update_vector_ref, _) = update_vector_ref
+
+        self.set_current_vector(update_vector_ref, vector)
+        return update_vector_ref, vector_ref
 
     def dsl_function_normalize(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -371,7 +413,7 @@ class MAPINumpy(
             vector,
             normalization_count,
         ) = vector
-        return vector / normalization_count
+        return (vector / normalization_count).astype(numpy.intc)
 
     def dsl_function_calc_similarity(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef

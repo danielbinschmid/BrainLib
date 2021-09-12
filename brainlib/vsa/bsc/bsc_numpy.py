@@ -65,8 +65,10 @@ class BSCNumpy(
             }
         )
 
-    def supported_atomic_dsl_function(self, dsl_function_def: DSLFunctionDef) -> bool:
-        return dsl_function_def in self.implementations.keys()
+    def supports_atomic_dsl_function_def(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> bool:
+        return type(dsl_function_def) in self.implementations.keys()
 
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return super().supports_plugin(plugin_config) or plugin_config.plugin_id in [
