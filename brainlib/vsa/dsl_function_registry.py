@@ -157,7 +157,7 @@ class DSLFunctionRegistry:
 
     def _query_for_atomic_dsl_function_def_support(
         self, dsl_function_def: DSLFunctionDef
-    ) -> Callable[..., Any]:
+    ) -> _ImplementationElementOptional:
         """Queries for an implementation that supports the given atomic DSLFunctionDef.
 
         Args:
@@ -172,7 +172,7 @@ class DSLFunctionRegistry:
 
     def _query_for_dsl_function_def_support(
         self, dsl_function_def: DSLFunctionDef
-    ) -> Callable[..., Any]:
+    ) -> _ImplementationElementOptional:
         """Queries for an implementation that supports the given non-atomic DSLFunctionDef.
 
         Args:
@@ -191,7 +191,7 @@ class DSLFunctionRegistry:
             return current_implementation_element
         return _MissingImplementationElement()
 
-    def _supports_atomic_dsl_function_def(
+    def _supports_atomic_function_without_core_function_registry(
         self, dsl_function_def: DSLFunctionDef
     ) -> bool:
         """Checks if supporting implementation is existent for given atomic DSLFunctionDef.
@@ -207,7 +207,9 @@ class DSLFunctionRegistry:
                 return True
         return False
 
-    def _supports_dsl_function_def(self, dsl_function_def: DSLFunctionDef) -> bool:
+    def _supports_function_without_core_function_registry(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> bool:
         """Checks support for non-atomic DSLFunctionDef.
 
         Args:
@@ -378,34 +380,6 @@ class DSLFunctionRegistry:
                 )
         return reduced_dsl_function_def_partition
 
-    def supports_function_without_core_function_registry(
-        self, dsl_function_def: DSLFunctionDef
-    ) -> bool:
-        """Checks if the provided DSLFunctionDef is supported in `self` by a registered implementation.
-
-        Args:
-            dsl_function_def: The DSLFunctionDef that is checked for support.
-
-        Returns:
-            True if DSLFunctionDef is supported, otherwise False.
-        """
-        composition = dsl_function_def.composition_to_list()
-        if not all(
-            self._supports_atomic_dsl_function_def(atomic_dsl_function_def)
-            for atomic_dsl_function_def in composition
-        ) or not all(
-            all(
-                self.supports_function_without_core_function_registry(
-                    inner_atomic_dsl_function_def
-                )
-                for inner_atomic_dsl_function_def in atomic_dsl_function_def.inner_dsl_function_defs
-            )
-            for atomic_dsl_function_def in composition
-            if atomic_dsl_function_def.inner_dsl_function_defs is not None
-        ):
-            return False
-        return True
-
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if a DSL function registry is supported either in `self` or `self.dsl_core_function_registry`.
 
@@ -445,7 +419,7 @@ class DSLFunctionRegistry:
                         )
                 else:
                     is_supported &= (
-                        self.supports_function_without_core_function_registry(
+                        self._supports_function_without_core_function_registry(
                             dsl_function_def
                         )
                     )

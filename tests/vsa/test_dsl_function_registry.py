@@ -33,7 +33,7 @@ def test_dsl_function_registry_supports_function(setup):
     """Checks for initial DSLFunctionRegistry and DSLCoreFunctionRegistry support."""
     dsl_core_function_registry, dsl_function_registry = setup
     example_dsl_operation = Normalize().with_input(UVectorType())
-    assert dsl_function_registry.supports_function_without_core_function_registry(
+    assert dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
     )
     assert dsl_function_registry.supports_function(example_dsl_operation)
@@ -53,7 +53,7 @@ def test_dsl_function_registry_does_not_support_function(setup):
         pass
 
     example_dsl_operation = Const() >> Ident() >> Perm() >> NewDSLFunctionDef()
-    assert not dsl_function_registry.supports_function_without_core_function_registry(
+    assert not dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
     )
     assert dsl_function_registry.supports_function(example_dsl_operation)
@@ -64,7 +64,7 @@ def test_dsl_function_registry_does_not_support_function(setup):
     example_dsl_operation = (
         Ident().with_input(ArrayType(UVectorType())) >> NewDSLFunctionDef()
     )
-    assert not dsl_function_registry.supports_function_without_core_function_registry(
+    assert not dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
     )
     assert not dsl_function_registry.supports_function(example_dsl_operation)
@@ -82,7 +82,7 @@ def test_dsl_function_registry_recusive_support_check(setup):
             ComposeTuple(inner_dsl_function_defs=[NewDSLFunctionDef()])
         ]
     )
-    assert not dsl_function_registry.supports_function_without_core_function_registry(
+    assert not dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
     )
     assert not dsl_function_registry.supports_function(example_dsl_operation)
@@ -90,7 +90,7 @@ def test_dsl_function_registry_recusive_support_check(setup):
     example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
         inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Perm()])]
     )
-    assert not dsl_function_registry.supports_function_without_core_function_registry(
+    assert not dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
     )
     assert dsl_function_registry.supports_function(example_dsl_operation)
@@ -112,13 +112,17 @@ class LowerSupportMAPINumpy(MAPINumpy):
         )
         super().__init__(MAPIConfig())
 
-    @property
-    def supported_atomic_dsl_function_def_types(self):
-        return self.supported_atomic_dsl_function_def_types_attribute
+    def supports_atomic_dsl_function_def(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> bool:
+        return (
+            type(dsl_function_def)
+            in self.supported_atomic_dsl_function_def_types_attribute
+        )
 
 
 def test_dsl_function_supports_distributed_function():
-    """Tests if fallback compilation still works after lowering MAPINumpy support."""
+    """Tests if distribution to DSLCoreFunctionRegistry works as expected."""
     implementations = [
         LowerSupportMAPINumpy([Const]),
         LowerSupportMAPINumpy([Ident]),
@@ -126,7 +130,7 @@ def test_dsl_function_supports_distributed_function():
     ]
     mapi = MAPI(implementations)
     example_dsl_operation = Const() >> Ident() >> Perm()
-    assert mapi.dsl_function_registry.supports_function_without_core_function_registry(
+    assert not mapi.dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
     )
     assert mapi.dsl_function_registry.supports_function(example_dsl_operation)
@@ -137,10 +141,8 @@ def test_dsl_function_does_not_support_distributed_function():
     implementations = [LowerSupportMAPINumpy([Const]), LowerSupportMAPINumpy([Perm])]
     mapi = MAPI(implementations)
     example_dsl_operation = Const() >> Ident() >> Perm()
-    assert (
-        not mapi.dsl_function_registry.supports_function_without_core_function_registry(
-            example_dsl_operation
-        )
+    assert not mapi.dsl_function_registry._supports_function_without_core_function_registry(
+        example_dsl_operation
     )
     assert mapi.dsl_function_registry.supports_function(example_dsl_operation)
 
@@ -148,13 +150,7 @@ def test_dsl_function_does_not_support_distributed_function():
 def test_dsl_function_registry_ident_in_core_function_registry():
     """Ident fallback compilation example using LowerSupportMAPINumpy."""
     mapi_numpy = MAPINumpy(MAPIConfig())
-    supported_atomic_dsl_function_def_types = (
-        mapi_numpy.supported_atomic_dsl_function_def_types
-    )
-    implementations = [
-        LowerSupportMAPINumpy(supported_atomic_dsl_function_def_types),
-    ]
-    mapi = MAPI(implementations)
+    mapi = MAPI([mapi_numpy])
     example_dsl_operation = Ident().with_input(VectorType()) >> Ident()
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])

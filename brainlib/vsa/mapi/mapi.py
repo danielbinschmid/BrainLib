@@ -33,3 +33,9 @@ class MAPIConfig(VSAConfig):
         """
         super().__init__("MAPI", vector_length)
         self.random_value_range = random_value_range
+
+    def import_unnormalized_vector(vector: numpy.typing.NDArray[numpy.intc]):
+        if isinstance(vector, tuple):
+            return super().import_unnormalized_vector(vector)
+        else:
+            return super().import_unnormalized_vector((vector, 1))
