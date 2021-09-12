@@ -27,9 +27,9 @@ def test_ident_function(setup):
         >> Permutate()
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function(vector_ref)
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
 
 
@@ -444,10 +444,10 @@ def test_seq_function(setup):
         inner_dsl_function_defs=[Perm(Bind()), Bundle()]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([2, 6, 12]) - result).any()
     example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[
@@ -458,10 +458,10 @@ def test_seq_function(setup):
         ]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([8, 18, 21]) - result).any()
 
 
@@ -472,10 +472,10 @@ def test_seq_function_with_new_vector(setup):
         inner_dsl_function_defs=[Perm(Bind(new_vector=True)), Bundle(new_vector=True)]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([2, 4, 6]) - result).any()
     example_dsl_operation = Ident().with_input(ArrayType(UVectorType())) >> Seq(
         inner_dsl_function_defs=[
@@ -486,10 +486,10 @@ def test_seq_function_with_new_vector(setup):
         ]
     )
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref_1 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
-    vector_ref_2 = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref_1 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function((vector_ref_1, vector_ref_2))
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([1, 4, 9]) - result).any()
 
 

@@ -54,9 +54,9 @@ def test_ident_function_composition_conversion(setup):
     composition = example_dsl_operation.composition_to_list()
     example_dsl_operation = DSLFunctionDef.from_composition(composition)
     dsl_function = mapi.compile(example_dsl_operation)
-    vector_ref = mapi_numpy.import_vector(numpy.array([1, 2, 3]))
+    vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function(vector_ref)
-    result = mapi_numpy.export_vector(result_vector_ref)
+    (result, _) = mapi.export_vector(result_vector_ref)
     assert not (numpy.array([1, 2, 3]) - result).any()
     composition = [Ident(), Ident()]
     example_dsl_operation = DSLFunctionDef.from_composition(composition)
