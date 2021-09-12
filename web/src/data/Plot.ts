@@ -63,10 +63,7 @@ export function getRows(
                                 passed = false;
                             }
                         }
-
-                        //
                         if (passed) {
-                            // TODO: directly map int onto keys and metrics
                             for (var keyColumnIndex = 0; keyColumnIndex < keyColumns.length; keyColumnIndex++) {
                                 metricsForCase.push({column: keyColumns[keyColumnIndex], value: key[keyColumnIndex]})
                             }
