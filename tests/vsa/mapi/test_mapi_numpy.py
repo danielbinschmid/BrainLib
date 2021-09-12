@@ -220,8 +220,7 @@ def test_unbind_with_normalization(setup):
     vector_ref_2 = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
     result_vector_ref = dsl_function([vector_ref_1, vector_ref_2])
     result = mapi.export_vector(result_vector_ref)
-    assert not (numpy.array([2, 2, 2]) - result).any()
-    assert counter == 2
+    assert not (numpy.array([1, 1, 1]) - result).any()
 
 
 def test_normalize(setup):

@@ -99,7 +99,9 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
 
         def dsl_function_tmp(input_argument: Optional[Any] = None) -> Any:
             """Wraps DSLFunction with Optional input."""
-            return self._escape_internal(dsl_function(self._escape_external(input_argument)))
+            return self._escape_internal(
+                dsl_function(self._escape_external(input_argument))
+            )
 
         return dsl_function_tmp
 
