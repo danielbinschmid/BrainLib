@@ -8,7 +8,13 @@ from .vsa import (
 )
 from .config_conflict_error import ConfigConflictError
 from .vsa_base import VSABase
-from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
+from .vsa_plugin import (
+    VSAPlugin,
+    VSAPluginConfig,
+    VSAPluginData,
+    PluginDSLFunctionDef,
+    VSAPluginImplementation,
+)
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
@@ -32,4 +38,6 @@ __all__ = [
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
     "ConfigConflictError",
+    "PluginDSLFunctionDef",
+    "VSAPluginImplementation",
 ]

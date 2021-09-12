@@ -1,8 +1,12 @@
-from typing import Dict, Hashable, Any, List, Tuple
+from typing import Dict, Hashable, Any, List, Tuple, Iterable
 import numpy
 import numpy.typing
 from scipy import spatial
-from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginImplementation
+from brainlib.vsa.vsa_plugin import (
+    VSAPluginConfig,
+    VSAPluginImplementation,
+    PluginDSLFunctionDef,
+)
 from .bsc import BSCConfig
 from .bsc_python import BSCPython
 from brainlib.dsl import (
@@ -36,6 +40,13 @@ from ..stores.general_store import GeneralStoreImplementation
 from ..stores.heteroassociative_store import (
     HeteroassociativeStoreImplementation,
 )
+from ..stores.store import (
+    AllEntries,
+    GetEntry,
+    SetEntry,
+    RemoveEntry,
+    StoreImplementation,
+)
 
 
 class BSCNumpy(
@@ -66,13 +77,23 @@ class BSCNumpy(
                 RandomVector: self.dsl_function_random_vector,
                 SetVector: self.dsl_function_set_vector,
                 Copy: self.dsl_function_copy,
+                AllEntries: self.dsl_function_all_entries,
+                GetEntry: self.dsl_function_get_entry,
+                SetEntry: self.dsl_function_set_entry,
+                RemoveEntry: self.dsl_function_remove_entry,
             }
         )
 
     def supports_atomic_dsl_function_def(
         self, dsl_function_def: DSLFunctionDef
     ) -> bool:
-        return type(dsl_function_def) in self.implementations.keys()
+        if isinstance(dsl_function_def, PluginDSLFunctionDef):
+            return (
+                dsl_function_def.plugin in self.plugin_implementations
+                and type(dsl_function_def) in self.implementations
+            )
+        else:
+            return type(dsl_function_def) in self.implementations
 
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return super().supports_plugin(plugin_config) or plugin_config.plugin_id in [
@@ -614,6 +635,85 @@ class BSCNumpy(
             return dsl_function((new_vector_ref, input_argument))
 
         return dsl_function_tmp
+
+    def dsl_function_all_entries(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(_: Any) -> Any:
+            return dsl_function(store.handle_all_entries())
+
+        return dsl_function_tmp
+
+    def dsl_function_get_entry(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
+            return dsl_function(store.handle_get_entry(input_argument))
+
+        return dsl_function_tmp
+
+    def dsl_function_set_entry(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(input_argument: Tuple[InternalVectorRef, Any]) -> Any:
+            return dsl_function(store.handle_set_entry(input_argument))
+
+        return dsl_function_tmp
+
+    def dsl_function_remove_entry(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
+            return dsl_function(store.handle_remove_entry(input_argument))
+
+        return dsl_function_tmp
+
+    def _get_internal_store(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> StoreImplementation:
+        """Gets the internal store from a PluginDSLFunctionDef with a store
+
+        Args:
+            dsl_function_def: The DSLFunctionDef with the store
+
+        Returns:
+            The store
+        """
+
+    def _get_most_similar_vector(
+        self, vector: InternalVectorRef, vectors: Iterable[InternalVectorRef]
+    ) -> InternalVectorRef:
+        """Gets the most similar vector of a list of vectors
+
+        Args:
+            vector: The vector to compare to
+            vectors: A list of vectors
+
+        Returns:
+            The most similar vector to vector in vectors
+        """
+
+        vector_content = self.get_current_vector(vector)
+        similarities = [
+            (
+                store_vector,
+                self._calc_similarity_internal(
+                    vector_content, self.get_current_vector(store_vector)
+                ),
+            )
+            for store_vector in vectors
+        ]
+        return max(
+            similarities, key=lambda vector_similarity_tuple: vector_similarity_tuple[1]
+        )[0]
 
     def internal_to_external_vector(
         self, vector: numpy.typing.NDArray[bool]

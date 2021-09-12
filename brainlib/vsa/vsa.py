@@ -2,12 +2,28 @@ from __future__ import annotations
 import itertools
 from .config_conflict_error import ConfigConflictError
 from .vector_ref import VectorRef, InternalVectorRef
-from typing import TypeVar, List, Optional, Dict, Any, Union, Tuple, Generic, Set
+from typing import (
+    TypeVar,
+    List,
+    Optional,
+    Dict,
+    Any,
+    Union,
+    Tuple,
+    Generic,
+    Set,
+    Iterable,
+)
 from dataclasses import dataclass
 from collections.abc import Hashable
 from .vsa_base import VSABase
 from .vsa_implementation import VSAImplementation
-from .vsa_plugin import VSAPluginConfig, VSAPlugin, VSAPluginData
+from .vsa_plugin import (
+    VSAPluginConfig,
+    VSAPlugin,
+    VSAPluginData,
+    VSAPluginImplementation,
+)
 from .dsl_function_registry import DSLFunctionRegistry, DSLCoreFunctionRegistry
 import brainlib.dsl as dsl
 
@@ -35,8 +51,6 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
     """Implementation used to execute DSL functions"""
     config: VSAConfig
     """Config of this VSA"""
-    plugins: List[VSAPlugin]
-    """Plugins known to this VSA"""
     dsl_function_registry: DSLFunctionRegistry
     """The associated function registry for fallback implementations"""
     vector_refs: Dict[Hashable, Tuple[VectorRef, InternalVectorRef]]
@@ -72,7 +86,6 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
                 )
         self.config = config
         self.implementations = implementations
-        self.plugins = []
         self.dsl_function_registry = DSLFunctionRegistry(
             self, dsl_core_function_registry
         )
@@ -326,7 +339,6 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
     ) -> VSAPlugin:
         """Create a VSAPlugin
         Creates a VSAPlugin based on the provided config.
-        If data is provided, the newly created plugin is initalized, too.
         By default the first available implementation is used to provide the plugin.
         Args:
             config: The config which defines the plugin
@@ -336,10 +348,29 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
             PluginNotSupportedError: If no implementation for the plugin is available
         """
 
+        return self._create_plugin_internal(config, None)
+
+    def _create_plugin_internal(
+        self,
+        config: VSAPluginConfig,
+        data: Optional[Tuple[VSAPluginData, Dict[Hashable, InternalVectorRef]]],
+    ) -> VSAPlugin:
+        """Create a VSAPlugin
+        Creates a VSAPlugin based on the provided config.
+        If data is provided, the newly created plugin is initalized, too.
+        By default the first available implementation is used to provide the plugin.
+        Args:
+            config: The config which defines the plugin
+            data: Optional data for the plugin
+        Returns:
+            The created VSAPlugin
+        Raises:
+            PluginNotSupportedError: If no implementation for the plugin is available
+        """
+
         for implementation in self.implementations:
             if implementation.supports_plugin(config):
-                plugin = implementation.create_plugin(config)
-                self.plugins.append(plugin)
+                plugin = implementation.create_plugin(config, data)
                 return plugin
         raise PluginNotSupportedError(f"Plugin {config} is not supported")
 
@@ -357,7 +388,10 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
                 f"The config associated with the provided state {state.config} is not "
                 + f"the config of this VSA {self.config}. Please Provide a VSAData with the correct config."
             )
-        if len(self.plugins) > 0:
+        if any(
+            len(implementation.plugin_implementations) > 0
+            for implementation in self.implementations
+        ):
             raise HasPluginsError(
                 "Optional data argument cannot be applied due to already existent plugins."
             )
@@ -380,20 +414,27 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
                 internal_vector_ref,
             )
         for plugin_data in state.plugins:
-            plugin = self.create_plugin(plugin_data.config)
-            plugin.setstate(plugin_data, deserialized_vector_refs)
+            self._create_plugin_internal(
+                plugin_data.config, (plugin_data, deserialized_vector_refs)
+            )
 
     def getstate(self) -> VSAData[TVector, TUnnormalizedVector]:
         """Gets the state of the VSA
         Returns:
             A VSAData which also includes the state of all plugins
         """
+        plugins: Iterable[VSAPluginImplementation] = itertools.chain(
+            *[
+                implementation.plugin_implementations.values()
+                for implementation in self.implementations
+            ]
+        )
         vector_refs: Set[InternalVectorRef] = set(
-            itertools.chain(*[plugin.get_vectors() for plugin in self.plugins])
+            itertools.chain(*[plugin.get_vectors() for plugin in plugins])
         )
         return VSAData(
             config=self.config,
-            plugins=[plugin.getstate() for plugin in self.plugins],
+            plugins=[plugin.getstate() for plugin in plugins],
             vector_refs=list(self.vector_refs.keys()),
             vector_datas={
                 vector.id: vector.owning_implementation.export_vector(vector)

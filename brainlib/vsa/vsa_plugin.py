@@ -2,7 +2,9 @@ from __future__ import annotations
 from collections.abc import Hashable
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
-from typing import List, Dict
+from typing import List, Dict, Tuple, Optional
+
+from brainlib.dsl import DSLFunctionDef, DSLType
 from brainlib.vsa import InternalVectorRef
 
 
@@ -100,3 +102,26 @@ class VSAPluginData:
     """The unique identifier used for serialization"""
     config: VSAPluginConfig
     """"Associated config which defines the plugin and other properties"""
+
+
+class PluginDSLFunctionDef(DSLFunctionDef):
+    """DSLFunctionDef that is associated with a plugin"""
+
+    plugin: VSAPlugin
+    """Associated store"""
+
+    def __init__(
+        self,
+        plugin: VSAPlugin,
+        io_configurations: List[Tuple[DSLType, DSLType]],
+        input_argument: Optional[DSLFunctionDef] = None,
+    ):
+        """Creates a new _StoreDSLFunction
+
+        Args:
+            plugin: Associated VSAPlugin
+            io_configurations: List of `io_configurations`.
+            input_argument: Function input argument. Usually passed from subclass.
+        """
+        super().__init__(io_configurations, input_argument, None)
+        self.plugin = plugin
