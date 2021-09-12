@@ -1,6 +1,10 @@
 <template>
     <div>
-        <line-chart v-if="plot.type == 'Line Chart'" />
+        <line-chart
+            v-if="plot.type == 'Line Chart'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
         <confusion-matrix
             v-if="plot.type == 'Confusion Matrix'"
             :dataFrame="dataFrame"
