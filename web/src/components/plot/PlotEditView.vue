@@ -29,10 +29,10 @@
                                         class="card-title-flex-box"
                                         v-bind="attrs"
                                         v-on="on"
-                                        >{{ activePlot.name }}</span
+                                        >{{ activePlot.id }}</span
                                     >
                                 </template>
-                                <span>{{ activePlot.name }}</span>
+                                <span>{{ activePlot.id }}</span>
                             </v-tooltip>
 
                             <v-btn icon @click="closeEditView" color="white">

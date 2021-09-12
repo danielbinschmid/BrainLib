@@ -11,7 +11,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop, Watch } from "vue-property-decorator";
+import { Component, Prop } from "vue-property-decorator";
 import * as api from "../../data/api";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import { IPlot } from "../../data/Plot";
@@ -39,10 +39,5 @@ export default class PlotRenderer extends Vue {
      */
     @Prop()
     dataFrame!: api.DataFrame;
-
-    @Watch("this.plot.type")
-    test(): void {
-        console.log(this.plot.type);
-    }
 }
 </script>

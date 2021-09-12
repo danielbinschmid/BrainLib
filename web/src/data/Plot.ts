@@ -1,14 +1,8 @@
-import { PlotType } from "./PlotType";
+import { Plot } from "./api"
 
 /**
- * Interface of a plot. Contains name, data, type and current display status. 
+ * Plot with a minimized flag
  */
-export interface IPlot {
-    name: string;
-    type: PlotType;
+export interface IPlot extends Plot {
     minimized: boolean;
-    data: Map<
-        string,
-        string | number | boolean | string[] | number[] | boolean[]
-    >;
 }

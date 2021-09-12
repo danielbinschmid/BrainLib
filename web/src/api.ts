@@ -158,15 +158,15 @@ export async function isPipelineExecutionIdAvailable(id: string): Promise<boolea
 }
 
 /**
- * Makes a get request to the api to get a pipeline execution by id
+ * Makes a get request to the api to get a pipeline execution status by id
  * 
- * @param id the id of the pipeline execution to get
+ * @param id the id of the pipeline execution status to get
  * @returns the PipelineExecution
  */
-export async function getPipelineExecution(id: string): Promise<api.PipelineExecution | undefined> {
+export async function getExecutionStatus(id: string): Promise<api.PipelineExecution | undefined> {
     if (id) {
         try {
-            const response = await axios.get(`/api/pipeline-execution/${fixedEncodeURIComponent(id)}`);
+            const response = await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
             return response.data;
         } catch {
             return undefined;
@@ -181,10 +181,85 @@ export async function getPipelineExecution(id: string): Promise<api.PipelineExec
  * 
  * @returns An array of all PipelineExecutionStatus
  */
-export async function getPipelineExecutions(): Promise<api.PipelineExecutionStatus[] | undefined> {
+export async function getAllPipelineExecutions(): Promise<api.PipelineExecutionStatus[] | undefined> {
     try {
         return (await axios.get("/api/pipeline-executions")).data.array
     } catch {
         return undefined
+    }
+}
+
+/*
+ * Gets all plots and returns them as array of Plot.
+ * 
+ * @returns An array of all Plot
+ */
+export async function getPlots(): Promise<api.Plot[] | undefined> {
+    try {
+        return (await axios.get("/api/plots")).data.array
+    } catch {
+        return undefined
+    }
+}
+
+/**
+ * Adds a Plot
+ *
+ * @param id  The id of the Plot
+ * @param plotBody containing the plot type, executionID and plot data
+ */
+export async function addPlot(id: string, plotBody: api.PlotInput): Promise<void> {
+    try {
+        await axios.post(`/api/plots`, {
+            id: id,
+            executionID: plotBody.executionID,
+            type: plotBody.type,
+            data: plotBody.data,
+        });
+    } catch {
+        //TODO error notification
+    }
+}
+
+/**
+ * Gets a Plot by id
+ * 
+ * @param id the id of the Plot
+ * @returns The Plot if found, otherwise undefined
+ */
+export async function getPlot(id: string): Promise<api.Plot | undefined> {
+    try {
+        const result = await axios.get(`/api/plots/${fixedEncodeURIComponent(id)}`);
+        return result.data
+    } catch (e) {
+        //TODO error notification
+        return undefined
+    }
+}
+
+/**
+ * Updates a Plot
+ * 
+ * @param id The old id of the Plot
+ * @param plotBody The new PlotBody, id may have changed
+ */
+export async function updatePlot(id: string, plotBody: api.PlotInput): Promise<void> {
+    try {
+        await axios.put(`/api/plots/${fixedEncodeURIComponent(id)}`, plotBody);
+    } catch {
+        //TODO error notification
+    }
+}
+
+/**
+ * Deletes a Plot by id
+ * 
+ * @param id The id of the Plot to delete
+ */
+export async function deletePlot(id: string): Promise<void> {
+    try {
+        await axios.delete(`/api/plots/${fixedEncodeURIComponent(id)}`);
+    } catch {
+        //TODO error notification
     }
 }

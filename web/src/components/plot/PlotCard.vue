@@ -13,7 +13,7 @@
                                 class="card-title-flex-box"
                                 v-bind="attrs"
                                 v-on="on"
-                                >{{ plot.name }}</span
+                                >{{ plot.id }}</span
                             >
                         </template>
                         <span v-if="!plot.minimized">{{ "Minimize" }}</span>
@@ -49,7 +49,7 @@
                                         <v-icon> mdi-close-thick </v-icon>
                                     </v-btn>
                                 </template>
-                                <span> {{ "Delete " + plot.name }} </span>
+                                <span> {{ "Delete " + plot.id }} </span>
                             </v-tooltip>
                         </template>
                         <v-card>

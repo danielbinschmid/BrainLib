@@ -16,7 +16,7 @@ import { Component } from "vue-property-decorator";
 import Pagination from "../Pagination.vue";
 import ExecutionCard from "../pipeline-executions/ExecutionCard.vue";
 import { Execution } from "../../data/Execution";
-import { getPipelineExecutions } from "../../api";
+import { getAllPipelineExecutions } from "../../api";
 
 @Component({
     name: "ExecutionsLayout",
@@ -32,7 +32,7 @@ export default class ExecutionsLayout extends Vue {
      * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
      */
     private async mounted(): Promise<void> {
-        this.executions = ((await getPipelineExecutions()) ?? []).map(
+        this.executions = ((await getAllPipelineExecutions()) ?? []).map(
             (execution) => ({
                 ...execution,
                 minimized: false,

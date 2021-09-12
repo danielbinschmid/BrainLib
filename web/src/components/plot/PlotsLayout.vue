@@ -1,7 +1,7 @@
 <template>
     <div>
         <compute-plot-form
-            @compute="formData = $event"
+            @compute="addPlot"
             :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
         />
@@ -36,7 +36,13 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import { getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { IPlot } from "../../data/Plot";
 import { PlotType } from "../../data/PlotType";
-import * as api from "../../data/api";
+import { DataFrame, Plot, PlotInput } from "../../data/api";
+import {
+    getPlots,
+    deletePlot,
+    addPlot,
+    fixedEncodeURIComponent,
+} from "../../api";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
@@ -57,18 +63,14 @@ import Pagination from "../Pagination.vue";
 export default class PlotsLayout extends Vue {
     private plotsData: IPlot[] = [];
     private activePlot: IPlot | null = null;
-    private formData: Map<
-        string,
-        string | number | boolean | string[] | number[] | boolean[]
-    > = new Map();
 
-    exampleDataFrame: api.DataFrame = getExampleDataFrame();
+    exampleDataFrame: DataFrame = getExampleDataFrame();
 
     /**
      * Available data for plot and input form rendering.
      */
     @Prop()
-    dataFrame!: api.DataFrame;
+    dataFrame!: DataFrame;
 
     /**
      * Getter for the plots' data.
@@ -77,20 +79,6 @@ export default class PlotsLayout extends Vue {
      */
     get plots(): IPlot[] {
         return this.plotsData;
-    }
-
-    /**
-     * Getter for the form data.
-     *
-     * @returns the Map<key, value> with form data,
-     *          where key is the name of form input
-     *          and value the value of the form input
-     */
-    get getFormData(): Map<
-        string,
-        string | number | boolean | string[] | number[] | boolean[]
-    > {
-        return this.formData;
     }
 
     /**
@@ -109,73 +97,40 @@ export default class PlotsLayout extends Vue {
      */
     get allPlotNames(): string[] {
         return this.plots.map((data) => {
-            return data.name.replace(/\s/g, "");
+            return data.id.replace(/\s/g, "");
         });
     }
 
     /**
-     * Get the plot type out of the form data.
+     * Adds a new plot to the data.
      *
-     * @param formData which contains the type of the plot
-     * @returns the PlotType
+     * @param plot id, executionID, type and data of plot to create
      */
-    getPlotType(
-        formData: Map<
-            string,
-            string | number | boolean | string[] | number[] | boolean[]
-        >
-    ): PlotType {
-        let plotType: PlotType = PlotType.LINE_CHART;
-
-        if (formData.get("Type of Plot") == PlotType.BAR_CHART) {
-            plotType = PlotType.BAR_CHART;
-        } else if (formData.get("Type of Plot") == PlotType.SCATTER_PLOT) {
-            plotType = PlotType.SCATTER_PLOT;
-        } else if (formData.get("Type of Plot") == PlotType.HEAT_MAP) {
-            plotType = PlotType.HEAT_MAP;
-        } else if (formData.get("Type of Plot") == PlotType.CONFUSION_MATRIX) {
-            plotType = PlotType.CONFUSION_MATRIX;
-        }
-
-        return plotType;
-    }
-
-    /**
-     * Get the plot name out of the form data.
-     *
-     * @param formData which contains the name
-     * @returns the name of the plot
-     */
-    getPlotName(
-        formData: Map<
-            string,
-            string | number | boolean | string[] | number[] | boolean[]
-        >
-    ): string {
-        return (
-            String(formData.get("Name of Plot")) ?? "Plot" + this.plots.length
-        );
-    }
-
-    /**
-     * Add more examples of plots to the Web UI.
-     */
-    @Watch("formData")
-    computePlot(): void {
-        this.plotsData.push({
-            name: this.getPlotName(this.getFormData),
-            type: this.getPlotType(this.getFormData),
-            minimized: false,
-            data: this.getFormData,
-        });
+    private async addPlot(plot: Plot): Promise<void> {
+        const plotBody = {
+            executionID: plot.executionID,
+            type: plot.type,
+            data: plot.data,
+        };
+        await addPlot(plot.id, plotBody);
     }
 
     /**
      * Deletes the specified plot.
      */
-    deletePlot(plot: IPlot): void {
-        const arrayPosition = this.plots.indexOf(plot);
-        this.plots.splice(arrayPosition, 1);
+    private async deletePlot(plot: Plot): Promise<void> {
+        await deletePlot(plot.id);
+        this.plotsData = this.plotsData.filter((item) => item != plot);
+    }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.plotsData = ((await getPlots()) ?? []).map((plot) => ({
+            ...plot,
+            minimized: false,
+        }));
     }
 }
 </script>

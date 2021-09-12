@@ -118,7 +118,7 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import * as FormInput from "../../data/FormInput";
 import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
-import * as api from "../../data/api";
+import { Plot, DataFrame } from "../../data/api";
 import { PlotType } from "../../data/PlotType";
 
 /**
@@ -135,7 +135,7 @@ export default class ComputePlotForm extends Vue {
      * Available data for plot and input form rendering.
      */
     @Prop()
-    dataFrame!: api.DataFrame;
+    dataFrame!: DataFrame;
 
     /**
      * All assigned names of the plots.
@@ -170,8 +170,14 @@ export default class ComputePlotForm extends Vue {
      * all required inputs are filled out.
      */
     compute(): void {
+        let plot: Plot = {
+            id: this.plotNameAlreadyExists(),
+            executionID: "",
+            type: String(this.typeOfPlotInput.model),
+            data: this.getFormData(),
+        };
         if (this.isFormComplete()) {
-            this.$emit("compute", this.getFormData());
+            this.$emit("compute", plot);
         }
     }
 
@@ -238,10 +244,10 @@ export default class ComputePlotForm extends Vue {
     isFormComplete(): boolean {
         let complete = true;
 
-        for (let key of this.getFormData().keys()) {
+        for (let key of Object.keys(this.getFormData())) {
             if (
-                this.getFormData().get(key) == undefined ||
-                this.getFormData().get(key) == ""
+                this.getFormData()[key] == undefined ||
+                this.getFormData()[key] == ""
             ) {
                 complete = false;
             }
@@ -279,28 +285,22 @@ export default class ComputePlotForm extends Vue {
      *
      * @returns a map of all filled in data in the form
      */
-    getFormData(): Map<
-        string,
-        string | number | boolean | string[] | number[] | boolean[]
-    > {
-        const formData: Map<
-            string,
-            string | number | boolean | string[] | number[] | boolean[]
-        > = new Map();
+    getFormData(): { [name: string]: any } {
+        const formData: { [name: string]: any } = {};
 
-        formData.set(this.getDataFrameInput.name, this.getDataFrameInput.model);
-        formData.set(this.getNameInput.name, this.plotNameAlreadyExists());
-        formData.set(this.typeOfPlotOptions.name, this.typeOfPlotOptions.model);
+        formData[this.getDataFrameInput.name] = this.getDataFrameInput.model;
+        formData[this.getNameInput.name] = this.plotNameAlreadyExists();
+        formData[this.typeOfPlotOptions.name] = this.typeOfPlotOptions.model;
 
         for (const data of this.formInputs.default) {
             if (data.visible) {
-                formData.set(data.name, data.model);
+                formData[data.name] = data.model;
             }
         }
 
         for (const data of this.formInputs.otherMetrics) {
             if (data.visible) {
-                formData.set(data.name, data.model);
+                formData[data.name] = data.model;
             }
         }
 
