@@ -2,8 +2,7 @@ from __future__ import annotations
 from collections.abc import Hashable
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
-from typing import Optional, List, Dict
-import brainlib.vsa as vsa
+from typing import List, Dict
 from brainlib.vsa import InternalVectorRef
 
 
@@ -15,21 +14,30 @@ class VSAPlugin(ABC):
     This is for example used to implement associative stores.
     A VSAImplementation can provide an internal implementation for a
     VSAPlugin, however external implementations are also possible.
+    Must be serializable
     """
 
     config: VSAPluginConfig
     """The config associated with this VSAPlugin"""
+    id: Hashable
+    """The unique identifier used for serialization"""
 
-    def __init__(self, config: VSAPluginConfig):
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
         """Create a new VSAPlugin
 
         Creates a new VSAPlugin with a predefined config
 
         Args:
+            id_: Id used for serialization
             config: The VSAPluginConfig of this plugin
         """
 
+        self.id = id_
         self.config = config
+
+
+class VSAPluginImplementation(VSAPlugin, ABC):
+    """Internal implementation of a plugin"""
 
     @abstractmethod
     def setstate(
@@ -56,6 +64,16 @@ class VSAPlugin(ABC):
         """Gets all vectors this plugin internally saves
         It is guaranteed that these"""
 
+    @abstractmethod
+    def get_plugin(self) -> VSAPlugin:
+        """Gets a plugin that represents this VSAPluginImplementation
+
+        Must not return just this VSAPluginImplementation
+
+        Returns:
+            The created plugin
+        """
+
 
 @dataclass
 class VSAPluginConfig:
@@ -78,5 +96,7 @@ class VSAPluginData:
     Contains the used config
     """
 
+    id: Hashable
+    """The unique identifier used for serialization"""
     config: VSAPluginConfig
     """"Associated config which defines the plugin and other properties"""

@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, List, Tuple, Optional
+from typing import Generic, TypeVar, List, Tuple, Optional, Hashable
 from collections import Iterable
 from brainlib.dsl import DSLType, DSLFunctionDef, VoidType, ArrayType, VectorType
 from brainlib.vsa import VSAPlugin, InternalVectorRef, VSAPluginConfig
-
+from brainlib.vsa.vsa_plugin import VSAPluginImplementation
 
 T = TypeVar("T")
 """Type of the plugin entry"""
@@ -15,17 +15,18 @@ class Store(VSAPlugin, ABC):
     _entry_type: DSLType
     """Type of an entry"""
 
-    def __init__(self, config: VSAPluginConfig, entry_type: DSLType):
+    def __init__(self, id_: Hashable, config: VSAPluginConfig, entry_type: DSLType):
         """Create a new VSAPlugin
 
         Creates a new Store with a predefined config
 
         Args:
+            id_: Id used for serialization
             config: The VSAPluginConfig of this plugin
             entry_type: The type of an entry
         """
 
-        super().__init__(config)
+        super().__init__(id_, config)
         self._entry_type = entry_type
 
     def all_entries(
@@ -85,7 +86,7 @@ class Store(VSAPlugin, ABC):
         return RemoveEntry(self, self._entry_type, input_argument)
 
 
-class PythonStore(ABC, Generic[T]):
+class StoreImplementation(VSAPluginImplementation, ABC, Generic[T]):
     """Interface for python implementations of a store"""
 
     @abstractmethod

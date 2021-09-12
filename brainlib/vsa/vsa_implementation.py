@@ -1,10 +1,15 @@
 from __future__ import annotations
-from typing import TypeVar, List, Type, Optional, Dict, Any, Iterable
+from typing import TypeVar, List, Optional, Dict, Any, Tuple
 from collections.abc import Hashable
 from abc import ABC, abstractmethod
 from .vector_ref import InternalVectorRef
 from .vsa_base import VSABase
-from .vsa_plugin import VSAPlugin, VSAPluginConfig
+from .vsa_plugin import (
+    VSAPlugin,
+    VSAPluginConfig,
+    VSAPluginImplementation,
+    VSAPluginData,
+)
 import brainlib.vsa as brainlib_vsa
 import brainlib.vsa.vector_ref as vector_ref
 from brainlib.dsl import DSLFunctionDef
@@ -42,8 +47,10 @@ class VSAImplementation(
     """A list of supported profilers that can be enabled"""
     _vsa_implementation_id: str
     """Unique id for this VSAImplementation"""
-    _vector_ref_id_counter: int = 0
-    """Counter for the vector_ref_id"""
+    _id_counter: int = 0
+    """Counter for the VectorRef or VSAPlugin ids"""
+    plugin_implementations: Dict[Hashable, VSAPluginImplementation]
+    """All registered plugins. Readonly internal access only!"""
     vsa: Optional[brainlib_vsa.VSA] = None
     """VSA which owns this VSAImplementation, this is set my the VSA"""
 
@@ -75,8 +82,7 @@ class VSAImplementation(
         """
         composition = dsl_function_def.composition_to_list()
         if not all(
-            type(atomic_dsl_function_def)
-            in self.supported_atomic_dsl_function_def_types
+            self.supports_atomic_dsl_function_def(atomic_dsl_function_def)
             for atomic_dsl_function_def in composition
         ) or not all(
             all(
@@ -116,13 +122,16 @@ class VSAImplementation(
         """
         return False
 
-    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+    def create_plugin_internal(
+        self, id_: Hashable, config: VSAPluginConfig
+    ) -> VSAPluginImplementation:
         """Create a VSAPlugin
 
         Creates a VSAPlugin for the specified config.
         Must not be called if the plugin is not supported
 
         Args:
+            id_: The id for the new plugin
             config: The config which defines the plugin
 
         Returns:
@@ -133,11 +142,33 @@ class VSAImplementation(
         """
         raise PluginNotSupportedError(f"The plugin {config.plugin_id} is not supported")
 
+    def create_plugin(
+        self,
+        config: VSAPluginConfig,
+        data: Optional[Tuple[VSAPluginData, Dict[Hashable, InternalVectorRef]]],
+    ) -> VSAPlugin:
+        """Creates a new plugin and sets data if possible
+
+        Args:
+            config: The config which defines the plugin
+            data: Optional data for the plugin, and all vectors that may be used by the plugin
+
+        Returns:
+            The created plugin
+        """
+        id_ = self.next_id() if data is None else data[0].id
+        plugin_implementation = self.create_plugin_internal(id_, config)
+        plugin = plugin_implementation.get_plugin()
+        if data is not None:
+            plugin_implementation.setstate(*data)
+        self.plugin_implementations[id_] = plugin_implementation
+        return plugin
+
     @abstractmethod
     def start_profiling(self, *profilers: Hashable) -> None:
         """Starts profiling
 
-        Starts profiling of specified profilers.
+        Starts profiling o specified profilers.
         Profiling continues until :func:`~brainlib.vsa.VSA.end_profiling`
         has been called
 
@@ -166,12 +197,20 @@ class VSAImplementation(
         Returns:
              A new InternalVectorRef with a new unique id
         """
-        self._vector_ref_id_counter += 1
         return InternalVectorRef(
-            (self._vsa_implementation_id, self._vector_ref_id_counter),
+            self.next_id(),
             unnormalized,
             self,
         )
+
+    def next_id(self) -> Hashable:
+        """Gets the next id which can be used for VectorRefs or VSAPlugins
+
+        Returns:
+            A new id
+        """
+        self._id_counter += 1
+        return self._vsa_implementation_id, self._id_counter
 
 
 class PluginNotSupportedError(Exception):

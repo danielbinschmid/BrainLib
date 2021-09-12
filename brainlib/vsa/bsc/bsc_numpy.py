@@ -2,7 +2,7 @@ from typing import Dict, Hashable, Any, List, Tuple
 import numpy
 import numpy.typing
 from scipy import spatial
-from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
+from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginImplementation
 from .bsc import BSCConfig
 from .bsc_python import BSCPython
 from brainlib.dsl import (
@@ -29,9 +29,13 @@ from brainlib.dsl import (
 import random
 import brainlib.vsa as brainlib_vsa
 from .. import InternalVectorRef
-from ..stores.autoassociative_store import PythonAutoassociativeStore
-from ..stores.general_store import PythonGeneralStore
-from ..stores.heteroassociative_store import PythonHeteroassociativeStore
+from ..stores.autoassociative_store import (
+    AutoassociativeStoreImplementation,
+)
+from ..stores.general_store import GeneralStoreImplementation
+from ..stores.heteroassociative_store import (
+    HeteroassociativeStoreImplementation,
+)
 
 
 class BSCNumpy(
@@ -77,15 +81,17 @@ class BSCNumpy(
             "GeneralStore",
         ]
 
-    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+    def create_plugin_internal(
+        self, id_: Hashable, config: VSAPluginConfig
+    ) -> VSAPluginImplementation:
         if config.plugin_id == "AutoassociativeStore":
-            return PythonAutoassociativeStore(config)
+            return AutoassociativeStoreImplementation(id_, config)
         elif config.plugin_id == "HeteroassociativeStore":
-            return PythonHeteroassociativeStore(config)
+            return HeteroassociativeStoreImplementation(id_, config)
         elif config.plugin_id == "GeneralStore":
-            return PythonGeneralStore(config)
+            return GeneralStoreImplementation(id_, config)
         else:
-            return super().create_plugin(config)
+            return super().create_plugin_internal(id_, config)
 
     def dsl_function_bind(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef

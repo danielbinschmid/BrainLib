@@ -8,42 +8,37 @@ from brainlib.vsa import (
     VSAPluginData,
     VSAPluginConfig,
     ConfigConflictError,
+    VSAPlugin,
 )
-from .store import Store, PythonStore, EntryDoesNotExistError
+from .store import Store, EntryDoesNotExistError, StoreImplementation
 from ...dsl import VectorType, TupleType
 
 
 class GeneralStore(Store, ABC):
     """Represents a general store implementation."""
 
-    def __init__(self, config: VSAPluginConfig):
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
         """Create a new GeneralStore
 
         Creates a new Store with a predefined config
 
         Args:
+            id_: Id used for serialization
             config: The VSAPluginConfig of this plugin
         """
         assert isinstance(config, GeneralStoreConfig)
-        super().__init__(config, TupleType(VectorType(), config.value_type))
+        super().__init__(id_, config, TupleType(VectorType(), config.value_type))
 
 
-class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]]):
+class GeneralStoreImplementation(StoreImplementation[Tuple[InternalVectorRef, Any]]):
     """Represents a general store implementation in python."""
 
     data: Dict[InternalVectorRef, Any]
     """Data saved in store"""
 
-    def __init__(self, config: VSAPluginConfig):
-        """Create a new GeneralStore
-
-        Creates a new Store with a predefined config
-
-        Args:
-            config: The VSAPluginConfig of this plugin
-        """
-
-        super().__init__(config)
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
+        super().__init__(id_, config)
+        self.data = {}
 
     def get_key_vectors(self) -> Iterable[InternalVectorRef]:
         return self.data.keys()
@@ -92,6 +87,7 @@ class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]
 
     def getstate(self) -> VSAPluginData:
         return GeneralStoreData(
+            id=self.id,
             config=self.config,
             data={
                 self._escape_internal(key_vector): self._escape_internal(value)
@@ -183,6 +179,9 @@ class PythonGeneralStore(GeneralStore, PythonStore[Tuple[InternalVectorRef, Any]
                 self._update_vector_reference_counter(data_item, ref_counter_update)
         elif isinstance(data, InternalVectorRef):
             data.reference_counter += ref_counter_update
+
+    def get_plugin(self) -> VSAPlugin:
+        return GeneralStore(self.id, self.config)
 
 
 class GeneralStoreConfig(VSAPluginConfig):

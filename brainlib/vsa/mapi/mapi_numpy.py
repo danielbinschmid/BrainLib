@@ -2,7 +2,7 @@ from typing import Dict, Hashable, Any, List, Union
 import numpy
 import numpy.typing
 from typing import Tuple
-from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
+from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginImplementation
 from .mapi_python import MAPIPython
 from brainlib.dsl import (
     DSLFunctionDef,
@@ -73,7 +73,9 @@ class MAPINumpy(
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return False
 
-    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
+    def create_plugin_internal(
+        self, id_: Hashable, config: VSAPluginConfig
+    ) -> VSAPluginImplementation:
         raise NotImplementedError()
 
     def dsl_function_bind_internal(

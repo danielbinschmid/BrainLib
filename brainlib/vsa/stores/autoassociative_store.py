@@ -9,42 +9,36 @@ from brainlib.vsa import (
     VSAPluginConfig,
     VSAPluginData,
     ConfigConflictError,
+    VSAPlugin,
 )
-from .store import Store, PythonStore, EntryDoesNotExistError
+from .store import Store, EntryDoesNotExistError, StoreImplementation
 from ...dsl import VectorType
 
 
 class AutoassociativeStore(Store, ABC):
     """Represents a autoassociative store implementation."""
 
-    def __init__(self, config: VSAPluginConfig):
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
         """Create a new AutoassociativeStore
 
         Creates a new Store with a predefined config
 
         Args:
+            id_: Id used for serialization
             config: The VSAPluginConfig of this plugin
         """
 
         super().__init__(config, VectorType())
 
 
-class PythonAutoassociativeStore(AutoassociativeStore, PythonStore[InternalVectorRef]):
+class AutoassociativeStoreImplementation(StoreImplementation[InternalVectorRef]):
     """Represents a autoassociative store implementation with python."""
 
     data: Set[InternalVectorRef]
     """Data saved in store"""
 
-    def __init__(self, config: VSAPluginConfig):
-        """Create a new AutoassociativeStore
-
-        Creates a new Store with a predefined config
-
-        Args:
-            config: The VSAPluginConfig of this plugin
-        """
-
-        super().__init__(config)
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
+        super().__init__(id_, config)
         self.data = set()
 
     def get_key_vectors(self) -> Iterable[InternalVectorRef]:
@@ -86,12 +80,16 @@ class PythonAutoassociativeStore(AutoassociativeStore, PythonStore[InternalVecto
 
     def getstate(self) -> VSAPluginData:
         return AutoassociativeStoreData(
+            id=self.id,
             config=self.config,
             data={vector.id for vector in self.data},
         )
 
     def get_vectors(self) -> List[InternalVectorRef]:
         return list(self.data)
+
+    def get_plugin(self) -> VSAPlugin:
+        return AutoassociativeStore(self.id, self.config)
 
 
 @dataclass
