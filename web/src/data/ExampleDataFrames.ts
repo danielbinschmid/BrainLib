@@ -1,5 +1,50 @@
 import * as api from "../data/api";
 
+
+export function getSimpleExampleDataFrame(): api.DataFrame{
+    return {
+        "id": 1,
+        "data": [
+            {
+                "a": 1,
+                "b": 1,
+                "x": 3,
+                "y": 4,
+                "metric": 10
+            },
+            {
+                "a": 1,
+                "b": 2,
+                "x": 5,
+                "y": 5,
+                "metric": 2340
+            },
+            {
+                "a": 1,
+                "b": 1,
+                "x": 4,
+                "y": 6,
+                "metric": 5340
+            },
+            {
+                "a": 1,
+                "b": 1,
+                "x": 3,
+                "y": 6,
+                "metric": 7004
+            }
+        ],
+        "dataType": 
+            {
+                "a": "Int",
+                "b": "Int",
+                "x": "Int",
+                "y": "Int",
+                "metric": "Int"
+            }
+        
+    }
+}
 export function getExampleDataFrame(): api.DataFrame{
     return {
         "id": 1,

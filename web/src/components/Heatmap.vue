@@ -10,7 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { IPlot, DataFrameEntry, getRows } from "../data/Plot";
+import { IPlot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
 import * as form from "../components/form";
 import * as api from "../data/api";
 
@@ -51,7 +51,33 @@ export default class Heatmap extends Vue {
     private mounted(): void {
         // map data frame to all series data
 
-        getRows(this.dataFrame, [this.xAxisColumn, this.yAxisColumn], [this.metric], this.remainderConfig)
+        // {keys: DataFrameEntry[], metrics: DataFrameEntry[]}[]
+        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(this.dataFrame, [this.xAxisColumn, this.yAxisColumn], [this.metric], this.remainderConfig)
+        this.allSeriesData = []
+        let dataArray: {x: string, y: number}[] = [];
+        while (valuesToPlot.length > 1) {
+            let yAxisValue = String(valuesToPlot[0].keys.entries[this.yAxisColumn])
+            dataArray= [];
+            if (typeof(valuesToPlot[0].metrics.entries[this.metric]) != 'number') {
+                console.log("unfortunately the metric to plot is not a number which is required for a heatmap")
+            } else {
+                dataArray.push({x: String(valuesToPlot[0].keys.entries[this.xAxisColumn]), y: valuesToPlot[0].metrics.entries[this.metric].value}) 
+                valuesToPlot = valuesToPlot.filter(obj => obj !== valuesToPlot[0]);
+
+                // iterate through rows
+                let filteredValuesToPlot = valuesToPlot;
+                for (let row of valuesToPlot) {
+                    if (String(row.keys.entries[this.yAxisColumn].value) == yAxisValue) {
+                        dataArray.push({x: String(row.keys.entries[this.xAxisColumn]), y: row.metrics.entries[this.metric].value})
+                        filteredValuesToPlot = valuesToPlot.filter(obj => obj !== row);
+                    }
+                }
+                valuesToPlot = filteredValuesToPlot;
+
+            }
+            this.allSeriesData.push({name: yAxisValue, data: dataArray})
+        }
+
     }
 
 
