@@ -179,8 +179,633 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="brainlib-pipeline-constraints">
-<h1>brainlib.pipeline.constraints<a class="headerlink" href="#brainlib-pipeline-constraints" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="module-brainlib.pipeline.constraints">
+<span id="brainlib-pipeline-constraints"></span><h1>brainlib.pipeline.constraints<a class="headerlink" href="#module-brainlib.pipeline.constraints" title="Permalink to this headline">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarker">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">DynamicSplitMarker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prop</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarker" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Marker representing a dynamic split</p>
+<p>A dynamic split is defined by the property of which the
+output is splitted</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>prop</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.property.OutputProperty"><em>OutputProperty</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarker.adapter">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">adapter</span></span><em class="property"><span class="pre">:</span> <span class="pre">brainlib.pipeline.adapter.OutputAdapter</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarker.adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>The OutputAdapter of the property</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarker.prop">
+<span class="sig-name descname"><span class="pre">prop</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.property.OutputProperty"><span class="pre">OutputProperty</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarker.prop" title="Permalink to this definition">¶</a></dt>
+<dd><p>The property which defines the dynamic split. Must not be changed</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarker.property_name">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">property_name</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarker.property_name" title="Permalink to this definition">¶</a></dt>
+<dd><p>The name of the property</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarkerStack">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">DynamicSplitMarkerStack</span></span><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarkerStack" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Stack of DynamicSplitMarkers</p>
+<p>Defines the dynamic split state of a Node or Adapter</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarkerStack.is_sub">
+<span class="sig-name descname"><span class="pre">is_sub</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sub</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarkerStack.is_sub" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if the provided DynamicSplitMarkerStack is a substack of this</p>
+<p>Sub is a substack if all DynamicSplitMarkers are at the same position.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>sub</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.DynamicSplitMarkerStack" title="brainlib.pipeline.constraints.dynamic_split_marker.DynamicSplitMarkerStack"><em>DynamicSplitMarkerStack</em></a>) – the DynamicSplitMarkerStack to check</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True if sub is a substack, otherwise False</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.DynamicSplitMarkerStack.markers">
+<span class="sig-name descname"><span class="pre">markers</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.DynamicSplitMarker" title="brainlib.pipeline.constraints.DynamicSplitMarker"><span class="pre">DynamicSplitMarker</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.DynamicSplitMarkerStack.markers" title="Permalink to this definition">¶</a></dt>
+<dd><p>Stack of markers which represent the dynamic split state. Order is important as it represents the order of the splits</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedNode">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ParsedNode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">primary_input_adapter</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedNode" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Parsed Node with associated split and select markers</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – </p></li>
+<li><p><strong>meta_node</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><em>MetaNode</em></a>) – </p></li>
+<li><p><strong>primary_input_adapter</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InputAdapter" title="brainlib.pipeline.adapter.InputAdapter"><em>InputAdapter</em></a><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedNode.meta_node">
+<span class="sig-name descname"><span class="pre">meta_node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><span class="pre">MetaNode</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedNode.meta_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated MetaNode containing this Node</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedNode.node">
+<span class="sig-name descname"><span class="pre">node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><span class="pre">Node</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedNode.node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The underlying node which defines Connections and Adapters</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedNode.primary_input_adapter">
+<span class="sig-name descname"><span class="pre">primary_input_adapter</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InputAdapter" title="brainlib.pipeline.adapter.InputAdapter"><span class="pre">InputAdapter</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedNode.primary_input_adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>The primary input adapter</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedNode.select_split_state">
+<span class="sig-name descname"><span class="pre">select_split_state</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.constraints.SelectSplitState" title="brainlib.pipeline.constraints.select_split_state.SelectSplitState"><span class="pre">SelectSplitState</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedNode.select_split_state" title="Permalink to this definition">¶</a></dt>
+<dd><p>Contains select and split markers</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedPipeline">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ParsedPipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedPipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Class representing a parsed pipeline
+Parses the pipeline and checks constraints
+Note that nodes and start_node are only valid if there are no constraint_errors</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedPipeline.constraint_errors">
+<span class="sig-name descname"><span class="pre">constraint_errors</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.PipelineParseError" title="brainlib.pipeline.constraints.parse_error.PipelineParseError"><span class="pre">PipelineParseError</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedPipeline.constraint_errors" title="Permalink to this definition">¶</a></dt>
+<dd><p>A list with all non typing errors</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedPipeline.nodes">
+<span class="sig-name descname"><span class="pre">nodes</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><span class="pre">Node</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.pipeline.constraints.ParsedNode" title="brainlib.pipeline.constraints.parsed_node.ParsedNode"><span class="pre">ParsedNode</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedPipeline.nodes" title="Permalink to this definition">¶</a></dt>
+<dd><p>All ParsedNodes by the original Node</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedPipeline.start_nodes">
+<span class="sig-name descname"><span class="pre">start_nodes</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.ParsedNode" title="brainlib.pipeline.constraints.parsed_node.ParsedNode"><span class="pre">ParsedNode</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedPipeline.start_nodes" title="Permalink to this definition">¶</a></dt>
+<dd><p>All start nodes provided in the constructor</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.ParsedPipeline.typing_errors">
+<span class="sig-name descname"><span class="pre">typing_errors</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.PipelineParseError" title="brainlib.pipeline.constraints.parse_error.PipelineParseError"><span class="pre">PipelineParseError</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.ParsedPipeline.typing_errors" title="Permalink to this definition">¶</a></dt>
+<dd><p>A list with all typing errors</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseError">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PipelineParseError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">affected_pipeline_part</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>An error that occurred while parsing the pipeline</p>
+<p>Can be an error caused by constraints, but also an error caused
+by typing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>error_type</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.PipelineParseErrorType" title="brainlib.pipeline.constraints.PipelineParseErrorType"><em>PipelineParseErrorType</em></a>) – </p></li>
+<li><p><strong>message</strong> (<em>str</em>) – </p></li>
+<li><p><strong>affected_pipeline_part</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.PipelinePart" title="brainlib.pipeline.constraints.parse_error.PipelinePart"><em>PipelinePart</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseError.affected_pipeline_part">
+<span class="sig-name descname"><span class="pre">affected_pipeline_part</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.constraints.PipelinePart" title="brainlib.pipeline.constraints.parse_error.PipelinePart"><span class="pre">PipelinePart</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseError.affected_pipeline_part" title="Permalink to this definition">¶</a></dt>
+<dd><p>The part of the pipeline which is affected by the error</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseError.message">
+<span class="sig-name descname"><span class="pre">message</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseError.message" title="Permalink to this definition">¶</a></dt>
+<dd><p>A human readable error message</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseError.type">
+<span class="sig-name descname"><span class="pre">type</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.constraints.PipelineParseErrorType" title="brainlib.pipeline.constraints.parse_error.PipelineParseErrorType"><span class="pre">PipelineParseErrorType</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseError.type" title="Permalink to this definition">¶</a></dt>
+<dd><p>The type of error</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PipelineParseErrorType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">enum.Enum</span></code></p>
+<p>Different type of errors that can occur while checking the pipeline</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.CONFLICTING_SELECT_MARKERS">
+<span class="sig-name descname"><span class="pre">CONFLICTING_SELECT_MARKERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">3</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.CONFLICTING_SELECT_MARKERS" title="Permalink to this definition">¶</a></dt>
+<dd><p>“Multiple inputs for same input properties may be available simultaneously</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.CONFLICTING_SPLIT_MARKERS">
+<span class="sig-name descname"><span class="pre">CONFLICTING_SPLIT_MARKERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">2</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.CONFLICTING_SPLIT_MARKERS" title="Permalink to this definition">¶</a></dt>
+<dd><p>An invalid DynamicSplitMarker was found</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.CONNECTION_TYPE_CONFLICT">
+<span class="sig-name descname"><span class="pre">CONNECTION_TYPE_CONFLICT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">11</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.CONNECTION_TYPE_CONFLICT" title="Permalink to this definition">¶</a></dt>
+<dd><p>The output type of a connection is not a subtype of the input type</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.INVALID_BEGIN_NODE">
+<span class="sig-name descname"><span class="pre">INVALID_BEGIN_NODE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">22</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.INVALID_BEGIN_NODE" title="Permalink to this definition">¶</a></dt>
+<dd><p>The beginNode of a MetaNode is not valid because an input is connected to another Node
+from the same MetaNode</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.INVALID_META_NODE_CONNECTION">
+<span class="sig-name descname"><span class="pre">INVALID_META_NODE_CONNECTION</span></span><em class="property"> <span class="pre">=</span> <span class="pre">19</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.INVALID_META_NODE_CONNECTION" title="Permalink to this definition">¶</a></dt>
+<dd><p>The connection between two MetaNodes is invalid because it has a split or merge marker</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.LOOP_WITHOUT_SECONDARY_INPUT_ADAPTER">
+<span class="sig-name descname"><span class="pre">LOOP_WITHOUT_SECONDARY_INPUT_ADAPTER</span></span><em class="property"> <span class="pre">=</span> <span class="pre">15</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.LOOP_WITHOUT_SECONDARY_INPUT_ADAPTER" title="Permalink to this definition">¶</a></dt>
+<dd><p>A loop was found, which uses no secondary input adapter</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.MERGE_CONNECTION_TYPE_CONFLICT">
+<span class="sig-name descname"><span class="pre">MERGE_CONNECTION_TYPE_CONFLICT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">13</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.MERGE_CONNECTION_TYPE_CONFLICT" title="Permalink to this definition">¶</a></dt>
+<dd><p>The input of a merge connection is not a subtype of List[OutputType]</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.MERGE_MARKER_SELECT_CONFLICT">
+<span class="sig-name descname"><span class="pre">MERGE_MARKER_SELECT_CONFLICT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">10</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.MERGE_MARKER_SELECT_CONFLICT" title="Permalink to this definition">¶</a></dt>
+<dd><p>The select markers at the merge SplitMarker are not identical
+with the select markers at the associated split SplitMarker</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_BEGIN_NODE_SECONDARY_INPUT_ADAPTERS">
+<span class="sig-name descname"><span class="pre">META_NODE_BEGIN_NODE_SECONDARY_INPUT_ADAPTERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">16</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_BEGIN_NODE_SECONDARY_INPUT_ADAPTERS" title="Permalink to this definition">¶</a></dt>
+<dd><p>The beginNode of a MetaNode is invalid</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE">
+<span class="sig-name descname"><span class="pre">META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">18</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_END_NODE_ILLEGAL_SELECT_SPLIT_STATE" title="Permalink to this definition">¶</a></dt>
+<dd><p>The endNode of a MetaNode has select or split markers</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_END_NODE_TOO_MANY_CASES">
+<span class="sig-name descname"><span class="pre">META_NODE_END_NODE_TOO_MANY_CASES</span></span><em class="property"> <span class="pre">=</span> <span class="pre">17</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_END_NODE_TOO_MANY_CASES" title="Permalink to this definition">¶</a></dt>
+<dd><p>The endNode of a MetaNode is invalid</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_LEAK">
+<span class="sig-name descname"><span class="pre">META_NODE_LEAK</span></span><em class="property"> <span class="pre">=</span> <span class="pre">20</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.META_NODE_LEAK" title="Permalink to this definition">¶</a></dt>
+<dd><p>Two MetaNodes are connected with an illegal connection</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.MISSING_CYCLE_CONDITION">
+<span class="sig-name descname"><span class="pre">MISSING_CYCLE_CONDITION</span></span><em class="property"> <span class="pre">=</span> <span class="pre">7</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.MISSING_CYCLE_CONDITION" title="Permalink to this definition">¶</a></dt>
+<dd><p>A loop is missing a condition</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.MISSING_INGOING_CONNECTIONS">
+<span class="sig-name descname"><span class="pre">MISSING_INGOING_CONNECTIONS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">5</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.MISSING_INGOING_CONNECTIONS" title="Permalink to this definition">¶</a></dt>
+<dd><p>An InputProperty has no ingoing connections</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.MISSING_INPUT_ADAPTERS">
+<span class="sig-name descname"><span class="pre">MISSING_INPUT_ADAPTERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">6</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.MISSING_INPUT_ADAPTERS" title="Permalink to this definition">¶</a></dt>
+<dd><p>A Node with a schema that requires inputs has no InputAdapters</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.MULTIPLE_LOOPS">
+<span class="sig-name descname"><span class="pre">MULTIPLE_LOOPS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">14</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.MULTIPLE_LOOPS" title="Permalink to this definition">¶</a></dt>
+<dd><p>Multiple loops happen at once, can cause multiple active executions concurrently</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.NO_END_NODE">
+<span class="sig-name descname"><span class="pre">NO_END_NODE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">4</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.NO_END_NODE" title="Permalink to this definition">¶</a></dt>
+<dd><p>The pipeline has no end node</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.SECONDARY_INPUT_ADAPTER_CONFLICT">
+<span class="sig-name descname"><span class="pre">SECONDARY_INPUT_ADAPTER_CONFLICT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">9</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.SECONDARY_INPUT_ADAPTER_CONFLICT" title="Permalink to this definition">¶</a></dt>
+<dd><p>A secondary input adapter has a different split state than
+the primary input adapter</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.SPLIT_CONNECTION_TYPE_CONFLICT">
+<span class="sig-name descname"><span class="pre">SPLIT_CONNECTION_TYPE_CONFLICT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">12</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.SPLIT_CONNECTION_TYPE_CONFLICT" title="Permalink to this definition">¶</a></dt>
+<dd><p>The output type of a split connection is not an Iterable[InputType]</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.TOO_MANY_SPLIT_MARKERS">
+<span class="sig-name descname"><span class="pre">TOO_MANY_SPLIT_MARKERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">1</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.TOO_MANY_SPLIT_MARKERS" title="Permalink to this definition">¶</a></dt>
+<dd><p>Multiple ingoing connections have split markers</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.UNKNOWN_NODE">
+<span class="sig-name descname"><span class="pre">UNKNOWN_NODE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">21</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.UNKNOWN_NODE" title="Permalink to this definition">¶</a></dt>
+<dd><p>A Node was found, which is not part of any MetaNode</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelineParseErrorType.UNREACHABLE_NODE">
+<span class="sig-name descname"><span class="pre">UNREACHABLE_NODE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">8</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelineParseErrorType.UNREACHABLE_NODE" title="Permalink to this definition">¶</a></dt>
+<dd><p>A node is not reachable</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PipelinePart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_adapters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_adapters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_properties</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_properties</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>The part of a pipeline causing an error</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodes</strong> (<em>Optional</em><em>[</em><em>list</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.Node"><em>Node</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>connections</strong> (<em>Optional</em><em>[</em><em>list</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Connection" title="brainlib.pipeline.Connection"><em>Connection</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_adapters</strong> (<em>Optional</em><em>[</em><em>list</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InputAdapter" title="brainlib.pipeline.InputAdapter"><em>InputAdapter</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>output_adapters</strong> (<em>Optional</em><em>[</em><em>list</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.OutputAdapter" title="brainlib.pipeline.OutputAdapter"><em>OutputAdapter</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_properties</strong> (<em>Optional</em><em>[</em><em>list</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InputProperty" title="brainlib.pipeline.InputProperty"><em>InputProperty</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>output_properties</strong> (<em>Optional</em><em>[</em><em>list</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.OutputProperty"><em>OutputProperty</em></a><em>]</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart.connections">
+<span class="sig-name descname"><span class="pre">connections</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Connection</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart.connections" title="Permalink to this definition">¶</a></dt>
+<dd><p>The Connections causing the error</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart.input_adapters">
+<span class="sig-name descname"><span class="pre">input_adapters</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">InputAdapter</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart.input_adapters" title="Permalink to this definition">¶</a></dt>
+<dd><p>The InputAdapters causing the error</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart.input_properties">
+<span class="sig-name descname"><span class="pre">input_properties</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">InputProperty</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart.input_properties" title="Permalink to this definition">¶</a></dt>
+<dd><p>The InputProperties causing the error</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart.nodes">
+<span class="sig-name descname"><span class="pre">nodes</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Node</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart.nodes" title="Permalink to this definition">¶</a></dt>
+<dd><p>The Nodes causing the error</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart.output_adapters">
+<span class="sig-name descname"><span class="pre">output_adapters</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">OutputAdapter</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart.output_adapters" title="Permalink to this definition">¶</a></dt>
+<dd><p>The OutputAdapters causing the error</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.PipelinePart.output_properties">
+<span class="sig-name descname"><span class="pre">output_properties</span></span><em class="property"><span class="pre">:</span> <span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">OutputProperty</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.PipelinePart.output_properties" title="Permalink to this definition">¶</a></dt>
+<dd><p>The OutputProperties causing the error</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarker">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">SelectMarker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prop</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarker" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Marker for a Select case</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>prop</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.OutputProperty"><em>OutputProperty</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarker.adapter">
+<span class="sig-name descname"><span class="pre">adapter</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.OutputAdapter" title="brainlib.pipeline.adapter.OutputAdapter"><span class="pre">OutputAdapter</span></a></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarker.adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>The OutputAdapter representing the case</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarker.case">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">case</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional[str]</span></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarker.case" title="Permalink to this definition">¶</a></dt>
+<dd><p>The case of the SelectMarker</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSet">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">SelectMarkerSet</span></span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Set of SelectMarkers</p>
+<p>Each type of marker may be added only once</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSet.add_marker">
+<span class="sig-name descname"><span class="pre">add_marker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">marker</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSet.add_marker" title="Permalink to this definition">¶</a></dt>
+<dd><p>Adds a marker to the internal marker list</p>
+<p>Asserts that the Adapter of the marker is not known to this SelectMarkerSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>marker</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarker" title="brainlib.pipeline.constraints.select_marker.SelectMarker"><em>SelectMarker</em></a>) – The SelectMarker to add</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSet.has_conflict">
+<span class="sig-name descname"><span class="pre">has_conflict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSet.has_conflict" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if the two SelectMarkerSets have a conflict</p>
+<p>A conflict occurs, if there are SelectMarkers of the same Node
+but different OutputAdapters in the two sets</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>) – The SelectMarkerSet to compare with</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True if there is a conflict, otherwise False</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSet.intersect">
+<span class="sig-name descname"><span class="pre">intersect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSet.intersect" title="Permalink to this definition">¶</a></dt>
+<dd><p>Intersects two SelectMarkerSets</p>
+<p>Intersects the two SelectMarkerSets by adding all markers from both
+SelectMarkerSets to a new SelectMarkerSet. If an intersection is not possible,
+because both SelectMarkerSets contain different markers from the same node, None
+is returned as the intersection is not possible</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>) – The other SelectMarkerSet to intersect with</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A new SelectMarkerSet if the intersection is possible, otherwise None</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Optional</em>[<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSet.is_subset_eq">
+<span class="sig-name descname"><span class="pre">is_subset_eq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSet.is_subset_eq" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if the other SelectMarkerSet is a subset of this SelectMarkerSet</p>
+<p>The other set is a subset if each marker in the other set is also in this SelectMarkerSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>) – The other SelectMarkerSet to compare with</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True if other is a subset, otherwise False</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSet.markers">
+<span class="sig-name descname"><span class="pre">markers</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarker" title="brainlib.pipeline.constraints.select_marker.SelectMarker"><span class="pre">SelectMarker</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSet.markers" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of SelectMarkers in this SelectMarkerSet, order has no meaning</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">SelectMarkerSetCollection</span></span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>List of SelectMarkerSets</p>
+<p>Defines the select state of a Property, Adapter or Node</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection.add_marker_set">
+<span class="sig-name descname"><span class="pre">add_marker_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">marker_set</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ignore_markers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection.add_marker_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Adds a marker set and simplifies the existing ones if possible</p>
+<p>Adds a SelectMarkerSet if it is not already part (including subsets).
+If it is added, simplifies the existing sets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>marker_set</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>) – The SelectMarkerSet to add</p></li>
+<li><p><strong>ignore_markers</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSetCollection"><em>SelectMarkerSetCollection</em></a><em>]</em>) – SelectMarkerSets which should be ignored because
+they are part of a resolved loop</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection.contains_superset">
+<span class="sig-name descname"><span class="pre">contains_superset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">marker_set</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection.contains_superset" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if this collections contains a superset of the provided SelectMarkerSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>marker_set</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>) – The other SelectMarkerSet to check</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True if this contains a superset of marker_set, otherwise False</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection.has_overlap">
+<span class="sig-name descname"><span class="pre">has_overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection.has_overlap" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if other has overlap</p>
+<p>Checks if this SelectMarkerSetCollection has any overlap with the provided
+SelectMarkerSetCollection</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSetCollection"><em>SelectMarkerSetCollection</em></a>) – SelectMarkerSetCollection to check for overlap</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True if other has overlap, otherwise False</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection.has_overlapping_selection_marker_set">
+<span class="sig-name descname"><span class="pre">has_overlapping_selection_marker_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">marker_set</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection.has_overlapping_selection_marker_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if marker_set has overlap with any SelectMarkerSet</p>
+<p>Checks if any of the marker sets in this SelectMarkerSetCollection has overlap with the
+provided marker_set</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>marker_set</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><em>SelectMarkerSet</em></a>) – The SelectMarkerSet to check for overlap</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True if it has overlap, otherwise false</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection.intersect">
+<span class="sig-name descname"><span class="pre">intersect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection.intersect" title="Permalink to this definition">¶</a></dt>
+<dd><p>Intersects two SelectMarkerSetCollections</p>
+<p>Creates the intersection of two SelectMarkerSetCollections by creating a new
+SelectMarkerSetCollection which contains the intersection of each SelectMarkerSet
+in this collection with each SelectMarkerSet in the other collection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSetCollection"><em>SelectMarkerSetCollection</em></a>) – The other SelectMarkerSetCollection to intersect with</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A new SelectMarkerSetCollection with the intersection of this
+and the provided other SelectMarkerSetCollection</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSetCollection"><em>SelectMarkerSetCollection</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectMarkerSetCollection.marker_sets">
+<span class="sig-name descname"><span class="pre">marker_sets</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSet" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSet"><span class="pre">SelectMarkerSet</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection.marker_sets" title="Permalink to this definition">¶</a></dt>
+<dd><p>SelectMarkerSets foreach select case. Must be non-overlapping
+Order is not important</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectSplitState">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">SelectSplitState</span></span><a class="headerlink" href="#brainlib.pipeline.constraints.SelectSplitState" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Manages the Select and Split conditions for a Node</p>
+<p>Has a collection of SelectMarkerSets which represent all possible different select
+states, a SplitMarkerStack which represents the split state and a set of
+ignored secondary InputAdapters which can be ignored because they are self contained</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectSplitState.dynamic_split_marker_stack">
+<span class="sig-name descname"><span class="pre">dynamic_split_marker_stack</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.DynamicSplitMarkerStack" title="brainlib.pipeline.constraints.dynamic_split_marker.DynamicSplitMarkerStack"><span class="pre">DynamicSplitMarkerStack</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectSplitState.dynamic_split_marker_stack" title="Permalink to this definition">¶</a></dt>
+<dd><p>The split state of the Node</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectSplitState.ignored_adapters">
+<span class="sig-name descname"><span class="pre">ignored_adapters</span></span><em class="property"><span class="pre">:</span> <span class="pre">Set</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InputAdapter" title="brainlib.pipeline.adapter.InputAdapter"><span class="pre">InputAdapter</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectSplitState.ignored_adapters" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set of secondary InputAdapters which are ignored because the loops are self contained</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.constraints.SelectSplitState.select_marker_set_collection">
+<span class="sig-name descname"><span class="pre">select_marker_set_collection</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.constraints.SelectMarkerSetCollection" title="brainlib.pipeline.constraints.select_marker.SelectMarkerSetCollection"><span class="pre">SelectMarkerSetCollection</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.constraints.SelectSplitState.select_marker_set_collection" title="Permalink to this definition">¶</a></dt>
+<dd><p>The different Select conditions in which the Node can be invoked</p>
+</dd></dl>
+
+</dd></dl>
+
 </div>
 
 

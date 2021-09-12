@@ -185,6 +185,1416 @@
 <li class="toctree-l1"><a class="reference internal" href="brainlib_pipeline_constraints.html">brainlib.pipeline.constraints</a></li>
 </ul>
 </div>
+<span class="target" id="module-brainlib.pipeline"></span><dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Adapter">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Adapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">properties</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Positionable" title="brainlib.pipeline.positionable.Positionable"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.positionable.Positionable</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">brainlib.pipeline.adapter.T</span></code>]</p>
+<p>Interface for input- and output adapter.</p>
+<p>Class in between of Nodes and Connections. Consists of Properties, which can be connected to Properties of
+a counterpart Adapter via the Connection class. The variables of the properties can be directly accessed via
+a variable class property.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Adapter.connections">
+<span class="sig-name descname"><span class="pre">connections</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.Connection" title="brainlib.pipeline.Connection"><span class="pre">Connection</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.Adapter.connections" title="Permalink to this definition">¶</a></dt>
+<dd><p>All the Connection instances which are interconnected with the Adapter.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.Adapter.id">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.Adapter.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Id of the adapter</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Adapter.node">
+<span class="sig-name descname"><span class="pre">node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.Node"><span class="pre">Node</span></a></em><a class="headerlink" href="#brainlib.pipeline.Adapter.node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The corresponding Node.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Adapter.properties">
+<span class="sig-name descname"><span class="pre">properties</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.Adapter.properties" title="Permalink to this definition">¶</a></dt>
+<dd><p>Defines the properties of the adapter.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.BaseResultAcceptor">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">BaseResultAcceptor</span></span><a class="headerlink" href="#brainlib.pipeline.BaseResultAcceptor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.ResultAcceptor" title="brainlib.pipeline.profiling.result_acceptor.ResultAcceptor"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.profiling.result_acceptor.ResultAcceptor</span></code></a></p>
+<p>ResultAcceptor which is created by the PipelineExecutor to collect results</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.BaseResultAcceptor.add_key_result_mapping">
+<span class="sig-name descname"><span class="pre">add_key_result_mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key_result_mapping</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.BaseResultAcceptor.add_key_result_mapping" title="Permalink to this definition">¶</a></dt>
+<dd><p>Adds a KeyResultMapping to the internal List</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key_result_mapping</strong> (<a class="reference internal" href="#brainlib.pipeline.KeyResultMapping" title="brainlib.pipeline.profiling.key_result_mapping.KeyResultMapping"><em>KeyResultMapping</em></a>) – The KeyResultMapping to add</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.BaseResultAcceptor.add_result">
+<span class="sig-name descname"><span class="pre">add_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">results</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.BaseResultAcceptor.add_result" title="Permalink to this definition">¶</a></dt>
+<dd><p>Adds results to the ResultAcceptor</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>results</strong> (<em>Union</em><em>[</em><em>Any</em><em>, </em><a class="reference internal" href="#brainlib.pipeline.Param" title="brainlib.pipeline.profiling.param.Param"><em>Param</em></a><em>]</em>) – The results to add. If a Param is provided, static typing is used.
+Otherwise the type is inferred</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.BaseResultAcceptor.results">
+<span class="sig-name descname"><span class="pre">results</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.KeyResultMapping" title="brainlib.pipeline.profiling.key_result_mapping.KeyResultMapping"><span class="pre">KeyResultMapping</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.BaseResultAcceptor.results" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of results</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.BaseResultAcceptor.with_key">
+<span class="sig-name descname"><span class="pre">with_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">keys</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.BaseResultAcceptor.with_key" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a ResultAcceptor which adds results with the specified keys</p>
+<p>If this ResultAcceptor already has keys, the already existing keys are prepended</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>keys</strong> (<em>Union</em><em>[</em><em>Any</em><em>, </em><a class="reference internal" href="#brainlib.pipeline.Param" title="brainlib.pipeline.profiling.param.Param"><em>Param</em></a><em>]</em>) – A list of keys to add. If a Param is provided, static typing is used.
+Otherwise the type is inferred</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A ResultAcceptor which adds all results with the specified keys.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.ResultAcceptor" title="brainlib.pipeline.profiling.result_acceptor.ResultAcceptor"><em>ResultAcceptor</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParam">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ConfigParam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.ConfigParam" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>One configuration parameter for the configuration schema.</p>
+<p>Used for defining a configuration schema.
+Has an identifier, parameter type and an optional default value. The identifier and the
+parameter type is modelled via Variable class. The identifier string can be accessed via
+identifier class property and the type via var_type class property.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>variable</strong> (<a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><em>Variable</em></a>) – </p></li>
+<li><p><strong>default_value</strong> (<em>Optional</em><em>[</em><em>Any</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParam.default_value">
+<span class="sig-name descname"><span class="pre">default_value</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.ConfigParam.default_value" title="Permalink to this definition">¶</a></dt>
+<dd><p>Optional default value.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParam.identifier">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">identifier</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.ConfigParam.identifier" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the identifier of the variable</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParam.var_type">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">var_type</span></span><em class="property"><span class="pre">:</span> <span class="pre">Type</span></em><a class="headerlink" href="#brainlib.pipeline.ConfigParam.var_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the variable type of the variable</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParam.variable">
+<span class="sig-name descname"><span class="pre">variable</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><span class="pre">Variable</span></a></em><a class="headerlink" href="#brainlib.pipeline.ConfigParam.variable" title="Permalink to this definition">¶</a></dt>
+<dd><p>Defines the identifier and parameter type.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParamValues">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ConfigParamValues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.ConfigParamValues" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A value set for a configuration parameter.</p>
+<p>After a configuration schema got specified, this class enables to
+assign a set of configuration parameter for one specific configuration parameter
+within the configuration schema.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>identifier</strong> (<em>str</em>) – </p></li>
+<li><p><strong>values</strong> (<em>List</em><em>[</em><em>Any</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParamValues.identifier">
+<span class="sig-name descname"><span class="pre">identifier</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.ConfigParamValues.identifier" title="Permalink to this definition">¶</a></dt>
+<dd><p>The identifier of the according ConfigParam.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConfigParamValues.values">
+<span class="sig-name descname"><span class="pre">values</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.ConfigParamValues.values" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set of values for the configuration parameter.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Connection">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Connection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output_property</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_property</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">ConnectionType.NO_SPLIT</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Connection" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Connection object.</p>
+<p>Connects an InputProperty with an OutputProperty.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>output_property</strong> (<a class="reference internal" href="#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.property.OutputProperty"><em>OutputProperty</em></a>) – </p></li>
+<li><p><strong>input_property</strong> (<a class="reference internal" href="#brainlib.pipeline.InputProperty" title="brainlib.pipeline.property.InputProperty"><em>InputProperty</em></a>) – </p></li>
+<li><p><strong>connection_type</strong> (<a class="reference internal" href="#brainlib.pipeline.ConnectionType" title="brainlib.pipeline.connection.ConnectionType"><em>ConnectionType</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Connection.connection_type">
+<span class="sig-name descname"><span class="pre">connection_type</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.ConnectionType" title="brainlib.pipeline.connection.ConnectionType"><span class="pre">ConnectionType</span></a></em><a class="headerlink" href="#brainlib.pipeline.Connection.connection_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>The type of the connection.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Connection.input_property">
+<span class="sig-name descname"><span class="pre">input_property</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.InputProperty" title="brainlib.pipeline.property.InputProperty"><span class="pre">InputProperty</span></a></em><a class="headerlink" href="#brainlib.pipeline.Connection.input_property" title="Permalink to this definition">¶</a></dt>
+<dd><p>One end of the Connection.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Connection.output_property">
+<span class="sig-name descname"><span class="pre">output_property</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.property.OutputProperty"><span class="pre">OutputProperty</span></a></em><a class="headerlink" href="#brainlib.pipeline.Connection.output_property" title="Permalink to this definition">¶</a></dt>
+<dd><p>The other end of the Connection.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConnectionType">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ConnectionType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.ConnectionType" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">enum.Enum</span></code></p>
+<p>An enumeration.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConnectionType.MERGE">
+<span class="sig-name descname"><span class="pre">MERGE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Merge'</span></em><a class="headerlink" href="#brainlib.pipeline.ConnectionType.MERGE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConnectionType.NO_SPLIT">
+<span class="sig-name descname"><span class="pre">NO_SPLIT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'NoSplit'</span></em><a class="headerlink" href="#brainlib.pipeline.ConnectionType.NO_SPLIT" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.ConnectionType.SPLIT">
+<span class="sig-name descname"><span class="pre">SPLIT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Split'</span></em><a class="headerlink" href="#brainlib.pipeline.ConnectionType.SPLIT" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.DefaultTask">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">DefaultTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.DefaultTask" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.TaskExtended" title="brainlib.pipeline.task.TaskExtended"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.task.TaskExtended</span></code></a></p>
+<p>Default task which does nothing, and has no Input or OutputAdapters</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>node</strong> (<a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.DefaultTask.input_variables">
+<span class="sig-name descname"><span class="pre">input_variables</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Type</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{}</span></em><a class="headerlink" href="#brainlib.pipeline.DefaultTask.input_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>Input variables of the NodeSchema. Has to be specified in order to call get_node_schema()</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.DefaultTask.output_variables">
+<span class="sig-name descname"><span class="pre">output_variables</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Type</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{}</span></em><a class="headerlink" href="#brainlib.pipeline.DefaultTask.output_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>Output variables of the NodeSchema. Has to be specified in order to call get_node_schema()</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.DefaultTask.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_acceptor</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.DefaultTask.run" title="Permalink to this definition">¶</a></dt>
+<dd><p>Method to execute the task.
+:param inputs: The inputs for the task execution.
+:param result_acceptor: Can be used to add results</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The outputs with the output variable identifier as keys from the node above.
+- Optional[str]: The output case.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>Dict[str, Any]</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inputs</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – </p></li>
+<li><p><strong>result_acceptor</strong> (<a class="reference internal" href="#brainlib.pipeline.ResultAcceptor" title="brainlib.pipeline.profiling.result_acceptor.ResultAcceptor"><em>ResultAcceptor</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.DefaultTask.schema_name">
+<span class="sig-name descname"><span class="pre">schema_name</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">'default'</span></em><a class="headerlink" href="#brainlib.pipeline.DefaultTask.schema_name" title="Permalink to this definition">¶</a></dt>
+<dd><p>Schema name of the NodeSchema. If not specified, the class name is used.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="brainlib.pipeline.DuplicateKeyException">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DuplicateKeyException</span></span><a class="headerlink" href="#brainlib.pipeline.DuplicateKeyException" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>Raised, if multiple keys have the same identifier</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.InputAdapter">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">InputAdapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">properties</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.InputAdapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Adapter" title="brainlib.pipeline.adapter.Adapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.adapter.Adapter</span></code></a>[<a class="reference internal" href="#brainlib.pipeline.InputProperty" title="brainlib.pipeline.property.InputProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.property.InputProperty</span></code></a>]</p>
+<p>Defines one input appendage of a Node.</p>
+<p>Consists of InputProperties, which can be connected to OutputProperties of
+an according OutputAdapter.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InputAdapter.connections">
+<span class="sig-name descname"><span class="pre">connections</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.Connection" title="brainlib.pipeline.Connection"><span class="pre">Connection</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.InputAdapter.connections" title="Permalink to this definition">¶</a></dt>
+<dd><p>All the Connection instances which are interconnected with the Adapter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InputAdapter.node">
+<span class="sig-name descname"><span class="pre">node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.Node"><span class="pre">Node</span></a></em><a class="headerlink" href="#brainlib.pipeline.InputAdapter.node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The corresponding Node.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InputAdapter.properties">
+<span class="sig-name descname"><span class="pre">properties</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.InputAdapter.properties" title="Permalink to this definition">¶</a></dt>
+<dd><p>Defines the properties of the adapter.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.InputProperty">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">InputProperty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.InputProperty" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Property" title="brainlib.pipeline.property.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.property.Property</span></code></a></p>
+<p>Implements Property for InputAdapter and thus represents a variable element of an input adapter.</p>
+<p>Can be connected to a output property via Connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>variable</strong> (<a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><em>Variable</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InputProperty.adapter">
+<span class="sig-name descname"><span class="pre">adapter</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.InputAdapter" title="brainlib.pipeline.adapter.InputAdapter"><span class="pre">InputAdapter</span></a></em><a class="headerlink" href="#brainlib.pipeline.InputProperty.adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>The adapter to which this property belongs to.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaNodeConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">InstanceMetaNodeConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">meta_node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.InstanceMetaNodeConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Configuration instance for a meta node.</p>
+<p>InstanceMetaNodeConfig is unambiguous - a MetaNode can be executed in a unequivocally way
+with the information provided by this class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>meta_node</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><em>MetaNode</em></a>) – </p></li>
+<li><p><strong>values</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaNodeConfig.meta_node">
+<span class="sig-name descname"><span class="pre">meta_node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><span class="pre">MetaNode</span></a></em><a class="headerlink" href="#brainlib.pipeline.InstanceMetaNodeConfig.meta_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The according MetaNode.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaNodeConfig.values">
+<span class="sig-name descname"><span class="pre">values</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.InstanceMetaNodeConfig.values" title="Permalink to this definition">¶</a></dt>
+<dd><p>The values for the configuration parameters.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaPipelineConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">InstanceMetaPipelineConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_configs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.InstanceMetaPipelineConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSetLike" title="brainlib.pipeline.configuration.meta_pipeline_config_set_like.MetaPipelineConfigSetLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.configuration.meta_pipeline_config_set_like.MetaPipelineConfigSetLike</span></code></a></p>
+<p>Configuration instance for a meta pipeline.</p>
+<p>InstanceMetaNodeConfig is unambiguous - a MetaPipeline can be executed in a unequivocally way
+with this class. Consists of a list of InstanceMetaNodeConfig, which has the same number of elements as
+the pipeline itself. Every InstanceMetaNodeConfig is mapped to a corresponding MetaNode in the
+MetaPipeline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p></li>
+<li><p><strong>node_configs</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.InstanceMetaNodeConfig" title="brainlib.pipeline.configuration.instance_meta_node_config.InstanceMetaNodeConfig"><em>InstanceMetaNodeConfig</em></a><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaPipelineConfig.node_configs">
+<span class="sig-name descname"><span class="pre">node_configs</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.InstanceMetaNodeConfig" title="brainlib.pipeline.configuration.instance_meta_node_config.InstanceMetaNodeConfig"><span class="pre">InstanceMetaNodeConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.InstanceMetaPipelineConfig.node_configs" title="Permalink to this definition">¶</a></dt>
+<dd><p>The list of meta node configurations.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaPipelineConfig.pipeline">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><span class="pre">MetaPipeline</span></a></em><a class="headerlink" href="#brainlib.pipeline.InstanceMetaPipelineConfig.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated MetaPipeline</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.InstanceMetaPipelineConfig.to_meta_pipeline_config_set">
+<span class="sig-name descname"><span class="pre">to_meta_pipeline_config_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.InstanceMetaPipelineConfig.to_meta_pipeline_config_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts this instance into a MetaPipelineConfigSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created MetaPipelineConfigSet</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSet" title="brainlib.pipeline.configuration.meta_pipeline_config_set.MetaPipelineConfigSet"><em>MetaPipelineConfigSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyGenerator">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">KeyGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.KeyGenerator" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Generates Key tuples/ list of Keys.</p>
+<p>Provides static methods for Key tuple generation to ensure uniformity of the Key tuples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>config</strong> (<em>pipeline_instance_meta_pipeline_config.InstanceMetaPipelineConfig</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyGenerator.config_keys">
+<span class="sig-name descname"><span class="pre">config_keys</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">brainlib.pipeline.profiling.result_entry.ResultEntry</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.KeyGenerator.config_keys" title="Permalink to this definition">¶</a></dt>
+<dd><p>Configuration keys</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyGenerator.to_global_mapping">
+<span class="sig-name descname"><span class="pre">to_global_mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key_result_mapping</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.KeyGenerator.to_global_mapping" title="Permalink to this definition">¶</a></dt>
+<dd><p>Maps local KeyResultMapping to a global KeyResultMapping</p>
+<p>Order guarantees that config keys come first, followed by the MetaNode, last come local keys</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>key_result_mapping</strong> (<a class="reference internal" href="#brainlib.pipeline.KeyResultMapping" title="brainlib.pipeline.profiling.key_result_mapping.KeyResultMapping"><em>KeyResultMapping</em></a>) – KeyResultMapping to transform</p></li>
+<li><p><strong>meta_node</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><em>MetaNode</em></a>) – The regarding meta node</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The global KeyResultMapping including config keys and MetaNode key</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.KeyResultMapping" title="brainlib.pipeline.profiling.key_result_mapping.KeyResultMapping"><em>KeyResultMapping</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyResultIdentifierConflictException">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">KeyResultIdentifierConflictException</span></span><a class="headerlink" href="#brainlib.pipeline.KeyResultIdentifierConflictException" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>Raised if an identifier is used for both a key and a result</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyResultMapping">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">KeyResultMapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keys</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.KeyResultMapping" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Key Result Tuple.</p>
+<p>Maps a Key tuple/ list of Keys to a profiling Result, thus gives a profiling result context.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>keys</strong> (<em>List</em><em>[</em><em>brainlib.pipeline.profiling.result_entry.ResultEntry</em><em>]</em>) – </p></li>
+<li><p><strong>result</strong> (<em>brainlib.pipeline.profiling.result_entry.ResultEntry</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyResultMapping.keys">
+<span class="sig-name descname"><span class="pre">keys</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">brainlib.pipeline.profiling.result_entry.ResultEntry</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.KeyResultMapping.keys" title="Permalink to this definition">¶</a></dt>
+<dd><p>Key list of Keys</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.KeyResultMapping.result">
+<span class="sig-name descname"><span class="pre">result</span></span><em class="property"><span class="pre">:</span> <span class="pre">brainlib.pipeline.profiling.result_entry.ResultEntry</span></em><a class="headerlink" href="#brainlib.pipeline.KeyResultMapping.result" title="Permalink to this definition">¶</a></dt>
+<dd><p>The profiling result.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaNode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">begin_node</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_node</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaNode" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Positionable" title="brainlib.pipeline.positionable.Positionable"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.positionable.Positionable</span></code></a></p>
+<p>Bundle of Nodes.</p>
+<p>For its set of nodes it includes information about the configuration parameters.
+It is defined via a begin and an end Node. The rest of the set of Nodes can be determined recursively.
+The configuration is done via a configuration adapter, which is connected to only the Nodes within the MetaNode.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>str</em>) – </p></li>
+<li><p><strong>begin_node</strong> (<a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – </p></li>
+<li><p><strong>end_node</strong> (<a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – </p></li>
+<li><p><strong>config_schema</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaNodeConfigSchema" title="brainlib.pipeline.configuration.meta_node_config_schema.MetaNodeConfigSchema"><em>MetaNodeConfigSchema</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode.begin_node">
+<span class="sig-name descname"><span class="pre">begin_node</span></span><em class="property"><span class="pre">:</span> <span class="pre">pipeline_node.Node</span></em><a class="headerlink" href="#brainlib.pipeline.MetaNode.begin_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The first Node of the MetaNode</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode.config_node">
+<span class="sig-name descname"><span class="pre">config_node</span></span><em class="property"><span class="pre">:</span> <span class="pre">pipeline_node.Node</span></em><a class="headerlink" href="#brainlib.pipeline.MetaNode.config_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The configuration node, which distributes the configuration variables to the
+underlying nodes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode.config_schema">
+<span class="sig-name descname"><span class="pre">config_schema</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaNodeConfigSchema" title="brainlib.pipeline.MetaNodeConfigSchema"><span class="pre">MetaNodeConfigSchema</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaNode.config_schema" title="Permalink to this definition">¶</a></dt>
+<dd><p>The configuration schema of the MetaNode.
+Corresponds to the according configuration output adapter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode.end_node">
+<span class="sig-name descname"><span class="pre">end_node</span></span><em class="property"><span class="pre">:</span> <span class="pre">pipeline_node.Node</span></em><a class="headerlink" href="#brainlib.pipeline.MetaNode.end_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The last Node of the MetaNode</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.MetaNode.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Unique identifier of the MetaNode</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNode.pipeline">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">pipeline_meta_pipeline.MetaPipeline</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaNode.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Corresponding MetaNode. Is specified when assigning the MetaNode
+to a MetaPipeline. See MetaPipeline</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaNodeConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">meta_node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extended_params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Contains information about a single extended configuration of a meta node.</p>
+<p>When for a meta node, which contains a configuration schema, multiple values for one configuration parameter
+are meant to be tested, a MetaNodeConfig can be instantiated. It contains a list of values for each configuration
+parameter of the associated meta node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>meta_node</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><em>MetaNode</em></a>) – </p></li>
+<li><p><strong>extended_params</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.ConfigParamValues" title="brainlib.pipeline.configuration.config_param_values.ConfigParamValues"><em>ConfigParamValues</em></a><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfig.create_instances">
+<span class="sig-name descname"><span class="pre">create_instances</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfig.create_instances" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates unambiguous configuration tuples with which the associated meta node can be executed.</p>
+<p>It is required, that for each ConfigParam a ConfigParamValues is specified in self.extended_params (The order
+does not matter).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><dl class="simple">
+<dt>list of InstanceMetaNodeConfig, thus a list of configuration compositions for which a meta node can be</dt><dd><p>executed.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>UnsuitableExtendedParamsException</strong> – if the extended_params does not fit with the config_params of the
+    config schema.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>List</em>[<a class="reference internal" href="#brainlib.pipeline.InstanceMetaNodeConfig" title="brainlib.pipeline.configuration.instance_meta_node_config.InstanceMetaNodeConfig"><em>InstanceMetaNodeConfig</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfig.extended_params">
+<span class="sig-name descname"><span class="pre">extended_params</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.ConfigParamValues" title="brainlib.pipeline.configuration.config_param_values.ConfigParamValues"><span class="pre">ConfigParamValues</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfig.extended_params" title="Permalink to this definition">¶</a></dt>
+<dd><p>The sets of values for corresponding configuration parameter. Each ConfigParamValues has to contain the
+identifier of an existing ConfigParam in the associated meta node.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfig.meta_node">
+<span class="sig-name descname"><span class="pre">meta_node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><span class="pre">MetaNode</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfig.meta_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated meta node.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfig.schema">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">schema</span></span><em class="property"><span class="pre">:</span> <span class="pre">brainlib.pipeline.configuration.meta_node_config_schema.MetaNodeConfigSchema</span></em><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfig.schema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the config_schema of the associated meta node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p>(<a class="reference internal" href="#brainlib.pipeline.MetaNodeConfigSchema" title="brainlib.pipeline.MetaNodeConfigSchema"><em>MetaNodeConfigSchema</em></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfigSchema">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaNodeConfigSchema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfigSchema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Defines the configuration scheme of a meta node.</p>
+<p>Contains configuration parameter (ConfigParam) for a meta node and therefore defines what parameter a meta node
+needs for configuration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>config_params</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><a class="reference internal" href="#brainlib.pipeline.ConfigParam" title="brainlib.pipeline.configuration.config_param.ConfigParam"><em>ConfigParam</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfigSchema.config_params">
+<span class="sig-name descname"><span class="pre">config_params</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.pipeline.ConfigParam" title="brainlib.pipeline.configuration.config_param.ConfigParam"><span class="pre">ConfigParam</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfigSchema.config_params" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dictionary of configuration parameter for the meta node.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfigSchema.create_default_instance">
+<span class="sig-name descname"><span class="pre">create_default_instance</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfigSchema.create_default_instance" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a default instance using the default parameters.</p>
+<p>Returns: The default InstanceMetaNodeConfig.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.InstanceMetaNodeConfig" title="brainlib.pipeline.configuration.instance_meta_node_config.InstanceMetaNodeConfig"><em>InstanceMetaNodeConfig</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaNodeConfigSchema.meta_node">
+<span class="sig-name descname"><span class="pre">meta_node</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><span class="pre">MetaNode</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaNodeConfigSchema.meta_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The meta node corresponding to this schema.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipeline">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaPipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>List of MetaNodes.</p>
+<p>Defines a pipeline as a directed, acyclic graph of MetaNodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>str</em>) – </p></li>
+<li><p><strong>meta_nodes</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><em>MetaNode</em></a><em>]</em>) – </p></li>
+<li><p><strong>description</strong> (<em>str</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipeline.config_schema">
+<span class="sig-name descname"><span class="pre">config_schema</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSchema" title="brainlib.pipeline.configuration.meta_pipeline_config_schema.MetaPipelineConfigSchema"><span class="pre">MetaPipelineConfigSchema</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaPipeline.config_schema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Contains the config schemas for all MetaNodes</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipeline.description">
+<span class="sig-name descname"><span class="pre">description</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipeline.description" title="Permalink to this definition">¶</a></dt>
+<dd><p>Describes what the MetaPipeline is for</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipeline.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipeline.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Identifier of the MetaPipeline.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipeline.meta_nodes">
+<span class="sig-name descname"><span class="pre">meta_nodes</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.MetaNode" title="brainlib.pipeline.meta_node.MetaNode"><span class="pre">MetaNode</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipeline.meta_nodes" title="Permalink to this definition">¶</a></dt>
+<dd><p>The list of MetaNodes out of which the meta pipeline consists of.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaPipelineConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extended_configs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSetLike" title="brainlib.pipeline.configuration.meta_pipeline_config_set_like.MetaPipelineConfigSetLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.configuration.meta_pipeline_config_set_like.MetaPipelineConfigSetLike</span></code></a></p>
+<p>Contains all necessary information about a single extended configuration of a meta pipeline.</p>
+<p>Default values which are not further specified can be found in the meta pipeline configuration scheme of the
+meta pipeline. Information regarding multiple values for one configuration parameter
+can be found in the extended configurations which is a list of MetaNodeConfig (see MetaNodeConfig).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p></li>
+<li><p><strong>extended_configs</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.MetaNodeConfig" title="brainlib.pipeline.configuration.meta_node_config.MetaNodeConfig"><em>MetaNodeConfig</em></a><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfig.create_instances">
+<span class="sig-name descname"><span class="pre">create_instances</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfig.create_instances" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates unambiguous configuration tuples with which the associated meta pipeline can be executed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>list of InstanceMetaNodePipeline, thus a list of configuration compositions for which a meta pipeline can be
+executed.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>List</em>[<a class="reference internal" href="#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfig.extended_configs">
+<span class="sig-name descname"><span class="pre">extended_configs</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.MetaNodeConfig" title="brainlib.pipeline.configuration.meta_node_config.MetaNodeConfig"><span class="pre">MetaNodeConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfig.extended_configs" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of extended meta node configurations. The list only contains meta node configs for meta nodes, for which
+a set of configuration values is inserted.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfig.pipeline">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><span class="pre">MetaPipeline</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfig.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated pipeline.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfig.to_meta_pipeline_config_set">
+<span class="sig-name descname"><span class="pre">to_meta_pipeline_config_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfig.to_meta_pipeline_config_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts this instance into a MetaPipelineConfigSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created MetaPipelineConfigSet</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSet" title="brainlib.pipeline.configuration.meta_pipeline_config_set.MetaPipelineConfigSet"><em>MetaPipelineConfigSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSchema">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaPipelineConfigSchema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSchema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Contains all information about the configuration scheme of a meta pipeline.</p>
+<p>Consists of a list of configuration schemes for each meta node of the associated pipeline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>pipeline</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSchema.create_default_instance">
+<span class="sig-name descname"><span class="pre">create_default_instance</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSchema.create_default_instance" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a default configuration instance.</p>
+<dl class="simple">
+<dt>Creates a default configuration instance based on the default values of the underlying meta node config</dt><dd><p>schemes. Returns None if self.node_schemes is empty List.</p>
+</dd>
+</dl>
+<p>Returns: Default instance which is None if node_schemes is empty.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Optional</em>[<a class="reference internal" href="#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSchema.node_schemes">
+<span class="sig-name descname"><span class="pre">node_schemes</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.MetaNodeConfigSchema" title="brainlib.pipeline.configuration.meta_node_config_schema.MetaNodeConfigSchema"><span class="pre">MetaNodeConfigSchema</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSchema.node_schemes" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of configuration schemes for each meta node.
+Must have the same number of elements as the number of meta nodes in the associated meta pipeline.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSchema.pipeline">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><span class="pre">MetaPipeline</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSchema.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Associated MetaPipeline</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSet">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaPipelineConfigSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">configs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSet" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSetLike" title="brainlib.pipeline.configuration.meta_pipeline_config_set_like.MetaPipelineConfigSetLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.configuration.meta_pipeline_config_set_like.MetaPipelineConfigSetLike</span></code></a></p>
+<p>Set of extended configurations of a meta pipeline.</p>
+<p>Collects extended configurations which are unrelated to each other for a given pipeline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p></li>
+<li><p><strong>configs</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfig" title="brainlib.pipeline.configuration.meta_pipeline_config.MetaPipelineConfig"><em>MetaPipelineConfig</em></a><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSet.configs">
+<span class="sig-name descname"><span class="pre">configs</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfig" title="brainlib.pipeline.configuration.meta_pipeline_config.MetaPipelineConfig"><span class="pre">MetaPipelineConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSet.configs" title="Permalink to this definition">¶</a></dt>
+<dd><p>The set of meta pipeline configurations.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSet.create_instances">
+<span class="sig-name descname"><span class="pre">create_instances</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSet.create_instances" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates pipeline configuration instances from the given pipeline configurations.</p>
+<p>Returns: List of InstanceMetaPipelineConfig for the according meta pipeline, which can be used to execute
+the pipeline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>List</em>[<a class="reference internal" href="#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSet.pipeline">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><span class="pre">MetaPipeline</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSet.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated meta pipeline.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSet.to_meta_pipeline_config_set">
+<span class="sig-name descname"><span class="pre">to_meta_pipeline_config_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSet.to_meta_pipeline_config_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts this instance into a MetaPipelineConfigSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created MetaPipelineConfigSet</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSet" title="brainlib.pipeline.configuration.meta_pipeline_config_set.MetaPipelineConfigSet"><em>MetaPipelineConfigSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSetLike">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaPipelineConfigSetLike</span></span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSetLike" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Interface for classes which can be converted into a MetaPipelineConfigSet</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineConfigSetLike.to_meta_pipeline_config_set">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">to_meta_pipeline_config_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineConfigSetLike.to_meta_pipeline_config_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts this instance into a MetaPipelineConfigSet</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created MetaPipelineConfigSet</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.pipeline.MetaPipelineConfigSet" title="brainlib.pipeline.configuration.meta_pipeline_config_set.MetaPipelineConfigSet"><em>MetaPipelineConfigSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MetaPipelineResults</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_checking</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interfere_types</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Collects profiling results for a pipeline.</p>
+<p>Each key/metric has exactly one value type. To export the results into an
+interpretable data format, the method to_data_frame can be used.</p>
+<p>Also Ensures, that each row in the dataframe / list entry has following uniform scheme:
+(meta_node, x_1, …, x_c, y_1, …, y_l, metric_1, metric_2, …)
+where x_1, …, x_c are all ConfigParams from the MetaPipelineConfigSchema with c as the number of ConfigParams,
+y_1, …, y_l are all local keys ever used in each collected profiling result with l as the number of
+local keys, where metric_1, metric_2, … are the metrics of the profiling result
+and meta_node is the identifier of the meta node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p></li>
+<li><p><strong>results</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.KeyResultMapping" title="brainlib.pipeline.profiling.key_result_mapping.KeyResultMapping"><em>KeyResultMapping</em></a><em>]</em>) – </p></li>
+<li><p><strong>type_checking</strong> (<em>bool</em>) – </p></li>
+<li><p><strong>interfere_types</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults.pipeline">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><span class="pre">MetaPipeline</span></a></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated pipeline.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults.prefix_identifier_lookup">
+<span class="sig-name descname"><span class="pre">prefix_identifier_lookup</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults.prefix_identifier_lookup" title="Permalink to this definition">¶</a></dt>
+<dd><p>Lookup for names with prefix identifiers</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults.results">
+<span class="sig-name descname"><span class="pre">results</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.KeyResultMapping" title="brainlib.pipeline.profiling.key_result_mapping.KeyResultMapping"><span class="pre">KeyResultMapping</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults.results" title="Permalink to this definition">¶</a></dt>
+<dd><p>This attribute contains the collected results.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults.to_list">
+<span class="sig-name descname"><span class="pre">to_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefixes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults.to_list" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts the collected results to a List of dicts.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>prefixes</strong> (<em>bool</em>) – Whether key identifier prefixes should be used.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A list with an entry for each row in the dataframe. Each dict has the same keys
+and also the same order of keys.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>List</em>[<em>Dict</em>[<em>str</em>, <em>Optional</em>[<em>Any</em>]]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults.to_pandas_data_frame">
+<span class="sig-name descname"><span class="pre">to_pandas_data_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefixes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults.to_pandas_data_frame" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts the collected results to a pandas data frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>prefixes</strong> (<em>bool</em>) – Whether key identifier prefixes should be used.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p>pandas.core.frame.DataFrame</p>
+</dd>
+</dl>
+<p>Returns: A pandas data frame containing the collected profiling results.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.MetaPipelineResults.types">
+<span class="sig-name descname"><span class="pre">types</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Type</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.MetaPipelineResults.types" title="Permalink to this definition">¶</a></dt>
+<dd><p>Maps a metric identifier to exactly one metric type.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Positionable" title="brainlib.pipeline.positionable.Positionable"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.positionable.Positionable</span></code></a></p>
+<p>Describes one specific step in the pipeline.</p>
+<p>Is always related to a NodeSchema. Has 0..* OutputAdapter and 0..* InputAdapter.
+The properties of an OutputAdapter are generated from the input_variables and output_variables
+from NodeSchema. Task creation is done through the related NodeSchema.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>str</em>) – </p></li>
+<li><p><strong>schema</strong> (<a class="reference internal" href="#brainlib.pipeline.NodeSchema" title="brainlib.pipeline.node_schema.NodeSchema"><em>NodeSchema</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node.cases">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cases</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Optional[str]]</span></em><a class="headerlink" href="#brainlib.pipeline.Node.cases" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the select cases of the Node.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node.create_input_adapter">
+<span class="sig-name descname"><span class="pre">create_input_adapter</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Node.create_input_adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Since by instantiation only OutputAdapter are generated, this method
+implements creation of an input adapter. It calls the input variable scheme provided by
+NodeSchema and appends a new InputAdapter to the input_adapter list.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.InputAdapter" title="brainlib.pipeline.adapter.InputAdapter"><em>InputAdapter</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.Node.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Name of the Node.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node.input_adapters">
+<span class="sig-name descname"><span class="pre">input_adapters</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">pipeline_adapter.InputAdapter</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.Node.input_adapters" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of input adapter appended to the Node.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node.output_adapters">
+<span class="sig-name descname"><span class="pre">output_adapters</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">pipeline_adapter.OutputAdapter</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.Node.output_adapters" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dictionary of output adapter appended to the Node. Keys are the select cases.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Node.schema">
+<span class="sig-name descname"><span class="pre">schema</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.NodeSchema" title="brainlib.pipeline.NodeSchema"><span class="pre">NodeSchema</span></a></em><a class="headerlink" href="#brainlib.pipeline.Node.schema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Related NodeSchema.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.NodeSchema">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">NodeSchema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_variables</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_variables</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.NodeSchema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>The schema of a Node.</p>
+<p>Defines the interface of a concrete NodeSchema, from which a Node can be created.
+It includes Task creation and which input- and output variables are needed or resulting, respectively.
+Select_cases can be specified for multiple output events.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>str</em>) – </p></li>
+<li><p><strong>output_variables</strong> (<em>Dict</em><em>[</em><em>Optional</em><em>[</em><em>str</em><em>]</em><em>, </em><em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><em>Variable</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_variables</strong> (<em>List</em><em>[</em><a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><em>Variable</em></a><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.NodeSchema.cases">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cases</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Optional[str]]</span></em><a class="headerlink" href="#brainlib.pipeline.NodeSchema.cases" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the select cases of the Node.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.NodeSchema.create_task">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">create_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.NodeSchema.create_task" title="Permalink to this definition">¶</a></dt>
+<dd><p>Task creation method.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>node</strong> (<a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – The node from which the task is created.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.pipeline.Task" title="brainlib.pipeline.task.Task"><em>Task</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.NodeSchema.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.NodeSchema.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>The unique id of the NodeSchema</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.NodeSchema.input_variables">
+<span class="sig-name descname"><span class="pre">input_variables</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><span class="pre">Variable</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.NodeSchema.input_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>The needed input variables before executing the Task corresponding
+to this NodeSchema.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.NodeSchema.output_variables">
+<span class="sig-name descname"><span class="pre">output_variables</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><span class="pre">Variable</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.NodeSchema.output_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>The resulting variables after executing the Task corresponding to
+this NodeSchema. Since a Task can have different outputs depending on the actual execution, output
+variables are modelled via a dictionary where the keys are the select cases.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.OutputAdapter">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">OutputAdapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">properties</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.OutputAdapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Adapter" title="brainlib.pipeline.adapter.Adapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.adapter.Adapter</span></code></a>[<a class="reference internal" href="#brainlib.pipeline.OutputProperty" title="brainlib.pipeline.property.OutputProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.property.OutputProperty</span></code></a>]</p>
+<p>Defines one output appendage of a Node.</p>
+<p>Consists of OutputProperties, which can be connected to InputProperties of
+an according InputAdapter.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.OutputAdapter.case">
+<span class="sig-name descname"><span class="pre">case</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.OutputAdapter.case" title="Permalink to this definition">¶</a></dt>
+<dd><p>The case of the output adapter.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.OutputAdapter.cases">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cases</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[str]</span></em><a class="headerlink" href="#brainlib.pipeline.OutputAdapter.cases" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns all cases of the interconnected node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises</dt>
+<dd class="field-odd"><p><strong>AdapterNotAssignedToNodeException</strong> – If adapter is not assigned to a node.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.OutputProperty">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">OutputProperty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.OutputProperty" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Property" title="brainlib.pipeline.property.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.property.Property</span></code></a></p>
+<p>Implements Property for OutputAdapter and thus represents a variable element of an output adapter.</p>
+<p>Can be connected to an input property via Connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>variable</strong> (<a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><em>Variable</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.OutputProperty.adapter">
+<span class="sig-name descname"><span class="pre">adapter</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.OutputAdapter" title="brainlib.pipeline.adapter.OutputAdapter"><span class="pre">OutputAdapter</span></a></em><a class="headerlink" href="#brainlib.pipeline.OutputProperty.adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>The adapter to which this property belongs to.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Param">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Param</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Param" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Key or result with a static type</p>
+<p>Can be used to provide a static type with a key or result
+so that further added keys or results can be type checked</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>Optional</em><em>[</em><em>Any</em><em>]</em>) – </p></li>
+<li><p><strong>var_type</strong> (<em>Optional</em><em>[</em><em>Type</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Param.value">
+<span class="sig-name descname"><span class="pre">value</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.Param.value" title="Permalink to this definition">¶</a></dt>
+<dd><p>Value of the key or result</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Param.var_type">
+<span class="sig-name descname"><span class="pre">var_type</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Type</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.Param.var_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Type of the key or result</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Position">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Position" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Position of a Node, used by the web ui</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<em>float</em>) – </p></li>
+<li><p><strong>y</strong> (<em>float</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Position.x">
+<span class="sig-name descname"><span class="pre">x</span></span><em class="property"><span class="pre">:</span> <span class="pre">float</span></em><a class="headerlink" href="#brainlib.pipeline.Position.x" title="Permalink to this definition">¶</a></dt>
+<dd><p>x coordinate of the position</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Position.y">
+<span class="sig-name descname"><span class="pre">y</span></span><em class="property"><span class="pre">:</span> <span class="pre">float</span></em><a class="headerlink" href="#brainlib.pipeline.Position.y" title="Permalink to this definition">¶</a></dt>
+<dd><p>y coordinate of the position</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Positionable">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Positionable</span></span><a class="headerlink" href="#brainlib.pipeline.Positionable" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>entity which can be positioned in the web UI</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Positionable.position">
+<span class="sig-name descname"><span class="pre">position</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.pipeline.Position" title="brainlib.pipeline.positionable.Position"><span class="pre">Position</span></a><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#brainlib.pipeline.Positionable.position" title="Permalink to this definition">¶</a></dt>
+<dd><p>position of the positionable node</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Property">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Property" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Element of an Adapter which represents a single variable.</p>
+<p>Can be connected to property of the oppositional type via Connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>variable</strong> (<a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><em>Variable</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Property.adapter">
+<span class="sig-name descname"><span class="pre">adapter</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.Adapter" title="brainlib.pipeline.adapter.Adapter"><span class="pre">Adapter</span></a></em><a class="headerlink" href="#brainlib.pipeline.Property.adapter" title="Permalink to this definition">¶</a></dt>
+<dd><p>The adapter to which the property belongs to</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.Property.identifier">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">identifier</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.Property.identifier" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the identifier of the variable.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.Property.var_type">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">var_type</span></span><em class="property"><span class="pre">:</span> <span class="pre">Type</span></em><a class="headerlink" href="#brainlib.pipeline.Property.var_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the variable type of the variable.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Property.variable">
+<span class="sig-name descname"><span class="pre">variable</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.Variable" title="brainlib.pipeline.variable.Variable"><span class="pre">Variable</span></a></em><a class="headerlink" href="#brainlib.pipeline.Property.variable" title="Permalink to this definition">¶</a></dt>
+<dd><p>The Variable of the property.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.ResultAcceptor">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ResultAcceptor</span></span><a class="headerlink" href="#brainlib.pipeline.ResultAcceptor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Used to simplify collecting KeyResultMappings</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.ResultAcceptor.add_result">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">add_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">results</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.ResultAcceptor.add_result" title="Permalink to this definition">¶</a></dt>
+<dd><p>Adds results to the ResultAcceptor</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>results</strong> (<em>Union</em><em>[</em><em>Any</em><em>, </em><a class="reference internal" href="#brainlib.pipeline.Param" title="brainlib.pipeline.profiling.param.Param"><em>Param</em></a><em>]</em>) – The results to add. If a Param is provided, static typing is used.
+Otherwise the type is inferred</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.ResultAcceptor.with_key">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">with_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">keys</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.ResultAcceptor.with_key" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a ResultAcceptor which adds results with the specified keys</p>
+<p>If this ResultAcceptor already has keys, the already existing keys are prepended</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>keys</strong> (<em>Union</em><em>[</em><em>Any</em><em>, </em><a class="reference internal" href="#brainlib.pipeline.Param" title="brainlib.pipeline.profiling.param.Param"><em>Param</em></a><em>]</em>) – A list of keys to add. If a Param is provided, static typing is used.
+Otherwise the type is inferred</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A ResultAcceptor which adds all results with the specified keys.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.ResultAcceptor" title="brainlib.pipeline.profiling.result_acceptor.ResultAcceptor"><em>ResultAcceptor</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Task">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Task" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>An executable task within the pipeline.
+Regarding the context, at which part of the pipeline this task should be executed, it is always associated to a
+Node. If the task returns a profiling result, it can be passed as return argument of the run method.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>node</strong> (<a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Task.node">
+<span class="sig-name descname"><span class="pre">node</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><span class="pre">Node</span></a></em><a class="headerlink" href="#brainlib.pipeline.Task.node" title="Permalink to this definition">¶</a></dt>
+<dd><p>The associated Node and therefore the location of the task within the pipeline.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.Task.run">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_acceptor</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Task.run" title="Permalink to this definition">¶</a></dt>
+<dd><p>Method to execute the task.
+:param inputs: The inputs for the task execution.
+:param result_acceptor: Can be used to add results</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The outputs with the output variable identifier as keys from the node above.
+- Optional[str]: The output case.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>Dict[str, Any]</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inputs</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – </p></li>
+<li><p><strong>result_acceptor</strong> (<a class="reference internal" href="#brainlib.pipeline.ResultAcceptor" title="brainlib.pipeline.profiling.result_acceptor.ResultAcceptor"><em>ResultAcceptor</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.TaskExtended">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">TaskExtended</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.TaskExtended" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.Task" title="brainlib.pipeline.task.Task"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.task.Task</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Abstract Task class, from which a corresponding NodeSchema can be dynamically instantiated.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>node</strong> (<a class="reference internal" href="#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.TaskExtended.get_node_schema">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">get_node_schema</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.TaskExtended.get_node_schema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dynamically creates a NodeSchema corresponding to this Task.
+:raises InputVariablesNotSpecifiedException: if no input variables are specified.
+:raises OutputVariablesNotSpecifiedException: if no output variables are specified.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.NodeSchema" title="brainlib.pipeline.node_schema.NodeSchema"><em>NodeSchema</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.TaskExtended.input_variables">
+<span class="sig-name descname"><span class="pre">input_variables</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Type</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#brainlib.pipeline.TaskExtended.input_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>Input variables of the NodeSchema. Has to be specified in order to call get_node_schema()</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.TaskExtended.output_variables">
+<span class="sig-name descname"><span class="pre">output_variables</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Type</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#brainlib.pipeline.TaskExtended.output_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>Output variables of the NodeSchema. Has to be specified in order to call get_node_schema()</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.TaskExtended.schema_name">
+<span class="sig-name descname"><span class="pre">schema_name</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#brainlib.pipeline.TaskExtended.schema_name" title="Permalink to this definition">¶</a></dt>
+<dd><p>Schema name of the NodeSchema. If not specified, the class name is used.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.Variable">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Variable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.Variable" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A design time representation of a variable.</p>
+<p>Consists of a variable name and a variable type. It doesn’t contain a concrete value for the variable.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>identifier</strong> (<em>str</em>) – </p></li>
+<li><p><strong>var_type</strong> (<em>Type</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Variable.identifier">
+<span class="sig-name descname"><span class="pre">identifier</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.Variable.identifier" title="Permalink to this definition">¶</a></dt>
+<dd><p>The identifier of the variable.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.Variable.var_type">
+<span class="sig-name descname"><span class="pre">var_type</span></span><em class="property"><span class="pre">:</span> <span class="pre">Type</span></em><a class="headerlink" href="#brainlib.pipeline.Variable.var_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>The type of the variable.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="brainlib.pipeline.WrongTypeException">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">WrongTypeException</span></span><a class="headerlink" href="#brainlib.pipeline.WrongTypeException" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>Raised if a profiling result is passed with the wrong metric or wrong key.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="brainlib.pipeline.generate_node_schema">
+<span class="sig-name descname"><span class="pre">generate_node_schema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.generate_node_schema" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function decorator to convert a function into a RawNodeSchema.</p>
+<p>If a parameter is of type ResultAcceptor, a ResultAcceptor is automatically injected</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>func</strong> – The function to be converted.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A class (RawNodeSchema) which is a subclass of NodeSchema including the function
+the task will carry out.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.NodeSchema" title="brainlib.pipeline.node_schema.NodeSchema"><em>NodeSchema</em></a></p>
+</dd>
+</dl>
+<dl class="simple">
+<dt>Throws:</dt><dd><p>DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice</p>
+</dd>
+</dl>
+</dd></dl>
+
 </div>
 
 

@@ -179,8 +179,380 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="brainlib-pipeline-execution">
-<h1>brainlib.pipeline.execution<a class="headerlink" href="#brainlib-pipeline-execution" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="module-brainlib.pipeline.execution">
+<span id="brainlib-pipeline-execution"></span><h1>brainlib.pipeline.execution<a class="headerlink" href="#module-brainlib.pipeline.execution" title="Permalink to this headline">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.BasePipelineExecutor">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">BasePipelineExecutor</span></span><a class="headerlink" href="#brainlib.pipeline.execution.BasePipelineExecutor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.execution.PipelineExecutor" title="brainlib.pipeline.execution.pipeline_executor.PipelineExecutor"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.execution.pipeline_executor.PipelineExecutor</span></code></a></p>
+<p>Pipeline executor which executes a pipeline without parallelization.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.BasePipelineExecutor.execute_pipeline">
+<span class="sig-name descname"><span class="pre">execute_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.BasePipelineExecutor.execute_pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes the pipeline via the BaseExecutor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline_constraints.html#brainlib.pipeline.constraints.ParsedPipeline" title="brainlib.pipeline.constraints.parsed_pipeline.ParsedPipeline"><em>ParsedPipeline</em></a>) – The parsed pipeline to be executed.</p></li>
+<li><p><strong>pipeline_config</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>) – The configuration with which the pipeline is executed.</p></li>
+<li><p><strong>meta_pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – The meta pipeline of the pipeline.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib.html#brainlib.Config" title="brainlib.config.Config"><em>Config</em></a>) – Defines profiling type interference and checks</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The results of the execution</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineResults" title="brainlib.pipeline.profiling.meta_pipeline_results.MetaPipelineResults"><em>MetaPipelineResults</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.ExecutorBasis">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ExecutorBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.ExecutorBasis" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Executes a pipeline with Ray assistance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline_constraints.html#brainlib.pipeline.constraints.ParsedPipeline" title="brainlib.pipeline.constraints.ParsedPipeline"><em>ParsedPipeline</em></a>) – </p></li>
+<li><p><strong>meta_pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – </p></li>
+<li><p><strong>pipeline_config</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib.html#brainlib.Config" title="brainlib.Config"><em>Config</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.ExecutorBasis.config_node_lookup">
+<span class="sig-name descname"><span class="pre">config_node_lookup</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><span class="pre">Node</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaNodeConfig" title="brainlib.pipeline.configuration.instance_meta_node_config.InstanceMetaNodeConfig"><span class="pre">InstanceMetaNodeConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.pipeline.execution.ExecutorBasis.config_node_lookup" title="Permalink to this definition">¶</a></dt>
+<dd><p>Maps each configuration node to its configuration values.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.ExecutorBasis.execute">
+<span class="sig-name descname"><span class="pre">execute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.ExecutorBasis.execute" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes the given parsed pipeline</p>
+<p>Schedules tasks for executable nodes until no
+new nodes can be executed. A node can be executed when
+all its inputs are available. Execution is finished,
+when no more nodes to execute are available.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The generated results</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineResults" title="brainlib.pipeline.profiling.meta_pipeline_results.MetaPipelineResults"><em>MetaPipelineResults</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.ExecutorBasis.execute_task">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">execute_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_parameter</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.ExecutorBasis.execute_task" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new execution instance associated with task</p>
+<p>May also start the execution</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>task</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Task" title="brainlib.pipeline.task.Task"><em>Task</em></a>) – The Task to execute</p></li>
+<li><p><strong>input_parameter</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – Inputs with which the task is executed</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The Task execution instance, later provided to get_task_result</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.ExecutorBasis.get_task_internal">
+<span class="sig-name descname"><span class="pre">get_task_internal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_node_lookup</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.ExecutorBasis.get_task_internal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a task and calls abstract method self.get_task.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a>) – Node of the task to be executed.</p></li>
+<li><p><strong>inputs</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – The inputs of the task to be executed.</p></li>
+<li><p><strong>config_node_lookup</strong> (<em>Dict</em><em>[</em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.Node" title="brainlib.pipeline.node.Node"><em>Node</em></a><em>, </em><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaNodeConfig" title="brainlib.pipeline.configuration.instance_meta_node_config.InstanceMetaNodeConfig"><em>InstanceMetaNodeConfig</em></a><em>]</em>) – Look-up to check if the associated node is a configuration node.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.ExecutorBasis.get_task_result">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">get_task_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tasks_to_execute</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.ExecutorBasis.get_task_result" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets a result from a task execution</p>
+<p>Gets a list of task execution instances, which are executing or should
+be executed (depending on the implementation), and gets the results of
+one execution instance and returns these results</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>tasks_to_execute</strong> (<em>Dict</em><em>[</em><em>Any</em><em>, </em><em>brainlib.pipeline.execution.executor_basis.ExecutionNode</em><em>]</em>) – List of task execution instances, which are
+already executing, or should be executed.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>Any: key of tasks_to_execute dict of the task executed.
+Dict[str, Any]: The output of the task
+Optional[str]: The output case
+List[KeyResultMapping]</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>A tuple with the following components</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.MultiprocessingPipelineExecutor">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MultiprocessingPipelineExecutor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cloudpickle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.MultiprocessingPipelineExecutor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.execution.PipelineExecutor" title="brainlib.pipeline.execution.pipeline_executor.PipelineExecutor"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.execution.pipeline_executor.PipelineExecutor</span></code></a></p>
+<p>Pipeline execution using concurrent.futures.ProcessPoolExecutor.</p>
+<p>Parallel executable pipeline parts will be parallelized using multiple process
+on one machine.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>max_workers</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – </p></li>
+<li><p><strong>use_cloudpickle</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.MultiprocessingPipelineExecutor.execute_pipeline">
+<span class="sig-name descname"><span class="pre">execute_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.MultiprocessingPipelineExecutor.execute_pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes the pipeline</p>
+<p>Must be thread-safe</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline_constraints.html#brainlib.pipeline.constraints.ParsedPipeline" title="brainlib.pipeline.constraints.parsed_pipeline.ParsedPipeline"><em>ParsedPipeline</em></a>) – The parsed pipeline to be executed.</p></li>
+<li><p><strong>pipeline_config</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>) – The configuration with which the pipeline is executed.</p></li>
+<li><p><strong>meta_pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – The meta pipeline of the pipeline.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>) – Defines profiling type interference and checks</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The results of the execution</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineResults" title="brainlib.pipeline.profiling.meta_pipeline_results.MetaPipelineResults"><em>MetaPipelineResults</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.MultiprocessingPipelineExecutor.process_pool">
+<span class="sig-name descname"><span class="pre">process_pool</span></span><em class="property"><span class="pre">:</span> <span class="pre">concurrent.futures.process.ProcessPoolExecutor</span></em><a class="headerlink" href="#brainlib.pipeline.execution.MultiprocessingPipelineExecutor.process_pool" title="Permalink to this definition">¶</a></dt>
+<dd><p>The process pool keeping track of all processes</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.MultiprocessingPipelineExecutor.shutdown">
+<span class="sig-name descname"><span class="pre">shutdown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.MultiprocessingPipelineExecutor.shutdown" title="Permalink to this definition">¶</a></dt>
+<dd><p>Shut down this particular executor.</p>
+<p>Proper shutdown will free resources the process pool used and thus is recommended.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.MultiprocessingPipelineExecutor.use_cloudpickle">
+<span class="sig-name descname"><span class="pre">use_cloudpickle</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.pipeline.execution.MultiprocessingPipelineExecutor.use_cloudpickle" title="Permalink to this definition">¶</a></dt>
+<dd><p>If true, cloudpickle is used to pickle all arguments before passing
+it to the executor. This allows for the usage of lambdas and other otherwise unpicklable objects</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PipelineExecution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_set</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefixes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>str</em>) – </p></li>
+<li><p><strong>config_set</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineConfigSet" title="brainlib.pipeline.configuration.meta_pipeline_config_set.MetaPipelineConfigSet"><em>MetaPipelineConfigSet</em></a>) – </p></li>
+<li><p><strong>prefixes</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.config_set">
+<span class="sig-name descname"><span class="pre">config_set</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineConfigSet" title="brainlib.pipeline.configuration.meta_pipeline_config_set.MetaPipelineConfigSet"><span class="pre">MetaPipelineConfigSet</span></a></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.config_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Config set with which the MetaPipeline was executed</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.dataframe">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">dataframe</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional[pandas.core.frame.DataFrame]</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.dataframe" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dataframe created by result if result exists</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>The id of the Execution</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.pipeline">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">pipeline</span></span><em class="property"><span class="pre">:</span> <span class="pre">brainlib.pipeline.meta_pipeline.MetaPipeline</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executed MetaPipeline, same as MetaPipeline associated with config_set</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.prefixes">
+<span class="sig-name descname"><span class="pre">prefixes</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.prefixes" title="Permalink to this definition">¶</a></dt>
+<dd><p>Provided to MetaPipelineResults.to_pandas_data_frame</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.result">
+<span class="sig-name descname"><span class="pre">result</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineResults" title="brainlib.pipeline.profiling.meta_pipeline_results.MetaPipelineResults"><span class="pre">MetaPipelineResults</span></a><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.result" title="Permalink to this definition">¶</a></dt>
+<dd><p>Result of the MetaPipeline execution, if available</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.status">
+<span class="sig-name descname"><span class="pre">status</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.execution.PipelineExecutionStatus" title="brainlib.pipeline.execution.pipeline_execution_status.PipelineExecutionStatus"><span class="pre">PipelineExecutionStatus</span></a></em><em class="property"> <span class="pre">=</span> <span class="pre">'Pending'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.status" title="Permalink to this definition">¶</a></dt>
+<dd><p>Status of the execution, result is only available if SUCCESS</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PipelineExecutionStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">enum.Enum</span></code></p>
+<p>The different possible status of a MetaPipeline execution</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus.FAILED">
+<span class="sig-name descname"><span class="pre">FAILED</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Failed'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus.FAILED" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execution has failed</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus.INITIALIZING">
+<span class="sig-name descname"><span class="pre">INITIALIZING</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Initializing'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus.INITIALIZING" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializing, execution starting soon</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus.PAUSED">
+<span class="sig-name descname"><span class="pre">PAUSED</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Paused'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus.PAUSED" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execution is paused</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus.PENDING">
+<span class="sig-name descname"><span class="pre">PENDING</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Pending'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus.PENDING" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execution has not started yet</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus.RUNNING">
+<span class="sig-name descname"><span class="pre">RUNNING</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Running'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus.RUNNING" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execution is running</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutionStatus.SUCCESS">
+<span class="sig-name descname"><span class="pre">SUCCESS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'Success'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutionStatus.SUCCESS" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execution has finished successfully</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutor">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PipelineExecutor</span></span><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Executes a MetaPipeline
+Must be thread-safe</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecutor.execute_pipeline">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">execute_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecutor.execute_pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes the pipeline</p>
+<p>Must be thread-safe</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline_constraints.html#brainlib.pipeline.constraints.ParsedPipeline" title="brainlib.pipeline.constraints.parsed_pipeline.ParsedPipeline"><em>ParsedPipeline</em></a>) – The parsed pipeline to be executed.</p></li>
+<li><p><strong>pipeline_config</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>) – The configuration with which the pipeline is executed.</p></li>
+<li><p><strong>meta_pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – The meta pipeline of the pipeline.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib.html#brainlib.Config" title="brainlib.config.Config"><em>Config</em></a>) – Defines profiling type interference and checks</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The results of the execution</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineResults" title="brainlib.pipeline.profiling.meta_pipeline_results.MetaPipelineResults"><em>MetaPipelineResults</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.RayPipelineExecutor">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">RayPipelineExecutor</span></span><a class="headerlink" href="#brainlib.pipeline.execution.RayPipelineExecutor" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.pipeline.execution.PipelineExecutor" title="brainlib.pipeline.execution.pipeline_executor.PipelineExecutor"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.pipeline.execution.pipeline_executor.PipelineExecutor</span></code></a></p>
+<p>PipelineExecutor which uses ray to execute the Tasks</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.RayPipelineExecutor.execute_pipeline">
+<span class="sig-name descname"><span class="pre">execute_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta_pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.RayPipelineExecutor.execute_pipeline" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes the pipeline</p>
+<p>Must be thread-safe</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline_constraints.html#brainlib.pipeline.constraints.ParsedPipeline" title="brainlib.pipeline.constraints.parsed_pipeline.ParsedPipeline"><em>ParsedPipeline</em></a>) – The parsed pipeline to be executed.</p></li>
+<li><p><strong>pipeline_config</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.InstanceMetaPipelineConfig" title="brainlib.pipeline.configuration.instance_meta_pipeline_config.InstanceMetaPipelineConfig"><em>InstanceMetaPipelineConfig</em></a>) – The configuration with which the pipeline is executed.</p></li>
+<li><p><strong>meta_pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – The meta pipeline of the pipeline.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib.html#brainlib.Config" title="brainlib.config.Config"><em>Config</em></a>) – Defines profiling type interference and checks</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The results of the execution</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipelineResults" title="brainlib.pipeline.profiling.meta_pipeline_results.MetaPipelineResults"><em>MetaPipelineResults</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.RayPipelineExecutor.shutdown">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">shutdown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.RayPipelineExecutor.shutdown" title="Permalink to this definition">¶</a></dt>
+<dd><p>Shut down ray.</p>
+<p>Keep in mind that there is only one ray-instance.
+Shutting that down will terminate all pipelines using ray!</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </div>
 
 

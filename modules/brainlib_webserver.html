@@ -173,8 +173,56 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="brainlib-webserver">
-<h1>brainlib.webserver<a class="headerlink" href="#brainlib-webserver" title="Permalink to this headline">¶</a></h1>
+  <div class="section" id="module-brainlib.webserver">
+<span id="brainlib-webserver"></span><h1>brainlib.webserver<a class="headerlink" href="#module-brainlib.webserver" title="Permalink to this headline">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.webserver.BrainLibServer">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">BrainLibServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.webserver.BrainLibServer" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>HTTP Server which serves api and web UI</p>
+<p>Serves the statically built webui and provides
+all api functionality.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>instance</strong> (<a class="reference internal" href="brainlib.html#brainlib.BrainLib" title="brainlib.BrainLib"><em>BrainLib</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.webserver.BrainLibServer.app">
+<span class="sig-name descname"><span class="pre">app</span></span><em class="property"><span class="pre">:</span> <span class="pre">Flask</span></em><a class="headerlink" href="#brainlib.webserver.BrainLibServer.app" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flask instance used as webserver</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.webserver.BrainLibServer.get_validation_result">
+<span class="sig-name descname"><span class="pre">get_validation_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipeline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_recalculation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.webserver.BrainLibServer.get_validation_result" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets a validation result for a MetaPipeline</p>
+<p>Calculates and caches it if not available or recalculation is forced,
+otherwise a cached result is used</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pipeline</strong> (<a class="reference internal" href="brainlib_pipeline.html#brainlib.pipeline.MetaPipeline" title="brainlib.pipeline.meta_pipeline.MetaPipeline"><em>MetaPipeline</em></a>) – The MetaPipeline to validate</p></li>
+<li><p><strong>force_recalculation</strong> (<em>bool</em>) – If true, the MetaPipeline is revalidated, even if a cached result is available</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The validation result</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>brainlib.webserver.dtos.PipelineValidationResultDTO</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.webserver.BrainLibServer.pipeline_validations">
+<span class="sig-name descname"><span class="pre">pipeline_validations</span></span><em class="property"><span class="pre">:</span> <span class="pre">WeakKeyDictionary</span><span class="p"><span class="pre">[</span></span><span class="pre">MetaPipeline</span><span class="p"><span class="pre">,</span> </span><span class="pre">PipelineValidationResultDTO</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.webserver.BrainLibServer.pipeline_validations" title="Permalink to this definition">¶</a></dt>
+<dd><p>Cached PipelineValidations</p>
+</dd></dl>
+
+</dd></dl>
+
 </div>
 
 
