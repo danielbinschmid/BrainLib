@@ -42,7 +42,7 @@ class BSCConfig(VSAConfig):
         super().__init__("MAPI", vector_length)
         self.bundle_use_float_weighting = bundle_use_float_weighting
 
-    def import_unnormalized_vector(vector: numpy.typing.NDArray[bool]):
+    def import_unnormalized_vector(self, vector: numpy.typing.NDArray[bool]):
         if isinstance(vector, tuple):
             return super().import_unnormalized_vector(vector)
         else:

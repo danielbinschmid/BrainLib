@@ -25,7 +25,7 @@ class MAPIConfig(VSAConfig):
     def __init__(
         self,
         vector_length: int = 10000,
-        random_value_range: Tuple[int, int] = [0, 1],
+        random_value_range: Tuple[int, int] = (0, 1),
     ):
         """
         Args:
@@ -34,7 +34,7 @@ class MAPIConfig(VSAConfig):
         super().__init__("MAPI", vector_length)
         self.random_value_range = random_value_range
 
-    def import_unnormalized_vector(vector: numpy.typing.NDArray[numpy.intc]):
+    def import_unnormalized_vector(self, vector: numpy.typing.NDArray[numpy.intc]):
         if isinstance(vector, tuple):
             return super().import_unnormalized_vector(vector)
         else:
