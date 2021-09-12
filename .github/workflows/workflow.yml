@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-ubuntu:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     steps:
       - uses: actions/checkout@v2
       - name: Set up Python 3.8
@@ -78,7 +78,7 @@ jobs:
   #         pytest tests
 
   black-format:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     steps:
       - uses: actions/checkout@v1
       - name: Black Code Formatter
