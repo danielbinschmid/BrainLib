@@ -1,35 +1,40 @@
 <template>
     <div>
-        <v-row class="d-flex">
-            <v-col
-                class="shrink align-center"
-                v-for="(item, index) in currentItems"
-                :key="startIndex + index"
-                xl="3"
-                lg="4"
-                md="6"
-                sm="12"
-                xs="12"
-            >
-                <slot :item="item"/>
-            </v-col>
-        </v-row>
-
-        <v-row class="d-flex align-center justify-center mt-8">
-            <v-pagination
-                v-model="internalPage"
-                :length="paginationLength"
-                :total-visible="6"
-            ></v-pagination>
-            <v-select
-                v-model="pageSize"
-                :items="pageSizes"
-                item-text="key"
-                item-value="value"
-                label="Items per Page"
-                style="flex: 0 1 100px"
-            ></v-select>
-        </v-row>
+        <page-title :title="title">
+            <slot name="append-title"/>
+        </page-title>
+        <br/>
+        <div>
+            <v-row class="d-flex">
+                <v-col
+                    class="shrink align-center"
+                    v-for="(item, index) in currentItems"
+                    :key="startIndex + index"
+                    xl="3"
+                    lg="4"
+                    md="6"
+                    sm="12"
+                    cols="12"
+                >
+                    <slot :item="item"/>
+                </v-col>
+            </v-row>
+            <v-row class="d-flex align-center justify-center mt-8">
+                <v-pagination
+                    v-model="internalPage"
+                    :length="paginationLength"
+                    :total-visible="6"
+                ></v-pagination>
+                <v-select
+                    v-model="pageSize"
+                    :items="pageSizes"
+                    item-text="key"
+                    item-value="value"
+                    label="Items per Page"
+                    style="flex: 0 1 100px"
+                ></v-select>
+            </v-row>
+        </div>
     </div>
 </template>
 
@@ -37,6 +42,7 @@
 import Vue from "vue";
 import Component from "vue-class-component";
 import { Prop, Watch } from "vue-property-decorator";
+import PageTitle from "./PageTitle.vue";
 
 /**
  * Pagination control to paginate different items
@@ -44,8 +50,18 @@ import { Prop, Watch } from "vue-property-decorator";
  */
 @Component({
     name: "Pagination",
+    components: {
+        PageTitle
+    }
 })
 export default class Pagination extends Vue {
+
+    /**
+     * Title of the Page
+     */
+    @Prop({default: "", type: String})
+    title!: string
+
     /**
      * All items which are displayed
      */
