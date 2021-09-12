@@ -65,10 +65,10 @@ export function getRows(
                         }
                         if (passed) {
                             for (const keyColumnTitle of keyColumns) {
-                                metricsForCase.entries[keyColumnTitle] = rowEntry.entries[keyColumnTitle].value
+                                keysForCase.entries[keyColumnTitle] = {column: rowEntry.entries[keyColumnTitle].column, value: rowEntry.entries[keyColumnTitle].value }
                             }
                             for (const metricColumnTitle of metricColumns) {
-                                keysForCase.entries[metricColumnTitle] = rowEntry.entries[metricColumnTitle].value
+                                metricsForCase.entries[metricColumnTitle] = {column: rowEntry.entries[metricColumnTitle].column, value: rowEntry.entries[metricColumnTitle].value} 
                             } 
                         }
                     }
@@ -77,10 +77,10 @@ export function getRows(
             } else if (value.length == 1){
                 // unambiguous case
                 for (const keyColumnTitle of keyColumns) {
-                    metricsForCase.entries[keyColumnTitle] = value[0].entries[keyColumnTitle].value
+                    keysForCase.entries[keyColumnTitle] = {column: value[0].entries[keyColumnTitle].column, value: value[0].entries[keyColumnTitle].value }
                 }
                 for (const metricColumnTitle of metricColumns) {
-                    keysForCase.entries[metricColumnTitle] = value[0].entries[metricColumnTitle].value
+                    metricsForCase.entries[metricColumnTitle] = {column: value[0].entries[metricColumnTitle].column, value: value[0].entries[metricColumnTitle].value} 
                 } 
             }else{
                 //case has no rows, should not occur
