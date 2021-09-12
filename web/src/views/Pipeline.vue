@@ -268,10 +268,6 @@ export default class Pipeline extends Vue {
 }
 </script>
 <style scoped>
-.titlebar {
-    display:flex;
-    align-items:center;
-}
 .pipeline-designer {
     width: 100%;
     height: calc(100vh - 64px - 56px);
