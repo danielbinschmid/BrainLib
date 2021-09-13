@@ -245,6 +245,9 @@ class TestExecutionWorkflow(unittest.TestCase):
             ),
             executor=executor,
         )
+        assert (
+            str(results.failure_message) == "Execution failed with: This node failed!"
+        )
         assert results.status == PipelineExecutionStatus.FAILED
 
     def run_simple_acyclic_pipeline_test(

@@ -23,6 +23,8 @@ class PipelineExecution:
     """Config set with which the MetaPipeline was executed"""
     prefixes: bool
     """Provided to MetaPipelineResults.to_pandas_data_frame"""
+    failure_message: str = "No Error"
+    """In case the execution fails, the message will be stored in here."""
 
     def __init__(
         self,
@@ -122,8 +124,8 @@ def execute_pipeline(
         )
         execution.result = execution_result
     except ExecutionFailedException as e:
+        execution.failure_message = e
         execution.status = PipelineExecutionStatus.FAILED
-        print(e)
 
 
 def _execute_pipeline_on_instance(
