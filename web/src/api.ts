@@ -214,3 +214,11 @@ export async function getPipelineExecutions(
         return undefined;
     }
 }
+
+export async function getValidationResult(id: string): Promise<api.PipelineValidationResult | undefined> {
+    try {
+        return (await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/validation`)).data;
+    } catch {
+        return undefined;
+    }
+}
