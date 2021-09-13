@@ -2,7 +2,7 @@
     <div>
         <v-form>
             <v-container fluid>
-                <v-card class="pa-md-10 mx-auto">
+                <v-card class="pa-md-10 pa-sm-2 pa-xs-2 mx-auto">
                     <v-row>
                         <v-col
                             class="shrink"
@@ -10,7 +10,7 @@
                             lg="6"
                             md="6"
                             sm="12"
-                            xs="12"
+                            cols="12"
                         >
                             <v-row>
                                 <v-col
@@ -19,7 +19,7 @@
                                     lg="6"
                                     md="6"
                                     sm="12"
-                                    xs="12"
+                                    cols="12"
                                 >
                                     <input-renderer
                                         @currentValue="dataFrameInput = $event"
@@ -32,7 +32,7 @@
                                     lg="6"
                                     md="6"
                                     sm="12"
-                                    xs="12"
+                                    cols="12"
                                 >
                                     <input-renderer
                                         @currentValue="nameInput = $event"
@@ -45,7 +45,7 @@
                                     lg="6"
                                     md="6"
                                     sm="12"
-                                    xs="12"
+                                    cols="12"
                                 >
                                     <input-renderer
                                         @currentValue="typeOfPlotInput = $event"
@@ -60,8 +60,25 @@
                                     lg="6"
                                     md="6"
                                     sm="12"
-                                    xs="12"
+                                    cols="12"
                                     v-for="input in visibleDefaultMetrics"
+                                    :key="input.name"
+                                >
+                                    <input-renderer
+                                        @currentValue="formOnChange"
+                                        :formInput="input"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="!display_rows()">
+                                <v-col
+                                    class="shrink"
+                                    xl="6"
+                                    lg="6"
+                                    md="6"
+                                    sm="12"
+                                    cols="12"
+                                    v-for="input in visibleOtherMetrics"
                                     :key="input.name"
                                 >
                                     <input-renderer
@@ -76,13 +93,17 @@
                                 lg="6"
                                 md="6"
                                 sm="12"
-                                xs="12"
-                                v-for="input in mockRemainderParameters"
+                                cols="12"
+                                v-for="input in mockRemainderParameters()"
                                 :key="input"
                             >
                                 <div>
                                     {{ input }}
                                 </div>
+                                <input-renderer
+                                    @currentValue="formOnChange"
+                                    :formInput="input"
+                                />
                             </v-col>
                         </v-col>
                         <v-divider vertical></v-divider>
@@ -92,16 +113,16 @@
                             lg="6"
                             md="6"
                             sm="12"
-                            xs="12"
+                            cols="12"
                         >
-                            <v-row>
+                            <v-row v-show="display_rows()">
                                 <v-col
                                     class="shrink"
                                     xl="6"
                                     lg="6"
                                     md="6"
                                     sm="12"
-                                    xs="12"
+                                    cols="12"
                                     v-for="input in visibleOtherMetrics"
                                     :key="input.name"
                                 >
@@ -180,38 +201,36 @@ export default class ComputePlotForm extends Vue {
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
 
-    private mockRemainderParameters: {keyColumn: DataFrameRow, values: string[]} = {
-        a: ["1", "2"],
-        b: ["3", "4"],
-        c: ["1", "2", "3"],
-    };
+    mockRemainderParameters(): {
+        [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
+        } {
+        const mockSet1: Set<string | number | boolean | string[] | number[] | boolean[]> = new Set();
+        mockSet1.add("1");
+        mockSet1.add("2");
+        const mockSet2: Set<string | number | boolean | string[] | number[] | boolean[]> = new Set();
+        mockSet1.add("3");
+        mockSet1.add("4");
+        const mockSet3: Set<string | number | boolean | string[] | number[] | boolean[]> = new Set();
+        mockSet1.add("1");
+        mockSet1.add("2");
+        mockSet1.add("3");
+
+        return {
+            "a": mockSet1,
+            "b": mockSet2,
+            "c": mockSet3,
+        };
+    }
 
     /**
      * Specifies if rows are displayed.
      */
     display_rows(): boolean {
         switch (this.$vuetify.breakpoint.name) {
-            case 'xs': return false
+            case 'cols': return false
             case 'sm': return false
             default: return true
         }
-    }
-
-    /**
-     * Removes all duplicate values according to the remainderConfig.
-     * TODO
-     * @param keyColumns 
-     * @param metricColumns 
-     * @param remainderConfig 
-     * @returns 
-     */
-    filter_for_remainder_config(
-        dataFrame: api.DataFrame,
-        keyColumns: string[],
-        metricColumns: string[],
-        remainderConfig: DataFrameEntry[],
-    ): api.DataFrame {
-        console.log("Hi");
     }
 
     /**
@@ -226,21 +245,23 @@ export default class ComputePlotForm extends Vue {
         keyColumns: string[],
         metricColumns: string[],
         remainderConfig: DataFrameEntry[],
-    ): {keyColumn: DataFrameRow, values: string[]} {
-        dataFrame = this.filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
+    ): {
+        [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
+        } {
+        //dataFrame = this.filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
 
-        const resulting_input_renderer_values: {column: DataFrameRow, values: string[]}[] = [];
+        let resulting_input_renderer_values: {
+        [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
+        } = [];
 
         for (const keyColumn in keyColumns) {
             resulting_input_renderer_values[keyColumn] = [];
-        } 
+        }
 
         // Collect next possible metric value
         for (const entry of dataFrame.data) {
             for (const keyColumn in keyColumns) {
-                if (!resulting_input_renderer_values[keyColumn].includes(entry[keyColumn])) {
-                    resulting_input_renderer_values[keyColumn].push(entry[keyColumn])
-                }
+                resulting_input_renderer_values[keyColumn].add(entry[keyColumn])
             }            
         }
 
