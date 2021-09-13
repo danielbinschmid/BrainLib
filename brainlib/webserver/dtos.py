@@ -922,10 +922,7 @@ class ConfigParamValuesDTO:
     identifier: str
     """For which ConfigParam are the values"""
     values: List[
-        Dict[
-            str,
-            Union[str, int, float, bool, List[str], List[int], List[float], List[bool]],
-        ]
+        Union[str, int, float, bool, List[str], List[int], List[float], List[bool]]
     ]
     """Values for a single ConfigParam"""
 
