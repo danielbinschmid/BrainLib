@@ -83,31 +83,33 @@ export class DetailedNode extends NamedNode {
      * @param action provided by the EventButtonOption, ignored
      */
     public onButtonClicked(action: string): void {
-        const variableCount = Object.keys(this.schema?.outputVariables ?? {}).length;
-        const expectedHeight = variableCount * 30 + 80;
-        const existingAdapters = this.findInputAdapters();
-        let lowestPos
-        if (existingAdapters.length > 0) {
-            lowestPos = {
-                x: 0,
-                y: Number.NEGATIVE_INFINITY
-            }
-            for (const adapter of existingAdapters) {
-                const adapterPos = positionOfNode(adapter);
-                if (adapterPos.y > lowestPos.y) {
-                    lowestPos = adapterPos;
+        if (this.schema?.inputVariables?.length ?? 0 > 0) {
+            const variableCount = Object.keys(this.schema?.outputVariables ?? {}).length;
+            const expectedHeight = variableCount * 30 + 80;
+            const existingAdapters = this.findInputAdapters();
+            let lowestPos
+            if (existingAdapters.length > 0) {
+                lowestPos = {
+                    x: 0,
+                    y: Number.NEGATIVE_INFINITY
                 }
+                for (const adapter of existingAdapters) {
+                    const adapterPos = positionOfNode(adapter);
+                    if (adapterPos.y > lowestPos.y) {
+                        lowestPos = adapterPos;
+                    }
+                }
+            } else {
+                lowestPos = positionOfNode(this);
+                lowestPos.x -= 250;
+                lowestPos.y -= expectedHeight;
             }
-        } else {
-            lowestPos = positionOfNode(this);
-            lowestPos.x -= 250;
-            lowestPos.y -= expectedHeight;
-        }
 
-        const inputAdapter = this.addNodeWithCoordinates(() => new InputAdapter(undefined), lowestPos.x, lowestPos.y + expectedHeight);
-        this.editor.addConnection(inputAdapter.getInterface("Node"), this.getInterface("Input"));
-        if (this.schema != undefined) {
-            inputAdapter.stateChanged(this.schema);
+            const inputAdapter = this.addNodeWithCoordinates(() => new InputAdapter(undefined), lowestPos.x, lowestPos.y + expectedHeight);
+            this.editor.addConnection(inputAdapter.getInterface("Node"), this.getInterface("Input"));
+            if (this.schema != undefined) {
+                inputAdapter.stateChanged(this.schema);
+            }
         }
     }
 
@@ -242,8 +244,14 @@ export class DetailedNode extends NamedNode {
      * @param schema the current NodeSchema
      */
     public updateInputAdapters(schema: api.NodeSchema): void {
-        for (const inputAdapter of this.findInputAdapters()) {
-            inputAdapter.stateChanged(schema);
+        if (schema.inputVariables.length > 0) {
+            for (const inputAdapter of this.findInputAdapters()) {
+                inputAdapter.stateChanged(schema);
+            }
+        } else {
+            for (const inputAdapter of this.findInputAdapters()) {
+                this.editor?.removeNode(inputAdapter);
+            }
         }
     }
 }

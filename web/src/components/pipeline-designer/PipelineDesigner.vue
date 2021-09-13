@@ -1,17 +1,5 @@
 <template>
     <div style="width: 100%; height: 100%; position: relative">
-        <v-btn 
-            style="position: absolute; z-index: 1"
-            class="ml-3 mt-3"
-            icon
-            large
-            v-if="isDetailedMode"
-            @click="showMeta()"
-        >
-            <v-icon>
-                mdi-arrow-left
-            </v-icon>
-        </v-btn>
         <pipeline-editor-view 
             :plugin="viewPlugin" 
             style="with: 100%; height: 100%" 
@@ -317,6 +305,21 @@ export default class App extends Vue {
         } else {
             this.updateData();
             return this.pipeline;
+        }
+    }
+
+    /**
+     * If this component is in detailed mode, goes back to meta mode and returns true
+     * Otherwise returns false
+     * 
+     * @returns If a back action was performed
+     */
+    public goBackIfPossible(): boolean {
+        if (this.isDetailedMode) {
+            this.showMeta();
+            return true;
+        } else {
+            return false;
         }
     }
 

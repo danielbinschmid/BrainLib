@@ -1,9 +1,11 @@
 <template>
     <div v-if="pipeline">
-        <div class="titlebar mx-5 mt-3 mb-1">
-            <label class="pipeline-id-label text-h4">
-                {{ pipeline.id }}
-            </label>
+        <page-title 
+            class="mx-5 mt-3 mb-1"
+            :title="pipeline.id"
+            backButton
+            @back="onBack"
+        >
             <v-tooltip bottom>
                 <template v-slot:activator="{ on, attrs }">
                     <v-btn
@@ -77,7 +79,7 @@
                 </template>
                 <span>Delete</span>
             </v-tooltip>
-        </div>
+        </page-title>
         <div class="pipeline-designer">
             <pipeline-designer
                 ref="pipelineDesigner"
@@ -99,6 +101,7 @@ import Vue from "vue";
 import { Component, Watch } from "vue-property-decorator";
 import PipelineDesigner from "@/components/pipeline-designer/PipelineDesigner.vue";
 import AddPipelineDialog from "@/components/pipeline/AddPipelineDialog.vue";
+import PageTitle from "@/components/PageTitle.vue";
 import axios from "axios";
 import * as api from "@/data/api";
 import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline } from "@/api";
@@ -107,7 +110,8 @@ import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSc
     name: "Pipeline",
     components: {
         PipelineDesigner,
-        AddPipelineDialog
+        AddPipelineDialog,
+        PageTitle
     },
 })
 export default class Pipeline extends Vue {
@@ -217,7 +221,7 @@ export default class Pipeline extends Vue {
             }
             await updateMetaPipeline(this.pipelineId, metaPipeline);
             if (this.pipelineId != metaPipeline.id) {
-                this.$router.push(`/pipelines/${fixedEncodeURIComponent(metaPipeline.id)}`);
+                this.$router.replace(`/pipelines/${fixedEncodeURIComponent(metaPipeline.id)}`);
             }
         }
     }
@@ -244,6 +248,15 @@ export default class Pipeline extends Vue {
     }
 
     /**
+     * Called on click on back button
+     */
+    private onBack(): void {
+        if (!this.$refs.pipelineDesigner.goBackIfPossible()) {
+            this.$router.push("/pipelines");
+        }
+    }
+
+    /**
      * Watches the route, and updates the id of this.pipeline on change
      */
     @Watch("$route", { deep: true })
@@ -255,10 +268,6 @@ export default class Pipeline extends Vue {
 }
 </script>
 <style scoped>
-.titlebar {
-    display:flex;
-    align-items:center;
-}
 .pipeline-designer {
     width: 100%;
     height: calc(100vh - 64px - 56px);
