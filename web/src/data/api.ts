@@ -6,8 +6,11 @@ export interface ArrayOfMetaPipelineSummaries {
 export interface ArrayOfNodeSchemaIDs {
     array: string[];
 }
-export interface ArrayOfPipelineExecutions {
-    array: PipelineExecution[];
+export interface ArrayOfPipelineExecutionStatus {
+    array: PipelineExecutionStatus[];
+}
+export interface ArrayOfPlots {
+    array: Plot[];
 }
 export interface ConfigAdapter {
     id: string;
@@ -16,7 +19,7 @@ export interface ConfigAdapter {
 }
 export interface ConfigParam {
     identifier: string;
-    type: "String" | "Int" | "Float" | "Bool" | "List[string]" | "List[int]" | "List[float]" | "List[bool]";
+    type: "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]";
     defaultValue?: string | number | boolean | string[] | number[] | boolean[];
 }
 export interface ConfigParamValues {
@@ -29,20 +32,20 @@ export interface Connection {
     outputProperty: Property;
 }
 export interface DataFrame {
-    id: number;
+    id: string;
     data: {
         [name: string]: string | number | boolean | string[] | number[] | boolean[];
     }[];
     dataType: {
-        [name: string]: "String" | "Int" | "Float" | "Bool" | "List[string]" | "List[int]" | "List[float]" | "List[bool]";
+        [name: string]: "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]";
     };
 }
 export interface Error {
     code: string;
     message: string;
 }
-export interface ExecutionID {
-    id: string;
+export interface IdStatus {
+    available: boolean;
 }
 export interface InputAdapter {
     id: string;
@@ -114,6 +117,10 @@ export interface PipelineExecution {
     metaPipelineID: string;
     metaPipelineConfigSet: MetaPipelineConfigSet;
 }
+export interface PipelineExecutionInput {
+    id: string;
+    config: MetaPipelineConfigSet;
+}
 export interface PipelineExecutionStatus {
     id: string;
     executionStatus: "Initializing" | "Pending" | "Running" | "Paused" | "Failed" | "Success";
@@ -134,6 +141,21 @@ export interface PipelineValidationError {
 export interface PipelineValidationResult {
     validationResult: boolean;
     pipelineValidationError?: PipelineValidationError;
+}
+export interface Plot {
+    id: string;
+    executionID: string;
+    type: string;
+    data: {
+        [name: string]: any;
+    };
+}
+export interface PlotInput {
+    executionID: string;
+    type: string;
+    data: {
+        [name: string]: any;
+    };
 }
 export interface Position {
     x: number;

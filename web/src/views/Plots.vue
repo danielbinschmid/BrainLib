@@ -7,7 +7,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component } from "vue-property-decorator";
-import PlotsLayout from "../components/PlotsLayout.vue";
+import PlotsLayout from "@/components/plot/PlotsLayout.vue";
 
 @Component({
     name: "Plots",

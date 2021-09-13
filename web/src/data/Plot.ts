@@ -1,4 +1,4 @@
-import { PlotType } from "../components/PlotType";
+import { PlotType } from "./PlotType";
 
 /**
  * Interface with data, current status and column size of the plots.
