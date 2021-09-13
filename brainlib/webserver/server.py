@@ -144,9 +144,7 @@ class BrainLibServer:
             Args:
                 meta_pipeline_id: the id where to check the status
             """
-            return {
-                "available": meta_pipeline_id not in instance.pipelines
-            }
+            return {"available": meta_pipeline_id not in instance.pipelines}
 
         @app.route("/api/meta-pipelines/<meta_pipeline_id>", methods=["PUT"])
         def update_pipeline(meta_pipeline_id: str):
@@ -248,7 +246,9 @@ class BrainLibServer:
                     PipelineExecutionStatusDTO.from_pipeline_execution(
                         pipeline_execution
                     )
-                    for pipeline_execution in reversed(instance.pipeline_executions.values())
+                    for pipeline_execution in reversed(
+                        instance.pipeline_executions.values()
+                    )
                     if pipeline_execution.pipeline.id == meta_pipeline_id
                 ]
             }
@@ -322,7 +322,9 @@ class BrainLibServer:
                     PipelineExecutionStatusDTO.from_pipeline_execution(
                         pipeline_execution
                     )
-                    for pipeline_execution in reversed(instance.pipeline_executions.values())
+                    for pipeline_execution in reversed(
+                        instance.pipeline_executions.values()
+                    )
                 ]
             }
 
@@ -351,9 +353,7 @@ class BrainLibServer:
             Args:
                 execution_id: the id where to check the status
             """
-            return {
-                "available": execution_id not in instance.pipeline_executions
-            }
+            return {"available": execution_id not in instance.pipeline_executions}
 
         @app.route("/api/data-frames/<data_frame_id>", methods=["GET"])
         def get_data_frame(data_frame_id: str):
@@ -401,6 +401,7 @@ class BrainLibServer:
                 executionID=plot_input_dto.executionID,
                 data=plot_input_dto.data,
             )
+            return make_response("", 201)
 
         @app.route("/api/plots/<plot_id>", methods=["GET"])
         def get_plot(plot_id: str):
