@@ -113,7 +113,6 @@ import { Component, Prop } from "vue-property-decorator";
 import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
 import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
 import AddNewConfig from "./overview_view/AddNewConfig.vue";
-import { mdiCloseOutline, mdiStickerPlusOutline, mdiTableRowPlusAfter, mdiPlay} from '@mdi/js'; 
 @Component({
     name: "pipeline-config-overview",
     components:  {

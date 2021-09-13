@@ -3,8 +3,8 @@
         <configure-template v-if="loaded"
         :meta_nodes="meta_nodes"
         :freeze="freeze"
-        @execute="executePipeline" 
-        @pipeline_config_set= "pipeline_config_set"/>
+        :pipeline_config_set= "pipeline_config_set"
+        @execute="executePipeline" />
         <div v-if="!loaded">
             loading..
         </div>
@@ -38,7 +38,6 @@ export default class Configure extends Vue {
     @Prop()
     private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
 
-    @Prop()
     private freeze = false;
 
     private loaded = false;
@@ -51,12 +50,12 @@ export default class Configure extends Vue {
             
             for (let param_id of Object.keys(node_schema.configSchema)){
                 let converted_type: ConfigType;
-                switch(node_schema.configSchema[param_id].type as any) { 
+                switch(node_schema.configSchema[param_id].type) { 
                     case "int": { 
                         converted_type = ConfigType.INT
                         break; 
                     } 
-                    case "string": {
+                    case "str": {
                         converted_type = ConfigType.STRING
                         break;
                     } 
@@ -64,7 +63,7 @@ export default class Configure extends Vue {
                         converted_type = ConfigType.FLOAT
                         break;
                     } 
-                    case "Bool": { 
+                    case "bool": { 
                         converted_type = ConfigType.BOOL
                         break; 
                     } 
@@ -72,7 +71,7 @@ export default class Configure extends Vue {
                         converted_type = ConfigType.INT_LIST
                         break; 
                     } 
-                    case "List[string]": {
+                    case "List[str]": {
                         converted_type = ConfigType.STRING_LIST
                         break;
                     } 
@@ -107,18 +106,18 @@ export default class Configure extends Vue {
             let dummyPipelineConfigSchema: api.MetaPipelineConfigSchema = {metaNodeConfigSchemas: [
                     {
                         id:"Hello1",
-                        configSchema: {"x": {identifier: "x", type: "Int"},
-                            "y": {identifier: "y", type: "Float", defaultValue: 0.1},
-                            "z": {identifier: "z", type: "Bool", defaultValue: true},
-                            "t list": {identifier: "t list", type: "List[string]", defaultValue: ["a", "b"]}
+                        configSchema: {"x": {identifier: "x", type: "int"},
+                            "y": {identifier: "y", type: "float", defaultValue: 0.1},
+                            "z": {identifier: "z", type: "bool", defaultValue: true},
+                            "t list": {identifier: "t list", type: "List[str]", defaultValue: ["a", "b"]}
                         }
                     },
 
                     {
                         id:"world2",
-                        configSchema: {"x": {identifier: "x", type: "Int"},
-                            "y": {identifier: "y", type: "Float", defaultValue: 0.1},
-                            "z": {identifier: "z", type: "String"},
+                        configSchema: {"x": {identifier: "x", type: "int"},
+                            "y": {identifier: "y", type: "float", defaultValue: 0.1},
+                            "z": {identifier: "z", type: "str"},
                             "t list": {identifier: "t list", type: "List[bool]"}
                         }
                     }

@@ -51,11 +51,9 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import { mdiPowerOn } from '@mdi/js';
 import InputBox from "./InputBox.vue";
 import {ConfigType } from '@/data/ConfigData'
 import {ParamValue} from '@/data/ConfigData'
-import { mdiShapeRectanglePlus } from '@mdi/js'; 
 @Component({
     name: "input-box-handler",
     components:  {InputBox},

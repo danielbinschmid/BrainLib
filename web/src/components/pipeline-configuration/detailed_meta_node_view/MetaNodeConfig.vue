@@ -88,9 +88,7 @@
 import Vue from "vue";
 import Component from "vue-class-component";
 import { Prop } from "vue-property-decorator";
-import { mdiCheckboxBlankCircleOutline } from '@mdi/js'; 
 import InputBoxHandler from "./InputBoxHandler.vue";
-import { mdiChevronUp } from '@mdi/js';
 import {ConfigType } from '@/data/ConfigData';
 import {ParamValue} from '@/data/ConfigData';
 @Component({
