@@ -66,6 +66,7 @@ class VSAImplementation(
         self.config = config
         self.supported_profilers = []
         self._vsa_implementation_id = uuid.uuid4().hex
+        self.plugin_implementations = {}
 
     def supports_function(self, dsl_function_def: DSLFunctionDef) -> bool:
         """Checks if the provided DSLFunctionDef is supported recursively
@@ -214,4 +215,4 @@ class VSAImplementation(
 
 
 class PluginNotSupportedError(Exception):
-    "Raised if a plugin cannot be created as it is not supported"
+    """Raised if a plugin cannot be created as it is not supported"""

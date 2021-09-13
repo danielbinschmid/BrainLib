@@ -89,7 +89,7 @@ class BSCNumpy(
     ) -> bool:
         if isinstance(dsl_function_def, PluginDSLFunctionDef):
             return (
-                dsl_function_def.plugin in self.plugin_implementations
+                dsl_function_def.plugin.id in self.plugin_implementations
                 and type(dsl_function_def) in self.implementations
             )
         else:
@@ -652,7 +652,8 @@ class BSCNumpy(
         store = self._get_internal_store(dsl_function_def)
 
         def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
-            return dsl_function(store.handle_get_entry(input_argument))
+            most_similar_vector = self._get_most_similar_vector(input_argument, store.get_vectors())
+            return dsl_function(store.handle_get_entry(most_similar_vector))
 
         return dsl_function_tmp
 
@@ -672,7 +673,8 @@ class BSCNumpy(
         store = self._get_internal_store(dsl_function_def)
 
         def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
-            return dsl_function(store.handle_remove_entry(input_argument))
+            most_similar_vector = self._get_most_similar_vector(input_argument, store.get_vectors())
+            return dsl_function(store.handle_remove_entry(most_similar_vector))
 
         return dsl_function_tmp
 
@@ -687,6 +689,11 @@ class BSCNumpy(
         Returns:
             The store
         """
+        assert isinstance(dsl_function_def, PluginDSLFunctionDef)
+        plugin = dsl_function_def.plugin
+        store_implementation = self.plugin_implementations[plugin.id]
+        assert isinstance(store_implementation, StoreImplementation)
+        return store_implementation
 
     def _get_most_similar_vector(
         self, vector: InternalVectorRef, vectors: Iterable[InternalVectorRef]

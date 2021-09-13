@@ -28,7 +28,7 @@ class AutoassociativeStore(Store, ABC):
             config: The VSAPluginConfig of this plugin
         """
 
-        super().__init__(config, VectorType())
+        super().__init__(id_, config, VectorType())
 
 
 class AutoassociativeStoreImplementation(StoreImplementation[InternalVectorRef]):

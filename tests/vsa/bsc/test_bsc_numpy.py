@@ -18,8 +18,10 @@ from brainlib.dsl import (
     SetVector,
     RandomVector,
 )
+from brainlib.vsa import VectorRef
 from brainlib.vsa.bsc.bsc import BSC, BSCConfig
 from brainlib.vsa.bsc.bsc_numpy import BSCNumpy
+from brainlib.vsa.stores import AutoassociativeStoreConfig, AutoassociativeStore
 
 
 def get_bsc(bundle_use_float_weighting: bool) -> BSC:
@@ -590,3 +592,25 @@ def test_random_vector():
     result_vector = dsl_function(None)
     array = bsc.export_vector(result_vector)
     assert len(array) == 3
+
+
+def test_autoassociative_store():
+    """Tests the functionality of an autoassociative store"""
+    bsc = get_bsc(True)
+    store = bsc.create_plugin(AutoassociativeStoreConfig())
+    assert isinstance(store, AutoassociativeStore)
+    v1 = bsc.import_vector(numpy.array([True, True, False]))
+    v2 = bsc.import_vector(numpy.array([True, True, True]))
+    v3 = bsc.import_vector(numpy.array([False, False, False]))
+    set_entry = bsc.compile(store.set_entry())
+    set_entry(v1)
+    set_entry(v2)
+    set_entry(v3)
+    all_entries = bsc.compile(store.all_entries())
+    assert {v1, v2, v3} == set(all_entries())
+    get_entry = bsc.compile(store.get_entry())
+    similar_to_3 = bsc.import_vector(numpy.array([False, False, True]))
+    assert get_entry(similar_to_3) == v3
+    remove_entry = bsc.compile(store.remove_entry())
+    remove_entry(v3)
+    assert {v1, v2} == set(all_entries())
