@@ -10,7 +10,7 @@
                     @click="$emit('back')"
                 >
                     <v-icon>
-                        mdi-arrow-left
+                        mdi-arrow-left-circle
                     </v-icon>
                 </v-btn>
             </template>
