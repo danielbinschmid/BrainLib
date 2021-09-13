@@ -80,6 +80,25 @@ export async function getMetaPipeline(
 }
 
 /**
+ * Get execution by id
+ * @param id the id of the Execution
+ * @returns The Execution if found, otherwise undefined
+ */
+export async function getExecution(
+    id: string
+): Promise<api.PipelineExecution | undefined> {
+    try {
+        const result = await axios.get(
+            `/api/pipeline-executions/${fixedEncodeURIComponent(id)}`
+        );
+        return result.data;
+    } catch (e) {
+        //TODO error notification
+        return undefined;
+    }
+}
+
+/**
  * Gets the MetaPipelineConfigSchema of a MetaPipeline by its id
  * 
  * @param id the id of the MetaPipeline
@@ -138,6 +157,30 @@ export async function addMetaPipeline(
 }
 
 /**
+ * Adds an execution for a pipeline with a specified parameter configuration set
+ * 
+ * @param executionId the id of the execution
+ * @param pipelineId the id of the pipeline
+ * @param configSet the configuration set of the execution for the pipeline
+ */
+ export async function addExecution(
+    executionId: string,
+    pipelineId: string,
+    configSet: api.MetaPipelineConfigSet
+): Promise<void> {
+    try {
+        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(pipelineId)}/executions`, 
+        {
+            id: executionId, 
+            config: configSet
+        });
+    } catch {
+        //TODO error notification
+    }
+}
+
+
+/**
  * Deletes a MetaPipeline by id
  *
  * @param id The id of the MetaPipeline to delete
@@ -179,6 +222,9 @@ export async function validatePipelineById(
  * @returns True if the id is still available, otherwise false
  */
 export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
+    if(!id) {
+        return false;
+    }
     try {
         return (
             await axios.get(
@@ -198,6 +244,9 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
 export async function isPipelineExecutionIdAvailable(
     id: string
 ): Promise<boolean> {
+    if(!id) {
+        return false;
+    }
     try {
         return (
             await axios.get(

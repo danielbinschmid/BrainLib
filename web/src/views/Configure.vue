@@ -1,14 +1,15 @@
 <template>
-    <v-container class="main-container">
+    <div class="mx-5 mt-3">
         <configure-template v-if="loaded"
         :meta_nodes="meta_nodes"
         :freeze="freeze"
         :pipeline_config_set= "pipeline_config_set"
+        :pipelineId="pipelineId"
         @execute="executePipeline" />
         <div v-if="!loaded">
             loading..
         </div>
-    </v-container>
+    </div>
 </template>
 
 
@@ -30,10 +31,6 @@ import { getMetaPipelineConfigSchema } from "@/api";
 
 
 export default class Configure extends Vue {
-    //dummy test values
-    //@Prop()
-    //private pipelineId!: string;
-    private pipelineId = "pipeline";
 
     @Prop()
     private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
@@ -95,38 +92,20 @@ export default class Configure extends Vue {
         }
     }
 
+    /**
+     * Pipeline id from route
+     */
+    private get pipelineId(): string {
+        return this.$route.params.id;
+    }
+
     async mounted(): Promise<void> {
         const schema = await getMetaPipelineConfigSchema(this.pipelineId);
         if (schema != undefined) {
             this.convertToMetaNodeList(schema);
-            
-        }else{
-            console.log("dummy values");
-            //dummy values
-            let dummyPipelineConfigSchema: api.MetaPipelineConfigSchema = {metaNodeConfigSchemas: [
-                    {
-                        id:"Hello1",
-                        configSchema: {"x": {identifier: "x", type: "int"},
-                            "y": {identifier: "y", type: "float", defaultValue: 0.1},
-                            "z": {identifier: "z", type: "bool", defaultValue: true},
-                            "t list": {identifier: "t list", type: "List[str]", defaultValue: ["a", "b"]}
-                        }
-                    },
-
-                    {
-                        id:"world2",
-                        configSchema: {"x": {identifier: "x", type: "int"},
-                            "y": {identifier: "y", type: "float", defaultValue: 0.1},
-                            "z": {identifier: "z", type: "str"},
-                            "t list": {identifier: "t list", type: "List[bool]"}
-                        }
-                    }
-                ]
-            }
-            this.convertToMetaNodeList(dummyPipelineConfigSchema);
+            this.loaded = true;
         }
-        this.loaded = true;
-    }  
+    }
 
     executePipeline(configSet: api.MetaPipelineConfigSet): void {
         console.log("runqq")
