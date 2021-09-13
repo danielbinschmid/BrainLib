@@ -87,6 +87,23 @@
                                     />
                                 </v-col>
                             </v-row>
+                            <v-row>
+                                <v-col
+                                    class="shrink"
+                                    xl="6"
+                                    lg="6"
+                                    md="6"
+                                    sm="12"
+                                    cols="12"
+                                    v-for="input in duplicateResvolers"
+                                    :key="input.name"
+                                >
+                                    <input-renderer
+                                        @currentValue="formOnChange"
+                                        :formInput="input"
+                                    />
+                                </v-col>
+                            </v-row>
                             <v-col
                                 class="shrink"
                                 xl="6"
@@ -94,8 +111,8 @@
                                 md="6"
                                 sm="12"
                                 cols="12"
-                                v-for="input in mockRemainderParameters()"
-                                :key="input"
+                                v-for="(input, index) in mockRemainderParameters()"
+                                :key="index"
                             >
                                 <div>
                                     {{ input }}
@@ -198,8 +215,11 @@ export default class ComputePlotForm extends Vue {
         true,
         true
     );
+
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
+
+    private duplicateRevolers: string[] = ["Remainder config", "Average"]
 
     mockRemainderParameters(): {
         [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
@@ -235,6 +255,7 @@ export default class ComputePlotForm extends Vue {
 
     /**
      * Calculates all options for specific remainder configs.
+     * Collects all possible metric values.
      * @param keyColumns 
      * @param metricColumns 
      * @param remainderConfig 
@@ -258,7 +279,6 @@ export default class ComputePlotForm extends Vue {
             resulting_input_renderer_values[keyColumn] = [];
         }
 
-        // Collect next possible metric value
         for (const entry of dataFrame.data) {
             for (const keyColumn in keyColumns) {
                 resulting_input_renderer_values[keyColumn].add(entry[keyColumn])
