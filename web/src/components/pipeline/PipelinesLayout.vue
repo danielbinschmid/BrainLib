@@ -1,27 +1,30 @@
 <template>
     <div>
-        <div class="titlebar">
-            <label class="text-h4">Pipelines</label>
-            <v-tooltip bottom>
-                <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        icon
-                        class="ml-2"
-                        color="primary"
-                        @click="addPipelineDialog = true"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                        <v-icon>
-                            mdi-plus-circle
-                        </v-icon>
-                    </v-btn>
-                </template>
-                <span>Add pipeline</span>
-            </v-tooltip>
-        </div>
-        <br />
-        <pagination :items="pipelines">
+        <pagination 
+            title="Pipelines" 
+            :items="pipelines"
+            :stringify="stringifyPipeline"
+            :orderings="pipelineOrderings"
+        >
+            <template v-slot:append-title>
+                <v-tooltip bottom>
+                    <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                            icon
+                            class="ml-2"
+                            color="primary"
+                            @click="addPipelineDialog = true"
+                            v-bind="attrs"
+                            v-on="on"
+                        >
+                            <v-icon>
+                                mdi-plus-circle
+                            </v-icon>
+                        </v-btn>
+                    </template>
+                    <span>Add pipeline</span>
+                </v-tooltip>
+            </template>
             <template v-slot:default="{ item }">
                 <pipeline-card
                     :pipeline="item"
@@ -65,6 +68,17 @@ export default class PipelinesLayout extends Vue {
     //Add Pipeline variables
     private addPipelineDialog = false;
 
+    private readonly pipelineOrderings = [
+        {
+            name: "Last updated",
+            order: (items: Pipeline[]) => items
+        },
+        {
+            name: "Id",
+            order: (items: Pipeline[]) => items.sort((a, b) => a.id.localeCompare(b.id))
+        }
+    ] 
+
     /**
      * Vue: Run code after an instance is mounted.
      * (Loading the example data into the array before rendering the page.)
@@ -94,11 +108,12 @@ export default class PipelinesLayout extends Vue {
         this.addPipelineDialog = false;
         this.$router.push(`/pipelines/${fixedEncodeURIComponent(pipeline.id)}`);
     }
+
+    /**
+     * Stringifies a pipeline
+     */
+    private stringifyPipeline(pipeline: Pipeline): string {
+        return pipeline.id + ": " + pipeline.description;
+    }
 }
 </script>
-<style scoped>
-.titlebar {
-    display: flex;
-    align-items:center;
-}
-</style>
