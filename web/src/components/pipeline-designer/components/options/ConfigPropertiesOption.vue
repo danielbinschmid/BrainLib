@@ -94,7 +94,7 @@ export default class ConfigPropertiesOption extends Vue {
     addVariable(): void {
         this.variables.push({
             identifier: "",
-            type: "String",
+            type: "str",
             defaultValue: ""
         });
     }
@@ -111,7 +111,7 @@ export default class ConfigPropertiesOption extends Vue {
     /**
      * Gets a list of strings of all possible ConfigTypes
      */
-    typeNames: string[] = ["string", "int", "float", "bool", "List[string]", "List[int]", "List[float]", "List[bool]"]
+    typeNames: string[] = ["str", "int", "float", "bool", "List[str]", "List[int]", "List[float]", "List[bool]"]
 }
 
 </script>

@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 09/09/2021
+  version: 10/09/2021
 
 
 paths:
@@ -98,6 +98,21 @@ paths:
                 $ref: '#/components/schemas/PipelineValidationResult'
         '400':
           $ref: '#/components/responses/BadRequest'
+
+  /api/meta-pipelines/{metaPipelineID}/id-status:
+    get:
+      operationId: get_pipeline_id_status
+      summary: Returns the status of the specified id.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: The status of the id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdStatus'
+
   
   /api/meta-pipelines/{metaPipelineID}/validate:
     post:
@@ -178,6 +193,20 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/pipeline-executions/{executionID}/id-status:
+    get:
+      operationId: get_execution_id_status
+      summary: Returns the status of the specified id.
+      parameters:
+        - $ref: '#/components/parameters/executionID'
+      responses:
+        '200':
+          description: The status of the id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdStatus'
+
   /api/meta-pipelines/{metaPipelineID}/config-schema:
     get:
       operationId: get_config_schema
@@ -257,7 +286,7 @@ paths:
         $ref: '#/components/requestBodies/PlotBody'
       responses:
         '201':
-          description: Successfully added a plote.
+          description: Successfully added a plot.
         '400':
           $ref: '#/components/responses/BadRequest'
 
@@ -910,6 +939,13 @@ components:
         - type
         - data
 
+    IdStatus:
+      type: object
+      properties:
+        available:
+          type: boolean
+      required:
+        - available
 
   requestBodies:
 

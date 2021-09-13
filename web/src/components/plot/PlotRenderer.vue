@@ -8,8 +8,8 @@
 import Vue from "vue";
 import Component from "vue-class-component";
 import { Prop } from "vue-property-decorator";
-import LineChart from "../components/LineChart.vue";
-import { PlotType } from "../components/PlotType";
+import LineChart from "./LineChart.vue";
+import { PlotType } from "@/data/PlotType";
 
 /**
  * Component for rendering the different plots, depending on the selected type on the Web UI.
