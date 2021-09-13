@@ -12,7 +12,11 @@
                 stateless
                 :value="activePlot != null"
             >
-                <v-btn>TEST</v-btn>
+                <compute-plot-form
+                    @compute="formData = $event"
+                    :dataFrame="exampleDataFrame"
+                    :plotNames="allPlotNames"
+                />
             </v-navigation-drawer>
             <v-fade-transition>
                 <div v-show="activePlot != null" class="overlay-content">
@@ -54,6 +58,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
+import ComputePlotForm from "./ComputePlotForm.vue";
 import { IPlot } from "../../data/Plot";
 import * as api from "../../data/api";
 import PlotRenderer from "./PlotRenderer.vue";
@@ -65,6 +70,7 @@ import PlotRenderer from "./PlotRenderer.vue";
     name: "PlotEditView",
     components: {
         PlotRenderer,
+        ComputePlotForm,
     },
 })
 export default class PlotEditView extends Vue {
