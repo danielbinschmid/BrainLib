@@ -4,6 +4,7 @@ import pytest
 from brainlib.dsl import *
 from brainlib.vsa import DSLFunctionRegistry
 from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
+from brainlib.vsa.stores import AutoassociativeStoreConfig, AutoassociativeStore
 
 
 @pytest.fixture
@@ -379,3 +380,25 @@ def test_vsa_vector_import_and_export_with_change(setup):
     vector_ref = mapi._escape_internal_vector(internal_vector_ref)
     vector = mapi.export_vector(vector_ref)
     assert not (numpy.array([2, 3, 1]) - vector).any()
+
+
+def test_autoassociative_store(setup):
+    """Tests the functionality of an autoassociative store"""
+    mapi_numpy, mapi = setup
+    store = mapi.create_plugin(AutoassociativeStoreConfig())
+    assert isinstance(store, AutoassociativeStore)
+    v1 = mapi.import_vector(numpy.array([1, 1, 0]))
+    v2 = mapi.import_vector(numpy.array([1, 1, 1]))
+    v3 = mapi.import_vector(numpy.array([0, 0, 1]))
+    set_entry = mapi.compile(store.set_entry())
+    set_entry(v1)
+    set_entry(v2)
+    set_entry(v3)
+    all_entries = mapi.compile(store.all_entries())
+    assert {v1, v2, v3} == set(all_entries())
+    get_entry = mapi.compile(store.get_entry())
+    similar_to_3 = mapi.import_vector(numpy.array([0, 0, 1]))
+    assert get_entry(similar_to_3) == v3
+    remove_entry = mapi.compile(store.remove_entry())
+    remove_entry(v3)
+    assert {v1, v2} == set(all_entries())

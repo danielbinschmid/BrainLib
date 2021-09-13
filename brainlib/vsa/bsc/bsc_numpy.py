@@ -652,7 +652,9 @@ class BSCNumpy(
         store = self._get_internal_store(dsl_function_def)
 
         def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
-            most_similar_vector = self._get_most_similar_vector(input_argument, store.get_vectors())
+            most_similar_vector = self._get_most_similar_vector(
+                input_argument, store.get_vectors()
+            )
             return dsl_function(store.handle_get_entry(most_similar_vector))
 
         return dsl_function_tmp
@@ -673,7 +675,9 @@ class BSCNumpy(
         store = self._get_internal_store(dsl_function_def)
 
         def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
-            most_similar_vector = self._get_most_similar_vector(input_argument, store.get_vectors())
+            most_similar_vector = self._get_most_similar_vector(
+                input_argument, store.get_vectors()
+            )
             return dsl_function(store.handle_remove_entry(most_similar_vector))
 
         return dsl_function_tmp
