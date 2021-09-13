@@ -4,7 +4,7 @@
  * key the filter function calculated
  * 
  * @param array The array to split into chunks
- * @param filter The function with sorts the items into the chunks
+ * @param filter The function which sorts the items into chunks
  * @returns a Map with all partitioned items
  */
  export function partition<T, S>(array: T[], filter: (item: T) => S): Map<S, T[]> {
@@ -25,7 +25,7 @@
  * Helper to get the key associated with a specific value in a map
  * 
  * @param map the map which contains the key/value pair
- * @param value the value to search fore
+ * @param value the value to search for
  * @returns the key of value
  */
 export function getKeyByValue<T, R>(map: Map<T, R>, value: R): T | undefined {
