@@ -13,7 +13,6 @@
 import Vue from "vue";
 import Component from "vue-class-component";
 import { Prop, Watch } from "vue-property-decorator";
-import LineChart from "../components/LineChart.vue";
 import ConfusionMatrix from "../components/ConfusionMatrix.vue";
 import { IPlot } from "../data/Plot";
 import * as api from "../data/api";
@@ -24,7 +23,6 @@ import * as api from "../data/api";
 @Component({
     name: "PlotRenderer",
     components: {
-        LineChart,
         ConfusionMatrix,
     },
 })

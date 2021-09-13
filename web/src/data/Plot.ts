@@ -153,13 +153,3 @@ function toCases(
     }
     return cases;   
 }
-
-export interface DataFrame {
-    id: number;
-    data: {
-        [name: string]: string | number | boolean | string[] | number[] | boolean[];
-    }[];
-    dataType: {
-        [name: string]: "String" | "Int" | "Float" | "Bool" | "List[string]" | "List[int]" | "List[float]" | "List[bool]";
-    };
-}
