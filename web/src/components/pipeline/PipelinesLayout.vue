@@ -1,6 +1,11 @@
 <template>
     <div>
-        <pagination title="Pipelines" :items="pipelines">
+        <pagination 
+            title="Pipelines" 
+            :items="pipelines"
+            :stringify="stringifyPipeline"
+            :orderings="pipelineOrderings"
+        >
             <template v-slot:append-title>
                 <v-tooltip bottom>
                     <template v-slot:activator="{ on, attrs }">
@@ -63,6 +68,17 @@ export default class PipelinesLayout extends Vue {
     //Add Pipeline variables
     private addPipelineDialog = false;
 
+    private readonly pipelineOrderings = [
+        {
+            name: "Last updated",
+            order: (items: Pipeline[]) => items
+        },
+        {
+            name: "Id",
+            order: (items: Pipeline[]) => items.sort((a, b) => a.id.localeCompare(b.id))
+        }
+    ] 
+
     /**
      * Vue: Run code after an instance is mounted.
      * (Loading the example data into the array before rendering the page.)
@@ -91,6 +107,13 @@ export default class PipelinesLayout extends Vue {
         await addMetaPipeline(pipeline.id, pipeline.description);
         this.addPipelineDialog = false;
         this.$router.push(`/pipelines/${fixedEncodeURIComponent(pipeline.id)}`);
+    }
+
+    /**
+     * Stringifies a pipeline
+     */
+    private stringifyPipeline(pipeline: Pipeline): string {
+        return pipeline.id + ": " + pipeline.description;
     }
 }
 </script>
