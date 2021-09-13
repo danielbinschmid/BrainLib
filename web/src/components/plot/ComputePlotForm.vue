@@ -70,6 +70,21 @@
                                     />
                                 </v-col>
                             </v-row>
+                            <v-col
+                                class="shrink"
+                                xl="6"
+                                lg="6"
+                                md="6"
+                                sm="12"
+                                xs="12"
+                                v-for="input in visibleOtherMetrics"
+                                :key="input.name"
+                            >
+                                <input-renderer
+                                    @currentValue="formOnChange"
+                                    :formInput="input"
+                                />
+                            </v-col>
                         </v-col>
                         <v-divider vertical></v-divider>
                         <v-col
@@ -120,6 +135,7 @@ import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
 import * as api from "../../data/api";
 import { PlotType } from "../../data/PlotType";
+import { DataFrameEntry, DataFrameRow } from "../../data/Plot";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -164,6 +180,67 @@ export default class ComputePlotForm extends Vue {
     );
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
+
+    /**
+     * Specifies if rows are displayed.
+     */
+    display_rows(): boolean {
+        switch (this.$vuetify.breakpoint.name) {
+            case 'xs': return false
+            case 'sm': return false
+            default: return true
+        }
+    }
+
+    /**
+     * Removes all duplicate values according to the remainderConfig.
+     * TODO
+     * @param keyColumns 
+     * @param metricColumns 
+     * @param remainderConfig 
+     * @returns 
+     */
+    filter_for_remainder_config(
+        dataFrame: api.DataFrame,
+        keyColumns: string[],
+        metricColumns: string[],
+        remainderConfig: DataFrameEntry[],
+    ): {keyColumn: DataFrameRow, values: string[]}[] {
+        console.log("Hi");
+    }
+
+    /**
+     * Calculates all options for specific remainder configs.
+     * @param keyColumns 
+     * @param metricColumns 
+     * @param remainderConfig 
+     * @returns 
+     */
+    calculate_remainder_options(
+        dataFrame: api.DataFrame,
+        keyColumns: string[],
+        metricColumns: string[],
+        remainderConfig: DataFrameEntry[],
+    ): {keyColumn: DataFrameRow, values: string[]}[] {
+        dataFrame = this.filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
+
+        const resulting_input_renderer_values: {column: DataFrameRow, values: string[]}[] = [];
+
+        for (const keyColumn in keyColumns) {
+            resulting_input_renderer_values[keyColumn] = [];
+        } 
+
+        // Collect next possible metric value
+        for (const entry of dataFrame.data) {
+            for (const keyColumn in keyColumns) {
+                if (!resulting_input_renderer_values[keyColumn].includes(entry[keyColumn])) {
+                    resulting_input_renderer_values[keyColumn].push(entry[keyColumn])
+                }
+            }            
+        }
+
+        return resulting_input_renderer_values;
+    }
 
     /**
      * Get the data for plot computation out of the form, only if
