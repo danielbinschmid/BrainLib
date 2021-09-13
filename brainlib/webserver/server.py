@@ -401,6 +401,7 @@ class BrainLibServer:
                 executionID=plot_input_dto.executionID,
                 data=plot_input_dto.data,
             )
+            return make_response("", 201)
 
         @app.route("/api/plots/<plot_id>", methods=["GET"])
         def get_plot(plot_id: str):

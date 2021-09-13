@@ -113,21 +113,18 @@ export async function deleteMetaPipeline(id: string): Promise<void> {
 }
 
 /**
- * Makes a get request to the api to get a data frame by id
+ * Gets a DataFrame by id
  * 
- * @param id the id of the data frame to get
- * @returns the DataFrame
+ * @param id the id of the DataFrame
+ * @returns The DataFrame if found, otherwise undefined
  */
-export async function getDataFrame(id: number): Promise<api.DataFrame | undefined> {
-    if (id) {
-        try {
-            const response = await axios.get(`/api/data-frames/${id}`);
-            return response.data;
-        } catch {
-            return undefined;
-        }
-    } else {
-        return undefined;
+export async function getDataFrame(id: string): Promise<api.DataFrame | undefined> {
+    try {
+        const result = await axios.get(`/api/data-frames/${fixedEncodeURIComponent(id)}`);
+        return result.data
+    } catch (e) {
+        //TODO error notification
+        return undefined
     }
 }
 

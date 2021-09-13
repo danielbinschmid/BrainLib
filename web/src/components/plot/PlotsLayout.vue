@@ -32,17 +32,11 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop, Watch } from "vue-property-decorator";
+import { Component, Prop } from "vue-property-decorator";
 import { getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { IPlot } from "../../data/Plot";
-import { PlotType } from "../../data/PlotType";
-import { DataFrame, Plot, PlotInput } from "../../data/api";
-import {
-    getPlots,
-    deletePlot,
-    addPlot,
-    fixedEncodeURIComponent,
-} from "../../api";
+import { DataFrame, Plot } from "../../data/api";
+import { getPlots, deletePlot, addPlot } from "../../api";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
@@ -82,15 +76,6 @@ export default class PlotsLayout extends Vue {
     }
 
     /**
-     * Returns true if there is no plots' data available.
-     */
-    get isPlotsDataEmpty(): boolean {
-        return this.plotsData != null && this.plotsData.length != 0
-            ? false
-            : true;
-    }
-
-    /**
      * Getter for all existing plot names without whitespaces.
      *
      * @returns the list of all plot names without whitespaces
@@ -113,6 +98,7 @@ export default class PlotsLayout extends Vue {
             data: plot.data,
         };
         await addPlot(plot.id, plotBody);
+        this.loadPlots();
     }
 
     /**
@@ -124,13 +110,20 @@ export default class PlotsLayout extends Vue {
     }
 
     /**
-     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     *
      */
-    private async mounted(): Promise<void> {
+    private async loadPlots(): Promise<void> {
         this.plotsData = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
             minimized: false,
         }));
+    }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.loadPlots();
     }
 }
 </script>

@@ -118,8 +118,9 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import * as FormInput from "../../data/FormInput";
 import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
-import { Plot, DataFrame } from "../../data/api";
+import { Plot, DataFrame, PipelineExecutionStatus } from "../../data/api";
 import { PlotType } from "../../data/PlotType";
+import { getAllPipelineExecutions, getDataFrame } from "../../api";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -142,6 +143,14 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     plotNames!: string[];
+
+    private executionStatus: PipelineExecutionStatus[] = [];
+    private availableDataFrameIDs: string[] = [];
+    private selectedDataFrame: DataFrame = {
+        id: "",
+        data: [],
+        dataType: {},
+    };
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -220,6 +229,15 @@ export default class ComputePlotForm extends Vue {
      */
     get getDataFrameInput(): FormInput.IFormInput {
         return this.dataFrameInput;
+    }
+
+    /**
+     * Getter for the current selected data frame ID.
+     *
+     * @returns the current selected data frame ID
+     */
+    get getSelectedDataFrameID(): string {
+        return this.getDataFrameInput.model.toString();
     }
 
     /**
@@ -339,6 +357,56 @@ export default class ComputePlotForm extends Vue {
                 otherMetrics: [],
             };
         }
+    }
+
+    /**
+     * Get all available data frame IDs.
+     *
+     * @returns a array of all data frame IDs
+     */
+    private getAvailableDataFrameIDs(): string[] {
+        const availableIDs: string[] = [];
+
+        for (let execution of this.executionStatus) {
+            const dataFrameID = execution.dataFrameID;
+            if (dataFrameID != undefined) {
+                availableIDs.push(dataFrameID);
+            }
+        }
+
+        return availableIDs;
+    }
+
+    /**
+     * Get the selected data frame.
+     */
+    @Watch("dataFrameInput.model")
+    private async requestSelectedDataFrame(): Promise<void> {
+        if (this.availableDataFrameIDs.length > 0) {
+            if (
+                this.availableDataFrameIDs.includes(this.getSelectedDataFrameID)
+            ) {
+                this.selectedDataFrame = (await getDataFrame(
+                    this.getSelectedDataFrameID
+                )) ?? {
+                    id: "",
+                    data: [],
+                    dataType: {},
+                };
+            }
+        }
+    }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.executionStatus = ((await getAllPipelineExecutions()) ?? []).map(
+            (execution) => ({
+                ...execution,
+            })
+        );
+        this.availableDataFrameIDs = this.getAvailableDataFrameIDs();
     }
 }
 </script>
