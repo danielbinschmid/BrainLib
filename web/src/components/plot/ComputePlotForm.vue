@@ -77,13 +77,12 @@
                                 md="6"
                                 sm="12"
                                 xs="12"
-                                v-for="input in visibleOtherMetrics"
-                                :key="input.name"
+                                v-for="input in mockRemainderParameters"
+                                :key="input"
                             >
-                                <input-renderer
-                                    @currentValue="formOnChange"
-                                    :formInput="input"
-                                />
+                                <div>
+                                    {{ input }}
+                                </div>
                             </v-col>
                         </v-col>
                         <v-divider vertical></v-divider>
@@ -181,6 +180,12 @@ export default class ComputePlotForm extends Vue {
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
 
+    private mockRemainderParameters: {keyColumn: DataFrameRow, values: string[]} = {
+        a: ["1", "2"],
+        b: ["3", "4"],
+        c: ["1", "2", "3"],
+    };
+
     /**
      * Specifies if rows are displayed.
      */
@@ -205,7 +210,7 @@ export default class ComputePlotForm extends Vue {
         keyColumns: string[],
         metricColumns: string[],
         remainderConfig: DataFrameEntry[],
-    ): {keyColumn: DataFrameRow, values: string[]}[] {
+    ): api.DataFrame {
         console.log("Hi");
     }
 
@@ -216,12 +221,12 @@ export default class ComputePlotForm extends Vue {
      * @param remainderConfig 
      * @returns 
      */
-    calculate_remainder_options(
+    calculateRemainderOptions(
         dataFrame: api.DataFrame,
         keyColumns: string[],
         metricColumns: string[],
         remainderConfig: DataFrameEntry[],
-    ): {keyColumn: DataFrameRow, values: string[]}[] {
+    ): {keyColumn: DataFrameRow, values: string[]} {
         dataFrame = this.filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
 
         const resulting_input_renderer_values: {column: DataFrameRow, values: string[]}[] = [];
