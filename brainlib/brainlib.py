@@ -13,13 +13,9 @@ from .pipeline import (
     default_node_schema,
 )
 from .pipeline.constraints import ParsedPipeline
-from .pipeline.execution import (
-    PipelineExecution,
-    PipelineExecutor,
-    ExecutionFailedException,
-)
-import uuid
+from .pipeline.execution import PipelineExecution, PipelineExecutor
 from .pipeline.execution.pipeline_execution import execute_pipeline
+from .webserver.dtos import PlotDTO
 
 
 class BrainLib:
@@ -41,6 +37,8 @@ class BrainLib:
     """Registered MetaPipelines, used by api"""
     pipeline_executions: Dict[str, PipelineExecution]
     """Executions of registered pipelines"""
+    plots: Dict[str, PlotDTO]
+    """All plots of the frontend"""
 
     def __init__(self, config: Optional[Config] = None):
         """Creates a new BrainLib instance
@@ -55,6 +53,7 @@ class BrainLib:
         self.node_schemas = {}
         self.pipelines = {}
         self.pipeline_executions = {}
+        self.plots = {}
         self.register_node_schema(default_node_schema)
 
     def start_webserver(self, blocking: bool = True) -> None:
@@ -99,6 +98,7 @@ class BrainLib:
 
     def execute_pipeline(
         self,
+        id_: str,
         config_set: MetaPipelineConfigSetLike,
         executor: Optional[PipelineExecutor] = None,
         blocking: bool = True,
@@ -106,6 +106,7 @@ class BrainLib:
         """Executes the MetaPipeline associated with config_set and returns the execution
 
         Args:
+            id_: The id of the execution
             config_set: Defines the MetaPipeline to execute and config parameters
             executor: PipelineExecutor used to execute MetaPipeline, defaults to executor defined
                 by config
@@ -122,7 +123,7 @@ class BrainLib:
 
         executor = executor or self.config.default_executor
         meta_pipeline_config_set = config_set.to_meta_pipeline_config_set()
-        execution = PipelineExecution(uuid.uuid4().hex, meta_pipeline_config_set)
+        execution = PipelineExecution(id_, meta_pipeline_config_set)
         self.pipeline_executions[execution.id] = execution
         parsed_pipeline = ParsedPipeline(meta_pipeline_config_set.pipeline)
         if blocking:
