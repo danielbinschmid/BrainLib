@@ -18,10 +18,16 @@ from brainlib.dsl import (
     SetVector,
     RandomVector,
 )
-from brainlib.vsa import VectorRef
 from brainlib.vsa.bsc.bsc import BSC, BSCConfig
 from brainlib.vsa.bsc.bsc_numpy import BSCNumpy
-from brainlib.vsa.stores import AutoassociativeStoreConfig, AutoassociativeStore
+from brainlib.vsa.stores import (
+    AutoassociativeStoreConfig,
+    AutoassociativeStore,
+    HeteroassociativeStoreConfig,
+    HeteroassociativeStore,
+    GeneralStoreConfig,
+    GeneralStore,
+)
 
 
 def get_bsc(bundle_use_float_weighting: bool) -> BSC:
@@ -614,3 +620,45 @@ def test_autoassociative_store():
     remove_entry = bsc.compile(store.remove_entry())
     remove_entry(v3)
     assert {v1, v2} == set(all_entries())
+
+
+def test_heteroassociative_store():
+    """Tests the functionality of a heteroassociative store"""
+    bsc = get_bsc(True)
+    store = bsc.create_plugin(HeteroassociativeStoreConfig())
+    assert isinstance(store, HeteroassociativeStore)
+    v1 = bsc.import_vector(numpy.array([True, False, False]))
+    v2 = bsc.import_vector(numpy.array([True, True, False]))
+    v3 = bsc.import_vector(numpy.array([False, False, False]))
+    v4 = bsc.import_vector(numpy.array([False, True, False]))
+    set_entry = bsc.compile(store.set_entry())
+    set_entry((v1, v2))
+    set_entry((v3, v4))
+    all_entries = bsc.compile(store.all_entries())
+    assert {(v1, v2), (v3, v4)} == set(all_entries())
+    get_entry = bsc.compile(store.get_entry())
+    assert get_entry(v1) == (v1, v2)
+    remove_entry = bsc.compile(store.remove_entry())
+    assert remove_entry(v1) == (v1, v2)
+    assert {(v3, v4)} == set(all_entries())
+
+
+def test_general_store():
+    """Tests the functionality of a general store"""
+    bsc = get_bsc(True)
+    store = bsc.create_plugin(GeneralStoreConfig(TupleType(VectorType(), FloatType())))
+    assert isinstance(store, GeneralStore)
+    v1 = bsc.import_vector(numpy.array([True, False, False]))
+    v2 = bsc.import_vector(numpy.array([True, True, False]))
+    v3 = bsc.import_vector(numpy.array([False, False, False]))
+    v4 = bsc.import_vector(numpy.array([False, True, False]))
+    set_entry = bsc.compile(store.set_entry())
+    set_entry((v1, (v2, 1)))
+    set_entry((v3, (v4, 2)))
+    all_entries = bsc.compile(store.all_entries())
+    assert {(v1, (v2, 1)), (v3, (v4, 2))} == set(all_entries())
+    get_entry = bsc.compile(store.get_entry())
+    assert get_entry(v1) == (v1, (v2, 1))
+    remove_entry = bsc.compile(store.remove_entry())
+    assert remove_entry(v1) == (v1, (v2, 1))
+    assert {(v3, (v4, 2))} == set(all_entries())
