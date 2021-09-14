@@ -67,6 +67,10 @@
                   />
                 </v-col>
               </v-row>
+              <div v-if="duplicateValueResolverIsNeeded()">
+              <v-alert type="info">
+                Duplicate values have to be resolved before plot creation.
+              </v-alert>
               <v-row>
                 <v-col>
                   <input-renderer
@@ -86,6 +90,7 @@
                   />
                 </v-col>
               </v-row>
+              </div>
             </v-col>
           </v-row>
           <v-row>
@@ -254,41 +259,44 @@ export default class ComputePlotForm extends Vue {
     }
 
     calculateCurrentRemainderOptions(): FormInput.IFormInput[] {
+        let keyColumns: string[] = []
+        let metricColumns: string[] = []
 
-            let keyColumns: string[] = []
-            let metricColumns: string[] = []
-
-            for (const data of this.formInputs.default) {
-                if (data.visible) {
-                    keyColumns.push(data.model);
-                }
+        for (const data of this.formInputs.default) {
+            if (data.visible) {
+                keyColumns.push(data.model);
             }
-            for (const data of this.formInputs.otherMetrics) {
-                if (data.visible) {
-                    metricColumns.push(data.model);
-                }
+        }
+        for (const data of this.formInputs.otherMetrics) {
+            if (data.visible) {
+                metricColumns.push(data.model);
             }
+        }
 
-            let remainderConfig: DataFrameEntry[] = []
-            for (const data of this.remainderOptions) {
-                if (data.visible) {
-                    remainderConfig.push(
-                        {
-                            column:data.name,
-                            value:data.model
-                        }
-                    );
-                }
+        let remainderConfig: DataFrameEntry[] = []
+        for (const data of this.remainderOptions) {
+            if (data.visible) {
+                remainderConfig.push(
+                    {
+                        column:data.name,
+                        value:data.model
+                    }
+                );
             }
+        }
 
-            const remainderOptions: FormInput.IFormInput[]  = this.calculateRemainderOptions(
-                this.dataFrame,
-                keyColumns,
-                metricColumns,
-                remainderConfig,
-            )
+        const remainderOptions: FormInput.IFormInput[]  = this.calculateRemainderOptions(
+            this.dataFrame,
+            keyColumns,
+            metricColumns,
+            remainderConfig,
+        )
 
-            return remainderOptions;
+        return remainderOptions;
+    }
+
+    duplicateValueResolverIsNeeded(): boolean {
+        return false;
     }
 
     /**
