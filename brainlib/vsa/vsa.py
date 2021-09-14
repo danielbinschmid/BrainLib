@@ -423,11 +423,13 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         Returns:
             A VSAData which also includes the state of all plugins
         """
-        plugins: Iterable[VSAPluginImplementation] = itertools.chain(
-            *[
-                implementation.plugin_implementations.values()
-                for implementation in self.implementations
-            ]
+        plugins = list(
+            itertools.chain(
+                *[
+                    implementation.plugin_implementations.values()
+                    for implementation in self.implementations
+                ]
+            )
         )
         vector_refs: Set[InternalVectorRef] = set(
             itertools.chain(*[plugin.get_vectors() for plugin in plugins])
