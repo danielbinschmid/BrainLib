@@ -29,6 +29,7 @@
                             <v-tooltip bottom>
                                 <template v-slot:activator="{ on, attrs }">
                                     <v-btn
+                                        :disabled="freeze"
                                         icon
                                         @click="insertConfiguration(index)"
                                         v-bind="attrs"
@@ -45,13 +46,14 @@
                             <v-tooltip bottom>
                                 <template v-slot:activator="{ on, attrs }">
                                     <v-btn
+                                        :disabled="freeze"
                                         icon
                                         @click="copyConfiguration(index)"
                                         v-bind="attrs"
                                         v-on="on"
                                     >
                                         <v-icon>
-                                            mdi-sticker-plus-outline
+                                            mdi-content-copy
                                         </v-icon>
                                     </v-btn>
                                 </template>
@@ -61,6 +63,7 @@
                             <v-tooltip bottom>
                                 <template v-slot:activator="{ on, attrs }">
                                     <v-btn
+                                        :disabled="freeze"
                                         icon
                                         @click="removeConfiguration(index)"
                                         v-bind="attrs"
@@ -94,19 +97,10 @@
                     <v-col class="indent-col">
                         <v-divider> </v-divider>
                         <div class="indent">
-                            <v-tooltip bottom>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <v-btn
-                                        icon
-                                        @click="onRun()"
-                                        v-bind="attrs"
-                                        v-on="on"
-                                    >
-                                        <v-icon large> mdi-play </v-icon>
-                                    </v-btn>
-                                </template>
-                                <span>{{ "execute configuration" }}</span>
-                            </v-tooltip>
+                            {{
+                                totalConfigurations +
+                                instancesText(totalConfigurations)
+                            }}
                         </div>
                     </v-col>
                     <v-col class="inline-col">
@@ -123,7 +117,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
 import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
 import AddNewConfig from "./overview_view/AddNewConfig.vue";
@@ -148,6 +142,9 @@ export default class PipelineConfigOverview extends Vue {
     private meta_node_ids!: string[];
     @Prop()
     private configurations_per_config!: number[];
+
+    @Prop()
+    private totalConfigurations!: number;
 
     @Prop()
     private param_value_info!: any[];
@@ -178,8 +175,6 @@ export default class PipelineConfigOverview extends Vue {
         var w = document.getElementById("pipeline")?.scrollWidth;
         if (w != undefined) {
             summed_width += w;
-        } else {
-            console.log("MetaPipelineVisualizer client width is undefined");
         }
         return summed_width;
     }
@@ -220,13 +215,6 @@ export default class PipelineConfigOverview extends Vue {
             return " instances";
         } else {
             return " instance";
-        }
-    }
-
-    onRun(): void {
-        if (!this.freeze) {
-            console.log("erunn");
-            this.$emit("execute");
         }
     }
 }

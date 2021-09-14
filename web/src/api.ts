@@ -91,8 +91,12 @@ export async function getExecution(
         const result = await axios.get(
             `/api/pipeline-executions/${fixedEncodeURIComponent(id)}`
         );
+
+        console.log("RESULT")
+        console.log(result)
         return result.data;
     } catch (e) {
+        console.log(e)
         //TODO error notification
         return undefined;
     }

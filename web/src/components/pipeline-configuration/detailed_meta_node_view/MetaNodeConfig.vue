@@ -148,7 +148,6 @@ export default class MetaNodeConfig extends Vue {
 
     removeLastValue(index: number): void {
         if (!this.freeze) {
-            console.log("removing");
             this.$emit("removeLastValue", index);
         }
         

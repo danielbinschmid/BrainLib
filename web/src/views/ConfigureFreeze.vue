@@ -32,7 +32,7 @@ export default class ConfigureFreeze extends Vue {
 
     private pipelineId!: string;
 
-    private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
+    private pipeline_config_set: api.MetaPipelineConfigSet | null = null;
 
     private freeze = true;
 

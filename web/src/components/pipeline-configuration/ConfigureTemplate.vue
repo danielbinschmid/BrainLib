@@ -47,6 +47,7 @@
                 :param_value_info="param_values_info"
                 :view_width="view_width"
                 :freeze="freeze"
+                :totalConfigurations="totalConfigurations"
                 @meta_node_card_clicked="onMetaNodeCardClicked"
                 @add_config="addNewDefaultConfig"
                 @insert="insertConfig"
@@ -57,6 +58,7 @@
         </div>
         <div v-if="detailled_view">
             <detailed-config-view
+            :totalConfigurations="totalConfigurations"
                 :configurations_per_config="configurations_per_config"
                 :no_configs="no_configs"
                 :meta_node_id="current_meta_node_id"
@@ -157,9 +159,8 @@ export default class ConfigureTemplate extends Vue {
         );
     }
 
-    @Prop()
-    private pipeline_config_set: api.MetaPipelineConfigSet | undefined =
-        undefined;
+    @Prop({default: null})
+    private pipeline_config_set!: api.MetaPipelineConfigSet | null;
 
     @Prop()
     meta_nodes!: MetaNode[];
@@ -179,6 +180,7 @@ export default class ConfigureTemplate extends Vue {
     private detailled_view = false;
     private no_configs = 1;
     private configurations_per_config: number[] = [0];
+    private totalConfigurations = 0;
     private current_meta_node_index = 0;
     private current_meta_node_id =
         this.meta_node_ids[this.current_meta_node_index];
@@ -187,23 +189,26 @@ export default class ConfigureTemplate extends Vue {
     private values_for_params_for_configs_for_meta_nodes!: any[];
     private view_width = Math.max(100, 25 * this.no_meta_nodes);
 
+    @Watch("pipeline_config_set")
+    private initializeView(): void {
+        if (this.pipeline_config_set != undefined && this.freeze) {
+                this.initializeParamValuesInfoViaConfigSet(
+                    this.pipeline_config_set
+                );
+        }
+    }
+
     mounted(): void {
         this.renderMetaNodeInfo();
         if (!this.previously_instantiated && this.checkSchemaFields()) {
             this.addNewDefaultConfig();
-            if (this.pipeline_config_set != undefined && this.freeze) {
-                this.initializeParamValuesInfoViaConfigSet(
-                    this.pipeline_config_set
-                );
-            }
+            this.initializeView();
             this.updateConfiguratiosPerConfig();
-        } else {
-            console.log("debug");
         }
     }
     private get pageTitle(): string {
         if (this.freeze) {
-            return "test freete";
+            return "Execution config: " + this.$route.params.id;
         } else {
             return "Execute pipeline: " + this.pipelineId;
         }
@@ -285,7 +290,7 @@ export default class ConfigureTemplate extends Vue {
             this.param_value_ids.push(param_ids);
             this.param_value_default_values.push(param_defaults);
             this.param_value_types.push(types);
-            this.view_width = Math.max(80, 25 * this.no_meta_nodes);
+            this.view_width = Math.max(95, 25 * this.no_meta_nodes);
         }
     }
 
@@ -328,12 +333,6 @@ export default class ConfigureTemplate extends Vue {
             new_value
         );
         this.updateConfiguratiosPerConfig();
-        console.log(
-            "we got " +
-                this.configurations_per_config[config_index] +
-                "configuration instances for config" +
-                config_index
-        );
     }
 
     changedValue(
@@ -342,13 +341,6 @@ export default class ConfigureTemplate extends Vue {
         meta_node_index: number,
         new_value: ParamValue
     ): void {
-        console.log(
-            "old_value: " +
-                this.param_values_info[config_index][meta_node_index][
-                    param_index
-                ][new_value.index]
-        );
-        console.log("changed value: " + new_value.value);
         this.param_values_info[config_index][meta_node_index][param_index][
             new_value.index
         ] = new_value.value;
@@ -363,12 +355,6 @@ export default class ConfigureTemplate extends Vue {
             param_index
         ].pop();
         this.updateConfiguratiosPerConfig();
-        console.log(
-            "we got " +
-                this.configurations_per_config[config_index] +
-                "configuration instances for config" +
-                config_index
-        );
     }
 
     private genDefaultConfig(): any[] {
@@ -431,6 +417,7 @@ export default class ConfigureTemplate extends Vue {
             );
             arr1.pop();
             this.param_values_info = arr1.concat(arr2);
+            this.no_configs -= 1;
             this.convert();
         }
     }
@@ -441,6 +428,7 @@ export default class ConfigureTemplate extends Vue {
     }
 
     updateConfiguratiosPerConfig(): void {
+        this.configurations_per_config = [];
         for (var config = 0; config < this.no_configs; config++) {
             var num = 1;
             for (
@@ -460,15 +448,6 @@ export default class ConfigureTemplate extends Vue {
                     ]) {
                         if (value != undefined) {
                             counter++;
-                        } else {
-                            console.log(
-                                "undefined for config " +
-                                    config +
-                                    " meta node " +
-                                    meta_node +
-                                    " param_value " +
-                                    param_value
-                            );
                         }
                     }
                     num = num * counter;
@@ -476,6 +455,11 @@ export default class ConfigureTemplate extends Vue {
             }
             this.configurations_per_config[config] = num;
         }
+        let total = 0;
+        for (const configs of this.configurations_per_config) {
+            total += configs;
+        }
+        this.totalConfigurations = total;
     }
 
     onMetaNodeCardClicked(meta_node_id: string, no_configs: number): void {
@@ -498,12 +482,16 @@ export default class ConfigureTemplate extends Vue {
         if (this.detailled_view) {
             this.detailled_view = false;
         } else {
-            this.$router.push(`/pipelines`);
+            if (this.freeze) {
+                this.$router.push(`/executions`);
+            }else{
+                this.$router.push(`/pipelines`);
+            }
+            
         }
     }
 
     async executeMetaPipelineConfigSet(): Promise<void> {
-        console.log("runn");
         let metaPipelineConfigSet: api.MetaPipelineConfigSet = {
             metaPipelineConfigs: [],
         };

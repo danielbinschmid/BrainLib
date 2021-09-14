@@ -6,6 +6,7 @@
         <div>
             <v-text-field v-if="param_type != string_type"
                 :label="param_type"
+                :disabled="freeze"
                 :value="value"
                 :prefix="is_list ? list_prefix: ''"
                 :suffix="is_list ? list_suffix: ''"
@@ -20,6 +21,7 @@
             <v-text-field v-if="param_type == string_type"
                 :label="param_type"
                 :value="value"
+                :disabled="freeze"
                 prefix='"'
                 suffix='"'
                 filled
@@ -81,7 +83,6 @@ export default class InputBox extends Vue {
         }
 
         if (this.value == undefined) {
-            console.log("I am here");
             this.manual_error = true;
         } else if (this.param_type == ConfigType.STRING_LIST) {
             let textFieldString = "";
@@ -149,7 +150,6 @@ export default class InputBox extends Vue {
         }else if(bool_string == "F" || bool_string == "false" || bool_string == "False" || bool_string == "0"){
             return false;
         }else {
-            console.log("can not convert string to bool");
             return true;
         }
     }
@@ -167,8 +167,7 @@ export default class InputBox extends Vue {
                 }
             }else {
                 if(stringElement[i] == '"') {
-                    console.log("pushed " + stringElement.substring(charStart + 1, i))
-                    stringList.push(stringElement.substring(charStart + 1, i))
+                    stringList.push(stringElement.substring(charStart + 1, i));
                     readingString = false;
                 }
             }
@@ -179,8 +178,6 @@ export default class InputBox extends Vue {
 
     @Watch("text_field")
     log_text_field(): void {
-        console.log("type")
-        console.log(typeof this.text_field)
         if (this.manual_error) {
             this.manual_error = false;
         }

@@ -39,6 +39,7 @@
                         <v-tooltip bottom>
                             <template v-slot:activator="{ on, attrs }">
                                 <v-btn
+                                    :disabled="freeze"
                                     icon
                                     @click="insertConfig(index)"
                                     v-bind="attrs"
@@ -52,12 +53,13 @@
                         <v-tooltip bottom>
                             <template v-slot:activator="{ on, attrs }">
                                 <v-btn
+                                    :disabled="freeze"
                                     icon
                                     @click="copyConfig(index)"
                                     v-bind="attrs"
                                     v-on="on"
                                 >
-                                    <v-icon> mdi-sticker-plus-outline </v-icon>
+                                    <v-icon> mdi-content-copy </v-icon>
                                 </v-btn>
                             </template>
                             <span>copy</span>
@@ -65,6 +67,7 @@
                         <v-tooltip bottom>
                             <template v-slot:activator="{ on, attrs }">
                                 <v-btn
+                                    :disabled="freeze"
                                     icon
                                     @click="removeConfig(index)"
                                     v-bind="attrs"
@@ -97,6 +100,12 @@
             <v-row>
                 <v-col class="indent-col">
                     <v-divider> </v-divider>
+                    <div class="indent">
+                            {{
+                                totalConfigurations +
+                                instancesText(totalConfigurations)
+                            }}
+                        </div>
                 </v-col>
                 <v-col class="inline-col">
                     <add-new-config
@@ -152,7 +161,11 @@ export default class DetailedConfigView extends Vue {
     private configurations_per_config!: number[];
 
     @Prop()
+    private totalConfigurations!: number;
+
+    @Prop()
     private freeze!: boolean;
+
 
     getWidth(): number {
         var summed_width = Math.ceil(

@@ -15,6 +15,7 @@
                     <v-tooltip bottom>
 							<template v-slot:activator="{ on, attrs }">
 								<v-btn icon @click="onAddDefault()"
+                                    :disabled="freeze"
                                     color="blue"
 									v-bind="attrs"
 									v-on="on">
@@ -33,6 +34,7 @@
                     <v-tooltip bottom>
 							<template v-slot:activator="{ on, attrs }">
 								<v-btn icon @click="onRemove()"
+                                    :disabled="freeze"
 									v-bind="attrs"
 									v-on="on">
 									<v-icon>
