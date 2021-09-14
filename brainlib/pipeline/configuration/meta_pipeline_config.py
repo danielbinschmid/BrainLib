@@ -1,12 +1,14 @@
 from __future__ import annotations
 from typing import List
-from brainlib.pipeline.meta_pipeline import MetaPipeline
+import brainlib.pipeline.meta_pipeline as meta_pipeline
 from .meta_node_config import MetaNodeConfig
-from .instance_meta_pipeline_config import InstanceMetaPipelineConfig
-from .instance_meta_node_config import InstanceMetaNodeConfig
+import brainlib.pipeline.configuration.instance_meta_pipeline_config as instance_meta_pipeline_config
+import brainlib.pipeline.configuration.instance_meta_node_config as instance_meta_node_config
+import brainlib.pipeline.configuration.meta_pipeline_config_set as meta_pipeline_config_set
+import brainlib.pipeline.configuration.meta_pipeline_config_set_like as meta_pipeline_config_set_like
 
 
-class MetaPipelineConfig:
+class MetaPipelineConfig(meta_pipeline_config_set_like.MetaPipelineConfigSetLike):
     """
     Contains all necessary information about a single extended configuration of a meta pipeline.
 
@@ -15,13 +17,17 @@ class MetaPipelineConfig:
     can be found in the extended configurations which is a list of MetaNodeConfig (see MetaNodeConfig).
     """
 
-    pipeline: MetaPipeline
+    pipeline: meta_pipeline.MetaPipeline
     """The associated pipeline."""
     extended_configs: List[MetaNodeConfig]
     """List of extended meta node configurations. The list only contains meta node configs for meta nodes, for which
             a set of configuration values is inserted."""
 
-    def __init__(self, pipeline: MetaPipeline, extended_configs: List[MetaNodeConfig]):
+    def __init__(
+        self,
+        pipeline: meta_pipeline.MetaPipeline,
+        extended_configs: List[MetaNodeConfig],
+    ):
         """Creates a new MetaNodeConfig instance.
 
         Args:
@@ -32,7 +38,9 @@ class MetaPipelineConfig:
         self.pipeline = pipeline
         self.extended_configs = extended_configs
 
-    def create_instances(self) -> List[InstanceMetaPipelineConfig]:
+    def create_instances(
+        self,
+    ) -> List[instance_meta_pipeline_config.InstanceMetaPipelineConfig]:
         """Creates unambiguous configuration tuples with which the associated meta pipeline can be executed.
 
         Returns:
@@ -65,7 +73,7 @@ class MetaPipelineConfig:
                 instances_pipeline_new = []
                 for instance_pipeline in instances_pipeline:
                     # create list of default values
-                    instance_node_config = InstanceMetaNodeConfig(
+                    instance_node_config = instance_meta_node_config.InstanceMetaNodeConfig(
                         meta_node,
                         {
                             identifier: meta_node.config_schema.config_params[
@@ -80,6 +88,13 @@ class MetaPipelineConfig:
         return_instances = []
         for node_configs in instances_pipeline:
             return_instances.append(
-                InstanceMetaPipelineConfig(self.pipeline, node_configs)
+                instance_meta_pipeline_config.InstanceMetaPipelineConfig(
+                    self.pipeline, node_configs
+                )
             )
         return return_instances
+
+    def to_meta_pipeline_config_set(
+        self,
+    ) -> meta_pipeline_config_set.MetaPipelineConfigSet:
+        return meta_pipeline_config_set.MetaPipelineConfigSet(self.pipeline, [self])

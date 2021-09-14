@@ -13,6 +13,8 @@ class Property:
 
     variable: Variable
     """The Variable of the property."""
+    adapter: brainlib_adapter.Adapter
+    """The adapter to which the property belongs to"""
 
     def __init__(self, variable: Variable):
         self.variable = variable

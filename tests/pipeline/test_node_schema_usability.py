@@ -1,5 +1,5 @@
 import unittest
-from typing import Dict, Any, Tuple, Optional, List, Type
+from typing import Dict, Any, Tuple, Optional, Type
 
 from brainlib.pipeline import *
 
@@ -13,8 +13,8 @@ class RandomTask(TaskExtended):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         assert "x" in inputs
         assert "y" in inputs
         assert "z" in inputs
@@ -25,7 +25,7 @@ class RandomTask(TaskExtended):
             result = inputs["x"] * inputs["y"] * inputs["z"]
         else:
             raise NotImplementedError("specified operation not implemented")
-        return {"result": int(result)}, None, []
+        return {"result": int(result)}, None
 
 
 @generate_node_schema
@@ -92,14 +92,15 @@ class Usability(unittest.TestCase):
         )
         random_task = random_task_node_schema.create_task(random_node)
         self.assertTrue(isinstance(random_task, Task))
-        outputs, case, profiling = random_task.run(
-            {"x": 1, "y": 2, "z": 3, "operation": "sum"}
+        result_acceptor = BaseResultAcceptor()
+        outputs, case = random_task.run(
+            {"x": 1, "y": 2, "z": 3, "operation": "sum"}, result_acceptor
         )
         self.assertTrue(outputs["result"] == 6)
         self.assertTrue(type(outputs["result"]) == int)
         self.assertTrue(len(outputs) == 1)
         self.assertTrue(case is None)
-        self.assertTrue(profiling == [])
+        self.assertEqual(len(result_acceptor.results), 0)
 
     def test_node_schema_decorator_hello_world(self):
         print(
@@ -129,13 +130,15 @@ class Usability(unittest.TestCase):
         )
         random_task = gen_hello_world_schema.create_task(random_node)
         self.assertTrue(isinstance(random_task, Task))
-        outputs, case, profiling = random_task.run({"switch": -1})
+        result_acceptor = BaseResultAcceptor()
+        outputs, case = random_task.run({"switch": -1}, result_acceptor)
+        self.assertEqual(len(result_acceptor.results), 0)
         print(outputs)
         self.assertTrue(outputs["return_0"] == "smaller than 0")
         self.assertTrue(len(outputs) == 1)
         self.assertTrue(case is None)
-        self.assertTrue(profiling == [])
-        outputs, case, profiling = random_task.run({"switch": 1})
+        outputs, case = random_task.run({"switch": 1}, result_acceptor)
+        self.assertEqual(len(result_acceptor.results), 0)
         self.assertTrue(outputs["return_0"] == "bigger than 0")
 
     def test_node_schema_decorator_multiple_outputs(self):

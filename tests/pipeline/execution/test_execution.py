@@ -14,7 +14,7 @@ from brainlib.pipeline.execution import (
     MultiprocessingPipelineExecutor,
     RayPipelineExecutor,
 )
-from brainlib.pipeline.task import generate_node_schema, generate_node_schema
+from brainlib.pipeline.task import generate_node_schema
 from typing import Optional
 
 
@@ -136,6 +136,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(sum_ints_pipeline)
         result = instance.execute_pipeline(
+            "",
             MetaPipelineConfigSet(
                 sum_ints_pipeline,
                 [
@@ -150,8 +151,8 @@ class TestExecutionWorkflow(unittest.TestCase):
         status = result.status
         results = result.result
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
-        self.assertTrue(results.results[0].result.result == 4)
-        self.assertTrue(results.results[0].result.metric == "sum")
+        self.assertTrue(results.results[0].result.value == 4)
+        self.assertTrue(results.results[0].result.identifier == "sum")
         if show_prints:
             self.assertTrue(False)
 
@@ -203,6 +204,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
+            "",
             MetaPipelineConfigSet(
                 pipeline,
                 [
@@ -222,11 +224,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         result = execution_result.result
 
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
-        self.assertTrue(result.results[0].result.result <= 0.5)
-        self.assertTrue(result.results[0].result.result >= -0.5)
-        self.assertTrue(result.results[0].result.metric == "mean")
+        self.assertTrue(result.results[0].result.value <= 0.5)
+        self.assertTrue(result.results[0].result.value >= -0.5)
+        self.assertTrue(result.results[0].result.identifier == "mean")
         if print_mean:
-            print(result.results[0].result.result)
+            print(result.results[0].result.value)
             self.assertTrue(False)
 
     def run_execution_with_loop(self, executor: Optional[PipelineExecutor] = None):
@@ -248,19 +250,16 @@ class TestExecutionWorkflow(unittest.TestCase):
                 super().__init__(node)
 
             def run(
-                self, inputs: Dict[str, Any]
-            ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+                self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+            ) -> Tuple[Dict[str, Any], Optional[str]]:
                 assert "x" in inputs
                 x = inputs["x"]
                 if x < 10:
                     x += 1
-                    return {"x": x}, None, []
+                    return {"x": x}, None
                 else:
-                    return (
-                        {"x": x},
-                        "break",
-                        [KeyResultMapping([], Result("int", x, int))],
-                    )
+                    result_acceptor.add_result(int=Param(x, int))
+                    return {"x": x}, "break"
 
         @generate_node_schema
         def end_node(x: int) -> None:
@@ -302,6 +301,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
+            "",
             MetaPipelineConfigSet(
                 pipeline,
                 [
@@ -319,8 +319,8 @@ class TestExecutionWorkflow(unittest.TestCase):
         result = execution_result.result
 
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
-        self.assertTrue(result.results[0].result.result == 10)
-        self.assertTrue(result.results[0].result.metric == "int")
+        self.assertTrue(result.results[0].result.value == 10)
+        self.assertTrue(result.results[0].result.identifier == "int")
 
     def test_profiling_via_execution_black_box(self):
         """Tests execution profiling via black box execution."""
@@ -354,18 +354,13 @@ class TestExecutionWorkflow(unittest.TestCase):
                 super().__init__(node)
 
             def run(
-                self, inputs: Dict[str, Any]
-            ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+                self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+            ) -> Tuple[Dict[str, Any], Optional[str]]:
                 assert "switch1" in inputs
-                return (
-                    {},
-                    None,
-                    [
-                        KeyResultMapping(
-                            [Key("beat", "galaxy_surfing")], Result("BPM", 95, int)
-                        )
-                    ],
+                result_acceptor.with_key(beat="galaxy_surfing").add_result(
+                    BPM=Param(95, int)
                 )
+                return {}, None
 
         class Pitch(TaskExtended):
             input_variables = {"switch2": int}
@@ -375,18 +370,13 @@ class TestExecutionWorkflow(unittest.TestCase):
                 super().__init__(node)
 
             def run(
-                self, inputs: Dict[str, Any]
-            ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+                self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+            ) -> Tuple[Dict[str, Any], Optional[str]]:
                 assert "switch2" in inputs
-                return (
-                    {},
-                    None,
-                    [
-                        KeyResultMapping(
-                            [Key("vocal", "JPEGMafia")], Result("pitch", "c_sharp", str)
-                        )
-                    ],
+                result_acceptor.with_key(vocal="JPEGMafia").add_result(
+                    pitch=Param("c_sharp", str)
                 )
+                return {}, None
 
         B = MetaNode(
             "B",
@@ -411,40 +401,43 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
+            "", MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
         )
         status = execution_result.status
         result = execution_result.result
 
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
-        result_dict = result.to_dict()
-        self.assertTrue(
-            result_dict["signal"] == [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]]
-        )
-        self.assertTrue(result_dict["switch1"] == [1, 1, 1])
-        self.assertTrue(result_dict["switch2"] == [-1, -1, -1])
-        self.assertTrue(result_dict["meta_node"] == ["A", "B", "B"])
-        self.assertTrue(result_dict["beat"] == [None, "galaxy_surfing", None])
-        self.assertTrue(result_dict["vocal"] == [None, None, "JPEGMafia"])
-        self.assertTrue(result_dict["metric"] == ["mean", "BPM", "pitch"])
-        self.assertTrue(result_dict["result_value"] == [1.5, 95, "c_sharp"])
-        keys = list(result_dict.keys())
-        self.assertTrue(keys[0] == "signal")
-        self.assertTrue(keys[1] == "switch1")
-        self.assertTrue(keys[2] == "switch2")
-        self.assertTrue(keys[3] == "meta_node")
-        self.assertTrue(keys[4] == "beat")
-        self.assertTrue(keys[5] == "vocal")
-        self.assertTrue(keys[6] == "metric")
-        self.assertTrue(keys[7] == "result_value")
-        self.assertTrue(len(keys) == 8)
-        df = result.to_pandas_data_frame()
-        if print_data_frame:
-            print(df)
-            self.assertTrue(False)
+        result_list = result.to_list()
+        self.assertEqual(len(result_list), 3)
+        for result_row in result_list:
+            keys = list(result_row.keys())
+            self.assertEqual(
+                keys,
+                [
+                    "A.signal",
+                    "B.switch1",
+                    "B.switch2",
+                    "meta_node",
+                    "beat",
+                    "vocal",
+                    "mean",
+                    "BPM",
+                    "pitch",
+                ],
+            )
+            self.assertEqual(result_row["A.signal"], [0, 1, 2, 3])
+            self.assertEqual(result_row["B.switch1"], 1)
+            self.assertEqual(result_row["B.switch2"], -1)
+        self.assertEqual(result_list[0]["meta_node"], "A")
+        self.assertEqual(result_list[1]["meta_node"], "B")
+        self.assertEqual(result_list[2]["meta_node"], "B")
+        self.assertEqual(result_list[0]["mean"], 1.5)
+        self.assertEqual(result_list[1]["vocal"], "JPEGMafia")
+        self.assertEqual(result_list[1]["pitch"], "c_sharp")
+        self.assertEqual(result_list[2]["BPM"], 95)
 
-    def test_connection_between_meta_nodes(self):
-        """Tests, whether meta nodes can be appropriately connected."""
+    def create_test_pipeline(self) -> MetaPipeline:
+        """Creates a simple test MetaPipeline with three MetaNodes which executes successfully"""
 
         @generate_node_schema
         def a() -> int:
@@ -466,8 +459,6 @@ class TestExecutionWorkflow(unittest.TestCase):
         C = MetaNode("C", begin_node=node_c)
         B.begin_node.create_input_adapter()
         C.begin_node.create_input_adapter()
-        print(len(B.begin_node.input_adapters[0].properties))
-        print(C.begin_node.input_adapters[0].properties)
         Connection(
             A.end_node.output_adapters[None].properties["return_0"],
             B.begin_node.input_adapters[0].properties["a"],
@@ -481,15 +472,82 @@ class TestExecutionWorkflow(unittest.TestCase):
             C.begin_node.input_adapters[0].properties["a"],
         )
 
-        pipeline = MetaPipeline("pipeline", [A, B, C])
+        return MetaPipeline("pipeline", [A, B, C])
 
+    def test_connection_between_meta_nodes(self):
+        """Tests, whether meta nodes can be appropriately connected."""
+
+        pipeline = self.create_test_pipeline()
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(pipeline)
         execution_result = instance.execute_pipeline(
-            MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
+            "", MetaPipelineConfigSet(pipeline, [MetaPipelineConfig(pipeline, [])])
         )
         status = execution_result.status
         self.assertTrue(status == PipelineExecutionStatus.SUCCESS)
+
+    def test_execute_meta_pipeline_config(self):
+        """Tests executing a pipeline with a MetaPipelineConfig instead of a MetaPipelineConfigSet."""
+
+        pipeline = self.create_test_pipeline()
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(
+            "", MetaPipelineConfig(pipeline, [])
+        )
+        status = execution_result.status
+        self.assertEqual(status, PipelineExecutionStatus.SUCCESS)
+        self.assertEqual(len(instance.get_pipeline_executions(pipeline)), 1)
+
+    def test_execute_instance_meta_pipeline_config(self):
+        """Tests executing a pipeline with a InstanceMetaPipelineConfig instead of a MetaPipelineConfigSet."""
+
+        pipeline = self.create_test_pipeline()
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(
+            "",
+            InstanceMetaPipelineConfig(
+                pipeline,
+                [
+                    InstanceMetaNodeConfig(meta_node, {})
+                    for meta_node in pipeline.meta_nodes
+                ],
+            ),
+        )
+        status = execution_result.status
+        self.assertEqual(status, PipelineExecutionStatus.SUCCESS)
+        self.assertEqual(len(instance.get_pipeline_executions(pipeline)), 1)
+
+    def test_injected_result_acceptor(self):
+        """Tests injecting ResultAcceptor via generate_node_schema"""
+
+        @generate_node_schema
+        def start() -> int:
+            return 5
+
+        @generate_node_schema
+        def end(a: int, result_acceptor: ResultAcceptor):
+            result_acceptor.with_key(local=1).add_result(result=a)
+
+        start_node = Node("start", start)
+        end_node = Node("end", end)
+        end_node_input_adapter = end_node.create_input_adapter()
+        Connection(
+            start_node.output_adapters[None].properties["return_0"],
+            end_node_input_adapter.properties["a"],
+        )
+        meta_node = MetaNode("meta_node", begin_node=start_node, end_node=end_node)
+        pipeline = MetaPipeline("meta_pipeline", [meta_node])
+        instance = BrainLib(Config(start_webserver=False))
+        instance.register_pipeline(pipeline)
+        execution_result = instance.execute_pipeline(
+            "", MetaPipelineConfig(pipeline, [])
+        )
+        results = execution_result.result.to_list()
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["local"], 1)
+        self.assertEqual(results[0]["result"], 5)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .pipeline_executor import PipelineExecutor
 from brainlib.pipeline.constraints import ParsedPipeline
 from .executor_basis import ExecutorBasis, ExecutionNode
+from ..profiling.result_acceptor import BaseResultAcceptor
+import brainlib
 
 
 class BasePipelineExecutor(PipelineExecutor):
@@ -22,19 +24,20 @@ class BasePipelineExecutor(PipelineExecutor):
         self,
         pipeline: ParsedPipeline,
         meta_pipeline: MetaPipeline,
-        config: InstanceMetaPipelineConfig,
+        pipeline_config: InstanceMetaPipelineConfig,
+        config: brainlib.Config,
     ) -> MetaPipelineResults:
         """Executes the pipeline via the BaseExecutor.
 
         Args:
             pipeline: The parsed pipeline to be executed.
-            config: The configuration with which the pipeline is executed.
+            pipeline_config: The configuration with which the pipeline is executed.
             meta_pipeline: The meta pipeline of the pipeline.
+            config: Defines profiling type interference and checks
         Returns:
             The results of the execution"""
-        executor = BaseExecutor(pipeline, meta_pipeline, config)
-        executor.execute()
-        return executor.meta_pipeline_results
+        executor = BaseExecutor(pipeline, meta_pipeline, pipeline_config, config)
+        return executor.execute()
 
 
 class BaseExecutor(ExecutorBasis):
@@ -83,5 +86,6 @@ class TaskRun:
             The outputs of the task, the case and a list of results
         """
 
-        output, case, profiling_results = self.task.run(self.inputs)
-        return output, case, profiling_results
+        result_acceptor = BaseResultAcceptor()
+        output, case = self.task.run(self.inputs, result_acceptor)
+        return output, case, result_acceptor.results

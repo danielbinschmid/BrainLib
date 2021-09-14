@@ -1,7 +1,6 @@
-import { InputAdapterData } from "@/data/AdapterData";
-import { NodeSchema } from "@/data/NodeSchema";
 import { fromInputInterfaceName, positionOfNode, toInputInterfaceName } from "@/components/pipeline-designer/util";
 import { Adapter } from "./Adapter";
+import * as api from "@/data/api" ;
 
 /**
  * InputAdapter associated with a DetailedNode
@@ -26,8 +25,8 @@ export class InputAdapter extends Adapter {
      * 
      * @param state the new NodeSchema of the associated DetailedNode
      */
-    public stateChanged(state: NodeSchema): void {
-        const newPropertySet = new Set(Object.keys(state.inputVariables));
+    public stateChanged(state: api.NodeSchema): void {
+        const newPropertySet = new Set(state.inputVariables.map(variable => variable.identifier));
         const oldPropertySet = new Set<string>()
         for (const adapter in this.inputInterfaces) {
             oldPropertySet.add(fromInputInterfaceName(adapter));
@@ -51,7 +50,7 @@ export class InputAdapter extends Adapter {
      * 
      * @returns the state of this InputAdapter
      */
-    public getData(): InputAdapterData {
+    public getData(): api.InputAdapter {
         return {
             id: this.nodeId,
             position: positionOfNode(this)

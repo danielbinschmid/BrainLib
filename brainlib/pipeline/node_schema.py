@@ -145,6 +145,10 @@ class NodeSchemaFromTask(NodeSchema):
         return self.task_class(node)
 
 
+default_node_schema = pipeline_task.DefaultTask.get_node_schema()
+"""Default NodeSchema with a Task that does nothing, no InputAdapters and no OutputAdapters"""
+
+
 class RawNodeSchema(NodeSchema):
     """
     NodeSchema created from generate_node_schema_decorator.
@@ -153,11 +157,15 @@ class RawNodeSchema(NodeSchema):
     """
 
     task_function: Callable
+    """Function which is executed on run"""
+    result_acceptor_param: Optional[str]
+    """Name of the ResulAcceptor param if existing"""
 
     def __init__(
         self,
         id_: str,
         task_function: Callable,
+        result_acceptor_param: Optional[str],
         output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None,
         input_variables: Optional[Dict[str, Type]] = None,
     ):
@@ -166,6 +174,7 @@ class RawNodeSchema(NodeSchema):
         Args:
             id_: The id of the NodeSchema
             task_function: The function that is executed in the task
+            result_acceptor_param: Name of the ResulAcceptor param if existing
             output_variables: The resulting output variables. For different select cases different keys are used.
                 Defaults to an empty dictionary.
             input_variables: The required input variables of the task.
@@ -173,6 +182,7 @@ class RawNodeSchema(NodeSchema):
 
         super().__init__(id_, output_variables, input_variables)
         self.task_function = task_function
+        self.result_acceptor_param = result_acceptor_param
 
     def create_task(self, node: pipeline_node.Node) -> pipeline_task.Task:
         return pipeline_task.RawTask(node, self)

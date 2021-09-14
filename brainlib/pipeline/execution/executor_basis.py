@@ -27,7 +27,9 @@ from brainlib.pipeline import (
     OutputProperty,
     Task,
     Connection,
+    KeyGenerator,
 )
+import brainlib
 from collections import defaultdict, deque
 import copy
 import itertools
@@ -42,18 +44,20 @@ class ExecutorBasis(abc.ABC):
     """Pipeline after parsing"""
     _meta_pipeline: MetaPipeline
     """MetaPipeline associated with pipeline"""
-    _config: InstanceMetaPipelineConfig
+    _pipeline_config: InstanceMetaPipelineConfig
     """The configuration of the pipeline."""
     config_node_lookup: Dict[Node, InstanceMetaNodeConfig]
     """Maps each configuration node to its configuration values."""
-    meta_pipeline_results: MetaPipelineResults
-    """The profiling results of the execution collected in a MetaPipelineResults."""
+    _key_generator: KeyGenerator
+    """KeyGenerator used to map local to global keys"""
+    _config: brainlib.Config
 
     def __init__(
         self,
         pipeline: ParsedPipeline,
         meta_pipeline: MetaPipeline,
-        config: InstanceMetaPipelineConfig,
+        pipeline_config: InstanceMetaPipelineConfig,
+        config: brainlib.Config,
     ):
         """Creates an ExecutorBasis with a given parsed pipeline.
 
@@ -64,19 +68,19 @@ class ExecutorBasis(abc.ABC):
             pipeline: Parsed MetaPipeline to execute, must be linked to the same pipeline
                 as config
             meta_pipeline: pipeline before parsing
-            config: Config which defines the outputs for all config nodes
+            pipeline_config: Config which defines the outputs for all config nodes
+            config: Defines profiling type interference and checks
         """
         self._tasks = {}
         self._pipeline = pipeline
+        self._pipeline_config = pipeline_config
         self._config = config
         self.config_node_lookup = {
             instance_meta_node_config.meta_node.config_node: instance_meta_node_config
-            for instance_meta_node_config in config.node_configs
+            for instance_meta_node_config in pipeline_config.node_configs
         }
         self._meta_pipeline = meta_pipeline
-        self.meta_pipeline_results = MetaPipelineResults(
-            meta_pipeline, results=[], metrics={}
-        )
+        self._key_generator = KeyGenerator(pipeline_config)
 
     @abc.abstractmethod
     def execute_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
@@ -134,13 +138,16 @@ class ExecutorBasis(abc.ABC):
             task.config = config_node_lookup[node]
         return self.execute_task(task, inputs)
 
-    def execute(self) -> None:
+    def execute(self) -> MetaPipelineResults:
         """Executes the given parsed pipeline
 
         Schedules tasks for executable nodes until no
         new nodes can be executed. A node can be executed when
         all its inputs are available. Execution is finished,
         when no more nodes to execute are available.
+
+        Returns:
+            The generated results
         """
         if len(self._pipeline.constraint_errors) != 0:
             print(self._pipeline.constraint_errors[0])
@@ -158,34 +165,29 @@ class ExecutorBasis(abc.ABC):
             task = execution_node.execute_if_possible(None)
             self._tasks[task] = execution_node
 
+        global_key_result_mappings: List[KeyResultMapping] = []
         while len(self._tasks) > 0:
             executed_task, output, case, profiling_results = self.get_task_result(
                 self._tasks
             )
             exec_node = self._tasks.pop(executed_task)
             for profiling_result in profiling_results:
-                local_key = self._meta_pipeline.key_generator.to_local_key(
-                    profiling_result.keys
-                )
                 meta_node = self._pipeline.nodes[exec_node.node].meta_node
-                if meta_node is None:
-                    raise Exception(
-                        "Failed to execute node. No meta node assigned to node."
-                    )
-                global_key = self._meta_pipeline.key_generator.to_global_key(
-                    self._config, meta_node
-                )
-                final_key = self._meta_pipeline.key_generator.to_final_key(
-                    global_key, local_key, profiling_result.result.metric
-                )
-                self.meta_pipeline_results.add_key_result_mapping(
-                    KeyResultMapping(final_key, profiling_result.result)
+                assert meta_node is not None
+                global_key_result_mappings.append(
+                    self._key_generator.to_global_mapping(profiling_result, meta_node)
                 )
             result = output, case
             self._tasks = {
                 **self._tasks,
                 **exec_node.pipeline_execution.update_with_result(exec_node, result),
             }
+        return MetaPipelineResults(
+            self._meta_pipeline,
+            global_key_result_mappings,
+            self._config.profiling_type_checking,
+            self._config.profiling_interfere_types,
+        )
 
 
 class ExecutionNode:
