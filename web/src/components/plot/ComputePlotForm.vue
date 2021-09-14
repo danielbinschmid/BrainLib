@@ -296,7 +296,7 @@ export default class ComputePlotForm extends Vue {
     }
 
     duplicateValueResolverIsNeeded(): boolean {
-        return false;
+        return true;
     }
 
     /**
