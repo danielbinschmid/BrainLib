@@ -178,6 +178,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance.register_pipeline(pipeline_one)
         instance.register_pipeline(pipeline_two)
         execution_one = instance.execute_pipeline(
+            "execution_one",
             MetaPipelineConfigSet(
                 pipeline_one,
                 [MetaPipelineConfig(pipeline_one, [MetaNodeConfig(A_1, [])])],
@@ -185,6 +186,7 @@ class TestExecutionWorkflow(unittest.TestCase):
             executor=executor,
         )
         execution_two = instance.execute_pipeline(
+            "execution_two",
             MetaPipelineConfigSet(
                 pipeline_two,
                 [MetaPipelineConfig(pipeline_two, [MetaNodeConfig(A_2, [])])],
@@ -239,14 +241,12 @@ class TestExecutionWorkflow(unittest.TestCase):
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(failing_pipeline)
         results = instance.execute_pipeline(
+            "pipeline",
             MetaPipelineConfigSet(
                 failing_pipeline,
                 [MetaPipelineConfig(failing_pipeline, [MetaNodeConfig(A, [])])],
             ),
             executor=executor,
-        )
-        assert (
-            str(results.failure_message) == "Execution failed with: This node failed!"
         )
         assert results.status == PipelineExecutionStatus.FAILED
 
