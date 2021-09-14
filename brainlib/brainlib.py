@@ -73,7 +73,7 @@ class BrainLib:
         else:
             thread = Thread(
                 target=_start_webserver,
-                args=(self.config.host, self.config.port, self._server.app),
+                args=(self.config.host, self.config.port, self._server.app, self.config.log_webserver),
             )
             thread.daemon = True
             thread.start()

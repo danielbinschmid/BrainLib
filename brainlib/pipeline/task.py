@@ -11,6 +11,8 @@ from brainlib.pipeline.configuration.instance_meta_node_config import (
 from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from typing_inspect import is_tuple_type, get_args
 from .profiling.result_acceptor import ResultAcceptor
+from collections import defaultdict
+import re
 
 
 class Task(metaclass=abc.ABCMeta):
@@ -206,12 +208,14 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
         output_variable_names.append("return_0")
     else:
         if is_tuple_type(func.__annotations__["return"]):
-            for i in range(len(get_args(func.__annotations__["return"]))):
-                key = "return_" + str(i)
+            return_names = defaultdict(lambda: 0)
+            for return_type in get_args(func.__annotations__["return"]):
+                key = _type_to_str(return_type)
+                if key in return_names:
+                    key = f"{key}_{return_names[key]}"
+                return_names[key] = return_names[key] + 1
                 output_variable_names.append(key)
-                output_annotations[None][key] = get_args(
-                    func.__annotations__["return"]
-                )[i]
+                output_annotations[None][key] = return_type
         else:
             output_annotations[None]["return_0"] = func.__annotations__["return"]
             output_variable_names.append("return_0")
@@ -223,6 +227,11 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
         input_variables=input_annotations,
         output_variables=output_annotations,
     )
+
+
+def _type_to_str(type_: Any) -> str:
+    raw_str = str(type_)
+    return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
 
 
 class MissingInputException(Exception):

@@ -851,6 +851,13 @@ class Copy(DSLFunctionDef):
         self.check_composition(input_argument)
 
 
+class BundleIdentityVector(DSLFunctionDef):
+    """Creates the Bundle identity vector"""
+
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+        super().__init__([(VoidType(), UVectorType())], input_argument)
+
+
 def _create_io_configuration(
     input_type: DSLType, output_type: DSLType
 ) -> Tuple[DSLType, DSLType]:

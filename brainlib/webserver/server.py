@@ -62,7 +62,18 @@ class BrainLibServer:
         self.app = app
 
         @app.route("/")
+        @app.route("/pipelines")
+        @app.route("/executions")
+        @app.route("/plots")
         def root():
+            """Serves index.html on root"""
+
+            return app.send_static_file("index.html")
+
+        @app.route("/pipelines/<path:rest>")
+        @app.route("/executions/<path:rest>")
+        @app.route("/plots/<path:rest>")
+        def catch(rest: str):
             """Serves index.html on root"""
 
             return app.send_static_file("index.html")
