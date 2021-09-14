@@ -220,6 +220,7 @@ export default class Pipeline extends Vue {
                 metaPipeline.description = this.pipeline.description;
             }
             await updateMetaPipeline(this.pipelineId, metaPipeline);
+            this.onValidateClick();
             if (this.pipelineId != metaPipeline.id) {
                 this.$router.replace(`/pipelines/${fixedEncodeURIComponent(metaPipeline.id)}`);
             }
