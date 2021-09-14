@@ -153,7 +153,39 @@ export function getScatterPlot(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
-    return defaultForm(dataFrame);
+    const inputs: {
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
+    } = {
+        default: [],
+        otherMetrics: [],
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        inputs.default.push(xAxisMetric(onlyNumberOptions(dataFrame)));
+        inputs.default.push(yAxisMetric(onlyNumberOptions(dataFrame)));
+        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataType)));
+
+        const compareMetric = FormInput.getFormInput(inputs.otherMetrics, "Metric to Compare");
+
+        if (compareMetric != null) {
+            if (typeof (compareMetric.items) != "undefined") {
+                for (const item of compareMetric.items) {
+                    if (dataFrame.dataType[item.toString()] == "str" || dataFrame.dataType[item.toString()] == "int" || dataFrame.dataType[item.toString()] == "float") {
+                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
+                        FormInput.connectFormInputs(compareMetric, child, item.toString());
+                        inputs.otherMetrics.push(child);
+                    } else if (dataFrame.dataType[item.toString()] == "bool") {
+                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
+                        FormInput.connectFormInputs(compareMetric, child, item.toString());
+                        inputs.otherMetrics.push(child);
+                    }
+                }
+            }
+        }
+    }
+
+    return inputs;
 }
 
 /**

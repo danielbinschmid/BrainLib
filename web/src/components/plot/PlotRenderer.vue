@@ -6,6 +6,16 @@
             :dataFrame="dataFrame"
             :plot="plot"
         />
+        <scatter-plot
+            v-if="plot.type == 'Scatter Plot'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
+        <bar-chart
+            v-if="plot.type == 'Bar Chart'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
     </div>
 </template>
 
@@ -17,6 +27,8 @@ import ConfusionMatrix from "./ConfusionMatrix.vue";
 import { IPlot } from "../../data/Plot";
 import LineChart from "./LineChart.vue";
 import { getDataFrame } from "../../api";
+import ScatterPlot from "./ScatterPlot.vue";
+import BarChart from "./BarChart.vue";
 
 /**
  * Component for rendering the different plots, depending on the selected type on the Web UI.
@@ -26,6 +38,8 @@ import { getDataFrame } from "../../api";
     components: {
         LineChart,
         ConfusionMatrix,
+        ScatterPlot,
+        BarChart,
     },
 })
 export default class PlotRenderer extends Vue {
