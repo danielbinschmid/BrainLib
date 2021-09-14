@@ -102,8 +102,8 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import PlotRenderer from "./PlotRenderer.vue";
-import { IPlot } from "../../data/Plot";
-import * as api from "../../data/api";
+import { IPlot } from "@/data/Plot";
+import { DataFrame } from "@/data/api";
 
 /**
  * Component of the plot cards for the Web UI.
@@ -127,7 +127,7 @@ export default class PlotCard extends Vue {
      * Data frame containing the data for plot rendering.
      */
     @Prop()
-    dataFrame!: api.DataFrame;
+    dataFrame!: DataFrame;
 }
 </script>
 <style>

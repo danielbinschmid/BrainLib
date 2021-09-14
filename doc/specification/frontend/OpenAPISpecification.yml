@@ -286,7 +286,7 @@ paths:
         $ref: '#/components/requestBodies/PlotBody'
       responses:
         '201':
-          description: Successfully added a plote.
+          description: Successfully added a plot.
         '400':
           $ref: '#/components/responses/BadRequest'
 

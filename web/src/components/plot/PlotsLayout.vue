@@ -9,7 +9,11 @@
         <br />
 
         <v-container fluid>
-            <pagination :items="plots">
+            <pagination
+                :items="plots"
+                :stringify="stringifyPlot"
+                :orderings="plotOrderings"
+            >
                 <template v-slot:default="{ item }">
                     <plot-card
                         :plot="item"
@@ -59,6 +63,20 @@ export default class PlotsLayout extends Vue {
     private activePlot: IPlot | null = null;
 
     exampleDataFrame: DataFrame = getExampleDataFrame();
+
+    private readonly plotOrderings = [
+        {
+            name: "Last updated",
+            order: (items: IPlot[]) => items,
+        },
+        {
+            name: "Id",
+            order: (items: IPlot[]) =>
+                items.sort((a, b) =>
+                    a.data["Name of Plot"].localeCompare(b.data["Name of Plot"])
+                ),
+        },
+    ];
 
     /**
      * Available data for plot and input form rendering.
@@ -124,6 +142,13 @@ export default class PlotsLayout extends Vue {
      */
     private async mounted(): Promise<void> {
         this.loadPlots();
+    }
+
+    /**
+     * Stringifies a plot
+     */
+    private stringifyPlot(plot: IPlot): string {
+        return plot.data["Name of Plot"] + ": " + plot.type;
     }
 }
 </script>
