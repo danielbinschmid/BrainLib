@@ -106,7 +106,7 @@ def test_bundle_tuple_overload(setup):
 def test_bundle_tuple_overload_with_normalization(setup):
     """Test if the bundling unnormalized and normalized vectors and normalization works as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Bundle(normalize=True).with_input(
+    example_dsl_operation = Bundle(normalize=True, new_vector=True).with_input(
         TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -361,7 +361,8 @@ def test_vsa_vector_import_and_export(setup):
 def test_vsa_implementation_vector_import_and_export_with_change(setup):
     """Tests VSAImplementation vector import and export behaviour."""
     mapi_numpy, mapi = setup
-    internal_vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    internal_vector_ref = mapi._escape_external_vector(vector_ref)
     vector = mapi_numpy.get_current_vector(internal_vector_ref)
     vector = numpy.array([2, 3, 1])
     mapi_numpy.set_current_vector(internal_vector_ref, vector)
