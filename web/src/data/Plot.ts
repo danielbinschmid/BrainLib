@@ -1,6 +1,7 @@
 import { Application } from "vuetify/types/services/application";
 import { PlotType } from "../components/PlotType";
 import * as api from "@/data/api";
+import { VAlert } from "vuetify/lib";
 
 
 /**
@@ -31,6 +32,136 @@ export interface DataFrameEntry{
 export interface DataFrameRow{
     entries: { [column: string]: DataFrameEntry}
 }
+
+/**
+     * Removes all duplicate values according to the remainderConfig.
+     * TODO
+     * @param keyColumns 
+     * @param metricColumns 
+     * @param remainderConfig 
+     * @returns 
+     */
+ export function filter_for_remainder_config(
+    dataFrame: api.DataFrame,
+    keyColumns: string[],
+    metricColumns: string[],
+    remainderConfig: DataFrameEntry[],
+): api.DataFrame {
+    const cases = toCases(dataFrame, keyColumns);
+    const filteredData: api.DataFrame = {id: 1, data: [], dataType: {}}
+
+    for (const [key, value] of cases) {
+        const keysForCase: DataFrameRow = {entries: {}}
+        const metricsForCase: DataFrameRow = {entries: {}}
+        if (value.length > 1) {
+            // ambiguous case
+            
+
+            // iterates through rows
+            for (const rowEntry of value) {
+                    // check whether rowEntry fulfills constraints of remainderConfig
+                let passed = true;
+                for (const remainderColumn of remainderConfig) {
+                    if (rowEntry.entries[remainderColumn.column].value != remainderColumn.value) {
+                        passed = false;
+                    }
+                }
+
+                // if passed, the function appends the row to the data frame rows
+                if (passed) {
+                    // initialize row
+                    const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
+                    let dataType: string;
+                    for (const key in rowEntry.entries) {
+                        switch(typeof(value[0].entries[key].value)) {
+                            case "bigint":
+                                filteredData.dataType[value[0].entries[key].column] = "Int";
+                                break;
+                            case "boolean": 
+                                filteredData.dataType[value[0].entries[key].column] = "Bool";
+                                break;
+                            case "function":
+                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                                break;
+                            case "number": 
+                                filteredData.dataType[value[0].entries[key].column] = "Float";
+                                break;
+                            case "object":
+                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                                break; 
+                            case "string":
+                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                break;
+                            case "symbol":
+                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                                break;
+                            case "undefined":
+                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                                break;
+                        }
+                        row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
+                    }
+                    // push whole row
+                    filteredData.data.push(row)
+                }
+            }
+
+        } else if (value.length == 1){
+            // unambiguous case
+
+            // the data frame row is appended to the data frame rows
+            // if passed, the function appends the row to the data frame rows
+                // initialize row
+            const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
+            for (const key in value[0].entries) {
+                switch(typeof(value[0].entries[key].value)) {
+                    case "bigint":
+                        filteredData.dataType[value[0].entries[key].column] = "Int";
+                        break;
+                    case "boolean": 
+                        filteredData.dataType[value[0].entries[key].column] = "Bool";
+                        break;
+                    case "function":
+                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                        break;
+                    case "number": 
+                        filteredData.dataType[value[0].entries[key].column] = "Float";
+                        break;
+                    case "object":
+                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                        break; 
+                    case "string":
+                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        break;
+                    case "symbol":
+                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                        break;
+                    case "undefined":
+                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
+                        break;
+                }
+                row[value[0].entries[key].column] = value[0].entries[key].value            
+            }
+            // push whole row
+            
+
+            filteredData.data.push(row)
+        }else{
+            //case has no rows, should not occur
+            console.log("no row for case")
+        }
+    }
+    return filteredData;
+}
+
 
 /**
  * 

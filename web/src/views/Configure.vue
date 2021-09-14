@@ -3,6 +3,9 @@
         <v-btn @click="testGetRow">
         </v-btn>
 
+        <v-btn @click="testFilter">
+            test filter
+        </v-btn>
         <heatmap 
         :dataFrame="dataFrame"
         :xAxisColumn="'a'"
@@ -15,7 +18,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component } from "vue-property-decorator";
-import { IPlot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
+import { IPlot, DataFrameEntry, getRows, DataFrameRow, filter_for_remainder_config } from "../data/Plot";
 import * as api from "../data/api";
 import { getSimpleExampleDataFrame } from "../data/ExampleDataFrames";
 import Heatmap from "../components/Heatmap.vue"
@@ -59,6 +62,32 @@ export default class Configure extends Vue {
         for (let row of something) {
             console.log(row.keys.entries["metric"].value)
         }
+
+    }
+
+    private testFilter(): void {
+        this.dataFrame = getSimpleExampleDataFrame()
+        let remaindingConfig = [
+            {
+                column: "x",
+                value: 3
+            },
+            {
+                column: "y",
+                value: 4
+            }
+        ]
+        let something = filter_for_remainder_config(this.dataFrame, ["a", "b"], ["metric"], remaindingConfig)
+        console.log("FILTERED")
+        console.log(something)
+        console.log("FILTERED")
+
+        for (let row of something.data) {
+            console.log(row)
+        }
+
+
+        
 
     }
 
