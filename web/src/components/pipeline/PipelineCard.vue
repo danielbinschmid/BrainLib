@@ -201,15 +201,10 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Watch, Prop } from "vue-property-decorator";
+import { Prop } from "vue-property-decorator";
 import Component from "vue-class-component";
-import axios from "axios";
 import * as api from "@/data/api";
 import {
-    deleteMetaPipeline,
-    getMetaPipeline,
-    getMetaPipelines,
-    validatePipelineById,
     getPipelineExecutions,
     fixedEncodeURIComponent,
     getValidationResult,
@@ -265,8 +260,6 @@ export default class PipelineCard extends Vue {
      */
     private async onRevalidateClick(): Promise<void> {
         this.currentValidationResult = await getValidationResult(this.pipeline.id) ?? null;
-        console.log(this.currentValidationResult);
-        console.log(this.validationResult);
     }
 
     /**
@@ -316,7 +309,6 @@ export default class PipelineCard extends Vue {
         this.$router.push(
             `/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}`
         );
-        getMetaPipeline(this.pipeline.id);
     }
 
     /**
@@ -324,7 +316,7 @@ export default class PipelineCard extends Vue {
      */
     private redirectToConfigurePage(): void {
         // ID missing?
-        this.$router.push("/configure");
+        this.$router.push(`/pipelines/${fixedEncodeURIComponent(this.pipeline.id)}/configure`);
     }
 }
 </script>

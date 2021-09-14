@@ -107,4 +107,9 @@ export default class App extends Vue {
     height: inherit;
     cursor: pointer;
 }
+
+html {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+}
 </style>

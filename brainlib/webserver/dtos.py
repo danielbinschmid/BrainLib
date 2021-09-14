@@ -681,7 +681,7 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
 class PipelineExecutionDTO(PipelineExecutionStatusDTO):
     """Execution state with config used for execution"""
 
-    config: MetaPipelineConfigSetDTO
+    metaPipelineConfigSet: MetaPipelineConfigSetDTO
     """Config on which the Pipeline was executed"""
 
     @staticmethod
@@ -704,7 +704,7 @@ class PipelineExecutionDTO(PipelineExecutionStatusDTO):
             if pipeline_execution.result is not None
             else None,
             metaPipelineID=pipeline_execution.pipeline.id,
-            config=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
+            metaPipelineConfigSet=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
                 pipeline_execution.config_set
             ),
         )
@@ -922,10 +922,7 @@ class ConfigParamValuesDTO:
     identifier: str
     """For which ConfigParam are the values"""
     values: List[
-        Dict[
-            str,
-            Union[str, int, float, bool, List[str], List[int], List[float], List[bool]],
-        ]
+        Union[str, int, float, bool, List[str], List[int], List[float], List[bool]]
     ]
     """Values for a single ConfigParam"""
 
