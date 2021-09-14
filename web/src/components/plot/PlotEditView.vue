@@ -16,6 +16,7 @@
                     @compute="formData = $event"
                     :dataFrame="exampleDataFrame"
                     :plotNames="allPlotNames"
+                    :isInSidebar="true"
                 />
             </v-navigation-drawer>
             <v-fade-transition>

@@ -4,6 +4,7 @@
             @compute="formData = $event"
             :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
+            :isInSidebar="false"
         />
 
         <br />

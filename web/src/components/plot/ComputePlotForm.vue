@@ -2,51 +2,47 @@
     <div>
         <v-form>
             <v-container fluid>
-                <v-card class="pa-md-10 pa-sm-2 pa-xs-2 mx-auto">
+                <v-card v-bind:class="[!isInSidebar ? 'pa-md-10' : 'pa-md-2', errorClass]">
                     <v-row>
-                        <v-col
-                            class="shrink"
-                            xl="6"
-                            lg="6"
-                            md="6"
-                            sm="12"
-                            cols="12"
-                        >
-                            <v-row>
-                                <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
-                                >
+                        <v-col>
+                            <v-row v-show="!isInSidebar">
+                                <v-col>
                                     <input-renderer
                                         @currentValue="dataFrameInput = $event"
                                         :formInput="getDataFrameInput"
                                     />
                                 </v-col>
-                                <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
-                                >
+                                <v-col>
                                     <input-renderer
                                         @currentValue="nameInput = $event"
                                         :formInput="getNameInput"
                                     />
                                 </v-col>
-                                <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
-                                >
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="typeOfPlotInput = $event"
+                                        :formInput="typeOfPlotOptions"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="isInSidebar">
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="dataFrameInput = $event"
+                                        :formInput="getDataFrameInput"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="isInSidebar">
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="nameInput = $event"
+                                        :formInput="getNameInput"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="isInSidebar">
+                                <v-col>
                                     <input-renderer
                                         @currentValue="typeOfPlotInput = $event"
                                         :formInput="typeOfPlotOptions"
@@ -55,12 +51,6 @@
                             </v-row>
                             <v-row>
                                 <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
                                     v-for="input in visibleDefaultMetrics"
                                     :key="input.name"
                                 >
@@ -70,14 +60,8 @@
                                     />
                                 </v-col>
                             </v-row>
-                            <v-row v-show="!display_rows()">
+                            <v-row>
                                 <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
                                     v-for="input in visibleOtherMetrics"
                                     :key="input.name"
                                 >
@@ -89,12 +73,6 @@
                             </v-row>
                             <v-row>
                                 <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
                                     v-for="input in duplicateResvolers"
                                     :key="input.name"
                                 >
@@ -105,12 +83,6 @@
                                 </v-col>
                             </v-row>
                             <v-col
-                                class="shrink"
-                                xl="6"
-                                lg="6"
-                                md="6"
-                                sm="12"
-                                cols="12"
                                 v-for="(input, index) in mockRemainderParameters()"
                                 :key="index"
                             >
@@ -122,33 +94,6 @@
                                     :formInput="input"
                                 />
                             </v-col>
-                        </v-col>
-                        <v-divider vertical></v-divider>
-                        <v-col
-                            class="shrink"
-                            xl="6"
-                            lg="6"
-                            md="6"
-                            sm="12"
-                            cols="12"
-                        >
-                            <v-row v-show="display_rows()">
-                                <v-col
-                                    class="shrink"
-                                    xl="6"
-                                    lg="6"
-                                    md="6"
-                                    sm="12"
-                                    cols="12"
-                                    v-for="input in visibleOtherMetrics"
-                                    :key="input.name"
-                                >
-                                    <input-renderer
-                                        @currentValue="formOnChange"
-                                        :formInput="input"
-                                    />
-                                </v-col>
-                            </v-row>
                         </v-col>
                     </v-row>
                     <v-row>
@@ -195,6 +140,12 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     plotNames!: string[];
+
+    /**
+     * Flag to specify if component is used in sidebar.
+     */
+    @Prop()
+    isInSidebar!: boolean;
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
