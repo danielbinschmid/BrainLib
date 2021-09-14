@@ -13,25 +13,53 @@ export function getSimpleExampleDataFrame(): api.DataFrame{
                 "metric": 10
             },
             {
+                "a": 2,
+                "b": 1,
+                "x": 3,
+                "y": 4,
+                "metric": 10
+            },
+            {
+                "a": 3,
+                "b": 1,
+                "x": 3,
+                "y": 4,
+                "metric": 10
+            },
+            {
                 "a": 1,
                 "b": 2,
                 "x": 5,
                 "y": 5,
-                "metric": 2340
+                "metric": 15
+            },
+            {
+                "a": 2,
+                "b": 2,
+                "x": 5,
+                "y": 5,
+                "metric": 15
+            },
+            {
+                "a": 3,
+                "b": 2,
+                "x": 5,
+                "y": 5,
+                "metric": 15
             },
             {
                 "a": 1,
                 "b": 1,
                 "x": 4,
                 "y": 6,
-                "metric": 5340
+                "metric": 15
             },
             {
                 "a": 1,
                 "b": 1,
                 "x": 3,
                 "y": 6,
-                "metric": 7004
+                "metric": 15
             }
         ],
         "dataType": 

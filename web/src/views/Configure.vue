@@ -7,6 +7,14 @@
             test filter
         </v-btn>
         <heatmap 
+        :v-if="heatmap"
+        :dataFrame="dataFrame"
+        :xAxisColumn="'a'"
+        :yAxisColumn="'b'"
+        :metric="'metric'"
+        :remainderConfig="remainderConfig"/>
+        <linechart 
+        :v-if="!heatmap"
         :dataFrame="dataFrame"
         :xAxisColumn="'a'"
         :yAxisColumn="'b'"
@@ -22,12 +30,15 @@ import { IPlot, DataFrameEntry, getRows, DataFrameRow, filter_for_remainder_conf
 import * as api from "../data/api";
 import { getSimpleExampleDataFrame } from "../data/ExampleDataFrames";
 import Heatmap from "../components/Heatmap.vue"
+import Linechart from "../components/Linechart.vue"
 @Component({
     name: "Configure",
-    components: {Heatmap},
+    components: {Heatmap, Linechart},
 })
 export default class Configure extends Vue {
     // test
+
+    private heatmap = false;
     private remainderConfig = [
             {
                 column: "x",
