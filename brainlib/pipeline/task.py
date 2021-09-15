@@ -160,8 +160,12 @@ class RawTask(Task):
         outputs = self.schema.task_function(**task_input)
         result = {}
         case = None
-        if isinstance(outputs, tuple):
-            assert len(outputs) == len(self.schema.output_variables)
+        if len(self.schema.output_variables[None]) > 1:
+            if len(outputs) != len(self.schema.output_variables[None]):
+                raise MissingOutputException(
+                    f"Missing output for task of schema {self.schema.id}: "
+                    + f"expected: {len(self.schema.output_variables[None])}, found: {len(outputs)}"
+                )
             for i, output_var in enumerate(self.schema.output_variables[case]):
                 result[output_var.identifier] = outputs[i]
         else:
@@ -232,6 +236,10 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
 
 class MissingInputException(Exception):
     """Raised if an input is missing."""
+
+
+class MissingOutputException(Exception):
+    """Raised if not enough output is returned."""
 
 
 class DuplicateInjectedResultAcceptorException(Exception):
