@@ -45,7 +45,7 @@ export default class InputBox extends Vue {
 
     mounted(): void {
         this.onParamTypeChanged();
-        if (this.value) {
+        if (this.value != undefined) {
             this.textValue = this.valueToString(this.value);
         }
     }
