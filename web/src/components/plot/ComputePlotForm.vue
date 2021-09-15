@@ -78,7 +78,6 @@
                   </v-col>
                 </v-row>
                 <v-row v-if="duplicateResolvers.model === 'Remainder config'">
-                  {{ calculateCurrentRemainderOptions() }}
                   <v-col
                     v-for="(input, index) in calculateCurrentRemainderOptions()"
                     :key="index"
@@ -221,13 +220,21 @@ export default class ComputePlotForm extends Vue {
         [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
         }= {};
 
-        for (const keyColumn in keyColumns) {
-            resulting_input_renderer_values[keyColumn] = new Set();
+        let columnsWithoutKeyColumns: string[] = []
+
+        for (const key in dataFrame.data[0]) {
+          if (!keyColumns.includes(key) && !metricColumns.includes(key)) {
+            columnsWithoutKeyColumns.push(key)
+          }
+        }
+
+        for (const column of columnsWithoutKeyColumns) {
+            resulting_input_renderer_values[column] = new Set();
         }
 
         for (const entry of dataFrame.data) {
-            for (const keyColumn in keyColumns) {
-                resulting_input_renderer_values[keyColumn].add(entry[keyColumn])
+            for (const column of columnsWithoutKeyColumns) {
+                resulting_input_renderer_values[column].add(entry[column])
             }
         }
 
@@ -244,13 +251,12 @@ export default class ComputePlotForm extends Vue {
         [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
         }
         ): FormInput.IFormInput[] {
-
         let remainderParameters: FormInput.IFormInput[] = []
         for (const inputRendererValue in inputRendererValues) {
-            const inputRendererValueList = Array.from(inputRendererValue)
+            const inputRendererValueList = Array.from(inputRendererValues[inputRendererValue])
             remainderParameters.push(
                 FormInput.generateAutocomplete(
-                    "a", inputRendererValueList, true, true
+                    inputRendererValue, inputRendererValueList, true, true
                 )
             )
         }

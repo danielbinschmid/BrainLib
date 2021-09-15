@@ -155,7 +155,6 @@ export interface DataFrameRow{
             filteredData.data.push(row)
         }else{
             //case has no rows, should not occur
-            console.log("no row for case")
         }
     }
     return filteredData;
@@ -214,7 +213,6 @@ export function getRows(
                 } 
             }else{
                 //case has no rows, should not occur
-                console.log("no row for case")
             }
             extractedData.push({keys: keysForCase, metrics: metricsForCase})
         }
@@ -260,7 +258,6 @@ function toCases(
             }
             caseValuesID = caseValuesID + String(dataFrameData[rowIndex][keyColumn]) 
         }
-        console.log(caseValuesID)
 
         if (!nullEntry) {
             const rowToPush: DataFrameRow = {entries: {}}
