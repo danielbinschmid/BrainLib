@@ -25,9 +25,9 @@ from brainlib.pipeline import (
     ConfigParamValues,
     MetaPipelineResults,
     MetaPipelineConfigSchema,
+    type_to_str,
 )
 from collections import deque, defaultdict
-import re
 from typing_utils import issubtype
 
 from brainlib.pipeline.constraints import PipelineParseError
@@ -1029,11 +1029,6 @@ class PlotInputDTO:
     """The type of the plot"""
     data: Dict[str, Any]
     """Additional data which depends on plot type"""
-
-
-def type_to_str(type_: Any) -> str:
-    raw_str = str(type_)
-    return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
 
 
 def type_to_config_type(type_: Any) -> ConfigVariableType:

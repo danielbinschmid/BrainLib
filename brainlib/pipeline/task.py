@@ -8,11 +8,11 @@ import brainlib.pipeline.node_schema as pipeline_node_schema
 from brainlib.pipeline.configuration.instance_meta_node_config import (
     InstanceMetaNodeConfig,
 )
-from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from typing_inspect import is_tuple_type, get_args
 from .profiling.result_acceptor import ResultAcceptor
 from collections import defaultdict
-import re
+import inspect
+from .type_to_str import type_to_str
 
 
 class Task(metaclass=abc.ABCMeta):
@@ -184,17 +184,16 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     Throws:
         DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice
     """
-    input_variable_names: List[str] = func.__code__.co_varnames
     input_annotations: Dict[str, Type] = {}
     output_annotations: Dict[Optional[str], Dict[str, Any]] = {None: {}}
     output_variable_names: List[str] = []
     schema_name = func.__name__
     result_acceptor_param: Optional[str] = None
-    for input_variable_name in input_variable_names:
-        if input_variable_name not in func.__annotations__:
+    for input_variable_name, parameter in inspect.signature(func).parameters.items():
+        if parameter.annotation is None:
             input_annotations[input_variable_name] = Any
         else:
-            input_type = func.__annotations__[input_variable_name]
+            input_type = parameter.annotation
             if input_type != ResultAcceptor:
                 input_annotations[input_variable_name] = input_type
             else:
@@ -203,22 +202,24 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
                 else:
                     result_acceptor_param = input_variable_name
 
-    if "return" not in func.__annotations__:
+    return_types = inspect.signature(func).return_annotation
+    if return_types is None:
         output_annotations[None]["return_0"] = Any
         output_variable_names.append("return_0")
     else:
-        if is_tuple_type(func.__annotations__["return"]):
+        if is_tuple_type(return_types):
             return_names = defaultdict(lambda: 0)
-            for return_type in get_args(func.__annotations__["return"]):
-                key = _type_to_str(return_type)
+            for return_type in get_args(return_types):
+                key = type_to_str(return_type)
                 if key in return_names:
                     key = f"{key}_{return_names[key]}"
                 return_names[key] = return_names[key] + 1
                 output_variable_names.append(key)
                 output_annotations[None][key] = return_type
         else:
-            output_annotations[None]["return_0"] = func.__annotations__["return"]
-            output_variable_names.append("return_0")
+            key = type_to_str(return_types)
+            output_annotations[None][key] = return_types
+            output_variable_names.append(key)
 
     return pipeline_node_schema.RawNodeSchema(
         schema_name,
@@ -227,11 +228,6 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
         input_variables=input_annotations,
         output_variables=output_annotations,
     )
-
-
-def _type_to_str(type_: Any) -> str:
-    raw_str = str(type_)
-    return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
 
 
 class MissingInputException(Exception):
