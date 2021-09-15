@@ -216,6 +216,23 @@ export async function validatePipelineById(
         ).data;
     } catch {
         //TODO error notification
+    }
+}
+/*
+ * Makes a get request to the api to get a data frame by id
+ * 
+ * @param id the id of the data frame to get
+ * @returns the DataFrame
+ */
+export async function getDataFrame(id: number): Promise<api.DataFrame | undefined> {
+    if (id) {
+        try {
+            const response = await axios.get(`/api/data-frames/${id}`);
+            return response.data;
+        } catch {
+            return undefined;
+        }
+    } else {
         return undefined;
     }
 }
@@ -265,6 +282,25 @@ export async function isPipelineExecutionIdAvailable(
 }
 
 /**
+ * Makes a get request to the api to get a pipeline execution by id
+ * 
+ * @param id the id of the pipeline execution to get
+ * @returns the PipelineExecution
+ */
+export async function getPipelineExecution(id: string): Promise<api.PipelineExecution | undefined> {
+    if (id) {
+        try {
+            const response = await axios.get(`/api/pipeline-execution/${fixedEncodeURIComponent(id)}`);
+            return response.data;
+        } catch {
+            return undefined;
+        }
+    } else {
+        return undefined;
+    }
+}
+
+/*
  * Gets all pipeline executions and returns them as array of PipelineExecutionStatus.
  * 
  * @returns An array of all PipelineExecutionStatus

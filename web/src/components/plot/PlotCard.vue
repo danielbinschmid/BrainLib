@@ -4,7 +4,6 @@
             <v-card
                 :ripple="false"
                 class="pa-md-4 mx-auto"
-                v-if="isVisible"
                 @click.stop="$emit('update:minimized', !plot.minimized)"
             >
                 <v-card-title>
@@ -22,10 +21,7 @@
                     </v-tooltip>
                     <v-tooltip top>
                         <template v-slot:activator="{ on, attrs }">
-                            <span
-                                v-bind="attrs"
-                                v-on="on"
-                            >
+                            <span v-bind="attrs" v-on="on">
                                 <v-btn icon color="accent">
                                     <v-icon v-show="!plot.minimized"
                                         >mdi-window-minimize</v-icon
@@ -50,9 +46,7 @@
                                         v-bind="attrs"
                                         v-on="{ ...tooltip, ...dialog }"
                                     >
-                                        <v-icon>
-                                            mdi-close-thick
-                                        </v-icon>
+                                        <v-icon> mdi-close-thick </v-icon>
                                     </v-btn>
                                 </template>
                                 <span> {{ "Delete " + plot.name }} </span>
@@ -72,7 +66,6 @@
                                     text
                                     @click="deleteDialog = false"
                                     @click.stop="$emit('deletePlot', plot)"
-                                    :isVisible="false"
                                 >
                                     Delete
                                 </v-btn>
@@ -93,7 +86,10 @@
                         @click.stop="$emit('selectPlot', plot)"
                     >
                         <div class="plot-no-events">
-                            <plot-renderer :plotType="plot.type" />
+                            <plot-renderer
+                                :plot="plot"
+                                :dataFrame="dataFrame"
+                            />
                         </div>
                     </div>
                 </v-expand-transition>
@@ -104,10 +100,10 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Prop } from "vue-property-decorator";
-import Component from "vue-class-component";
+import { Component, Prop } from "vue-property-decorator";
 import PlotRenderer from "./PlotRenderer.vue";
-import { IPlot } from "@/data/Plot";
+import { IPlot } from "../../data/Plot";
+import * as api from "../../data/api";
 
 /**
  * Component of the plot cards for the Web UI.
@@ -122,16 +118,16 @@ export default class PlotCard extends Vue {
     private deleteDialog = false;
 
     /**
-     * Defines the visibility of the card.
-     */
-    @Prop({ type: Boolean })
-    isVisible!: boolean;
-
-    /**
      * The plot, which should be rendered in the card.
      */
     @Prop({ type: Object })
     plot!: IPlot;
+
+    /**
+     * Data frame containing the data for plot rendering.
+     */
+    @Prop()
+    dataFrame!: api.DataFrame;
 }
 </script>
 <style>
