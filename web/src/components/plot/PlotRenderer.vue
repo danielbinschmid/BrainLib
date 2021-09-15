@@ -3,7 +3,6 @@
         <line-chart v-if="plot.type == 'Line Chart'" />
         <confusion-matrix
             v-if="plot.type == 'Confusion Matrix'"
-            :dataFrame="dataFrame"
             :plot="plot"
         />
         <heatmap v-if="plot.type == 'Heat Map'" />
