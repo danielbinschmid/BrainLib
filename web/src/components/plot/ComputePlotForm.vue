@@ -2,9 +2,7 @@
   <div>
     <v-form>
       <v-container fluid>
-        <v-card
-          v-bind:class="[!isInSidebar ? 'pa-md-10' : 'pa-md-2', errorClass]"
-        >
+        <v-card v-bind:class="[!isInSidebar ? 'pa-md-10' : 'pa-md-2']">
           <v-row>
             <v-col>
               <v-row v-show="!isInSidebar">
@@ -68,29 +66,29 @@
                 </v-col>
               </v-row>
               <div v-if="duplicateValueResolverIsNeeded()">
-              <v-alert type="info">
-                Duplicate values have to be resolved before plot creation.
-              </v-alert>
-              <v-row>
-                <v-col>
-                  <input-renderer
-                    @currentValue="formOnChange"
-                    :formInput="duplicateResolvers"
-                  />
-                </v-col>
-              </v-row>
-              <v-row v-if="duplicateResolvers.model === 'Remainder config'">
-                {{ calculateCurrentRemainderOptions() }}
-                <v-col
-                  v-for="(input, index) in calculateCurrentRemainderOptions()"
-                  :key="index"
-                >
-                  <input-renderer
-                    @currentValue="formOnChange"
-                    :formInput="input"
-                  />
-                </v-col>
-              </v-row>
+                <v-alert type="info">
+                  Duplicate values have to be resolved before plot creation.
+                </v-alert>
+                <v-row>
+                  <v-col>
+                    <input-renderer
+                      @currentValue="formOnChange"
+                      :formInput="duplicateResolvers"
+                    />
+                  </v-col>
+                </v-row>
+                <v-row v-if="duplicateResolvers.model === 'Remainder config'">
+                  {{ calculateCurrentRemainderOptions() }}
+                  <v-col
+                    v-for="(input, index) in calculateCurrentRemainderOptions()"
+                    :key="index"
+                  >
+                    <input-renderer
+                      @currentValue="formOnChange"
+                      :formInput="input"
+                    />
+                  </v-col>
+                </v-row>
               </div>
             </v-col>
           </v-row>
@@ -113,7 +111,7 @@ import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
 import * as api from "../../data/api";
 import { PlotType } from "../../data/PlotType";
-import { DataFrameEntry, DataFrameRow } from "../../data/Plot";
+import { DataFrameEntry, DataFrameRow, filter_for_remainder_config } from "../../data/Plot";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -216,7 +214,7 @@ export default class ComputePlotForm extends Vue {
         metricColumns: string[],
         remainderConfig: DataFrameEntry[],
     ): FormInput.IFormInput[] {
-        dataFrame = this.filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
+        dataFrame = filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
 
         let resulting_input_renderer_values: {
         [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
@@ -258,24 +256,24 @@ export default class ComputePlotForm extends Vue {
 
         return remainderParameters
     }
-
     calculateCurrentRemainderOptions(): FormInput.IFormInput[] {
         let keyColumns: string[] = []
         let metricColumns: string[] = []
 
-        for (const data of this.formInputs.default) {
+        for (const data of this.visibleDefaultMetrics) {
             if (data.visible) {
-                keyColumns.push(data.model);
+                keyColumns.push(data.model as any);
             }
         }
-        for (const data of this.formInputs.otherMetrics) {
+        for (const data of this.visibleOtherMetrics) {
             if (data.visible) {
-                metricColumns.push(data.model);
+                metricColumns.push(data.model as any);
             }
         }
 
         let remainderConfig: DataFrameEntry[] = []
-        for (const data of this.remainderOptions) {
+        if (this.remainderOptions != undefined){
+          for (const data of this.remainderOptions) {
             if (data.visible) {
                 remainderConfig.push(
                     {
@@ -284,9 +282,8 @@ export default class ComputePlotForm extends Vue {
                     }
                 );
             }
+          }
         }
-
-        console.log("test")
 
         const remainderOptions: FormInput.IFormInput[]  = this.calculateRemainderOptions(
             this.dataFrame,
