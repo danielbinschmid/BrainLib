@@ -168,7 +168,7 @@ class RawTask(Task):
                 )
             for i, output_var in enumerate(self.schema.output_variables[case]):
                 result[output_var.identifier] = outputs[i]
-        else:
+        elif len(self.schema.output_variables[None]) == 1:
             result[self.schema.output_variables[case][0].identifier] = outputs
         return result, None
 
@@ -190,7 +190,6 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     """
     input_annotations: Dict[str, Type] = {}
     output_annotations: Dict[Optional[str], Dict[str, Any]] = {None: {}}
-    output_variable_names: List[str] = []
     schema_name = func.__name__
     result_acceptor_param: Optional[str] = None
     for input_variable_name, parameter in inspect.signature(func).parameters.items():
@@ -209,7 +208,6 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     return_types = inspect.signature(func).return_annotation
     if return_types is inspect.Signature.empty:
         output_annotations[None]["return_0"] = Any
-        output_variable_names.append("return_0")
     else:
         if is_tuple_type(return_types):
             return_names = defaultdict(lambda: 0)
@@ -218,12 +216,10 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
                 if key in return_names:
                     key = f"{key}_{return_names[key]}"
                 return_names[key] = return_names[key] + 1
-                output_variable_names.append(key)
                 output_annotations[None][key] = return_type
         else:
             key = type_to_str(return_types)
             output_annotations[None][key] = return_types
-            output_variable_names.append(key)
 
     return pipeline_node_schema.RawNodeSchema(
         schema_name,

@@ -720,22 +720,6 @@ class MAPINumpy(
             similarities, key=lambda vector_similarity_tuple: vector_similarity_tuple[1]
         )[0]
 
-    def import_unnormalized_vector(
-        self,
-        vector: Union[
-            numpy.typing.NDArray[numpy.intc],
-            int,
-            Tuple[numpy.typing.NDArray[numpy.intc], int],
-        ],
-    ) -> numpy.typing.NDArray[numpy.intc]:
-        if not isinstance(vector, Tuple):
-            vector = (vector, 1)
-        next_vector_ref = self.next_vector_ref(True)
-        self.set_current_vector(
-            next_vector_ref, self.external_to_internal_unnormalized_vector(vector)
-        )
-        return next_vector_ref
-
     def internal_to_external_vector(
         self, vector: numpy.typing.NDArray[numpy.intc]
     ) -> numpy.typing.NDArray[numpy.intc]:

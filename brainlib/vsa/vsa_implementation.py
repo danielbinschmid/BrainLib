@@ -188,6 +188,42 @@ class VSAImplementation(
             started by profiler
         """
 
+    @abstractmethod
+    def import_vector(
+        self, vector: TVector, id_: Optional[Hashable]
+    ) -> InternalVectorRef:
+        """Imports a vector
+
+        Imports a vector and saves it in an internal representation.
+        The returned VectorRef is valid until it is deleted using
+        delete_vector
+
+        Args:
+            vector: The vector to import
+            id_: If given, this id is used
+
+        Returns:
+            A reference to the imported vector
+        """
+
+    @abstractmethod
+    def import_unnormalized_vector(
+        self, vector: TUnnormalizedVector, id_: Optional[Hashable]
+    ) -> InternalVectorRef:
+        """Imports an unnormalized vector
+
+        Imports an unnormalized vector and saves it in an internal representation.
+        The returned VectorRef is valid until it is deleted using
+        delete_vector
+
+        Args:
+            vector: The vector to import
+            id_: If given, this id is used
+
+        Returns:
+            A reference to the imported vector
+        """
+
     def next_vector_ref(self, unnormalized: bool) -> InternalVectorRef:
         """Gets a new InternalVectorRef with a new id
 
