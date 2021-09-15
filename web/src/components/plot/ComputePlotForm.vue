@@ -80,8 +80,9 @@
                 </v-col>
               </v-row>
               <v-row v-if="duplicateResolvers.model === 'Remainder config'">
+                {{ calculateCurrentRemainderOptions() }}
                 <v-col
-                  v-for="(input, index) in mockRemainderParameters()"
+                  v-for="(input, index) in calculateCurrentRemainderOptions()"
                   :key="index"
                 >
                   <input-renderer
@@ -284,6 +285,8 @@ export default class ComputePlotForm extends Vue {
                 );
             }
         }
+
+        console.log("test")
 
         const remainderOptions: FormInput.IFormInput[]  = this.calculateRemainderOptions(
             this.dataFrame,

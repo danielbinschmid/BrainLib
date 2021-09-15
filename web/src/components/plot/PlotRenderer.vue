@@ -16,6 +16,11 @@ import * as api from "../../data/api";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import { IPlot } from "../../data/Plot";
 import LineChart from "./LineChart.vue";
+/*import Component from "vue-class-component";
+import { Prop, Watch } from "vue-property-decorator";
+import ConfusionMatrix from "../components/ConfusionMatrix.vue";
+import { IPlot } from "../data/Plot";
+import * as api from "../data/api";*/
 
 /**
  * Component for rendering the different plots, depending on the selected type on the Web UI.
@@ -23,7 +28,6 @@ import LineChart from "./LineChart.vue";
 @Component({
     name: "PlotRenderer",
     components: {
-        LineChart,
         ConfusionMatrix,
     },
 })
