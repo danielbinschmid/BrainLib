@@ -34,7 +34,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import { getExampleDataFrame } from "../../data/ExampleDataFrames";
+import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { IPlot } from "../../data/Plot";
 import { PlotType } from "../../data/PlotType";
 import * as api from "../../data/api";
@@ -63,7 +63,7 @@ export default class PlotsLayout extends Vue {
         string | number | boolean | string[] | number[] | boolean[]
     > = new Map();
 
-    exampleDataFrame: api.DataFrame = getExampleDataFrame();
+    exampleDataFrame: api.DataFrame = getSimpleExampleDataFrame();
 
     /**
      * Available data for plot and input form rendering.

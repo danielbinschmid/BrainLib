@@ -81,25 +81,21 @@ export interface DataFrameRow{
                                 break;
                             case "function":
                                 filteredData.dataType[value[0].entries[key].column] = "String";
-                                console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break;
                             case "number": 
                                 filteredData.dataType[value[0].entries[key].column] = "Float";
                                 break;
                             case "object":
                                 filteredData.dataType[value[0].entries[key].column] = "String";
-                                console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break; 
                             case "string":
                                 filteredData.dataType[value[0].entries[key].column] = "String";
                                 break;
                             case "symbol":
                                 filteredData.dataType[value[0].entries[key].column] = "String";
-                                console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break;
                             case "undefined":
                                 filteredData.dataType[value[0].entries[key].column] = "String";
-                                console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break;
                         }
                         row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
@@ -126,25 +122,21 @@ export interface DataFrameRow{
                         break;
                     case "function":
                         filteredData.dataType[value[0].entries[key].column] = "String";
-                        console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break;
                     case "number": 
                         filteredData.dataType[value[0].entries[key].column] = "Float";
                         break;
                     case "object":
                         filteredData.dataType[value[0].entries[key].column] = "String";
-                        console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break; 
                     case "string":
                         filteredData.dataType[value[0].entries[key].column] = "String";
                         break;
                     case "symbol":
                         filteredData.dataType[value[0].entries[key].column] = "String";
-                        console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break;
                     case "undefined":
                         filteredData.dataType[value[0].entries[key].column] = "String";
-                        console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break;
                 }
                 row[value[0].entries[key].column] = value[0].entries[key].value            
@@ -155,7 +147,6 @@ export interface DataFrameRow{
             filteredData.data.push(row)
         }else{
             //case has no rows, should not occur
-            console.log("no row for case")
         }
     }
     return filteredData;
@@ -214,7 +205,6 @@ export function getRows(
                 } 
             }else{
                 //case has no rows, should not occur
-                console.log("no row for case")
             }
             extractedData.push({keys: keysForCase, metrics: metricsForCase})
         }
@@ -260,7 +250,6 @@ function toCases(
             }
             caseValuesID = caseValuesID + String(dataFrameData[rowIndex][keyColumn]) 
         }
-        console.log(caseValuesID)
 
         if (!nullEntry) {
             const rowToPush: DataFrameRow = {entries: {}}
