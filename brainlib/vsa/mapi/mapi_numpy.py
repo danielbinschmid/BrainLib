@@ -771,4 +771,3 @@ class MAPINumpy(
             return super().get_current_vector(vector_ref_), normalization_count
         else:
             return super().get_current_vector(vector_ref)
-
