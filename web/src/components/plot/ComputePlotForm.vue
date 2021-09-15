@@ -216,12 +216,13 @@ export default class ComputePlotForm extends Vue {
     ): FormInput.IFormInput[] {
         dataFrame = filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
 
+
         let resulting_input_renderer_values: {
         [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
-        } = [];
+        }= {};
 
         for (const keyColumn in keyColumns) {
-            resulting_input_renderer_values[keyColumn] = [];
+            resulting_input_renderer_values[keyColumn] = new Set();
         }
 
         for (const entry of dataFrame.data) {
@@ -306,6 +307,7 @@ export default class ComputePlotForm extends Vue {
     compute(): void {
         if (this.isFormComplete()) {
             this.$emit("compute", this.getFormData());
+
         }
     }
 

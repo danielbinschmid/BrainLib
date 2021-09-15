@@ -47,7 +47,7 @@ export interface DataFrameRow{
     remainderConfig: DataFrameEntry[],
 ): api.DataFrame {
     const cases = toCases(dataFrame, keyColumns);
-    const filteredData: api.DataFrame = {id: 1, data: [], dataType: {}}
+    const filteredData: api.DataFrame = {id: "1", data: [], dataType: {}}
 
     for (const [key, value] of cases) {
         const keysForCase: DataFrameRow = {entries: {}}
@@ -74,31 +74,31 @@ export interface DataFrameRow{
                     for (const key in rowEntry.entries) {
                         switch(typeof(value[0].entries[key].value)) {
                             case "bigint":
-                                filteredData.dataType[value[0].entries[key].column] = "Int";
+                                filteredData.dataType[value[0].entries[key].column] = "int";
                                 break;
                             case "boolean": 
-                                filteredData.dataType[value[0].entries[key].column] = "Bool";
+                                filteredData.dataType[value[0].entries[key].column] = "bool";
                                 break;
                             case "function":
-                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                filteredData.dataType[value[0].entries[key].column] = "str";
                                 console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break;
                             case "number": 
-                                filteredData.dataType[value[0].entries[key].column] = "Float";
+                                filteredData.dataType[value[0].entries[key].column] = "float";
                                 break;
                             case "object":
-                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                filteredData.dataType[value[0].entries[key].column] = "str";
                                 console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break; 
                             case "string":
-                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                filteredData.dataType[value[0].entries[key].column] = "str";
                                 break;
                             case "symbol":
-                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                filteredData.dataType[value[0].entries[key].column] = "str";
                                 console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break;
                             case "undefined":
-                                filteredData.dataType[value[0].entries[key].column] = "String";
+                                filteredData.dataType[value[0].entries[key].column] = "str";
                                 console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
                                 break;
                         }
@@ -119,31 +119,31 @@ export interface DataFrameRow{
             for (const key in value[0].entries) {
                 switch(typeof(value[0].entries[key].value)) {
                     case "bigint":
-                        filteredData.dataType[value[0].entries[key].column] = "Int";
+                        filteredData.dataType[value[0].entries[key].column] = "int";
                         break;
                     case "boolean": 
-                        filteredData.dataType[value[0].entries[key].column] = "Bool";
+                        filteredData.dataType[value[0].entries[key].column] = "bool";
                         break;
                     case "function":
-                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        filteredData.dataType[value[0].entries[key].column] = "str";
                         console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break;
                     case "number": 
-                        filteredData.dataType[value[0].entries[key].column] = "Float";
+                        filteredData.dataType[value[0].entries[key].column] = "float";
                         break;
                     case "object":
-                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        filteredData.dataType[value[0].entries[key].column] = "str";
                         console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break; 
                     case "string":
-                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        filteredData.dataType[value[0].entries[key].column] = "str";
                         break;
                     case "symbol":
-                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        filteredData.dataType[value[0].entries[key].column] = "str";
                         console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break;
                     case "undefined":
-                        filteredData.dataType[value[0].entries[key].column] = "String";
+                        filteredData.dataType[value[0].entries[key].column] = "str";
                         console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
                         break;
                 }

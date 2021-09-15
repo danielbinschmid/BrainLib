@@ -3,7 +3,7 @@ import * as api from "../data/api";
 
 export function getSimpleExampleDataFrame(): api.DataFrame{
     return {
-        "id": 1,
+        "id": "1",
         "data": [
             {
                 "a": 1,
@@ -64,11 +64,11 @@ export function getSimpleExampleDataFrame(): api.DataFrame{
         ],
         "dataType": 
             {
-                "a": "Int",
-                "b": "Int",
-                "x": "Int",
-                "y": "Int",
-                "metric": "Int"
+                "a": "int",
+                "b": "int",
+                "x": "int",
+                "y": "int",
+                "metric": "int"
             }
         
     }
