@@ -1045,21 +1045,21 @@ def type_to_config_type(type_: Any) -> ConfigVariableType:
     """
 
     if issubtype(type_, List):
-        if issubtype(type_, List[int]):
+        if issubtype(type_, List[bool]):
+            return ConfigVariableType.LIST_BOOL
+        elif issubtype(type_, List[int]):
             return ConfigVariableType.LIST_INT
         elif issubtype(type_, List[float]):
             return ConfigVariableType.LIST_FLOAT
-        elif issubtype(type_, List[bool]):
-            return ConfigVariableType.LIST_BOOL
         else:
             return ConfigVariableType.LIST_STRING
     else:
-        if issubtype(type_, int):
+        if issubtype(type_, bool):
+            return ConfigVariableType.BOOL
+        elif issubtype(type_, int):
             return ConfigVariableType.INT
         elif issubtype(type_, float):
             return ConfigVariableType.FLOAT
-        elif issubtype(type_, bool):
-            return ConfigVariableType.BOOL
         else:
             return ConfigVariableType.STRING
 

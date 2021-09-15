@@ -18,13 +18,22 @@
                         />
                     </v-flex>
                     <v-flex shrink class="mx-3 mt-4 d-flex flex-nowrap">
-                        <v-btn
-                            icon
-                            @click="deleteVariable(idx)"
-                            title="Delete"
-                        >
-                            <v-icon color="red"> mdi-delete </v-icon>
-                        </v-btn>
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on, attrs }">
+                                <v-btn
+                                    icon
+                                    color="error"
+                                    @click="deleteVariable(idx)"
+                                    v-bind="attrs"
+                                    v-on="on"
+                                >
+                                    <v-icon>
+                                        mdi-delete
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>Delete</span>
+                        </v-tooltip>
                     </v-flex>
                 </v-row>
                 <v-select
@@ -32,9 +41,8 @@
                     placeholder="type"
                     :items="typeNames"
                 />
-                <!--TODO: improved value UI -->
-                <v-text-field
-                    label="default value"
+                <input-box
+                    :paramType="variable.type"
                     v-model="variable.defaultValue"
                 />
             </v-container>
@@ -55,12 +63,17 @@
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 import * as api from "@/data/api" ;
+import InputBox from "./InputBox.vue";
 
 /**
  * Component which allows adding / removing config properties
  * Emits update:variables when variable change
  */
-@Component({})
+@Component({
+    components: {
+        InputBox
+    }
+})
 export default class ConfigPropertiesOption extends Vue {
 
     /**
@@ -74,6 +87,7 @@ export default class ConfigPropertiesOption extends Vue {
      */
     @Watch("variables", {deep: true}) 
     variablesChanged(): void {
+        console.log(this.variables)
         this.$emit("update:variables", this.variables?.map(variable => ({
             identifier: variable.identifier,
             type: variable.type,
@@ -95,7 +109,7 @@ export default class ConfigPropertiesOption extends Vue {
         this.variables.push({
             identifier: "",
             type: "str",
-            defaultValue: ""
+            defaultValue: null as any
         });
     }
 
