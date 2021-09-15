@@ -57,8 +57,8 @@ class ComposeTuple(DSLCoreFunctionDef):
 
     def __init__(
         self,
+        *inner_dsl_function_defs: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -68,12 +68,10 @@ class ComposeTuple(DSLCoreFunctionDef):
             input_argument: Variable length of DSLFunctionDef instances.
             inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
-        if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = []
         if input_argument is None:
             super().__init__(
                 [(DSLType(), TupleType(DSLType()))],
-                inner_dsl_function_defs=inner_dsl_function_defs,
+                inner_dsl_function_defs=list(inner_dsl_function_defs),
             )
         else:
             output_argument_types = [
@@ -82,7 +80,7 @@ class ComposeTuple(DSLCoreFunctionDef):
             super().__init__(
                 [(DSLType(), TupleType(*output_argument_types))],
                 input_argument,
-                inner_dsl_function_defs,
+                list(inner_dsl_function_defs),
             )
             self.check_composition(input_argument)
 
@@ -139,8 +137,8 @@ class ComposeArray(DSLCoreFunctionDef):
 
     def __init__(
         self,
+        *inner_dsl_function_defs: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument.
 
@@ -150,18 +148,16 @@ class ComposeArray(DSLCoreFunctionDef):
             input_argument: Variable length of DSLFunctionDef instances.
             inner_dsl_function_defs: Optional DSLFunctions as templates for tuple composition.
         """
-        if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = []
         if input_argument is None:
             super().__init__(
                 [(DSLType(), ArrayType(DSLType()))],
-                inner_dsl_function_defs=inner_dsl_function_defs,
+                inner_dsl_function_defs=list(inner_dsl_function_defs),
             )
         else:
             super().__init__(
                 [(DSLType(), ArrayType(DSLType()))],
                 input_argument,
-                inner_dsl_function_defs,
+                list(inner_dsl_function_defs),
             )
             self.check_composition(input_argument)
 
@@ -459,24 +455,21 @@ class Foreach(DSLCoreFunctionDef):
 
     def __init__(
         self,
+        map_function: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
         parallel: bool = False,
     ):
         """`function` output type is used to set."""
-        assert inner_dsl_function_defs is not None
-        if len(inner_dsl_function_defs) != 1:
-            raise InnerDSLFunctionsLengthError()
         if input_argument is None:
             super().__init__(
                 [(ArrayType(DSLType()), DSLType())],
-                inner_dsl_function_defs=inner_dsl_function_defs,
+                inner_dsl_function_defs=[map_function],
             )
         else:
             super().__init__(
                 [(ArrayType(DSLType()), DSLType())],
                 input_argument,
-                inner_dsl_function_defs,
+                [map_function],
             )
             self.check_composition(input_argument)
 
@@ -580,8 +573,8 @@ class Seq(DSLCoreFunctionDef):
 
     def __init__(
         self,
+        *inner_dsl_function_defs: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,
-        inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
         """Sets input_argument as self.input_argument and all inner_dsl_function_defs.
 
@@ -591,19 +584,20 @@ class Seq(DSLCoreFunctionDef):
             input_argument: Variable length of DSLFunctionDef instances.
             inner_dsl_function_defs: DSLFunctions as templates for sequential execution.
         """
-        if inner_dsl_function_defs is None:
-            inner_dsl_function_defs = []
-        self.inner_dsl_function_defs = inner_dsl_function_defs
-        for inner_dsl_function_def in inner_dsl_function_defs[:1]:
-            inner_dsl_function_def = inner_dsl_function_def >> Perm()
+        inner_dsl_function_defs_noreturn = [
+            function_def[None] for function_def in inner_dsl_function_defs[:-1]
+        ] + [inner_dsl_function_defs[-1]]
+        self.inner_dsl_function_defs = inner_dsl_function_defs_noreturn
         if input_argument is None:
             super().__init__(
                 [(DSLType(), DSLType())],
-                inner_dsl_function_defs=inner_dsl_function_defs,
+                inner_dsl_function_defs=inner_dsl_function_defs_noreturn,
             )
         else:
             super().__init__(
-                [(DSLType(), DSLType())], input_argument, inner_dsl_function_defs
+                [(DSLType(), DSLType())],
+                input_argument,
+                inner_dsl_function_defs_noreturn,
             )
             self.check_composition(input_argument)
 

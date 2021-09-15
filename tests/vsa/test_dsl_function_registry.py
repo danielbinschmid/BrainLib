@@ -78,9 +78,7 @@ def test_dsl_function_registry_recusive_support_check(setup):
         pass
 
     example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
-        inner_dsl_function_defs=[
-            ComposeTuple(inner_dsl_function_defs=[NewDSLFunctionDef()])
-        ]
+        ComposeTuple(NewDSLFunctionDef())
     )
     assert not dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
@@ -88,7 +86,7 @@ def test_dsl_function_registry_recusive_support_check(setup):
     assert not dsl_function_registry.supports_function(example_dsl_operation)
 
     example_dsl_operation = Ident().with_input(VectorType()) >> ComposeTuple(
-        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Perm()])]
+        ComposeTuple(Perm())
     )
     assert not dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation

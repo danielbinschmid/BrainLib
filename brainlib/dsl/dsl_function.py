@@ -167,7 +167,7 @@ class DSLFunctionDef:
         """
         if key is None:
             permutation = None
-        if isinstance(key, tuple):
+        elif isinstance(key, tuple):
             permutation = list(key)
         else:
             permutation = [key]
