@@ -690,7 +690,7 @@ class BSCNumpy(
         new_vector_ref = self.next_vector_ref(True)
         self.set_current_vector(
             new_vector_ref,
-            (numpy.array([0 for _ in range(self.config.vector_length)], 1)),
+            (numpy.array([0 for _ in range(self.config.vector_length)], 0)),
         )
         return lambda input_: dsl_function(new_vector_ref)
 
