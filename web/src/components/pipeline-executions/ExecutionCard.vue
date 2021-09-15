@@ -44,10 +44,6 @@
                 <v-expand-transition>
                     <div v-show="!execution.minimized" class="my-4">
                         <p><b>Pipeline:</b> {{ execution.metaPipelineID }}</p>
-                        <p>
-                            <b>Pipeline Description:</b>
-                            {{ pipeline.description }}
-                        </p>
 
                         <p>
                             <b>Execution Status:</b>

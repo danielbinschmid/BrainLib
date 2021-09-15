@@ -1,7 +1,7 @@
 <template>
-    <v-container>
+    <div class="mx-5 mt-3">
         <executions-layout />
-    </v-container>
+    </div>
 </template>
 
 <script lang="ts">

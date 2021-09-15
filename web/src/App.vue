@@ -21,7 +21,6 @@
                 show-arrows
             >
                 <v-tab to="/pipelines">Pipelines</v-tab>
-                <v-tab to="/configure">Configure</v-tab>
                 <v-tab to="/executions">Executions</v-tab>
                 <v-tab to="/plots">Plots</v-tab>
             </v-tabs>
