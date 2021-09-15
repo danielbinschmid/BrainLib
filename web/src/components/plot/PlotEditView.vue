@@ -14,8 +14,6 @@
             >
                 <compute-plot-form
                     @compute="formData = $event"
-                    :dataFrame="exampleDataFrame"
-                    :plotNames="allPlotNames"
                     :isInSidebar="true"
                 />
             </v-navigation-drawer>

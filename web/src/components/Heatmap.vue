@@ -13,6 +13,8 @@ import { Component, Prop } from "vue-property-decorator";
 import { IPlot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
 import * as form from "../components/plot/form";
 import * as api from "../data/api";
+import { getSimpleExampleDataFrame } from "../data/ExampleDataFrames";
+
 
 @Component({
     name: "Heatmap",
@@ -21,20 +23,34 @@ export default class Heatmap extends Vue {
     /**
      * Data frame which contains the needed data for rendering the plot.
      */
-    @Prop()
-    dataFrame!: api.DataFrame;
+    private dataFrame: api.DataFrame = getSimpleExampleDataFrame();
+    //@Prop()
+    //dataFrame!: api.DataFrame;
 
-    @Prop()
-    private xAxisColumn!: string;
+    private xAxisColumn ="a";
+    //@Prop()
+    //private xAxisColumn!: string;
 
-    @Prop()
-    private yAxisColumn!: string;
+    private yAxisColumn= "b";
+    //@Prop()
+    //private yAxisColumn!: string;
 
-    @Prop()
-    private metric!: string
+    private metric = "metric";
+    //@Prop()
+    //private metric!: string
 
-    @Prop()
-    private remainderConfig!: DataFrameEntry[]
+    private remainderConfig: DataFrameEntry[] = [
+            {
+                column: "x",
+                value: 3
+            },
+            {
+                column: "y",
+                value: 4
+            }
+        ]
+    //@Prop()
+    //private remainderConfig!: DataFrameEntry[]
 
     private allSeriesData: {
         name: string;

@@ -1,7 +1,7 @@
 <template>
     <div>
         <compute-plot-form
-            @compute="formData = $event"
+            @compute="onCompute"
             :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
             :isInSidebar="false"
@@ -10,7 +10,9 @@
         <br />
 
         <v-container fluid>
-            <pagination :items="plots">
+            <pagination :items="plots"
+            :orderings="orderings"
+            :stringify="stringifyPlot">
                 <template v-slot:default="{ item }">
                     <plot-card
                         :plot="item"
@@ -63,6 +65,12 @@ export default class PlotsLayout extends Vue {
         string | number | boolean | string[] | number[] | boolean[]
     > = new Map();
 
+    private readonly orderings = [
+        {
+            name: "Last updated",
+            order: (items: IPlot[]) => items
+        },
+    ] 
     exampleDataFrame: api.DataFrame = getExampleDataFrame();
 
     /**
@@ -71,6 +79,9 @@ export default class PlotsLayout extends Vue {
     @Prop()
     dataFrame!: api.DataFrame;
 
+    private stringifyPlot(plot: IPlot): string {
+        return "empty string"
+    }
     /**
      * Getter for the plots' data.
      *
@@ -112,6 +123,29 @@ export default class PlotsLayout extends Vue {
         return this.plots.map((data) => {
             return data.name.replace(/\s/g, "");
         });
+    }
+
+
+    private onCompute(plotType: string): void {
+        let iplot!: IPlot;
+        switch(plotType) {
+            case "Line Chart":
+                iplot = {name: plotType, type: PlotType.LINE_CHART, minimized: false, data: new Map()};
+                break;
+            case "Bar Chart":
+                iplot = {name: plotType, type: PlotType.BAR_CHART, minimized: false, data: new Map()};
+                break;
+            case "Confusion Matrix":
+                iplot = {name: plotType, type: PlotType.CONFUSION_MATRIX, minimized: false, data: new Map()};
+                break;
+            case "Heat Map":
+                iplot = {name: plotType, type: PlotType.HEAT_MAP, minimized: false, data: new Map()};
+                break;
+            case "Scatter Plot":
+                iplot = {name: plotType, type: PlotType.SCATTER_PLOT, minimized: false, data: new Map()};
+                break;
+        }
+        this.plotsData.push(iplot);
     }
 
     /**

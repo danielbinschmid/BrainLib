@@ -300,15 +300,16 @@ export default class ComputePlotForm extends Vue {
         return true;
     }
 
+
     /**
      * Get the data for plot computation out of the form, only if
      * all required inputs are filled out.
      */
     compute(): void {
-        if (this.isFormComplete()) {
-            this.$emit("compute", this.getFormData());
-
-        }
+        //if (this.isFormComplete()) {
+          //  this.$emit("compute", this.typeOfPlotOptions.model);
+        //} 
+        this.$emit("compute", this.typeOfPlotOptions.model);
     }
 
     /**

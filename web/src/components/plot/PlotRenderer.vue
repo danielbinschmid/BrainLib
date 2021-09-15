@@ -6,6 +6,9 @@
             :dataFrame="dataFrame"
             :plot="plot"
         />
+        <heatmap v-if="plot.type == 'Heat Map'" />
+        <scatter-plot v-if="plot.type == 'Scatter Plot'" />
+        <bar-chart v-if="plot.type == 'Bar Chart'"/>
     </div>
 </template>
 
@@ -13,9 +16,12 @@
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import * as api from "../../data/api";
-import ConfusionMatrix from "./ConfusionMatrix.vue";
 import { IPlot } from "../../data/Plot";
+import ConfusionMatrix from "./ConfusionMatrix.vue";
 import LineChart from "./LineChart.vue";
+import Heatmap from "../../components/Heatmap.vue";
+import BarChart from "./BarChart.vue";
+import ScatterPlot from "./ScatterPlot.vue";
 /*import Component from "vue-class-component";
 import { Prop, Watch } from "vue-property-decorator";
 import ConfusionMatrix from "../components/ConfusionMatrix.vue";
@@ -29,6 +35,10 @@ import * as api from "../data/api";*/
     name: "PlotRenderer",
     components: {
         ConfusionMatrix,
+        LineChart,
+        Heatmap,
+        BarChart,
+        ScatterPlot
     },
 })
 export default class PlotRenderer extends Vue {
