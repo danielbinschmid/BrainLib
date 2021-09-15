@@ -59,12 +59,13 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_execution_with_loop_basic(self):
         """Simple loop execution
         BaseExecutor used for execution"""
-        self.run_execution_with_loop(RayPipelineExecutor())
+        self.run_execution_with_loop()
         RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_ray(self):
         """Simple loop execution
         RayExecutor used for execution"""
+        self.run_execution_with_loop(RayPipelineExecutor())
         RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_multiprocessing(self):
@@ -281,11 +282,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         print(start_of_loop_node.input_adapters[0].properties)
         print(start_of_loop_node.input_adapters[1].properties)
         Connection(
-            A.begin_node.output_adapters[None].properties["return_0"],
+            A.begin_node.output_adapters[None].properties["int"],
             start_of_loop_node.input_adapters[0].properties["x"],
         )
         Connection(
-            start_of_loop_node.output_adapters[None].properties["return_0"],
+            start_of_loop_node.output_adapters[None].properties["int"],
             loop_exit_node.input_adapters[0].properties["x"],
         )
         Connection(
@@ -460,15 +461,15 @@ class TestExecutionWorkflow(unittest.TestCase):
         B.begin_node.create_input_adapter()
         C.begin_node.create_input_adapter()
         Connection(
-            A.end_node.output_adapters[None].properties["return_0"],
+            A.end_node.output_adapters[None].properties["int"],
             B.begin_node.input_adapters[0].properties["a"],
         )
         Connection(
-            B.end_node.output_adapters[None].properties["return_0"],
+            B.end_node.output_adapters[None].properties["str"],
             C.begin_node.input_adapters[0].properties["b"],
         )
         Connection(
-            A.end_node.output_adapters[None].properties["return_0"],
+            A.end_node.output_adapters[None].properties["int"],
             C.begin_node.input_adapters[0].properties["a"],
         )
 
@@ -534,7 +535,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         end_node = Node("end", end)
         end_node_input_adapter = end_node.create_input_adapter()
         Connection(
-            start_node.output_adapters[None].properties["return_0"],
+            start_node.output_adapters[None].properties["int"],
             end_node_input_adapter.properties["a"],
         )
         meta_node = MetaNode("meta_node", begin_node=start_node, end_node=end_node)

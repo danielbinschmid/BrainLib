@@ -190,7 +190,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     schema_name = func.__name__
     result_acceptor_param: Optional[str] = None
     for input_variable_name, parameter in inspect.signature(func).parameters.items():
-        if parameter.annotation is None:
+        if parameter.annotation is inspect.Parameter.empty:
             input_annotations[input_variable_name] = Any
         else:
             input_type = parameter.annotation
@@ -203,7 +203,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
                     result_acceptor_param = input_variable_name
 
     return_types = inspect.signature(func).return_annotation
-    if return_types is None:
+    if return_types is inspect.Signature.empty:
         output_annotations[None]["return_0"] = Any
         output_variable_names.append("return_0")
     else:
