@@ -284,6 +284,24 @@
 </dl>
 </dd></dl>
 
+<dl class="http get">
+<dt class="sig sig-object http" id="get--api-meta-pipelines-metaPipelineID-id-status">
+<span class="sig-name descname"><span class="pre">GET</span> </span><span class="sig-name descname"><span class="pre">/api/meta-pipelines/{metaPipelineID}/id-status</span></span><a class="headerlink" href="#get--api-meta-pipelines-metaPipelineID-id-status" title="Permalink to this definition">¶</a></dt>
+<dd><p><strong>Returns the status of the specified id.</strong></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>metaPipelineID</strong> (<em>string</em>) – The path meta pipeline ID parameter denotes the ID of a meta pipeline used in a path.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Status Codes</dt>
+<dd class="field-even"><ul class="simple">
+<li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.1">200 OK</a></span> – The status of the id.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="http post">
 <dt class="sig sig-object http" id="post--api-meta-pipelines-metaPipelineID-validate">
 <span class="sig-name descname"><span class="pre">POST</span> </span><span class="sig-name descname"><span class="pre">/api/meta-pipelines/{metaPipelineID}/validate</span></span><a class="headerlink" href="#post--api-meta-pipelines-metaPipelineID-validate" title="Permalink to this definition">¶</a></dt>
@@ -365,6 +383,24 @@
 <dd class="field-even"><ul class="simple">
 <li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.1">200 OK</a></span> – A result object with the meta pipeline execution status and the execution results.</p></li>
 <li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.5">404 Not Found</a></span> – The required page was not found.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="http get">
+<dt class="sig sig-object http" id="get--api-pipeline-executions-executionID-id-status">
+<span class="sig-name descname"><span class="pre">GET</span> </span><span class="sig-name descname"><span class="pre">/api/pipeline-executions/{executionID}/id-status</span></span><a class="headerlink" href="#get--api-pipeline-executions-executionID-id-status" title="Permalink to this definition">¶</a></dt>
+<dd><p><strong>Returns the status of the specified id.</strong></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>executionID</strong> (<em>string</em>) – The execution ID parameter denotes the ID of a specific execution process.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Status Codes</dt>
+<dd class="field-even"><ul class="simple">
+<li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.1">200 OK</a></span> – The status of the id.</p></li>
 </ul>
 </dd>
 </dl>
@@ -460,7 +496,7 @@
 <dl class="field-list simple">
 <dt class="field-odd">Status Codes</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.2">201 Created</a></span> – Successfully added a plote.</p></li>
+<li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.2">201 Created</a></span> – Successfully added a plot.</p></li>
 <li><p><span><a class="reference external" href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.1">400 Bad Request</a></span> – The required input is faulty.</p></li>
 </ul>
 </dd>
