@@ -46,7 +46,7 @@
                         <p><b>Pipeline:</b> {{ execution.metaPipelineID }}</p>
                         <p>
                             <b>Pipeline Description:</b>
-                            {{ pipeline.description }}
+                            {{ getPipelineDescription }}
                         </p>
 
                         <p>
@@ -63,7 +63,7 @@
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import StatusRenderer from "../pipeline-executions/StatusRenderer.vue";
 import { Execution } from "../../data/Execution";
 import { getMetaPipeline, fixedEncodeURIComponent } from "../../api";
@@ -82,18 +82,26 @@ export default class ExecutionCard extends Vue {
     @Prop({ type: Object })
     execution!: Execution;
 
-    private pipeline!: MetaPipeline;
+    private pipeline: MetaPipeline | null = null;
 
     /**
-     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     * Getter for the pipeline description.
+     *
+     * @returns the pipeline description
      */
-    private async mounted(): Promise<void> {
-        const metaPipeline = await getMetaPipeline(
-            fixedEncodeURIComponent(this.execution.metaPipelineID)
-        );
-        if (metaPipeline != undefined) {
-            this.pipeline = metaPipeline;
-        }
+    private get getPipelineDescription(): string {
+        return this.pipeline?.description ?? "";
+    }
+
+    /**
+     * Request the corresponding pipeline to the execution.
+     */
+    @Watch("execution")
+    private async getPipeline(): Promise<void> {
+        this.pipeline =
+            (await getMetaPipeline(
+                fixedEncodeURIComponent(this.execution.metaPipelineID)
+            )) ?? null;
     }
 }
 </script>
