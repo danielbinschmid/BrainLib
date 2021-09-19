@@ -162,7 +162,7 @@ export default class App extends Vue {
     pipelineValidationError!: api.PipelineValidationError | null;
 
     /**
-     * Called after this component has been created
+     * Called after this component has been mounted
      * Creates and initalized all Graph editor related classes
      * Also adds listeners which listen for new or removed nodes,
      * and also handle which nodes / connections can be removed
@@ -398,6 +398,7 @@ export default class App extends Vue {
         this.updateData();
         await this.loadMetaView();
         this.updateErrorMarker();
+        this.onConfigVariablesChanged([]);
     }
 
     /**
@@ -706,12 +707,11 @@ export default class App extends Vue {
                 const affectedMetaNodes = new Set(this.pipelineValidationError.affectedMetaNodes);
                 for (const node of this.editor.nodes) {
                     if (node.type == "MetaNode") {
+                        const metaNode = node as MetaNode;
                         const metaNodeData = this.metaNodes.get(node.id)!;
-                        (node as any).customClasses = affectedMetaNodes.has((node as MetaNode).name) ? "error-node" : "";
-                        const inputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNodeID)!.inputAdapters[0].id;
-                        const outputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.endNodeID)!.outputAdapters[0].id;
-                        (node as MetaNode).errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapterId)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
-                        (node as MetaNode).errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapterId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
+                        (node as any).customClasses = affectedMetaNodes.has(metaNode.name) ? "error-node" : "";
+                        metaNode.errorInputInterfaces = new Set(affectedInputProperties.get(metaNode.name)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
+                        metaNode.errorOutputInterfaces = new Set(affectedOutputProperties.get(metaNode.name)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
                     }
                 }
             }

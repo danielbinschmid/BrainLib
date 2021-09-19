@@ -161,6 +161,25 @@ export async function addMetaPipeline(
 }
 
 /**
+ * Validates a MetaPipeline
+ *
+ * @param pipeline The MetaPipeline that should be validated
+ */
+ export async function validateMetaPipeline(
+    pipeline: api.MetaPipeline
+): Promise<api.PipelineValidationResult | undefined> {
+    try {
+        return (await axios.post(
+            `/api/validation`,
+            pipeline
+        )).data;
+    } catch {
+        //TODO error notification
+        return undefined
+    }
+}
+
+/**
  * Adds an execution for a pipeline with a specified parameter configuration set
  * 
  * @param executionId the id of the execution
