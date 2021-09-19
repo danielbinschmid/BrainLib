@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 09/09/2021
+  version: 10/09/2021
 
 
 paths:
@@ -21,7 +21,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfMetaPipelineSummaries'
-    
+
     post:
       operationId: add_pipeline
       summary: Adds a meta pipeline to the API.
@@ -48,7 +48,7 @@ paths:
                 $ref: '#/components/schemas/MetaPipeline'
         '404':
           $ref: '#/components/responses/NotFound'
-    
+
     put:
       operationId: update_pipeline
       summary: Updates the specified meta pipeline and returns the updated pipeline.
@@ -82,7 +82,7 @@ paths:
                 $ref: '#/components/schemas/MetaPipeline'
         '404':
           $ref: '#/components/responses/NotFound'
-  
+
   /api/validation:
     post:
       operationId: validate_pipeline
@@ -98,7 +98,22 @@ paths:
                 $ref: '#/components/schemas/PipelineValidationResult'
         '400':
           $ref: '#/components/responses/BadRequest'
-  
+
+  /api/meta-pipelines/{metaPipelineID}/id-status:
+    get:
+      operationId: get_pipeline_id_status
+      summary: Returns the status of the specified id.
+      parameters:
+        - $ref: '#/components/parameters/metaPipelineID'
+      responses:
+        '200':
+          description: The status of the id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdStatus'
+
+
   /api/meta-pipelines/{metaPipelineID}/validate:
     post:
       operationId: validate_pipeline_by_id
@@ -142,7 +157,7 @@ paths:
                 $ref: '#/components/schemas/ArrayOfPipelineExecutionStatus'
         '404':
           $ref: '#/components/responses/NotFound'
-                
+
     post:
       operationId: execute_pipeline
       summary: Executes a meta pipeline.
@@ -178,6 +193,20 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/pipeline-executions/{executionID}/id-status:
+    get:
+      operationId: get_execution_id_status
+      summary: Returns the status of the specified id.
+      parameters:
+        - $ref: '#/components/parameters/executionID'
+      responses:
+        '200':
+          description: The status of the id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdStatus'
+
   /api/meta-pipelines/{metaPipelineID}/config-schema:
     get:
       operationId: get_config_schema
@@ -205,7 +234,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfNodeSchemaIDs'
-  
+
   /api/node-schemas/{nodeSchemaID}:
     get:
       operationId: get_node_schema
@@ -249,7 +278,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrayOfPlots'
-    
+
     post:
       operationId: add_plot
       summary: Adds a plot to the API.
@@ -257,7 +286,7 @@ paths:
         $ref: '#/components/requestBodies/PlotBody'
       responses:
         '201':
-          description: Successfully added a plote.
+          description: Successfully added a plot.
         '400':
           $ref: '#/components/responses/BadRequest'
 
@@ -367,7 +396,7 @@ components:
       required:
         - code
         - message
-    
+
     PipelineValidationError:
       type: object
       properties:
@@ -417,7 +446,7 @@ components:
           $ref: '#/components/schemas/PipelineValidationError'
       required:
         - validationResult
-    
+
     PipelineExecution:
       type: object
       properties:
@@ -464,7 +493,7 @@ components:
             $ref: '#/components/schemas/PipelineExecutionStatus'
       required:
         - array
-    
+
     PipelineExecutionStatus:
       type: object
       properties:
@@ -508,7 +537,7 @@ components:
         - description
         - metaNodes
         - connections
-    
+
     MetaPipelineSummary:
       type: object
       properties:
@@ -532,13 +561,13 @@ components:
             $ref: '#/components/schemas/MetaPipelineSummary'
       required:
         - array
-    
+
     Connection:
       type: object
       properties:
         type:
           type: string
-          enum: 
+          enum:
             - NoSplit
             - Merge
             - Split
@@ -637,7 +666,7 @@ components:
           $ref: '#/components/schemas/Position'
       required:
         - id
-    
+
     ConfigAdapter:
       type: object
       properties:
@@ -658,7 +687,7 @@ components:
       properties:
         identifier:
           type: string
-        type: 
+        type:
           type: string
           enum:
             - str
@@ -685,7 +714,7 @@ components:
                 type: boolean
       required:
         - identifier
-        - type 
+        - type
 
     Position:
       type: object
@@ -733,7 +762,7 @@ components:
             type: string
       required:
         - array
-    
+
     MetaPipelineConfigSchema:
       type: object
       properties:
@@ -743,7 +772,7 @@ components:
             $ref: '#/components/schemas/MetaNodeConfigSchema'
       required:
         - metaNodeConfigSchemas
-        
+
     MetaNodeConfigSchema:
       type: object
       properties:
@@ -767,7 +796,7 @@ components:
       required:
         - identifier
         - type
-  
+
     MetaPipelineConfigSet:
       type: object
       properties:
@@ -777,7 +806,7 @@ components:
             $ref: '#/components/schemas/MetaPipelineConfig'
       required:
         - metaPipelineConfigs
-      
+
     MetaPipelineConfig:
       type: object
       properties:
@@ -894,7 +923,7 @@ components:
             $ref: '#/components/schemas/Plot'
       required:
         - array
-    
+
     PlotInput:
       type: object
       properties:
@@ -910,6 +939,13 @@ components:
         - type
         - data
 
+    IdStatus:
+      type: object
+      properties:
+        available:
+          type: boolean
+      required:
+        - available
 
   requestBodies:
 

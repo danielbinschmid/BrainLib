@@ -62,7 +62,18 @@ class BrainLibServer:
         self.app = app
 
         @app.route("/")
+        @app.route("/pipelines")
+        @app.route("/executions")
+        @app.route("/plots")
         def root():
+            """Serves index.html on root"""
+
+            return app.send_static_file("index.html")
+
+        @app.route("/pipelines/<path:rest>")
+        @app.route("/executions/<path:rest>")
+        @app.route("/plots/<path:rest>")
+        def catch(rest: str):
             """Serves index.html on root"""
 
             return app.send_static_file("index.html")
@@ -98,7 +109,7 @@ class BrainLibServer:
                         description=pipeline.description,
                         validationResult=self.get_validation_result(pipeline),
                     )
-                    for pipeline in instance.pipelines.values()
+                    for pipeline in reversed(instance.pipelines.values())
                 ]
             }
 
@@ -136,6 +147,15 @@ class BrainLibServer:
             else:
                 pipeline = instance.pipelines[meta_pipeline_id]
                 return jsonify(MetaPipelineDTO.from_meta_pipeline(pipeline))
+
+        @app.route("/api/meta-pipelines/<meta_pipeline_id>/id-status", methods=["GET"])
+        def get_pipeline_id_status(meta_pipeline_id: str):
+            """Gets the status of this MetaPipeline id
+
+            Args:
+                meta_pipeline_id: the id where to check the status
+            """
+            return {"available": meta_pipeline_id not in instance.pipelines}
 
         @app.route("/api/meta-pipelines/<meta_pipeline_id>", methods=["PUT"])
         def update_pipeline(meta_pipeline_id: str):
@@ -237,7 +257,9 @@ class BrainLibServer:
                     PipelineExecutionStatusDTO.from_pipeline_execution(
                         pipeline_execution
                     )
-                    for pipeline_execution in instance.pipeline_executions.values()
+                    for pipeline_execution in reversed(
+                        instance.pipeline_executions.values()
+                    )
                     if pipeline_execution.pipeline.id == meta_pipeline_id
                 ]
             }
@@ -311,7 +333,9 @@ class BrainLibServer:
                     PipelineExecutionStatusDTO.from_pipeline_execution(
                         pipeline_execution
                     )
-                    for pipeline_execution in instance.pipeline_executions.values()
+                    for pipeline_execution in reversed(
+                        instance.pipeline_executions.values()
+                    )
                 ]
             }
 
@@ -332,6 +356,15 @@ class BrainLibServer:
                     instance.pipeline_executions[execution_id]
                 )
                 return jsonify(execution_response)
+
+        @app.route("/api/pipeline-executions/<execution_id>/id-status", methods=["GET"])
+        def get_execution_id_status(execution_id: str):
+            """Gets the status of this PipelineExecution id
+
+            Args:
+                execution_id: the id where to check the status
+            """
+            return {"available": execution_id not in instance.pipeline_executions}
 
         @app.route("/api/data-frames/<data_frame_id>", methods=["GET"])
         def get_data_frame(data_frame_id: str):
@@ -358,7 +391,7 @@ class BrainLibServer:
         def get_plots():
             """Gets all plots"""
 
-            return {"array": list(instance.plots.values())}
+            return {"array": list(reversed(instance.plots.values()))}
 
         @app.route("/api/plots", methods=["POST"])
         def add_plot():
@@ -379,6 +412,7 @@ class BrainLibServer:
                 executionID=plot_input_dto.executionID,
                 data=plot_input_dto.data,
             )
+            return make_response("", 201)
 
         @app.route("/api/plots/<plot_id>", methods=["GET"])
         def get_plot(plot_id: str):

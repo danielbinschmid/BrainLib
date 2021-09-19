@@ -25,9 +25,9 @@ from brainlib.pipeline import (
     ConfigParamValues,
     MetaPipelineResults,
     MetaPipelineConfigSchema,
+    type_to_str,
 )
 from collections import deque, defaultdict
-import re
 from typing_utils import issubtype
 
 from brainlib.pipeline.constraints import PipelineParseError
@@ -681,7 +681,7 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
 class PipelineExecutionDTO(PipelineExecutionStatusDTO):
     """Execution state with config used for execution"""
 
-    config: MetaPipelineConfigSetDTO
+    metaPipelineConfigSet: MetaPipelineConfigSetDTO
     """Config on which the Pipeline was executed"""
 
     @staticmethod
@@ -704,7 +704,7 @@ class PipelineExecutionDTO(PipelineExecutionStatusDTO):
             if pipeline_execution.result is not None
             else None,
             metaPipelineID=pipeline_execution.pipeline.id,
-            config=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
+            metaPipelineConfigSet=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
                 pipeline_execution.config_set
             ),
         )
@@ -922,10 +922,7 @@ class ConfigParamValuesDTO:
     identifier: str
     """For which ConfigParam are the values"""
     values: List[
-        Dict[
-            str,
-            Union[str, int, float, bool, List[str], List[int], List[float], List[bool]],
-        ]
+        Union[str, int, float, bool, List[str], List[int], List[float], List[bool]]
     ]
     """Values for a single ConfigParam"""
 
@@ -1034,11 +1031,6 @@ class PlotInputDTO:
     """Additional data which depends on plot type"""
 
 
-def type_to_str(type_: Any) -> str:
-    raw_str = str(type_)
-    return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
-
-
 def type_to_config_type(type_: Any) -> ConfigVariableType:
     """Returns the ConfigVariableType based on a type
 
@@ -1053,21 +1045,21 @@ def type_to_config_type(type_: Any) -> ConfigVariableType:
     """
 
     if issubtype(type_, List):
-        if issubtype(type_, List[int]):
+        if issubtype(type_, List[bool]):
+            return ConfigVariableType.LIST_BOOL
+        elif issubtype(type_, List[int]):
             return ConfigVariableType.LIST_INT
         elif issubtype(type_, List[float]):
             return ConfigVariableType.LIST_FLOAT
-        elif issubtype(type_, List[bool]):
-            return ConfigVariableType.LIST_BOOL
         else:
             return ConfigVariableType.LIST_STRING
     else:
-        if issubtype(type_, int):
+        if issubtype(type_, bool):
+            return ConfigVariableType.BOOL
+        elif issubtype(type_, int):
             return ConfigVariableType.INT
         elif issubtype(type_, float):
             return ConfigVariableType.FLOAT
-        elif issubtype(type_, bool):
-            return ConfigVariableType.BOOL
         else:
             return ConfigVariableType.STRING
 

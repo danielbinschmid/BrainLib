@@ -24,16 +24,17 @@ from .configuration.meta_pipeline_config_set_like import MetaPipelineConfigSetLi
 from .node import Node
 from .node_schema import NodeSchema, default_node_schema
 from .property import Property, InputProperty, OutputProperty
-from .task import Task, TaskExtended, DefaultTask, TaskExecutionException
 from .task import (
     Task,
     TaskExtended,
     generate_node_schema,
     generate_node_schema,
     DefaultTask,
+    TaskExecutionException,
 )
 from .variable import Variable
 from .positionable import Positionable, Position
+from .type_to_str import type_to_str
 
 __all__ = [
     "Adapter",
@@ -76,4 +77,5 @@ __all__ = [
     "Positionable",
     "Position",
     "generate_node_schema",
+    "type_to_str",
 ]
