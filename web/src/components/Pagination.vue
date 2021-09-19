@@ -1,6 +1,6 @@
 <template>
-    <div>
-        <page-title :title="title">
+    <div class="pagination-container py-3">
+        <page-title :title="title" class="mx-5">
             <slot name="append-title"/>
             <div style="flex-grow: 1"/>
             <v-text-field
@@ -35,9 +35,8 @@
                 </span>
             </v-tooltip>
         </page-title>
-        <br/>
-        <div>
-            <v-row class="d-flex">
+        <div class="pagination-content py-3">
+            <v-row class="d-flex mx-2">
                 <v-col
                     class="shrink align-center"
                     v-for="(item, index) in currentItems"
@@ -51,22 +50,22 @@
                     <slot :item="item"/>
                 </v-col>
             </v-row>
-            <v-row class="d-flex align-center justify-center mt-8">
-                <v-pagination
-                    v-model="internalPage"
-                    :length="paginationLength"
-                    :total-visible="6"
-                ></v-pagination>
-                <v-select
-                    v-model="pageSize"
-                    :items="pageSizes"
-                    item-text="key"
-                    item-value="value"
-                    label="Items per Page"
-                    style="flex: 0 1 100px"
-                ></v-select>
-            </v-row>
         </div>
+        <v-row class="d-flex align-center justify-center mt-3 pagination-controls">
+            <v-pagination
+                v-model="internalPage"
+                :length="paginationLength"
+                :total-visible="6"
+            ></v-pagination>
+            <v-select
+                v-model="pageSize"
+                :items="pageSizes"
+                item-text="key"
+                item-value="value"
+                label="Items per Page"
+                style="flex: 0 1 100px"
+            ></v-select>
+        </v-row>
     </div>
 </template>
 
@@ -232,5 +231,18 @@ interface PageSize {
 <style scoped>
 .filter-component {
     max-width: 300px;
+}
+.pagination-container {
+    height: calc(100vh - 64px);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.pagination-content {    
+    overflow: auto;
+    flex-basis: auto;
+}
+.pagination-controls {
+    flex-grow: 0;
 }
 </style>

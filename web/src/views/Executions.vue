@@ -1,7 +1,5 @@
 <template>
-    <div class="mx-5 mt-3">
-        <executions-layout />
-    </div>
+    <executions-layout />
 </template>
 
 <script lang="ts">
