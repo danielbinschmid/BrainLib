@@ -708,7 +708,6 @@ export default class App extends Vue {
                 for (const node of this.editor.nodes) {
                     if (node.type == "MetaNode") {
                         const metaNode = node as MetaNode;
-                        const metaNodeData = this.metaNodes.get(node.id)!;
                         (node as any).customClasses = affectedMetaNodes.has(metaNode.name) ? "error-node" : "";
                         metaNode.errorInputInterfaces = new Set(affectedInputProperties.get(metaNode.name)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
                         metaNode.errorOutputInterfaces = new Set(affectedOutputProperties.get(metaNode.name)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
