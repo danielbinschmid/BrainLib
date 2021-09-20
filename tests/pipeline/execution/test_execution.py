@@ -144,11 +144,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         node_2_1.create_input_adapter()
 
         Connection(
-            A_1.begin_node.output_adapters[None].properties["return_0"],
+            A_1.begin_node.output_adapters[None].properties["int"],
             node_2_1.input_adapters[0].properties["x"],
         )
         Connection(
-            node_2_1.output_adapters[None].properties["return_0"],
+            node_2_1.output_adapters[None].properties["int"],
             A_1.end_node.input_adapters[0].properties["x"],
         )
         pipeline_one = MetaPipeline("pipeline_one", [A_1])
@@ -165,11 +165,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         node_2_2.create_input_adapter()
 
         Connection(
-            A_2.begin_node.output_adapters[None].properties["return_0"],
+            A_2.begin_node.output_adapters[None].properties["int"],
             node_2_2.input_adapters[0].properties["x"],
         )
         Connection(
-            node_2_2.output_adapters[None].properties["return_0"],
+            node_2_2.output_adapters[None].properties["int"],
             A_2.end_node.input_adapters[0].properties["x"],
         )
         pipeline_two = MetaPipeline("pipeline_two", [A_2])
@@ -229,11 +229,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         node_2.create_input_adapter()
 
         Connection(
-            A.begin_node.output_adapters[None].properties["return_0"],
+            A.begin_node.output_adapters[None].properties["int"],
             node_2.input_adapters[0].properties["x"],
         )
         Connection(
-            node_2.output_adapters[None].properties["return_0"],
+            node_2.output_adapters[None].properties["int"],
             A.end_node.input_adapters[0].properties["x"],
         )
         failing_pipeline = MetaPipeline(id_="failing_pipeline", meta_nodes=[A])
