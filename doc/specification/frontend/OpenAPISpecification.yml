@@ -5,7 +5,7 @@ openapi: 3.0.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 10/09/2021
+  version: 20/09/2021
 
 
 paths:
@@ -444,6 +444,7 @@ components:
           type: boolean
         pipelineValidationError:
           $ref: '#/components/schemas/PipelineValidationError'
+          nullable: true
       required:
         - validationResult
 
@@ -461,8 +462,16 @@ components:
             - Paused
             - Failed
             - Success
+        failureMessage:
+          type: string
+          nullable: true
+        totalSubExecutions:
+          type: number
+        finishedSubExecutions:
+          type: number
         dataFrameID:
           type: string
+          nullable: true
         metaPipelineID:
           type: string
         metaPipelineConfigSet:
@@ -508,6 +517,13 @@ components:
             - Paused
             - Failed
             - Success
+        failureMessage:
+          type: string
+          nullable: true
+        totalSubExecutions:
+          type: number
+        finishedSubExecutions:
+          type: number
         dataFrameID:
           type: string
         metaPipelineID:
@@ -712,12 +728,14 @@ components:
             - type: array
               items:
                 type: boolean
+          nullable: true
       required:
         - identifier
         - type
 
     Position:
       type: object
+      nullable: true
       properties:
         x:
           type: number

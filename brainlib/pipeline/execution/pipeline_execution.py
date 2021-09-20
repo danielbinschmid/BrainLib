@@ -10,6 +10,7 @@ from ..constraints import ParsedPipeline
 import pandas
 import itertools
 import brainlib
+from threading import Lock
 
 
 class PipelineExecution:
@@ -25,6 +26,12 @@ class PipelineExecution:
     """Provided to MetaPipelineResults.to_pandas_data_frame"""
     failure_message: str = "No Error"
     """In case the execution fails, the message will be stored in here."""
+    total_sub_executions: int
+    """The total amount of sub executions"""
+    finished_sub_executions: int = 0
+    """The amount of already finished sub executions"""
+    _lock: Lock
+    """Lock used to increment the finished_sub_executions count"""
 
     def __init__(
         self,
@@ -45,6 +52,8 @@ class PipelineExecution:
         self.id = id_
         self.config_set = config_set
         self.prefixes = prefixes or False
+        self.total_sub_executions = len(config_set.create_instances())
+        self._lock = Lock()
 
     @property
     def pipeline(self) -> MetaPipeline:
@@ -58,6 +67,11 @@ class PipelineExecution:
             return self.result.to_pandas_data_frame(self.prefixes)
         else:
             return None
+
+    def inc_finished_sub_executions(self) -> None:
+        """Increments the finished sub executions atomically"""
+        with self._lock:
+            self.finished_sub_executions += 1
 
 
 def execute_pipeline(
@@ -104,7 +118,7 @@ def execute_pipeline(
             pool.map(
                 lambda args: _execute_pipeline_on_instance(*args),
                 (
-                    (executor, parsed_pipeline, instance_config, config)
+                    (executor, execution, parsed_pipeline, instance_config, config)
                     for instance_config in instance_configs
                 ),
             )
@@ -130,6 +144,7 @@ def execute_pipeline(
 
 def _execute_pipeline_on_instance(
     executor: PipelineExecutor,
+    execution: PipelineExecution,
     parsed_pipeline: ParsedPipeline,
     instance_config: InstanceMetaPipelineConfig,
     config: brainlib.Config,
@@ -138,6 +153,8 @@ def _execute_pipeline_on_instance(
 
     Args:
         executor: The PipelineExecutor used to execute the pipeline
+        execution: The executed PipelineExecution, passed to increment the finished
+            sub executions counter
         parsed_pipeline: parsed version of the pipeline, must not have any errors
         instance_config: config parameters used to execute the pipeline
         config: Defines profiling type checking and interference
@@ -147,9 +164,11 @@ def _execute_pipeline_on_instance(
         contains execution results
     """
 
-    return False, executor.execute_pipeline(
+    execution_result = executor.execute_pipeline(
         parsed_pipeline, instance_config.pipeline, instance_config, config
     )
+    execution.inc_finished_sub_executions()
+    return False, execution_result
 
 
 class InvalidPipelineException(Exception):
