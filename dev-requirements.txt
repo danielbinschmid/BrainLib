@@ -4,5 +4,6 @@ sphinxcontrib-openapi
 sphinxcontrib-redoc
 myst-parser
 pytest
+pytest-cov
 black
 flake8
