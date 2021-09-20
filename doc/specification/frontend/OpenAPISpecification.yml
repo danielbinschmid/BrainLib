@@ -1,7 +1,7 @@
 # Helpful links: - OpenAPI Specification Guide: https://swagger.io/docs/specification/basic-structure/
-#                - OpenAPI Specification Documentation: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md
+#                - OpenAPI Specification Documentation: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md
 
-openapi: 3.0.0
+openapi: 3.1.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
@@ -443,8 +443,9 @@ components:
         validationResult:
           type: boolean
         pipelineValidationError:
-          $ref: '#/components/schemas/PipelineValidationError'
-          nullable: true
+          anyOf:
+            - $ref: '#/components/schemas/PipelineValidationError'
+            - type: 'null'
       required:
         - validationResult
 
@@ -463,15 +464,17 @@ components:
             - Failed
             - Success
         failureMessage:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         totalSubExecutions:
           type: number
         finishedSubExecutions:
           type: number
         dataFrameID:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         metaPipelineID:
           type: string
         metaPipelineConfigSet:
@@ -518,8 +521,9 @@ components:
             - Failed
             - Success
         failureMessage:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         totalSubExecutions:
           type: number
         finishedSubExecutions:
@@ -627,7 +631,9 @@ components:
           items:
             $ref: '#/components/schemas/Connection'
         position:
-          $ref: '#/components/schemas/Position'
+          anyOf:
+            - $ref: '#/components/schemas/Position'
+            - type: 'null'
       required:
         - id
         - beginNodeID
@@ -642,7 +648,9 @@ components:
         id:
           type: string
         position:
-          $ref: '#/components/schemas/Position'
+          anyOf:
+            - $ref: '#/components/schemas/Position'
+            - type: 'null'
         nodeSchemaID:
           type: string # nodeSchemaID
         inputAdapters:
@@ -665,10 +673,13 @@ components:
         id:
           type: string
         case:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         position:
-          $ref: '#/components/schemas/Position'
+          anyOf:
+            - $ref: '#/components/schemas/Position'
+            - type: 'null'
       required:
         - id
         - case
@@ -679,7 +690,9 @@ components:
         id:
           type: string
         position:
-          $ref: '#/components/schemas/Position'
+          anyOf:
+            - $ref: '#/components/schemas/Position'
+            - type: 'null'
       required:
         - id
 
@@ -689,7 +702,9 @@ components:
         id:
           type: string
         position:
-          $ref: '#/components/schemas/Position'
+          anyOf:
+            - $ref: '#/components/schemas/Position'
+            - type: 'null'
         variables:
           type: array
           items:
@@ -728,14 +743,13 @@ components:
             - type: array
               items:
                 type: boolean
-          nullable: true
+            - type: 'null'
       required:
         - identifier
         - type
 
     Position:
       type: object
-      nullable: true
       properties:
         x:
           type: number
@@ -760,8 +774,9 @@ components:
             type: object
             properties:
               case:
-                type: string
-                nullable: true
+                type:
+                  - string
+                  - 'null'
               variables:
                 type: array
                 items:
