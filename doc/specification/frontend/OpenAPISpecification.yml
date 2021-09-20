@@ -113,7 +113,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/IdStatus'
 
-
   /api/meta-pipelines/{metaPipelineID}/validate:
     post:
       operationId: validate_pipeline_by_id
