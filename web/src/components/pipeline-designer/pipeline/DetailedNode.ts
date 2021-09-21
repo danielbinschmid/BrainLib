@@ -2,7 +2,7 @@ import { Node } from "@baklavajs/core";
 import { Editor } from "@baklavajs/core";
 import { InputAdapter } from "./InputAdapter";
 import { OutputAdapter } from "./OutputAdapter";
-import { positionOfNode } from "@/components/pipeline-designer/util";
+import { nodeInterfaceName, positionOfNode } from "@/components/pipeline-designer/util";
 import { NamedNode } from "./BaseNode";
 import { Name } from "./NameRegistry";
 import * as api from "@/data/api" ;
@@ -106,7 +106,7 @@ export class DetailedNode extends NamedNode {
             }
 
             const inputAdapter = this.addNodeWithCoordinates(() => new InputAdapter(undefined), lowestPos.x, lowestPos.y + expectedHeight);
-            this.editor.addConnection(inputAdapter.getInterface("Node"), this.getInterface("Input"));
+            this.editor.addConnection(inputAdapter.getInterface(nodeInterfaceName), this.getInterface("Input"));
             if (this.schema != undefined) {
                 inputAdapter.stateChanged(this.schema);
             }
@@ -227,7 +227,7 @@ export class DetailedNode extends NamedNode {
         const toCreate = existingAdapters.length;
         for (let i = 0; i < caseCount - toCreate; i++) {
             const outputAdapter = this.addNodeWithCoordinates(() => new OutputAdapter(undefined), lowestPos.x, lowestPos.y + (i + 1) * expectedHeight);
-            this.editor?.addConnection(this.getInterface("Output"), outputAdapter.getInterface("Node"));
+            this.editor?.addConnection(this.getInterface("Output"), outputAdapter.getInterface(nodeInterfaceName));
             existingAdapters.push(outputAdapter);
         }
 
