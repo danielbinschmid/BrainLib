@@ -118,6 +118,7 @@ class BrainLib:
 
         Raises:
             Exception: If the ParsedPipeline has errors
+            ExecutionFailedException if a task fails executing
         """
 
         executor = executor or self.config.default_executor

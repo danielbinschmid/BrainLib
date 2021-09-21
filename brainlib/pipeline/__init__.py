@@ -30,9 +30,11 @@ from .task import (
     generate_node_schema,
     generate_node_schema,
     DefaultTask,
+    TaskExecutionException,
 )
 from .variable import Variable
 from .positionable import Positionable, Position
+from .type_to_str import type_to_str
 
 __all__ = [
     "Adapter",
@@ -68,10 +70,12 @@ __all__ = [
     "InputProperty",
     "OutputProperty",
     "Task",
+    "TaskExecutionException",
     "Variable",
     "TaskExtended",
     "DefaultTask",
     "Positionable",
     "Position",
     "generate_node_schema",
+    "type_to_str",
 ]

@@ -25,9 +25,9 @@ from brainlib.pipeline import (
     ConfigParamValues,
     MetaPipelineResults,
     MetaPipelineConfigSchema,
+    type_to_str,
 )
 from collections import deque, defaultdict
-import re
 from typing_utils import issubtype
 
 from brainlib.pipeline.constraints import PipelineParseError
@@ -653,6 +653,12 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
     """Id of the DataFrame with the results"""
     metaPipelineID: str
     """Id of the MetaPipeline which is executed"""
+    failureMessage: Optional[str]
+    """Message why the execution failed"""
+    totalSubExecutions: int
+    """The total amount of sub executions"""
+    finishedSubExecutions: int
+    """The amount of already finished sub executions, only relevant if executionStatus is running or paused"""
 
     @staticmethod
     def from_pipeline_execution(
@@ -674,6 +680,9 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
             if pipeline_execution.result is not None
             else None,
             metaPipelineID=pipeline_execution.pipeline.id,
+            failureMessage=pipeline_execution.failure_message,
+            totalSubExecutions=pipeline_execution.total_sub_executions,
+            finishedSubExecutions=pipeline_execution.finished_sub_executions,
         )
 
 
@@ -681,7 +690,7 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
 class PipelineExecutionDTO(PipelineExecutionStatusDTO):
     """Execution state with config used for execution"""
 
-    config: MetaPipelineConfigSetDTO
+    metaPipelineConfigSet: MetaPipelineConfigSetDTO
     """Config on which the Pipeline was executed"""
 
     @staticmethod
@@ -704,9 +713,12 @@ class PipelineExecutionDTO(PipelineExecutionStatusDTO):
             if pipeline_execution.result is not None
             else None,
             metaPipelineID=pipeline_execution.pipeline.id,
-            config=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
+            metaPipelineConfigSet=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
                 pipeline_execution.config_set
             ),
+            failureMessage=pipeline_execution.failure_message,
+            totalSubExecutions=pipeline_execution.total_sub_executions,
+            finishedSubExecutions=pipeline_execution.finished_sub_executions,
         )
 
 
@@ -922,10 +934,7 @@ class ConfigParamValuesDTO:
     identifier: str
     """For which ConfigParam are the values"""
     values: List[
-        Dict[
-            str,
-            Union[str, int, float, bool, List[str], List[int], List[float], List[bool]],
-        ]
+        Union[str, int, float, bool, List[str], List[int], List[float], List[bool]]
     ]
     """Values for a single ConfigParam"""
 
@@ -1034,11 +1043,6 @@ class PlotInputDTO:
     """Additional data which depends on plot type"""
 
 
-def type_to_str(type_: Any) -> str:
-    raw_str = str(type_)
-    return re.sub(r"(<class\s*')|('>)|([a-zA-Z0-9_]+\.)", "", raw_str)
-
-
 def type_to_config_type(type_: Any) -> ConfigVariableType:
     """Returns the ConfigVariableType based on a type
 
@@ -1053,21 +1057,21 @@ def type_to_config_type(type_: Any) -> ConfigVariableType:
     """
 
     if issubtype(type_, List):
-        if issubtype(type_, List[int]):
+        if issubtype(type_, List[bool]):
+            return ConfigVariableType.LIST_BOOL
+        elif issubtype(type_, List[int]):
             return ConfigVariableType.LIST_INT
         elif issubtype(type_, List[float]):
             return ConfigVariableType.LIST_FLOAT
-        elif issubtype(type_, List[bool]):
-            return ConfigVariableType.LIST_BOOL
         else:
             return ConfigVariableType.LIST_STRING
     else:
-        if issubtype(type_, int):
+        if issubtype(type_, bool):
+            return ConfigVariableType.BOOL
+        elif issubtype(type_, int):
             return ConfigVariableType.INT
         elif issubtype(type_, float):
             return ConfigVariableType.FLOAT
-        elif issubtype(type_, bool):
-            return ConfigVariableType.BOOL
         else:
             return ConfigVariableType.STRING
 
