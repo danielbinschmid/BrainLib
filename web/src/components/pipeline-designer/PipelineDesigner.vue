@@ -221,9 +221,6 @@ export default class App extends Vue {
         this.editor.events.beforeRemoveNode.addListener(this, (node)  => {
             switch (node.type) {
                 case "DetailedNode": {
-                    if ((node == this.beginNode || node == this.endNode) && this.isDetailedMode) {
-                        return false;
-                    }
                     this.nodes.delete(node.id);
                     const nodesToRemove = new Set<Node>();
                     for (const connection of this.editor.connections) {
@@ -251,16 +248,10 @@ export default class App extends Vue {
                             }
                         }
                     }
-                    return !this.isDetailedMode;
-                }
-                case "ConfigAdapter": {
-                    return !this.isDetailedMode;
-                }
-                case "MetaNode": {
                     return true;
                 }
                 default: {
-                    throw new Error("unknown node type");
+                    return true;
                 }
             }
         });
