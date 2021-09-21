@@ -4,9 +4,9 @@ from enum import Enum, auto
 
 
 class ConnectionType(Enum):
-    NO_SPLIT = auto()
-    SPLIT = auto()
-    MERGE = auto()
+    NO_SPLIT = "NoSplit"
+    SPLIT = "Split"
+    MERGE = "Merge"
 
 
 class Connection:

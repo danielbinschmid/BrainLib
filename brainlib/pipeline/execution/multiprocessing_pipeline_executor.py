@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Any, List, Dict, Optional, Tuple
+from typing import Any, List, Dict, Optional, Tuple, Callable
 from brainlib.pipeline.configuration.instance_meta_pipeline_config import (
     InstanceMetaPipelineConfig,
 )
@@ -8,6 +8,7 @@ from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResult
 from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from .pipeline_executor import PipelineExecutor
+from ..profiling.result_acceptor import BaseResultAcceptor, ResultAcceptor
 from brainlib.pipeline.constraints import ParsedPipeline
 from .executor_basis import ExecutorBasis, ExecutionNode
 from concurrent.futures import ProcessPoolExecutor
@@ -36,13 +37,18 @@ class MultiprocessingPipelineExecutor(PipelineExecutor):
         self,
         pipeline: ParsedPipeline,
         meta_pipeline: MetaPipeline,
+        pipeline_config: InstanceMetaPipelineConfig,
         config: InstanceMetaPipelineConfig,
     ) -> MetaPipelineResults:
         executor = MultiprocessingExecutor(
-            pipeline, meta_pipeline, config, self.process_pool, self.use_cloudpickle
+            pipeline,
+            meta_pipeline,
+            pipeline_config,
+            config,
+            self.process_pool,
+            self.use_cloudpickle,
         )
-        executor.execute()
-        return executor.meta_pipeline_results
+        return executor.execute()
 
     def shutdown(self) -> None:
         """Shut down this particular executor.
@@ -63,11 +69,12 @@ class MultiprocessingExecutor(ExecutorBasis):
         self,
         pipeline: ParsedPipeline,
         meta_pipeline: MetaPipeline,
+        pipeline_config: InstanceMetaPipelineConfig,
         config: InstanceMetaPipelineConfig,
         process_pool: ProcessPoolExecutor,
         use_cloudpickle: bool,
     ):
-        super().__init__(pipeline, meta_pipeline, config)
+        super().__init__(pipeline, meta_pipeline, pipeline_config, config)
         self.process_pool = process_pool
         self.use_cloudpickle = use_cloudpickle
 
@@ -79,7 +86,9 @@ class MultiprocessingExecutor(ExecutorBasis):
             for task in tasks_to_execute.keys():
                 if task.done():
                     finished_task = task
-        output, case, profiling_results = finished_task.result()
+        future_result = finished_task.result()
+        result = pickle.loads(future_result) if self.use_cloudpickle else future_result
+        output, case, profiling_results = result
         return finished_task, output, case, profiling_results
 
     def execute_task(self, task: Task, input_parameter: Dict[str, Any]) -> Any:
@@ -90,10 +99,16 @@ class MultiprocessingExecutor(ExecutorBasis):
                 cloudpickle.dumps(input_parameter),
             )
         else:
-            return self.process_pool.submit(task.run, input_parameter)
+            return self.process_pool.submit(_execute_task, task.run, input_parameter)
 
 
-def unpickle_and_execute(task_run_function: Any, input_parameter: Any) -> Any:
+_TaskRunType = Callable[
+    [Dict[str, Any], ResultAcceptor], Tuple[Dict[str, Any], Optional[str]]
+]
+"""Type of the task.run method"""
+
+
+def unpickle_and_execute(task_run_function: _TaskRunType, input_parameter: Any) -> Any:
     """Unpickles a function and input_parameters, and executes that function with the provided input_parameters
 
     Args:
@@ -103,4 +118,25 @@ def unpickle_and_execute(task_run_function: Any, input_parameter: Any) -> Any:
     Returns:
         The result of the function
     """
-    return pickle.loads(task_run_function)(pickle.loads(input_parameter))
+    return cloudpickle.dumps(
+        _execute_task(pickle.loads(task_run_function), pickle.loads(input_parameter))
+    )
+
+
+def _execute_task(
+    task_run_function: _TaskRunType, inputs: Dict[str, Any]
+) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+    """Executes a task.run function
+
+    Args:
+        task_run_function: function to execute
+        inputs: Inputs with which task is executed
+
+    Returns:
+        The outputs of the task, the case and a list of results
+    """
+
+    # TODO defensive check output
+    result_acceptor = BaseResultAcceptor()
+    outputs, case = task_run_function(inputs, result_acceptor)
+    return outputs, case, result_acceptor.results

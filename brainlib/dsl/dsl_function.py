@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Union
 from collections.abc import Callable
 from .dsl_types import DSLType
 from copy import copy
@@ -153,7 +153,7 @@ class DSLFunctionDef:
             dsl_function_def._continue_method(dsl_function_def.check_composition)
         return other
 
-    def __getitem__(self, *key: int) -> DSLFunctionDef:
+    def __getitem__(self, key: Optional[Union[Tuple[int], int]]) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
 
         Args:
@@ -165,7 +165,13 @@ class DSLFunctionDef:
         Behavior:
             A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        return core_functions.Perm(self, permutation=list(key))
+        if key is None:
+            permutation = None
+        elif isinstance(key, tuple):
+            permutation = list(key)
+        else:
+            permutation = [key]
+        return core_functions.Perm(self, permutation=permutation)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.

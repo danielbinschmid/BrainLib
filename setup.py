@@ -31,6 +31,7 @@ setup(
         "typing_utils",
         "ray[default]",
         "typing_inspect",
+        "dacite",
         "pandas",
         "cloudpickle",
         "scipy",

@@ -1,7 +1,6 @@
 import unittest
 from brainlib.pipeline import *
-from tests.pipeline.mockup_classes import CustomTask, CustomSchema
-from typing import List
+from tests.pipeline.mockup_classes import CustomSchema
 
 
 class Configuration(unittest.TestCase):
@@ -43,19 +42,19 @@ class Configuration(unittest.TestCase):
 
         # meta nodes
         a = MetaNode(
-            begin_node=Node(name="begin_a", schema=node_schema),
+            begin_node=Node(id_="begin_a", schema=node_schema),
             end_node=Node("end_a", node_schema),
             config_schema=config_schema_a,
             id_="A",
         )
         b = MetaNode(
-            begin_node=Node(name="begin_b", schema=node_schema),
+            begin_node=Node(id_="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_b,
             id_="B",
         )
         c = MetaNode(
-            begin_node=Node(name="begin_b", schema=node_schema),
+            begin_node=Node(id_="begin_b", schema=node_schema),
             end_node=Node("end_b", node_schema),
             config_schema=config_schema_c,
             id_="C",

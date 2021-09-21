@@ -15,10 +15,10 @@ class StartTask(TaskExtended):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         assert "signal_in" in inputs
-        return {"signal_out": inputs["signal_in"]}, None, []
+        return {"signal_out": inputs["signal_in"]}, None
 
 
 class NoiseTask(TaskExtended):
@@ -31,11 +31,11 @@ class NoiseTask(TaskExtended):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         assert "signal_in" in inputs
         noise = np.random.uniform(low=-0.5, high=0.5, size=None)
-        return {"signal_out": inputs["signal_in"] + noise}, None, []
+        return {"signal_out": inputs["signal_in"] + noise}, None
 
 
 class ProfilingTask(TaskExtended):
@@ -48,11 +48,12 @@ class ProfilingTask(TaskExtended):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         assert "signal_in" in inputs
         mean = 0
-        for input in inputs["signal_in"]:
-            mean += input
+        for input_ in inputs["signal_in"]:
+            mean += input_
         mean = mean / len(inputs["signal_in"])
-        return {}, None, [KeyResultMapping([], Result("mean", mean, var_type=float))]
+        result_acceptor.add_result(mean=Param(mean, float))
+        return {}, None

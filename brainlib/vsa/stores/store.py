@@ -1,9 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, List, Tuple, Optional
-from collections import Iterable
+from typing import Generic, TypeVar, List, Optional, Hashable, Iterable
 from brainlib.dsl import DSLType, DSLFunctionDef, VoidType, ArrayType, VectorType
 from brainlib.vsa import VSAPlugin, InternalVectorRef, VSAPluginConfig
-
+from brainlib.vsa import VSAPluginImplementation, PluginDSLFunctionDef
 
 T = TypeVar("T")
 """Type of the plugin entry"""
@@ -15,17 +14,18 @@ class Store(VSAPlugin, ABC):
     _entry_type: DSLType
     """Type of an entry"""
 
-    def __init__(self, config: VSAPluginConfig, entry_type: DSLType):
+    def __init__(self, id_: Hashable, config: VSAPluginConfig, entry_type: DSLType):
         """Create a new VSAPlugin
 
         Creates a new Store with a predefined config
 
         Args:
+            id_: Id used for serialization
             config: The VSAPluginConfig of this plugin
             entry_type: The type of an entry
         """
 
-        super().__init__(config)
+        super().__init__(id_, config)
         self._entry_type = entry_type
 
     def all_entries(
@@ -85,7 +85,7 @@ class Store(VSAPlugin, ABC):
         return RemoveEntry(self, self._entry_type, input_argument)
 
 
-class PythonStore(ABC, Generic[T]):
+class StoreImplementation(VSAPluginImplementation, ABC, Generic[T]):
     """Interface for python implementations of a store"""
 
     @abstractmethod
@@ -134,103 +134,80 @@ class PythonStore(ABC, Generic[T]):
         """
 
 
-class _StoreDSLFunctionDef(DSLFunctionDef):
-    """DSLFunctionDef for store related methods"""
-
-    store: Store
-    """Associated store"""
-
-    def __init__(
-        self,
-        store: Store,
-        io_configurations: List[Tuple[DSLType, DSLType]],
-        input_argument: Optional[DSLFunctionDef] = None,
-    ):
-        """Creates a new _StoreDSLFunction
-
-        Args:
-            store: Associated store
-            io_configurations: List of `io_configurations`.
-            input_argument: Function input argument. Usually passed from subclass.
-        """
-        super().__init__(io_configurations, input_argument, None)
-        self.store = store
-
-
-class AllEntries(_StoreDSLFunctionDef):
+class AllEntries(PluginDSLFunctionDef):
     """DSLFunctionDef to get all entries of a store"""
 
     def __init__(
         self,
-        store: Store,
+        plugin: VSAPlugin,
         entry_type: DSLType,
         input_argument: Optional[DSLFunctionDef] = None,
     ):
         """Creates a new AllEntries DSLFunctionDef
 
         Args:
-            store: Associated store
+            plugin: Associated plugin
             entry_type: The type of an entry
             input_argument: Function input argument. Usually passed from subclass.
         """
-        super().__init__(store, [(VoidType(), ArrayType(entry_type))], input_argument)
+        super().__init__(plugin, [(VoidType(), ArrayType(entry_type))], input_argument)
 
 
-class GetEntry(_StoreDSLFunctionDef):
+class GetEntry(PluginDSLFunctionDef):
     """DSLFunctionDef to get all entries of a store"""
 
     def __init__(
         self,
-        store: Store,
+        plugin: VSAPlugin,
         entry_type: DSLType,
         input_argument: Optional[DSLFunctionDef] = None,
     ):
         """Creates a new GetEntry DSLFunctionDef
 
         Args:
-            store: Associated store
+            plugin: Associated plugin
             entry_type: The type of an entry
             input_argument: Function input argument. Usually passed from subclass.
         """
-        super().__init__(store, [(VectorType(), entry_type)], input_argument)
+        super().__init__(plugin, [(VectorType(), entry_type)], input_argument)
 
 
-class SetEntry(_StoreDSLFunctionDef):
+class SetEntry(PluginDSLFunctionDef):
     """DSLFunctionDef to get all entries of a store. Returns the set entry"""
 
     def __init__(
         self,
-        store: Store,
+        plugin: VSAPlugin,
         entry_type: DSLType,
         input_argument: Optional[DSLFunctionDef] = None,
     ):
         """Creates a new SetEntry DSLFunctionDef
 
         Args:
-            store: Associated store
+            plugin: Associated plugin
             entry_type: The type of an entry
             input_argument: Function input argument. Usually passed from subclass.
         """
-        super().__init__(store, [(entry_type, entry_type)], input_argument)
+        super().__init__(plugin, [(entry_type, entry_type)], input_argument)
 
 
-class RemoveEntry(_StoreDSLFunctionDef):
+class RemoveEntry(PluginDSLFunctionDef):
     """DSLFunctionDef to get all entries of a store. Returns the removed entry"""
 
     def __init__(
         self,
-        store: Store,
+        plugin: VSAPlugin,
         entry_type: DSLType,
         input_argument: Optional[DSLFunctionDef] = None,
     ):
         """Creates a new RemoveEntry DSLFunctionDef
 
         Args:
-            store: Associated store
+            plugin: Associated plugin
             entry_type: The type of an entry
             input_argument: Function input argument. Usually passed from subclass.
         """
-        super().__init__(store, [(VectorType(), entry_type)], input_argument)
+        super().__init__(plugin, [(VectorType(), entry_type)], input_argument)
 
 
 class EntryDoesNotExistError(Exception):

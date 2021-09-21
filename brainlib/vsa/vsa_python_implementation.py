@@ -1,10 +1,21 @@
 from __future__ import annotations
-from typing import TypeVar, Dict, Union, Tuple, Generic, Callable, Type, Iterable
+from typing import (
+    TypeVar,
+    Dict,
+    Union,
+    Tuple,
+    Generic,
+    Callable,
+    Type,
+    Hashable,
+    Optional,
+)
 from . import InternalVectorRef
 from .vsa_implementation import VSAImplementation
 from abc import ABC, abstractmethod
 import brainlib.vsa as brainlib_vsa
 from ..dsl import DSLFunctionDef, DSLFunction
+from weakref import WeakKeyDictionary
 
 TVector = TypeVar("TVector")
 TUnnormalizedVector = TypeVar("TUnnormalizedVector")
@@ -44,36 +55,23 @@ class VSAPythonImplementation(
         """
 
         super().__init__(config)
-        self.vectors = {}
+        self.vectors = WeakKeyDictionary()
         self.implementations = {}
 
     def get_current_vector(
-        self, vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]]
-    ) -> Union[
-        TVector,
-        Tuple[TVector, int],
-        TUnnormalizedVector,
-        Tuple[TUnnormalizedVector, int],
-    ]:
+        self, vector_ref: InternalVectorRef
+    ) -> Union[TVector, TUnnormalizedVector]:
         """Gets the current data of a vector
-
         If necessary, loads if from other VSAImplementations
-
         Args:
             vector_ref: The vector to load
-
         Returns:
             The loaded vector
         """
 
-        raw_vector_ref = vector_ref
-        if isinstance(raw_vector_ref, tuple):
-            (vector_ref, normalization_count) = vector_ref
         if vector_ref in self.vectors:
             current_counter, vector_data = self.vectors[vector_ref]
             if vector_ref.update_counter == current_counter:
-                if isinstance(raw_vector_ref, tuple):
-                    vector_data = (vector_data, normalization_count)
                 return vector_data
         if vector_ref.unnormalized:
             vector_data = self.external_to_internal_unnormalized_vector(
@@ -84,8 +82,6 @@ class VSAPythonImplementation(
                 vector_ref.owning_implementation.export_vector(vector_ref)
             )
         self.vectors[vector_ref] = (vector_ref.update_counter, vector_data)
-        if isinstance(raw_vector_ref, tuple):
-            vector_data = (vector_data, normalization_count)
         return vector_data
 
     def set_current_vector(
@@ -148,17 +144,25 @@ class VSAPythonImplementation(
             The converted unnormalized vector
         """
 
-    def import_vector(self, vector: TVector) -> InternalVectorRef:
-        new_vector_ref = self.next_vector_ref(False)
+    def import_vector(
+        self, vector: TVector, id_: Optional[Hashable]
+    ) -> InternalVectorRef:
+        if id_ is None:
+            new_vector_ref = self.next_vector_ref(False)
+        else:
+            new_vector_ref = InternalVectorRef(id_, True, self)
         self.set_current_vector(
             new_vector_ref, self.external_to_internal_vector(vector)
         )
         return new_vector_ref
 
     def import_unnormalized_vector(
-        self, vector: TUnnormalizedVector
+        self, vector: TUnnormalizedVector, id_: Optional[Hashable]
     ) -> InternalVectorRef:
-        new_vector_ref = self.next_vector_ref(True)
+        if id_ is None:
+            new_vector_ref = self.next_vector_ref(True)
+        else:
+            new_vector_ref = InternalVectorRef(id_, True, self)
         self.set_current_vector(
             new_vector_ref, self.external_to_internal_unnormalized_vector(vector)
         )

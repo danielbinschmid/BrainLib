@@ -1,15 +1,21 @@
-from typing import Optional, Dict
+from __future__ import annotations
+from typing import Optional, Dict, Callable, List
 from gevent.pywsgi import WSGIServer
 from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
-from .pipeline import NodeSchema, MetaPipeline, MetaPipelineConfigSet
+from .pipeline import (
+    NodeSchema,
+    MetaPipeline,
+    MetaPipelineConfigSetLike,
+    generate_node_schema,
+    default_node_schema,
+)
 from .pipeline.constraints import ParsedPipeline
 from .pipeline.execution import PipelineExecution, PipelineExecutor
-import uuid
-
 from .pipeline.execution.pipeline_execution import execute_pipeline
+from .webserver.dtos import PlotDTO
 
 
 class BrainLib:
@@ -20,7 +26,7 @@ class BrainLib:
     Starts the Webserver if wanted.
     """
 
-    _config: Config
+    config: Config
     """The config of this BrainLib instance"""
     _server: brainlib.webserver.BrainLibServer = None
     """The server used to serve the website"""
@@ -31,6 +37,8 @@ class BrainLib:
     """Registered MetaPipelines, used by api"""
     pipeline_executions: Dict[str, PipelineExecution]
     """Executions of registered pipelines"""
+    plots: Dict[str, PlotDTO]
+    """All plots of the frontend"""
 
     def __init__(self, config: Optional[Config] = None):
         """Creates a new BrainLib instance
@@ -38,13 +46,15 @@ class BrainLib:
         Args:
             config: The config of this instance, defaults to Config()
         """
-        self._config = config or Config()
+        self.config = config or Config()
         self._server = brainlib.webserver.BrainLibServer(self)
-        if self._config.start_webserver:
+        if self.config.start_webserver:
             self.start_webserver(False)
         self.node_schemas = {}
         self.pipelines = {}
         self.pipeline_executions = {}
+        self.plots = {}
+        self.register_node_schema(default_node_schema)
 
     def start_webserver(self, blocking: bool = True) -> None:
         """Starts the Webserver
@@ -54,11 +64,16 @@ class BrainLib:
         """
 
         if blocking:
-            _start_webserver(self._config.host, self._config.port, self._server.app)
+            _start_webserver(
+                self.config.host,
+                self.config.port,
+                self._server.app,
+                self.config.log_webserver,
+            )
         else:
             thread = Thread(
                 target=_start_webserver,
-                args=(self._config.host, self._config.port, self._server.app),
+                args=(self.config.host, self.config.port, self._server.app),
             )
             thread.daemon = True
             thread.start()
@@ -83,13 +98,15 @@ class BrainLib:
 
     def execute_pipeline(
         self,
-        config_set: MetaPipelineConfigSet,
+        id_: str,
+        config_set: MetaPipelineConfigSetLike,
         executor: Optional[PipelineExecutor] = None,
         blocking: bool = True,
     ) -> PipelineExecution:
         """Executes the MetaPipeline associated with config_set and returns the execution
 
         Args:
+            id_: The id of the execution
             config_set: Defines the MetaPipeline to execute and config parameters
             executor: PipelineExecutor used to execute MetaPipeline, defaults to executor defined
                 by config
@@ -103,31 +120,70 @@ class BrainLib:
             Exception: If the ParsedPipeline has errors
         """
 
-        executor = executor or self._config.default_executor
-        execution = PipelineExecution(uuid.uuid4().hex, config_set)
+        executor = executor or self.config.default_executor
+        meta_pipeline_config_set = config_set.to_meta_pipeline_config_set()
+        execution = PipelineExecution(id_, meta_pipeline_config_set)
         self.pipeline_executions[execution.id] = execution
-        parsed_pipeline = ParsedPipeline(config_set.pipeline)
+        parsed_pipeline = ParsedPipeline(meta_pipeline_config_set.pipeline)
         if blocking:
-            execute_pipeline(executor, execution, parsed_pipeline)
+            execute_pipeline(executor, execution, parsed_pipeline, self.config)
         else:
             thread = Thread(
                 target=execute_pipeline,
-                args=(executor, execution, parsed_pipeline),
+                args=(executor, execution, parsed_pipeline, self.config),
             )
             thread.daemon = True
             thread.start()
         return execution
 
+    def generate_node_schema(self, func: Callable) -> NodeSchema:
+        """Function decorator to convert a function into a RawNodeSchema.
 
-def _start_webserver(host: str, port: int, app: Flask) -> None:
+        Also registers the generated NodeSchema
+
+        Args:
+            func: The function to be converted.
+        Returns:
+            A class (RawNodeSchema) which is a subclass of NodeSchema including the function
+            the task will carry out.
+        Restrictions:
+        - needs to be at top level of file and not nested into any functions or classes
+        """
+        node_schema = generate_node_schema(func)
+        self.register_node_schema(node_schema)
+        return node_schema
+
+    def get_pipeline_executions(
+        self, meta_pipeline: MetaPipeline
+    ) -> List[PipelineExecution]:
+        """Gets all Executions of a specific pipeline
+
+        Args:
+            meta_pipeline: The MetaPipeline to get executions from
+
+        Returns:
+            A list with all executions of the specified MetaPipeline
+        """
+        return [
+            execution
+            for execution in self.pipeline_executions.values()
+            if execution.pipeline == meta_pipeline
+        ]
+
+
+def _start_webserver(host: str, port: int, app: Flask, log: bool) -> None:
     """Starts the webserver
 
     Starts the webserver using a gevent WSGIServer
 
     Args:
         host: The host on which the server is started
-        port: The port on which the server ist started
+        port: The port on which the server is started
         app: the Flask instance to start
     """
-    http_server = WSGIServer((host, port), app, log=None)
+    http_server = (
+        WSGIServer((host, port), app)
+        if log
+        else WSGIServer((host, port), app, log=None)
+    )
     http_server.serve_forever()

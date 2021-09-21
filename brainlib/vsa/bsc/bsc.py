@@ -1,6 +1,6 @@
 from __future__ import annotations
 import numpy.typing
-from typing import List, Tuple
+from typing import List, Tuple, Union
 from brainlib.vsa.vsa import VSA, VSAConfig
 from brainlib.vsa.vsa_implementation import VSAImplementation
 
@@ -17,6 +17,18 @@ class BSC(
 
     def __init__(self, implementations: List[VSAImplementation], config: BSCConfig):
         super().__init__(implementations, config)
+
+    def import_unnormalized_vector(
+        self,
+        vector: Union[
+            numpy.typing.NDArray[numpy.intc],
+            Tuple[numpy.typing.NDArray[numpy.intc], int],
+        ],
+    ):
+        if isinstance(vector, tuple):
+            return super().import_unnormalized_vector(vector)
+        else:
+            return super().import_unnormalized_vector((vector, 1))
 
 
 class BSCConfig(VSAConfig):
@@ -41,9 +53,3 @@ class BSCConfig(VSAConfig):
         """
         super().__init__("MAPI", vector_length)
         self.bundle_use_float_weighting = bundle_use_float_weighting
-
-    def import_unnormalized_vector(self, vector: numpy.typing.NDArray[bool]):
-        if isinstance(vector, tuple):
-            return super().import_unnormalized_vector(vector)
-        else:
-            return super().import_unnormalized_vector((vector, 1))

@@ -9,44 +9,40 @@ from brainlib.vsa import (
     VSAPluginConfig,
     VSAPluginData,
     ConfigConflictError,
+    VSAPlugin,
 )
-from .store import Store, PythonStore, EntryDoesNotExistError
+from .store import Store, EntryDoesNotExistError, StoreImplementation
 from ...dsl import VectorType, TupleType
 
 
 class HeteroassociativeStore(Store, ABC):
     """Represents a heteroassociative store implementation."""
 
-    def __init__(self, config: VSAPluginConfig):
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
         """Create a new HeteroassociativeStore
 
         Creates a new Store with a predefined config
 
         Args:
+            id_: Id used for serialization
             config: The VSAPluginConfig of this plugin
         """
 
-        super().__init__(config, TupleType(VectorType(), VectorType()))
+        super().__init__(id_, config, TupleType(VectorType(), VectorType()))
 
 
-class PythonHeteroassociativeStore(
-    HeteroassociativeStore, PythonStore[Tuple[InternalVectorRef, InternalVectorRef]]
+class HeteroassociativeStoreImplementation(
+    HeteroassociativeStore,
+    StoreImplementation[Tuple[InternalVectorRef, InternalVectorRef]],
 ):
     """Represents a heteroassociative store implementation in python."""
 
     data: Dict[InternalVectorRef, InternalVectorRef]
     """Data saved in store"""
 
-    def __init__(self, config: VSAPluginConfig):
-        """Create a new HeteroassociativeStore
-
-        Creates a new Store with a predefined config
-
-        Args:
-            config: The VSAPluginConfig of this plugin
-        """
-
-        super().__init__(config)
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
+        super().__init__(id_, config)
+        self.data = {}
 
     def get_key_vectors(self) -> Iterable[InternalVectorRef]:
         return self.data.keys()
@@ -97,6 +93,7 @@ class PythonHeteroassociativeStore(
 
     def getstate(self) -> VSAPluginData:
         return HeteroassociativeStoreData(
+            id=self.id,
             config=self.config,
             data={
                 key_vector.id: value_vector.id
@@ -106,6 +103,9 @@ class PythonHeteroassociativeStore(
 
     def get_vectors(self) -> List[InternalVectorRef]:
         return [*self.data.keys(), *self.data.values()]
+
+    def get_plugin(self) -> VSAPlugin:
+        return HeteroassociativeStore(self.id, self.config)
 
 
 @dataclass
