@@ -8,6 +8,13 @@ import * as api from "@/data/api" ;
 export class InputAdapter extends Adapter {
 
     /**
+     * Checks if this Node can be removed
+     */
+    public get canBeRemoved(): boolean {
+        return true;
+    }
+
+    /**
      * Lookup for input variables
      */
     private inputVariableLookup: Map<string, api.Variable> = new Map();

@@ -155,7 +155,7 @@ export default class NodeView extends Vue {
         y: 0,
         items: [
             { value: "rename", label: "Rename", disabledFunction: () => !this.data.canEditName },
-            { value: "delete", label: "Delete" },
+            { value: "delete", label: "Delete", disabledFunction: () => !this.data.canBeRemoved },
         ],
     };
     get elevation(): number {

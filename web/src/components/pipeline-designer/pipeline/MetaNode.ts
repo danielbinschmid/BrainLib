@@ -9,6 +9,12 @@ import * as api from "@/data/api"
  * of the beginNode and endNode
  */
 export class MetaNode extends NamedNode {
+    /**
+     * Checks if this Node can be removed
+     */
+    public get canBeRemoved(): boolean {
+        return true;
+    }
 
     /**
      * Function used to switch to the detail view

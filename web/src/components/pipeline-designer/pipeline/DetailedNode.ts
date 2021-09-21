@@ -14,6 +14,13 @@ import * as api from "@/data/api" ;
  */
 export class DetailedNode extends NamedNode {
     /**
+     * Checks if this Node can be removed
+     */
+    public get canBeRemoved(): boolean {
+        return !this.isBeginNode && !this.isEndNode;
+    }
+
+    /**
      * Editor used to manage manage Adapters
      */
     editor: Editor;
