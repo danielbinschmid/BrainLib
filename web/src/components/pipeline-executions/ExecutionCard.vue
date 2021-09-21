@@ -55,6 +55,25 @@
                         </p>
 
                         <status-renderer :status="execution.executionStatus" />
+
+                        <p
+                            v-if="execution.executionStatus == 'Failed'"
+                            style="color: red"
+                        >
+                            <br />
+                            <b>ERROR!: </b>{{ execution.failureMessage }}
+                        </p>
+                        <div
+                            v-if="
+                                execution.executionStatus == 'Running' ||
+                                execution.executionStatus == 'Paused'
+                            "
+                        >
+                            <br />
+                            <v-progress-linear :value="progress" height="25">
+                                <strong>{{ Math.ceil(progress) }}%</strong>
+                            </v-progress-linear>
+                        </div>
                     </div>
                 </v-expand-transition>
             </v-card>
@@ -91,6 +110,25 @@ export default class ExecutionCard extends Vue {
      */
     private get getPipelineDescription(): string {
         return this.pipeline?.description ?? "";
+    }
+
+    /**
+     * Getter for the progress of the pipeline execution.
+     *
+     * @returns the progress of the pipeline execution
+     */
+    private get progress(): number {
+        let finishedSubExecutions = this.execution.finishedSubExecutions;
+        let totalSubExecutions = this.execution.totalSubExecutions;
+
+        if (
+            finishedSubExecutions != undefined &&
+            totalSubExecutions != undefined
+        ) {
+            return (finishedSubExecutions / totalSubExecutions) * 100;
+        } else {
+            return 0;
+        }
     }
 
     /**

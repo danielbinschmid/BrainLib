@@ -29,22 +29,32 @@ import { getAllPipelineExecutions } from "../../api";
 })
 export default class ExecutionsLayout extends Vue {
     private executions: Execution[] = [];
+    private reloadTimer!: number;
 
     private readonly executionOrderings = [
         {
             name: "Last updated",
-            order: (items: Execution[]) => items
+            order: (items: Execution[]) => items,
         },
         {
             name: "Id",
-            order: (items: Execution[]) => items.sort((a, b) => a.id.localeCompare(b.id))
-        }
-    ]
+            order: (items: Execution[]) =>
+                items.sort((a, b) => a.id.localeCompare(b.id)),
+        },
+    ];
 
     /**
      * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
      */
     private async mounted(): Promise<void> {
+        this.getAllExecutions();
+        this.reloadTimer = setInterval(this.getAllExecutions, 5000);
+    }
+
+    /**
+     * Get all pipeline executions.
+     */
+    private async getAllExecutions(): Promise<void> {
         this.executions = ((await getAllPipelineExecutions()) ?? []).map(
             (execution) => ({
                 ...execution,
