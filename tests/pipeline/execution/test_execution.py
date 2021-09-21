@@ -60,7 +60,6 @@ class TestExecutionWorkflow(unittest.TestCase):
         """Simple loop execution
         BaseExecutor used for execution"""
         self.run_execution_with_loop()
-        RayPipelineExecutor.shutdown()
 
     def test_execution_with_loop_ray(self):
         """Simple loop execution
@@ -144,11 +143,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         node_2_1.create_input_adapter()
 
         Connection(
-            A_1.begin_node.output_adapters[None].properties["int"],
+            A_1.begin_node.output_adapters[None].properties["return_0"],
             node_2_1.input_adapters[0].properties["x"],
         )
         Connection(
-            node_2_1.output_adapters[None].properties["int"],
+            node_2_1.output_adapters[None].properties["return_0"],
             A_1.end_node.input_adapters[0].properties["x"],
         )
         pipeline_one = MetaPipeline("pipeline_one", [A_1])
@@ -165,11 +164,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         node_2_2.create_input_adapter()
 
         Connection(
-            A_2.begin_node.output_adapters[None].properties["int"],
+            A_2.begin_node.output_adapters[None].properties["return_0"],
             node_2_2.input_adapters[0].properties["x"],
         )
         Connection(
-            node_2_2.output_adapters[None].properties["int"],
+            node_2_2.output_adapters[None].properties["return_0"],
             A_2.end_node.input_adapters[0].properties["x"],
         )
         pipeline_two = MetaPipeline("pipeline_two", [A_2])
@@ -229,11 +228,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         node_2.create_input_adapter()
 
         Connection(
-            A.begin_node.output_adapters[None].properties["int"],
+            A.begin_node.output_adapters[None].properties["return_0"],
             node_2.input_adapters[0].properties["x"],
         )
         Connection(
-            node_2.output_adapters[None].properties["int"],
+            node_2.output_adapters[None].properties["return_0"],
             A.end_node.input_adapters[0].properties["x"],
         )
         failing_pipeline = MetaPipeline(id_="failing_pipeline", meta_nodes=[A])
@@ -459,11 +458,11 @@ class TestExecutionWorkflow(unittest.TestCase):
         print(start_of_loop_node.input_adapters[0].properties)
         print(start_of_loop_node.input_adapters[1].properties)
         Connection(
-            A.begin_node.output_adapters[None].properties["int"],
+            A.begin_node.output_adapters[None].properties["return_0"],
             start_of_loop_node.input_adapters[0].properties["x"],
         )
         Connection(
-            start_of_loop_node.output_adapters[None].properties["int"],
+            start_of_loop_node.output_adapters[None].properties["return_0"],
             loop_exit_node.input_adapters[0].properties["x"],
         )
         Connection(
@@ -638,15 +637,15 @@ class TestExecutionWorkflow(unittest.TestCase):
         B.begin_node.create_input_adapter()
         C.begin_node.create_input_adapter()
         Connection(
-            A.end_node.output_adapters[None].properties["int"],
+            A.end_node.output_adapters[None].properties["return_0"],
             B.begin_node.input_adapters[0].properties["a"],
         )
         Connection(
-            B.end_node.output_adapters[None].properties["str"],
+            B.end_node.output_adapters[None].properties["return_0"],
             C.begin_node.input_adapters[0].properties["b"],
         )
         Connection(
-            A.end_node.output_adapters[None].properties["int"],
+            A.end_node.output_adapters[None].properties["return_0"],
             C.begin_node.input_adapters[0].properties["a"],
         )
 
@@ -712,7 +711,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         end_node = Node("end", end)
         end_node_input_adapter = end_node.create_input_adapter()
         Connection(
-            start_node.output_adapters[None].properties["int"],
+            start_node.output_adapters[None].properties["return_0"],
             end_node_input_adapter.properties["a"],
         )
         meta_node = MetaNode("meta_node", begin_node=start_node, end_node=end_node)

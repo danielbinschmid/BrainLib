@@ -213,16 +213,10 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
         output_annotations[None]["return_0"] = Any
     else:
         if is_tuple_type(return_types):
-            return_names = defaultdict(lambda: 0)
-            for return_type in get_args(return_types):
-                key = type_to_str(return_type)
-                if key in return_names:
-                    key = f"{key}_{return_names[key]}"
-                return_names[key] = return_names[key] + 1
-                output_annotations[None][key] = return_type
+            for index, return_type in enumerate(get_args(return_types)):
+                output_annotations[None][f"return_{index}"] = return_type
         else:
-            key = type_to_str(return_types)
-            output_annotations[None][key] = return_types
+            output_annotations[None]["return_0"] = return_types
 
     return pipeline_node_schema.RawNodeSchema(
         schema_name,
