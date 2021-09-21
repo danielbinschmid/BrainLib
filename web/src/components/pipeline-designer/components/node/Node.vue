@@ -1,5 +1,5 @@
 <template>
-    <v-card :id="data.id" :class="classes" :style="styles">
+    <v-card :id="data.id" :class="classes" :style="styles" :elevation="elevation">
         <div class="__title" @mousedown.self.stop="startDrag" @contextmenu.self.prevent="openContextMenu">
             <div 
                 style="display: flex" 
@@ -144,6 +144,7 @@ export default class NodeView extends Vue {
     plugin!: ViewPlugin;
     @Inject("selectedNodeViews")
     selectedNodeViews!: NodeView[];
+    isDragging = false;
     draggingStartPosition: IPosition | null = null;
     draggingStartPoint: IPosition | null = null;
     renaming = false;
@@ -157,11 +158,20 @@ export default class NodeView extends Vue {
             { value: "delete", label: "Delete" },
         ],
     };
+    get elevation(): number {
+        if (this.isDragging) {
+            return 24;
+        } else if (this.selected) {
+            return 15;
+        } else {
+            return 5;
+        }
+    }
     get classes() {
         return {
             "node": true,
             "--selected": this.selected,
-            "--dragging": !!this.draggingStartPoint,
+            "--dragging": this.isDragging,
             "--two-column": !!this.data.twoColumn,
             [`--type-${this.data.type.replace(" ", "-")}`]: true,
             [this.data.customClasses]: true,
@@ -216,6 +226,7 @@ export default class NodeView extends Vue {
         this.$emit("select", this);
     }
     stopDrag() {
+        this.isDragging = false;
         this.selectedNodeViews.forEach((elem: any) => {
             elem.draggingStartPoint = null;
             elem.draggingStartPosition = null;
@@ -224,6 +235,7 @@ export default class NodeView extends Vue {
         });
     }
     handleMove(ev: MouseEvent) {
+        this.isDragging = true;
         this.selectedNodeViews.forEach((elem: any) => {
             if (elem.draggingStartPoint) {
                 const dx = ev.screenX - elem.draggingStartPoint.x;
@@ -297,6 +309,10 @@ export default class NodeView extends Vue {
 }
 .white-v-text-field input {
     color: white !important;
+}
+
+.node {
+    filter: unset !important;
 }
 
 </style>
