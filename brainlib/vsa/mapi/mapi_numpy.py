@@ -28,6 +28,7 @@ from brainlib.dsl import (
     VectorType,
     FloatType,
     DSLType,
+    BundleIdentityVector,
 )
 import brainlib.vsa as brainlib_vsa
 from .. import InternalVectorRef
@@ -84,6 +85,7 @@ class MAPINumpy(
                 GetEntry: self.dsl_function_get_entry,
                 SetEntry: self.dsl_function_set_entry,
                 RemoveEntry: self.dsl_function_remove_entry,
+                BundleIdentityVector: self.dsl_function_bundle_identity_vector,
             }
         )
 
@@ -675,6 +677,16 @@ class MAPINumpy(
             return dsl_function(store.handle_remove_entry(most_similar_vector))
 
         return dsl_function_tmp
+
+    def dsl_function_bundle_identity_vector(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        new_vector_ref = self.next_vector_ref(True)
+        self.set_current_vector(
+            new_vector_ref,
+            (numpy.array([0 for _ in range(self.config.vector_length)], 0)),
+        )
+        return lambda input_: dsl_function(new_vector_ref)
 
     def _get_internal_store(
         self, dsl_function_def: DSLFunctionDef
