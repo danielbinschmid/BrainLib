@@ -45,6 +45,7 @@ import { positionOfNode, fromOutputInterfaceName, toOutputInterfaceName, fromInp
 import { partition, getKeyByValue } from "@/util";
 import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
+import { BaseNode } from "./pipeline/BaseNode";
 
 @Component({
     components: {
@@ -717,6 +718,9 @@ export default class App extends Vue {
         } else {
             for (const node of this.editor.nodes) {
                 (node as any).customClasses = "";
+                const baseNode = node as BaseNode;
+                baseNode.errorInputInterfaces = new Set();
+                baseNode.errorOutputInterfaces = new Set();
             }
         }
     }
