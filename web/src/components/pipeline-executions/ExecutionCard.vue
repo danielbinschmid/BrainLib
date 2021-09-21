@@ -103,5 +103,12 @@ export default class ExecutionCard extends Vue {
                 fixedEncodeURIComponent(this.execution.metaPipelineID)
             )) ?? null;
     }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.getPipeline();
+    }
 }
 </script>
