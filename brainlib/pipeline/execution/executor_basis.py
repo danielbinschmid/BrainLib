@@ -151,7 +151,7 @@ class ExecutorBasis(abc.ABC):
             The generated results
 
         Raises:
-            ExecutionFailedException in case any of the tasks failed to execute.
+            ExecutionFailedException: in case any of the tasks failed to execute.
         """
         if len(self._pipeline.constraint_errors) != 0:
             print(self._pipeline.constraint_errors[0])
