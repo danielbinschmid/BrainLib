@@ -23,7 +23,7 @@ class PipelineExecution:
     """Config set with which the MetaPipeline was executed"""
     prefixes: bool
     """Provided to MetaPipelineResults.to_pandas_data_frame"""
-    failure_message: str = "No Error"
+    failure_message: Optional[str] = None
     """In case the execution fails, the message will be stored in here."""
 
     def __init__(
@@ -109,13 +109,8 @@ def execute_pipeline(
                 ),
             )
         )
-        has_failures = any(has_failure for has_failure, _ in results)
-        execution.status = (
-            PipelineExecutionStatus.FAILED
-            if has_failures
-            else PipelineExecutionStatus.SUCCESS
-        )
-        result_mappings = [result.results for _, result in results]
+        execution.status = PipelineExecutionStatus.SUCCESS
+        result_mappings = [result.results for result in results]
         execution_result = MetaPipelineResults(
             meta_pipeline_config_set.pipeline,
             list(itertools.chain(*result_mappings)),
@@ -124,7 +119,7 @@ def execute_pipeline(
         )
         execution.result = execution_result
     except ExecutionFailedException as e:
-        execution.failure_message = e
+        execution.failure_message = str(e)
         execution.status = PipelineExecutionStatus.FAILED
 
 
@@ -133,7 +128,7 @@ def _execute_pipeline_on_instance(
     parsed_pipeline: ParsedPipeline,
     instance_config: InstanceMetaPipelineConfig,
     config: brainlib.Config,
-) -> Tuple[bool, MetaPipelineResults]:
+) -> MetaPipelineResults:
     """Executes a ParsesPipeline with a specified executor
 
     Args:
@@ -147,7 +142,7 @@ def _execute_pipeline_on_instance(
         contains execution results
     """
 
-    return False, executor.execute_pipeline(
+    return executor.execute_pipeline(
         parsed_pipeline, instance_config.pipeline, instance_config, config
     )
 
