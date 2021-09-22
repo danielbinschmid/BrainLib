@@ -66,7 +66,7 @@
                 </v-col>
               </v-row>
               <div v-if="duplicateValueResolverIsNeeded()">
-                <v-alert type="info">
+                <v-alert type="info" v-if="!remainderConfigInputAccepted()">
                   Duplicate values have to be resolved before plot creation.
                 </v-alert>
                 <v-row>
@@ -88,6 +88,7 @@
                     />
                   </v-col>
                 </v-row>
+                {{ getDuplicateValueResult() }}
               </div>
             </v-col>
           </v-row>
@@ -121,6 +122,17 @@ import { DataFrameEntry, DataFrameRow, filter_for_remainder_config } from "../..
         InputRenderer,
     },
 })
+
+export class DuplicateValueResolverResult {
+  type: string;
+  result: any;
+
+  constructor(type = "", result = undefined){
+    this.type = type
+    this.result = result
+  }
+}
+
 export default class ComputePlotForm extends Vue {
     /**
      * Available data for plot and input form rendering.
@@ -215,8 +227,8 @@ export default class ComputePlotForm extends Vue {
     ): FormInput.IFormInput[] {
         dataFrame = filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
 
-        let resulting_input_renderer_values: {
-        [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
+        let resultingInputRendererValues: {
+        [name: string]: (Set<string | number | boolean | string[] | number[] | boolean[]>)
         } = [];
 
         let columnsWithoutKeyColumns: string[] = []
@@ -228,16 +240,16 @@ export default class ComputePlotForm extends Vue {
         }
 
         for (const column of columnsWithoutKeyColumns) {
-            resulting_input_renderer_values[column] = new Set();
+            resultingInputRendererValues[column] = new Set();
         }
 
         for (const entry of dataFrame.data) {
             for (const column of columnsWithoutKeyColumns) {
-                resulting_input_renderer_values[column].add(entry[column])
+                resultingInputRendererValues[column].add(entry[column])
             }
         }
 
-        return this.convertInputRendererValuesToFormInput(resulting_input_renderer_values);
+        return this.convertInputRendererValuesToFormInput(resultingInputRendererValues);
     }
 
     /**
@@ -302,7 +314,11 @@ export default class ComputePlotForm extends Vue {
     }
 
     duplicateValueResolverIsNeeded(): boolean {
-        return true;
+        return this.calculateCurrentRemainderOptions().length > 0 || this.remainderConfigInputAccepted();
+    }
+
+    remainderConfigInputAccepted(): boolean {
+        return this.calculateCurrentRemainderOptions().length == 2;
     }
 
     /**
@@ -445,6 +461,27 @@ export default class ComputePlotForm extends Vue {
         }
 
         return formData;
+    }
+
+    /**
+     * Get user input duplicate resolver values.
+     *
+     * @returns the duplicate resolver result.
+     */
+    getDuplicateValueResult(): DuplicateValueResolverResult
+    {
+      var result: any = undefined
+      if (this.duplicateResolvers.model == "Remainder config") {
+        for (const data of this.remainderOptions) {
+            if (data.visible) {
+                result.push(data);
+            }
+        }
+      }
+      return new DuplicateValueResolverResult(
+        this.duplicateResolvers.model as any,
+        result,
+      );
     }
 
     /**
