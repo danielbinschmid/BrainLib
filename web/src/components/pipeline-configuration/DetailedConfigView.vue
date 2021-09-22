@@ -1,18 +1,6 @@
 <template>
     <v-container class="no-margin">
-		<!--	
-        <div class="left">
-            <v-tooltip bottom>
-                <template v-slot:activator="{ on, attrs }">
-                    <v-btn icon @click="goBack()" v-bind="attrs" v-on="on">
-                        <v-icon x-large> mdi-page-previous-outline </v-icon>
-                    </v-btn>
-                </template>
 
-                <span>back</span>
-            </v-tooltip>
-        </div>
-		-->
         <v-card class="title-card">
             <v-card-title class="justify-center">
                 {{ metaNodeId }}
