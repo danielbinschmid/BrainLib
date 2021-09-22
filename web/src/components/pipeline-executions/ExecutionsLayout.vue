@@ -52,6 +52,13 @@ export default class ExecutionsLayout extends Vue {
     }
 
     /**
+     * Vue beforeDestroy(): https://vuejs.org/v2/api/#beforeDestroy
+     */
+    private beforeDestroy(): void {
+        clearInterval(this.reloadTimer);
+    }
+
+    /**
      * Get all pipeline executions.
      */
     private async getAllExecutions(): Promise<void> {
