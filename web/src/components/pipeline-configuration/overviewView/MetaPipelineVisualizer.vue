@@ -1,6 +1,6 @@
 <template>
     <v-container class="nopadding">
-            <div v-for="(element, index) in meta_node_names" 
+            <div v-for="(element, index) in metaNodeNames" 
                     :key="index" 
                     class="horizontal-element"
                     :id= "element"
@@ -11,7 +11,7 @@
             -->
                 <div
                     class="horizontal-element-inline"
-                    :id= "element + '-meta_node'"
+                    :id= "element + '-metaNode'"
                 >
                 <!--
                     meta node card
@@ -33,7 +33,7 @@
                 <div
                     class="horizontal-element m-3"
                     :id= "element + '-arrow'"
-                    v-if="index != meta_node_names.length - 1"
+                    v-if="index != metaNodeNames.length - 1"
                 >
                     <v-icon>
                         mdi-arrow-right
@@ -58,23 +58,23 @@ import { Component, Prop } from "vue-property-decorator";
 
 export default class MetaPipelineVisualizer extends Vue {
     @Prop()
-    meta_node_names!: string[]
+    metaNodeNames!: string[]
 
-    private card_width = 25;
+    private cardWidth = 25;
 
     private vert = true;
     mounted(): void {
-        if (this.meta_node_names.length < 4) {
-            this.card_width =  Math.floor(100 / this.meta_node_names.length); 
+        if (this.metaNodeNames.length < 4) {
+            this.cardWidth =  Math.floor(100 / this.metaNodeNames.length); 
         }
-        this.$emit("offset-width_", document.getElementById(this.meta_node_names[0] + '-arrow'));
+        this.$emit("offset-width_", document.getElementById(this.metaNodeNames[0] + '-arrow'));
         Vue.nextTick(() => {
-            this.$emit("offset-width_", document.getElementById(this.meta_node_names[0] + '-arrow'));
+            this.$emit("offset-width_", document.getElementById(this.metaNodeNames[0] + '-arrow'));
         })
     }
 
     onMetaNodeCard(element: string): void {
-        this.$emit("meta_node_card_pressed", element);
+        this.$emit("metaNodeCardPressed", element);
     }
 }
 </script>

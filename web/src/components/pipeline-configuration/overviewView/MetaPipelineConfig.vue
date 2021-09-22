@@ -5,7 +5,7 @@
                 class="meta-pipeline-configuration"
                 :style="{ height: '60px'}">   
                 <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon 
                             :large="hover? true : false">
                                 mdi-chevron-down
@@ -24,7 +24,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn class="fold-symbol2" @click="fold()" :style="{width: '100%'}">
                     <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon 
                             color="blue"
                             :large="hover? true : false">
@@ -45,14 +45,14 @@
             <canvas-pipeline-overview :canvasWidth="canvasWidth" 
             class="canvas"
             :style="{height: this.canvasHeight + 'px'}"
-            :param_values_info_config_specific="config_param_value_info"
-            :config_index="config_index"
-            :meta_node_names="meta_node_names"/>
+            :paramValuesInfoConfigSpecific="configParamValueInfo"
+            :configIndex="configIndex"
+            :metaNodeNames="metaNodeNames"/>
 
             <v-hover v-slot="{ hover }">
                 <v-btn class="fold-symbol2" @click="fold()" :style="{width: '100%'}">
                     <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon 
                             color="blue"
                             :large="hover? true : false">
@@ -82,7 +82,7 @@ import CanvasPipelineOverview from "./CanvasPipelineOverview.vue";
     },
 })
 export default class MetaPipelineConfig extends Vue {
-    private no_arrows = 4;
+    private noArrows = 4;
 
     @Prop()
     private offset_!: number
@@ -91,13 +91,13 @@ export default class MetaPipelineConfig extends Vue {
     private canvasWidth!: number;
 
     @Prop()
-    private config_param_value_info!: any[];
+    private configParamValueInfo!: any[];
 
     @Prop()
-    private config_index!: number;
+    private configIndex!: number;
 
     @Prop()
-    private meta_node_names!: string[];
+    private metaNodeNames!: string[];
 
     private folded = false
 

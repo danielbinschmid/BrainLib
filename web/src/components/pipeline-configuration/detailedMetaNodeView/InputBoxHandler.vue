@@ -1,9 +1,9 @@
 <template>
     <v-container>
-        <v-row v-for="(value, index) in values" :key="index + param_id">
-            <input-box :param_type="param_type" :value="value"
+        <v-row v-for="(value, index) in values" :key="index + paramId">
+            <input-box :paramType="paramType" :value="value"
             :freeze="freeze"
-            @changed_value="onChangedValue(index, $event)"/>
+            @changedValue="onChangedValue(index, $event)"/>
         </v-row>
         <v-row :style="{margin:'0px'}">
             <v-col>
@@ -63,13 +63,13 @@ import {ParamValue} from '@/data/ConfigData'
 
 export default class InputBoxHandler extends Vue {
     @Prop()
-    private no_values!: number;
+    private noValues!: number;
 
     @Prop()
-    private param_id!: string;
+    private paramId!: string;
 
     @Prop()
-    private param_type!: ConfigType;
+    private paramType!: ConfigType;
 
     @Prop()
     private values!: string[]
@@ -79,7 +79,7 @@ export default class InputBoxHandler extends Vue {
 
     onAddDefault(): void {
         if (!this.freeze) {
-            switch(this.param_type) { 
+            switch(this.paramType) { 
                 case ConfigType.INT: { 
                     this.$emit("addedValue", undefined);
                     break; 

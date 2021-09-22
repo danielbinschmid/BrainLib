@@ -3,7 +3,7 @@
             <v-hover>
                 <v-btn class="fold-symbol2" @click="add()" :style="{width: canvasWidth + 'px', height: '40px'}">
                     <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon>
                                 mdi-table-row-plus-after
                             </v-icon>  
@@ -27,7 +27,7 @@ import CanvasPipelineOverview from "./CanvasPipelineOverview.vue";
     name: "add-new-config",
 })
 export default class AddNewConfig extends Vue {
-    private no_arrows = 4;
+    private noArrows = 4;
 
     @Prop()
     private canvasWidth!: number;

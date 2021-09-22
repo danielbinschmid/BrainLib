@@ -5,7 +5,7 @@
                 class="meta-node-configuration"
                 :style="{ height: '60px'}">   
                 <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon 
                             :large="hover? true : false">
                                 mdi-chevron-down
@@ -24,7 +24,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn class="fold-symbol2" @click="fold2()" :style="{width: '100%'}">
                     <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon 
                             color="blue"
                             :large="hover? true : false">
@@ -40,19 +40,19 @@
                 </v-col>
             </v-row>
             <v-row>
-                <v-col v-for="(param_id, index) in param_ids" :key="param_id">
+                <v-col v-for="(paramId, index) in paramIds" :key="paramId">
                    <!--
                     -->
                     <v-card class="input-box-handler">
                         <v-card-title>
-                            {{param_id}}
+                            {{paramId}}
                         </v-card-title>
                         <input-box-handler
-                        :no_values="param_values[index]" 
-                        :param_id="param_id"
-                        :param_type="param_types[index]"
-                        :param_default_value="param_default_values[index]"
-                        :values="values_for_params[index]"
+                        :noValues="paramValues[index]" 
+                        :paramId="paramId"
+                        :paramType="paramTypes[index]"
+                        :paramDefaultValue="paramDefaultValues[index]"
+                        :values="valuesForParams[index]"
                         :freeze="freeze"
                         @addedValue="addValue($event, index)"
                         @changedValue="changedValue($event, index)"
@@ -68,7 +68,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn class="fold-symbol2" @click="fold2()" :style="{width: '100%'}">
                     <v-row>
-                        <v-col v-for="i in no_arrows" :key="i">
+                        <v-col v-for="i in noArrows" :key="i">
                             <v-icon 
                             color="blue"
                             :large="hover? true : false">
@@ -96,33 +96,33 @@ import {ParamValue} from '@/data/ConfigData';
     components:  {InputBoxHandler},
 })
 export default class MetaNodeConfig extends Vue {
-    private x_offsets!: number[];
+    private xOffsets!: number[];
 
     @Prop()
     private canvasWidth!: number;
 
     @Prop()
-    private param_ids!: string[]
+    private paramIds!: string[]
 
     @Prop()
-    private param_types!: ConfigType[]
+    private paramTypes!: ConfigType[]
 
     @Prop()
-    private param_default_values!: string[]
+    private paramDefaultValues!: string[]
 
     @Prop()
-    private values_for_params!: any[]
+    private valuesForParams!: any[]
 
     @Prop()
     private freeze!: boolean;
 
-    private param_values: number[] = []
+    private paramValues: number[] = []
     private folded = false;
-    private container_width = 1000;
-    private no_arrows = this.param_ids.length;
+    private containerWidth = 1000;
+    private noArrows = this.paramIds.length;
     mounted(): void {
-        for(var param_id of this.param_ids) {
-            this.param_values.push(1);
+        for(var paramId of this.paramIds) {
+            this.paramValues.push(1);
         }
     }
     fold(): void {
@@ -135,15 +135,15 @@ export default class MetaNodeConfig extends Vue {
         this.$emit("folded", this.folded);
     }
 
-    addValue(new_value: string, param_index: number ): void {
+    addValue(newValue: string, paramIndex: number ): void {
         if (!this.freeze) {
-            this.$emit("addValue", [param_index,new_value]);
+            this.$emit("addValue", [paramIndex,newValue]);
         }
         
     }
 
-    changedValue(new_value: ParamValue, param_index: number ): void {
-        this.$emit("changedValue", [param_index, new_value]);
+    changedValue(newValue: ParamValue, paramIndex: number ): void {
+        this.$emit("changedValue", [paramIndex, newValue]);
     }
 
     removeLastValue(index: number): void {
