@@ -15,7 +15,7 @@
 		-->
         <v-card class="title-card">
             <v-card-title class="justify-center">
-                {{ metaNodeId }}
+                {{ meta_node_id }}
             </v-card-title>
         </v-card>
 
@@ -26,13 +26,13 @@
             <v-row no-gutters>
                 <v-col> </v-col>
             </v-row>
-            <v-row v-for="(no, index) in noConfigs" :key="index + 'id'">
+            <v-row v-for="(no, index) in no_configs" :key="index + 'id'">
                 <v-col class="indent-col">
                     <v-divider> </v-divider>
                     <div class="indent">
                         {{
-                            configurationsPerConfig[index] +
-                            instancesText(configurationsPerConfig[index])
+                            configurations_per_config[index] +
+                            instancesText(configurations_per_config[index])
                         }}
                     </div>
                     <div class="indent">
@@ -81,13 +81,13 @@
                     </div>
                 </v-col>
                 <v-col class="inline-col">
-                    <div :style="{ width: configParamWidth + 'px' }">
+                    <div :style="{ width: config_param_width + 'px' }">
                         <meta-node-config
-                            :paramIds="paramIds"
-                            :paramTypes="paramTypes"
-                            :paramDefaultValues="defaultParamValues"
-                            :valuesForParams="
-                                valuesForParamsForConfigs[index]
+                            :param_ids="param_ids"
+                            :param_types="param_types"
+                            :param_default_values="default_param_values"
+                            :values_for_params="
+                                values_for_params_for_configs[index]
                             "
                             :freeze="freeze"
                             @addValue="addValue(...$event, index)"
@@ -121,9 +121,9 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
+import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
 import { ConfigType, ParamValue } from "@/data/ConfigData";
-import AddNewConfig from "./overviewView/AddNewConfig.vue";
+import AddNewConfig from "./overview_view/AddNewConfig.vue";
 
 @Component({
     name: "detailed-config-view",
@@ -133,32 +133,32 @@ import AddNewConfig from "./overviewView/AddNewConfig.vue";
     },
 })
 export default class DetailedConfigView extends Vue {
-    private configParamWidth = 0;
-    private paramProportion = 0.25;
+    private config_param_width = 0;
+    private param_proportion = 0.25;
 
     @Prop()
-    private paramIds!: string[];
+    private param_ids!: string[];
 
     @Prop()
-    private paramTypes!: ConfigType[];
+    private param_types!: ConfigType[];
 
     @Prop()
-    private defaultParamValues!: string[];
+    private default_param_values!: string[];
 
     @Prop()
-    private noConfigs!: number;
+    private no_configs!: number;
 
     @Prop()
-    private metaNodeId!: string;
+    private meta_node_id!: string;
 
     @Prop()
-    private metaNodeIndex!: number;
+    private meta_node_index!: number;
 
     @Prop()
-    private valuesForParamsForConfigs!: any[];
+    private values_for_params_for_configs!: any[];
 
     @Prop()
-    private configurationsPerConfig!: number[];
+    private configurations_per_config!: number[];
 
     @Prop()
     private totalConfigurations!: number;
@@ -168,11 +168,11 @@ export default class DetailedConfigView extends Vue {
 
 
     getWidth(): number {
-        var summedWidth = Math.ceil(
-            this.paramIds.length * this.paramProportion * window.innerWidth
+        var summed_width = Math.ceil(
+            this.param_ids.length * this.param_proportion * window.innerWidth
         );
-        if (summedWidth > window.innerWidth) {
-            return summedWidth;
+        if (summed_width > window.innerWidth) {
+            return summed_width;
         } else {
             return window.innerWidth * 0.8;
         }
@@ -180,7 +180,7 @@ export default class DetailedConfigView extends Vue {
 
     mounted(): void {
         this.$nextTick(() => {
-            this.configParamWidth = this.getWidth();
+            this.config_param_width = this.getWidth();
         });
     }
 
@@ -192,46 +192,46 @@ export default class DetailedConfigView extends Vue {
     }
 
     onResize(): void {
-        this.configParamWidth = this.getWidth();
+        this.config_param_width = this.getWidth();
     }
     goBack(): void {
         this.$emit("goBack", true);
     }
 
     addValue(
-        paramIndex: number,
-        newValue: string,
-        configIndex: number
+        param_index: number,
+        new_value: string,
+        config_index: number
     ): void {
         this.$emit(
             "addValue",
-            paramIndex,
-            configIndex,
-            this.metaNodeIndex,
-            newValue
+            param_index,
+            config_index,
+            this.meta_node_index,
+            new_value
         );
     }
 
     changedValue(
-        paramIndex: number,
-        newValue: ParamValue,
-        configIndex: number
+        param_index: number,
+        new_value: ParamValue,
+        config_index: number
     ) {
         this.$emit(
             "changedValue",
-            paramIndex,
-            configIndex,
-            this.metaNodeIndex,
-            newValue
+            param_index,
+            config_index,
+            this.meta_node_index,
+            new_value
         );
     }
 
-    removeLastValue(paramIndex: number, configIndex: number): void {
+    removeLastValue(param_index: number, config_index: number): void {
         this.$emit(
             "removeLastValue",
-            paramIndex,
-            configIndex,
-            this.metaNodeIndex
+            param_index,
+            config_index,
+            this.meta_node_index
         );
     }
 

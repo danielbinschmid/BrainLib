@@ -1,14 +1,14 @@
 <template>
     <v-container class="no-margin">
         <div class="outer-wrapper">
-            <div class="wrapper" :style="{ width: viewWidth + 'vw' }">
+            <div class="wrapper" :style="{ width: view_width + 'vw' }">
                 <v-row no-gutters>
                     <v-col class="indent-col"> </v-col>
                     <v-col class="inline-col">
                         <meta-pipeline-visualizer
                             id="pipeline"
-                            :metaNodeNames="metaNodeIds"
-                            @metaNodeCardPressed="onMetaNodeCard"
+                            :meta_node_names="meta_node_ids"
+                            @meta_node_card_pressed="onMetaNodeCard"
                         />
                     </v-col>
                 </v-row>
@@ -16,13 +16,13 @@
                 <!--
                         configuration columns
                     -->
-                <v-row v-for="(x, index) in noConfigs" :key="index + 'id'">
+                <v-row v-for="(x, index) in no_configs" :key="index + 'id'">
                     <v-col class="indent-col">
                         <v-divider> </v-divider>
                         <div class="indent">
                             {{
-                                configurationsPerConfig[index] +
-                                instancesText(configurationsPerConfig[index])
+                                configurations_per_config[index] +
+                                instancesText(configurations_per_config[index])
                             }}
                         </div>
                         <div class="indent">
@@ -78,16 +78,16 @@
                     </v-col>
                     <v-col class="inline-col">
                         <div
-                            :style="{ width: configWidth + 'px' }"
+                            :style="{ width: config_width + 'px' }"
                             :offset_="0"
                         >
                             <meta-pipeline-config
-                                :canvasWidth="configWidth"
-                                :configParamValueInfo="
-                                    paramValueInfo[index]
+                                :canvasWidth="config_width"
+                                :config_param_value_info="
+                                    param_value_info[index]
                                 "
-                                :configIndex="index"
-                                :metaNodeNames="metaNodeIds"
+                                :config_index="index"
+                                :meta_node_names="meta_node_ids"
                             />
                         </div>
                     </v-col>
@@ -105,7 +105,7 @@
                     </v-col>
                     <v-col class="inline-col">
                         <add-new-config
-                            :canvasWidth="configWidth"
+                            :canvasWidth="config_width"
                             @add="addConfiguration()"
                         />
                     </v-col>
@@ -118,9 +118,9 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import MetaPipelineConfig from "./overviewView/MetaPipelineConfig.vue";
-import MetaPipelineVisualizer from "./overviewView/MetaPipelineVisualizer.vue";
-import AddNewConfig from "./overviewView/AddNewConfig.vue";
+import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
+import MetaPipelineVisualizer from "./overview_view/MetaPipelineVisualizer.vue";
+import AddNewConfig from "./overview_view/AddNewConfig.vue";
 @Component({
     name: "pipeline-config-overview",
     components: {
@@ -130,32 +130,32 @@ import AddNewConfig from "./overviewView/AddNewConfig.vue";
     },
 })
 export default class PipelineConfigOverview extends Vue {
-    private configWidth = 0;
+    private config_width = 0;
     private configurations = 0;
 
     @Prop()
-    private viewWidth!: number;
+    private view_width!: number;
     @Prop()
-    private noConfigs!: number;
+    private no_configs!: number;
 
     @Prop()
-    private metaNodeIds!: string[];
+    private meta_node_ids!: string[];
     @Prop()
-    private configurationsPerConfig!: number[];
+    private configurations_per_config!: number[];
 
     @Prop()
     private totalConfigurations!: number;
 
     @Prop()
-    private paramValueInfo!: any[];
+    private param_value_info!: any[];
 
     @Prop()
     private freeze!: boolean;
 
     mounted(): void {
         Vue.nextTick(() => {
-            this.configurations = this.noConfigs;
-            this.configWidth = this.getWidth();
+            this.configurations = this.no_configs;
+            this.config_width = this.getWidth();
         });
     }
 
@@ -167,22 +167,22 @@ export default class PipelineConfigOverview extends Vue {
     }
 
     onResize(): void {
-        this.configWidth = this.getWidth();
+        this.config_width = this.getWidth();
     }
 
     getWidth(): number {
-        var summedWidth = 0;
+        var summed_width = 0;
         var w = document.getElementById("pipeline")?.scrollWidth;
         if (w != undefined) {
-            summedWidth += w;
+            summed_width += w;
         }
-        return summedWidth;
+        return summed_width;
     }
 
-    insertConfiguration(previousIndex: number): void {
+    insertConfiguration(previous_index: number): void {
         if (!this.freeze) {
             this.configurations += 1;
-            this.$emit("insert", previousIndex);
+            this.$emit("insert", previous_index);
         }
     }
 
@@ -195,8 +195,8 @@ export default class PipelineConfigOverview extends Vue {
     addConfiguration(): void {
         if (!this.freeze) {
             this.configurations += 1;
-            this.configWidth = this.getWidth();
-            this.$emit("addConfig");
+            this.config_width = this.getWidth();
+            this.$emit("add_config");
         }
     }
     removeConfiguration(index: number): void {
@@ -206,8 +206,8 @@ export default class PipelineConfigOverview extends Vue {
         }
     }
 
-    onMetaNodeCard(metaNodeId: string): void {
-        this.$emit("metaNodeCardClicked", metaNodeId, this.configurations);
+    onMetaNodeCard(meta_node_id: string): void {
+        this.$emit("meta_node_card_clicked", meta_node_id, this.configurations);
     }
 
     instancesText(num: number): string {

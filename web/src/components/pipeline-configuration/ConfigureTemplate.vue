@@ -39,38 +39,38 @@
             </v-form>
         </page-title>
 
-        <div v-if="!detailledView">
+        <div v-if="!detailled_view">
             <pipeline-config-overview
-                :noConfigs="noConfigs"
-                :metaNodeIds="metaNodeIds"
-                :configurationsPerConfig="configurationsPerConfig"
-                :paramValueInfo="paramValuesInfo"
-                :viewWidth="viewWidth"
+                :no_configs="no_configs"
+                :meta_node_ids="meta_node_ids"
+                :configurations_per_config="configurations_per_config"
+                :param_value_info="param_values_info"
+                :view_width="view_width"
                 :freeze="freeze"
                 :totalConfigurations="totalConfigurations"
-                @metaNodeCardClicked="onMetaNodeCardClicked"
-                @addConfig="addNewDefaultConfig"
+                @meta_node_card_clicked="onMetaNodeCardClicked"
+                @add_config="addNewDefaultConfig"
                 @insert="insertConfig"
                 @copy="copyConfig"
                 @remove="removeConfig"
                 @execute="executeMetaPipelineConfigSet"
             />
         </div>
-        <div v-if="detailledView">
+        <div v-if="detailled_view">
             <detailed-config-view
             :totalConfigurations="totalConfigurations"
-                :configurationsPerConfig="configurationsPerConfig"
-                :noConfigs="noConfigs"
-                :metaNodeId="currentMetaNodeId"
-                :metaNodeIndex="currentMetaNodeIndex"
-                :paramIds="paramValueIds[currentMetaNodeIndex]"
-                :paramTypes="paramValueTypes[currentMetaNodeIndex]"
-                :defaultParamValues="
-                    paramValueDefaultValues[currentMetaNodeIndex]
+                :configurations_per_config="configurations_per_config"
+                :no_configs="no_configs"
+                :meta_node_id="current_meta_node_id"
+                :meta_node_index="current_meta_node_index"
+                :param_ids="param_value_ids[current_meta_node_index]"
+                :param_types="param_value_types[current_meta_node_index]"
+                :default_param_values="
+                    param_value_default_values[current_meta_node_index]
                 "
-                :valuesForParamsForConfigs="
-                    valuesForParamsForConfigsForMetaNodes[
-                        currentMetaNodeIndex
+                :values_for_params_for_configs="
+                    values_for_params_for_configs_for_meta_nodes[
+                        current_meta_node_index
                     ]
                 "
                 :freeze="freeze"
@@ -97,8 +97,8 @@ import { ConfigType } from "@/data/ConfigData";
 import { ParamValue, MetaNode } from "@/data/ConfigData";
 import { cloneDeep } from "lodash";
 import * as api from "@/data/api";
-import MetaPipelineConfig from "./overviewView/MetaPipelineConfig.vue";
-import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
+import MetaPipelineConfig from "./overview_view/MetaPipelineConfig.vue";
+import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import { fixedEncodeURIComponent, isPipelineExecutionIdAvailable, addExecution } from "@/api";
 
@@ -160,10 +160,10 @@ export default class ConfigureTemplate extends Vue {
     }
 
     @Prop({default: null})
-    private pipelineConfigSet!: api.MetaPipelineConfigSet | null;
+    private pipeline_config_set!: api.MetaPipelineConfigSet | null;
 
     @Prop()
-    metaNodes!: MetaNode[];
+    meta_nodes!: MetaNode[];
 
     @Prop()
     private freeze!: boolean;
@@ -171,36 +171,36 @@ export default class ConfigureTemplate extends Vue {
     @Prop()
     private pipelineId!: string;
 
-    private noMetaNodes = 0;
-    private metaNodeIds: string[] = [];
-    private paramValueIds: any[] = [];
-    private paramValueTypes: any[] = [];
-    private paramValueDefaultValues: any[] = [];
+    private no_meta_nodes = 0;
+    private meta_node_ids: string[] = [];
+    private param_value_ids: any[] = [];
+    private param_value_types: any[] = [];
+    private param_value_default_values: any[] = [];
 
-    private detailledView = false;
-    private noConfigs = 1;
-    private configurationsPerConfig: number[] = [0];
+    private detailled_view = false;
+    private no_configs = 1;
+    private configurations_per_config: number[] = [0];
     private totalConfigurations = 0;
-    private currentMetaNodeIndex = 0;
-    private currentMetaNodeId =
-        this.metaNodeIds[this.currentMetaNodeIndex];
-    private paramValuesInfo: any[] = [];
-    private previouslyInstantiated = false;
-    private valuesForParamsForConfigsForMetaNodes!: any[];
-    private viewWidth = Math.max(100, 25 * this.noMetaNodes);
+    private current_meta_node_index = 0;
+    private current_meta_node_id =
+        this.meta_node_ids[this.current_meta_node_index];
+    private param_values_info: any[] = [];
+    private previously_instantiated = false;
+    private values_for_params_for_configs_for_meta_nodes!: any[];
+    private view_width = Math.max(100, 25 * this.no_meta_nodes);
 
-    @Watch("pipelineConfigSet")
+    @Watch("pipeline_config_set")
     private initializeView(): void {
-        if (this.pipelineConfigSet != undefined && this.freeze) {
+        if (this.pipeline_config_set != undefined && this.freeze) {
                 this.initializeParamValuesInfoViaConfigSet(
-                    this.pipelineConfigSet
+                    this.pipeline_config_set
                 );
         }
     }
 
     mounted(): void {
         this.renderMetaNodeInfo();
-        if (!this.previouslyInstantiated && this.checkSchemaFields()) {
+        if (!this.previously_instantiated && this.checkSchemaFields()) {
             this.addNewDefaultConfig();
             this.initializeView();
             this.updateConfiguratiosPerConfig();
@@ -216,81 +216,81 @@ export default class ConfigureTemplate extends Vue {
     initializeParamValuesInfoViaConfigSet(
         pipelineConfigSet: api.MetaPipelineConfigSet
     ): void {
-        this.paramValuesInfo = [];
+        this.param_values_info = [];
         // iterate through configs of pipelineConfigSet
         for (let config of pipelineConfigSet.metaPipelineConfigs) {
-            // iterate through meta nodes of this.metaNodes
-            var metaNodeIndex = 0;
+            // iterate through meta nodes of this.meta_nodes
+            var meta_node_index = 0;
             let configArray: any[] = [];
-            for (let metaNode of this.metaNodes) {
+            for (let meta_node of this.meta_nodes) {
                 let metaNodeConfigArray: any[] = [];
                 if (
-                    metaNode.id != config.extendedConfigs[metaNodeIndex].id
+                    meta_node.id != config.extendedConfigs[meta_node_index].id
                 ) {
                     console.log("MetaNodeIdIndexError");
                 }
                 // iterate though config params of meta node
-                for (let configParam of metaNode.params) {
+                for (let config_param of meta_node.params) {
                     let configParamArray: any[] = [];
-                    // append according configParamValue of pipelineConfigSet to paramValuesInfo
+                    // append according config_param_value of pipelineConfigSet to paramValuesInfo
                     let extendedParamIds: string[] = [];
                     for (let extendedParam of config.extendedConfigs[
-                        metaNodeIndex
+                        meta_node_index
                     ].extendedParams) {
                         extendedParamIds.push(extendedParam.identifier);
                     }
-                    if (extendedParamIds.indexOf(configParam.paramId) > -1) {
+                    if (extendedParamIds.indexOf(config_param.param_id) > -1) {
                         // either default value if no corresponding extended config exists
-                        configParamArray.push(configParam.defaultValue);
+                        configParamArray.push(config_param.default_value);
                     } else {
                         for (let configValue of config.extendedConfigs[
-                            metaNodeIndex
+                            meta_node_index
                         ].extendedParams[
-                            extendedParamIds.indexOf(configParam.paramId)
+                            extendedParamIds.indexOf(config_param.param_id)
                         ].values) {
                             configParamArray.push(configValue);
                         }
                     }
                     metaNodeConfigArray.push(configParamArray);
                 }
-                metaNodeIndex++;
+                meta_node_index++;
                 configArray.push(metaNodeConfigArray);
             }
-            this.paramValuesInfo.push(configArray);
+            this.param_values_info.push(configArray);
         }
     }
 
     renderMetaNodeInfo(): void {
-        this.noMetaNodes = this.metaNodes.length;
+        this.no_meta_nodes = this.meta_nodes.length;
         for (
-            var metaIndex = 0;
-            metaIndex < this.metaNodes.length;
-            metaIndex++
+            var meta_index = 0;
+            meta_index < this.meta_nodes.length;
+            meta_index++
         ) {
-            this.metaNodeIds.push(this.metaNodes[metaIndex].id);
-            let paramIds = [];
-            let paramDefaults = [];
+            this.meta_node_ids.push(this.meta_nodes[meta_index].id);
+            let param_ids = [];
+            let param_defaults = [];
             let types = [];
             for (
-                var paramIndex = 0;
-                paramIndex < this.metaNodes[metaIndex].params.length;
-                paramIndex++
+                var param_index = 0;
+                param_index < this.meta_nodes[meta_index].params.length;
+                param_index++
             ) {
-                paramIds.push(
-                    this.metaNodes[metaIndex].params[paramIndex].paramId
+                param_ids.push(
+                    this.meta_nodes[meta_index].params[param_index].param_id
                 );
-                paramDefaults.push(
-                    this.metaNodes[metaIndex].params[paramIndex]
-                        .defaultValue
+                param_defaults.push(
+                    this.meta_nodes[meta_index].params[param_index]
+                        .default_value
                 );
                 types.push(
-                    this.metaNodes[metaIndex].params[paramIndex].type
+                    this.meta_nodes[meta_index].params[param_index].type
                 );
             }
-            this.paramValueIds.push(paramIds);
-            this.paramValueDefaultValues.push(paramDefaults);
-            this.paramValueTypes.push(types);
-            this.viewWidth = Math.max(95, 25 * this.noMetaNodes);
+            this.param_value_ids.push(param_ids);
+            this.param_value_default_values.push(param_defaults);
+            this.param_value_types.push(types);
+            this.view_width = Math.max(95, 25 * this.no_meta_nodes);
         }
     }
 
@@ -298,153 +298,153 @@ export default class ConfigureTemplate extends Vue {
         return true;
     }
 
-    @Watch("paramValuesInfo")
+    @Watch("param_values_info")
     convert(): void {
-        this.noConfigs = this.paramValuesInfo.length;
+        this.no_configs = this.param_values_info.length;
         this.updateConfiguratiosPerConfig();
-        let topLevelList = [];
+        let top_level_list = [];
         for (
-            var metaNode = 0;
-            metaNode < this.metaNodeIds.length;
-            metaNode++
+            var meta_node = 0;
+            meta_node < this.meta_node_ids.length;
+            meta_node++
         ) {
-            let metaNodeList: any[] = [];
-            topLevelList.push(metaNodeList);
+            let meta_node_list: any[] = [];
+            top_level_list.push(meta_node_list);
             for (
                 var config = 0;
-                config < this.paramValuesInfo.length;
+                config < this.param_values_info.length;
                 config++
             ) {
-                let metaNodeConfigList: any[] =
-                    this.paramValuesInfo[config][metaNode];
-                topLevelList[metaNode].push(metaNodeConfigList);
+                let meta_node_config_list: any[] =
+                    this.param_values_info[config][meta_node];
+                top_level_list[meta_node].push(meta_node_config_list);
             }
         }
-        this.valuesForParamsForConfigsForMetaNodes = topLevelList;
+        this.values_for_params_for_configs_for_meta_nodes = top_level_list;
     }
 
     addValue(
-        paramIndex: number,
-        configIndex: number,
-        metaNodeIndex: number,
-        newValue: string
+        param_index: number,
+        config_index: number,
+        meta_node_index: number,
+        new_value: string
     ): void {
-        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].push(
-            newValue
+        this.param_values_info[config_index][meta_node_index][param_index].push(
+            new_value
         );
         this.updateConfiguratiosPerConfig();
     }
 
     changedValue(
-        paramIndex: number,
-        configIndex: number,
-        metaNodeIndex: number,
-        newValue: ParamValue
+        param_index: number,
+        config_index: number,
+        meta_node_index: number,
+        new_value: ParamValue
     ): void {
-        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex][
-            newValue.index
-        ] = newValue.value;
+        this.param_values_info[config_index][meta_node_index][param_index][
+            new_value.index
+        ] = new_value.value;
         this.updateConfiguratiosPerConfig();
     }
     removeLastValue(
-        paramIndex: number,
-        configIndex: number,
-        metaNodeIndex: number
+        param_index: number,
+        config_index: number,
+        meta_node_index: number
     ): void {
-        this.paramValuesInfo[configIndex][metaNodeIndex][
-            paramIndex
+        this.param_values_info[config_index][meta_node_index][
+            param_index
         ].pop();
         this.updateConfiguratiosPerConfig();
     }
 
     private genDefaultConfig(): any[] {
-        let defaultPipelineConfig = [];
+        let default_pipeline_config = [];
         for (
-            var metaNode = 0;
-            metaNode < this.metaNodeIds.length;
-            metaNode++
+            var meta_node = 0;
+            meta_node < this.meta_node_ids.length;
+            meta_node++
         ) {
-            let defaultMetaNodeConfig = [];
-            var noParams = this.paramValueIds[metaNode].length;
-            for (var paramValue = 0; paramValue < noParams; paramValue++) {
-                let paramConfig = [];
-                paramConfig.push(
-                    this.paramValueDefaultValues[metaNode][paramValue]
+            let default_meta_node_config = [];
+            var no_params = this.param_value_ids[meta_node].length;
+            for (var param_value = 0; param_value < no_params; param_value++) {
+                let param_config = [];
+                param_config.push(
+                    this.param_value_default_values[meta_node][param_value]
                 );
-                defaultMetaNodeConfig.push(paramConfig);
+                default_meta_node_config.push(param_config);
             }
-            defaultPipelineConfig.push(defaultMetaNodeConfig);
+            default_pipeline_config.push(default_meta_node_config);
         }
-        return defaultPipelineConfig;
+        return default_pipeline_config;
     }
     addNewDefaultConfig(): void {
-        this.paramValuesInfo.push(this.genDefaultConfig());
+        this.param_values_info.push(this.genDefaultConfig());
     }
 
     insertConfig(index: number): void {
         if (!this.freeze) {
-            let arr1 = this.paramValuesInfo.slice(0, index + 1);
-            let arr2 = this.paramValuesInfo.slice(
+            let arr1 = this.param_values_info.slice(0, index + 1);
+            let arr2 = this.param_values_info.slice(
                 index + 1,
-                this.paramValuesInfo.length
+                this.param_values_info.length
             );
             arr1.push(this.genDefaultConfig());
-            this.paramValuesInfo = arr1.concat(arr2);
+            this.param_values_info = arr1.concat(arr2);
             this.convert();
         }
     }
 
     copyConfig(index: number): void {
         if (!this.freeze) {
-            let arr1 = this.paramValuesInfo.slice(0, index + 1);
-            let arr2 = this.paramValuesInfo.slice(
+            let arr1 = this.param_values_info.slice(0, index + 1);
+            let arr2 = this.param_values_info.slice(
                 index + 1,
-                this.paramValuesInfo.length
+                this.param_values_info.length
             );
             let ob = cloneDeep(arr1[index]);
             arr1.push(ob);
-            this.paramValuesInfo = arr1.concat(arr2);
+            this.param_values_info = arr1.concat(arr2);
             this.convert();
         }
     }
 
     removeConfig(index: number): void {
         if (!this.freeze) {
-            let arr1 = this.paramValuesInfo.slice(0, index + 1);
-            let arr2 = this.paramValuesInfo.slice(
+            let arr1 = this.param_values_info.slice(0, index + 1);
+            let arr2 = this.param_values_info.slice(
                 index + 1,
-                this.paramValuesInfo.length
+                this.param_values_info.length
             );
             arr1.pop();
-            this.paramValuesInfo = arr1.concat(arr2);
-            this.noConfigs -= 1;
+            this.param_values_info = arr1.concat(arr2);
+            this.no_configs -= 1;
             this.convert();
         }
     }
     removeLastConfig(): void {
         if (!this.freeze) {
-            this.paramValuesInfo.pop();
+            this.param_values_info.pop();
         }
     }
 
     updateConfiguratiosPerConfig(): void {
-        this.configurationsPerConfig = [];
-        for (var config = 0; config < this.noConfigs; config++) {
+        this.configurations_per_config = [];
+        for (var config = 0; config < this.no_configs; config++) {
             var num = 1;
             for (
-                var metaNode = 0;
-                metaNode < this.metaNodeIds.length;
-                metaNode++
+                var meta_node = 0;
+                meta_node < this.meta_node_ids.length;
+                meta_node++
             ) {
-                var noParams = this.paramValueIds[metaNode].length;
+                var no_params = this.param_value_ids[meta_node].length;
                 for (
-                    var paramValue = 0;
-                    paramValue < noParams;
-                    paramValue++
+                    var param_value = 0;
+                    param_value < no_params;
+                    param_value++
                 ) {
                     var counter = 0;
-                    for (let value of this.paramValuesInfo[config][metaNode][
-                        paramValue
+                    for (let value of this.param_values_info[config][meta_node][
+                        param_value
                     ]) {
                         if (value != undefined) {
                             counter++;
@@ -453,34 +453,34 @@ export default class ConfigureTemplate extends Vue {
                     num = num * counter;
                 }
             }
-            this.configurationsPerConfig[config] = num;
+            this.configurations_per_config[config] = num;
         }
         let total = 0;
-        for (const configs of this.configurationsPerConfig) {
+        for (const configs of this.configurations_per_config) {
             total += configs;
         }
         this.totalConfigurations = total;
     }
 
-    onMetaNodeCardClicked(metaNodeId: string, noConfigs: number): void {
-        this.currentMetaNodeId = metaNodeId;
+    onMetaNodeCardClicked(meta_node_id: string, no_configs: number): void {
+        this.current_meta_node_id = meta_node_id;
         let debug = true;
-        for (var i = 0; i < this.metaNodeIds.length; i++) {
-            if (metaNodeId == this.metaNodeIds[i]) {
+        for (var i = 0; i < this.meta_node_ids.length; i++) {
+            if (meta_node_id == this.meta_node_ids[i]) {
                 debug = false;
-                this.currentMetaNodeIndex = i;
+                this.current_meta_node_index = i;
             }
         }
         if (debug) {
             console.log("WARNING: META NODE ID NOT FOUND");
         }
-        this.noConfigs = noConfigs;
-        this.detailledView = true;
+        this.no_configs = no_configs;
+        this.detailled_view = true;
     }
 
     goBack(): void {
-        if (this.detailledView) {
-            this.detailledView = false;
+        if (this.detailled_view) {
+            this.detailled_view = false;
         } else {
             if (this.freeze) {
                 this.$router.push(`/executions`);
@@ -497,7 +497,7 @@ export default class ConfigureTemplate extends Vue {
         };
         for (
             var configIndex = 0;
-            configIndex < this.paramValuesInfo.length;
+            configIndex < this.param_values_info.length;
             configIndex++
         ) {
             let empty = false;
@@ -506,29 +506,29 @@ export default class ConfigureTemplate extends Vue {
             };
             for (
                 var metaNodeIndex = 0;
-                metaNodeIndex < this.paramValuesInfo[configIndex].length;
+                metaNodeIndex < this.param_values_info[configIndex].length;
                 metaNodeIndex++
             ) {
                 let metaNodeConfig: api.MetaNodeConfig = {
-                    id: this.metaNodeIds[metaNodeIndex],
+                    id: this.meta_node_ids[metaNodeIndex],
                     extendedParams: [],
                 };
                 for (
                     var configParamIndex = 0;
                     configParamIndex <
-                    this.paramValuesInfo[configIndex][metaNodeIndex].length;
+                    this.param_values_info[configIndex][metaNodeIndex].length;
                     configParamIndex++
                 ) {
                     // check if length is bigger than 1
                     // if length == 1, check if value equals default value
                     let extendedParam: api.ConfigParamValues = {
                         identifier:
-                            this.paramValueIds[metaNodeIndex][
+                            this.param_value_ids[metaNodeIndex][
                                 configParamIndex
                             ],
                         values: [],
                     };
-                    for (let paramValue of this.paramValuesInfo[configIndex][
+                    for (let paramValue of this.param_values_info[configIndex][
                         metaNodeIndex
                     ][configParamIndex]) {
                         if (paramValue != undefined) {
