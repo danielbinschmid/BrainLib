@@ -47,16 +47,23 @@
                 />
             </v-container>
         </v-card>
-        <v-btn
-            title="Add variable"
-            icon
-            large
-            @click="addVariable"
-        >
-            <v-icon>
-                mdi-plus
-            </v-icon>
-        </v-btn>
+        <div class="center-container">
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        @click="addVariable"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-plus
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Add variable</span>
+            </v-tooltip>
+        </div>
     </div>
 </template>
 
@@ -134,5 +141,9 @@ export default class ConfigPropertiesOption extends Vue {
 }
 .no-underline {
     margin-top: 0 !important;
+}
+.center-container {
+    display: flex;
+    justify-content: center;
 }
 </style>
