@@ -1,105 +1,113 @@
 <template>
-    <v-container>
-        <v-btn @click="testGetRow">
-        </v-btn>
+    <div>
+        <configure-template v-if="loaded"
+        :meta_nodes="meta_nodes"
+        :freeze="freeze"
+        :pipeline_config_set= "pipeline_config_set"
+        :pipelineId="pipelineId"
+        @execute="executePipeline" />
+        <div v-if="!loaded">
+            loading..
+        </div>
+    </div></template>
 
-        <v-btn @click="testFilter">
-            test filter
-        </v-btn>
-        <heatmap 
-        :v-if="heatmap"
-        :dataFrame="dataFrame"
-        :xAxisColumn="'a'"
-        :yAxisColumn="'b'"
-        :metric="'metric'"
-        :remainderConfig="remainderConfig"/>
-        <linechart 
-        :v-if="!heatmap"
-        :dataFrame="dataFrame"
-        :xAxisColumn="'a'"
-        :yAxisColumn="'b'"
-        :metric="'metric'"
-        :remainderConfig="remainderConfig"/>
-    </v-container>
-</template>
+
 
 <script lang="ts">
 import Vue from "vue";
-import { Component } from "vue-property-decorator";
-import { IPlot, DataFrameEntry, getRows, DataFrameRow, filter_for_remainder_config } from "../data/Plot";
-import * as api from "../data/api";
-import { getSimpleExampleDataFrame } from "../data/ExampleDataFrames";
-import Heatmap from "../components/Heatmap.vue"
-import Linechart from "../components/Linechart.vue"
+import { Component, Watch, Prop } from "vue-property-decorator";
+import ConfigureTemplate from "../components/pipeline-configuration/ConfigureTemplate.vue";
+import {ConfigType } from '@/data/ConfigData';
+import {MetaNode, ConfigParam } from '@/data/ConfigData';
+import * as api from "@/data/api";
+import { getMetaPipelineConfigSchema } from "@/api";
 @Component({
     name: "Configure",
-    components: {Heatmap, Linechart},
+    components:  {
+        ConfigureTemplate
+    },
 })
+
+
 export default class Configure extends Vue {
-    // test
 
-    private heatmap = false;
-    private remainderConfig = [
-            {
-                column: "x",
-                value: 3
-            },
-            {
-                column: "y",
-                value: 4
+    @Prop()
+    private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
+
+    private freeze = false;
+
+    private loaded = false;
+    private meta_nodes: MetaNode[] =  []
+
+
+    convertToMetaNodeList(pipeline_schema: api.MetaPipelineConfigSchema): void {
+        for (let node_schema of pipeline_schema.metaNodeConfigSchemas) {
+            let params: ConfigParam[] = []
+            
+            for (let param_id of Object.keys(node_schema.configSchema)){
+                let converted_type: ConfigType;
+                switch(node_schema.configSchema[param_id].type) { 
+                    case "int": { 
+                        converted_type = ConfigType.INT
+                        break; 
+                    } 
+                    case "str": {
+                        converted_type = ConfigType.STRING
+                        break;
+                    } 
+                    case "float": { 
+                        converted_type = ConfigType.FLOAT
+                        break;
+                    } 
+                    case "bool": { 
+                        converted_type = ConfigType.BOOL
+                        break; 
+                    } 
+                    case "List[int]": { 
+                        converted_type = ConfigType.INT_LIST
+                        break; 
+                    } 
+                    case "List[str]": {
+                        converted_type = ConfigType.STRING_LIST
+                        break;
+                    } 
+                    case "List[float]": { 
+                        converted_type = ConfigType.FLOAT_LIST
+                        break;
+                    } 
+                    case "List[bool]": { 
+                        converted_type = ConfigType.BOOL_LIST
+                        break; 
+                    } 
+                    default: { 
+                        //TODO: raise error
+                        console.log("ERROR: type not specified.")
+                        converted_type = ConfigType.BOOL
+                    } 
+                }    
+                params.push({param_id: node_schema.configSchema[param_id].identifier, type: converted_type, default_value: node_schema.configSchema[param_id].defaultValue})
             }
-        ]
-
-    private dataFrame: api.DataFrame = getSimpleExampleDataFrame();
-
-
-
-    private testGetRow(): void {
-        this.dataFrame = getSimpleExampleDataFrame()
-        let remaindingConfig = [
-            {
-                column: "x",
-                value: 3
-            },
-            {
-                column: "y",
-                value: 4
-            }
-        ]
-        let something = getRows(this.dataFrame, ["a", "b"], ["metric"], remaindingConfig)
-        console.log(something)
-
-
-        for (let row of something) {
-            console.log(row.keys.entries["metric"].value)
+            this.meta_nodes.push({id:node_schema.id, params: params})
         }
-
     }
 
-    private testFilter(): void {
-        this.dataFrame = getSimpleExampleDataFrame()
-        let remaindingConfig = [
-            {
-                column: "x",
-                value: 3
-            },
-            {
-                column: "y",
-                value: 4
-            }
-        ]
-        let something = filter_for_remainder_config(this.dataFrame, ["a", "b"], ["metric"], remaindingConfig)
-        console.log("FILTERED")
-        console.log(something)
-        console.log("FILTERED")
+    /**
+     * Pipeline id from route
+     */
+    private get pipelineId(): string {
+        return this.$route.params.id;
+    }
 
-        for (let row of something.data) {
-            console.log(row)
+    async mounted(): Promise<void> {
+        const schema = await getMetaPipelineConfigSchema(this.pipelineId);
+        if (schema != undefined) {
+            this.convertToMetaNodeList(schema);
+            this.loaded = true;
         }
+    }
 
-
-        
-
+    executePipeline(configSet: api.MetaPipelineConfigSet): void {
+        this.$emit("execute", configSet);
     }
 
 }

@@ -14,6 +14,9 @@ setup(
         "brainlib.pipeline.profiling",
         "brainlib.pipeline.execution",
         "brainlib.vsa",
+        "brainlib.vsa.stores",
+        "brainlib.vsa.bsc",
+        "brainlib.vsa.mapi",
         "brainlib.dsl",
     ],
     package_data={
@@ -34,6 +37,7 @@ setup(
         "dacite",
         "pandas",
         "cloudpickle",
+        "scipy",
     ],
     classifiers=[
         "Programming Language :: Python :: 3.8",

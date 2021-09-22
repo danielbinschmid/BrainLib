@@ -44,6 +44,13 @@ export class NamedNode extends BaseNode {
     public canEditName = true;
 
     /**
+     * Checks if this Node can be removed
+     */
+    public get canBeRemoved(): boolean {
+        return false;
+    }
+
+    /**
      * Gets the name in string form
      */
     public get name(): string {

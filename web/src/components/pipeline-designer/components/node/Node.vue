@@ -1,5 +1,5 @@
 <template>
-    <v-card :id="data.id" :class="classes" :style="styles">
+    <v-card :id="data.id" :class="classes" :style="styles" :elevation="elevation">
         <div class="__title" @mousedown.self.stop="startDrag" @contextmenu.self.prevent="openContextMenu">
             <div 
                 style="display: flex" 
@@ -85,9 +85,9 @@
                 </template>
             </div>
 
-            <div style="display: flex">
+            <div class="input-output-container">
                 <!-- Inputs -->
-                <div class="__inputs column">
+                <div class="__inputs column mr-1">
                     <component
                         :class="{
                             'body-1': true,
@@ -101,7 +101,7 @@
                     ></component>
                 </div>
                 <!-- Outputs -->
-                <div class="__outputs column">
+                <div class="__outputs column ml-1">
                     <component
                         :class="{
                             'body-1': true,
@@ -144,6 +144,7 @@ export default class NodeView extends Vue {
     plugin!: ViewPlugin;
     @Inject("selectedNodeViews")
     selectedNodeViews!: NodeView[];
+    isDragging = false;
     draggingStartPosition: IPosition | null = null;
     draggingStartPoint: IPosition | null = null;
     renaming = false;
@@ -154,14 +155,23 @@ export default class NodeView extends Vue {
         y: 0,
         items: [
             { value: "rename", label: "Rename", disabledFunction: () => !this.data.canEditName },
-            { value: "delete", label: "Delete" },
+            { value: "delete", label: "Delete", disabledFunction: () => !this.data.canBeRemoved },
         ],
     };
+    get elevation(): number {
+        if (this.isDragging) {
+            return 24;
+        } else if (this.selected) {
+            return 15;
+        } else {
+            return 5;
+        }
+    }
     get classes() {
         return {
             "node": true,
             "--selected": this.selected,
-            "--dragging": !!this.draggingStartPoint,
+            "--dragging": this.isDragging,
             "--two-column": !!this.data.twoColumn,
             [`--type-${this.data.type.replace(" ", "-")}`]: true,
             [this.data.customClasses]: true,
@@ -216,6 +226,7 @@ export default class NodeView extends Vue {
         this.$emit("select", this);
     }
     stopDrag() {
+        this.isDragging = false;
         this.selectedNodeViews.forEach((elem: any) => {
             elem.draggingStartPoint = null;
             elem.draggingStartPosition = null;
@@ -224,6 +235,7 @@ export default class NodeView extends Vue {
         });
     }
     handleMove(ev: MouseEvent) {
+        this.isDragging = true;
         this.selectedNodeViews.forEach((elem: any) => {
             if (elem.draggingStartPoint) {
                 const dx = ev.screenX - elem.draggingStartPoint.x;
@@ -266,15 +278,20 @@ export default class NodeView extends Vue {
 }
 </script>
 <style>
+.input-output-container {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    width: 100%;
+}
+
 .column {
-    flex: 0 0 50%;
+    min-width: 0px;
 }
 
 .column span {
     text-overflow: ellipsis;
     overflow: hidden;
     display: block;
-    max-width: 80px;
     white-space: nowrap;
 }
 
@@ -297,6 +314,26 @@ export default class NodeView extends Vue {
 }
 .white-v-text-field input {
     color: white !important;
+}
+
+.node {
+    filter: unset !important;
+}
+
+.node-interface.--output {
+    padding-right: 0.2em !important;
+}
+
+.node-interface.--input {
+    padding-left: 0.2em !important;
+}
+
+.node-interface.--output .__port {
+    right: -0.9em !important;
+}
+
+.node-interface.--input .__port {
+    left: -0.9em !important; 
 }
 
 </style>

@@ -1,9 +1,11 @@
 <template>
     <div>
-        <div class="titlebar my-10">
-            <label class="text-h4">Pipeline Executions</label>
-        </div>
-        <pagination :items="executions">
+        <pagination
+            title="Pipeline Executions"
+            :items="executions"
+            :stringify="stringifyExecution"
+            :orderings="executionOrderings"
+        >
             <template v-slot:default="{ item }">
                 <execution-card :execution="item" />
             </template>
@@ -16,7 +18,7 @@ import { Component } from "vue-property-decorator";
 import Pagination from "../Pagination.vue";
 import ExecutionCard from "../pipeline-executions/ExecutionCard.vue";
 import { Execution } from "../../data/Execution";
-import { getPipelineExecutions } from "../../api";
+import { getAllPipelineExecutions } from "../../api";
 
 @Component({
     name: "ExecutionsLayout",
@@ -28,23 +30,34 @@ import { getPipelineExecutions } from "../../api";
 export default class ExecutionsLayout extends Vue {
     private executions: Execution[] = [];
 
+    private readonly executionOrderings = [
+        {
+            name: "Last updated",
+            order: (items: Execution[]) => items
+        },
+        {
+            name: "Id",
+            order: (items: Execution[]) => items.sort((a, b) => a.id.localeCompare(b.id))
+        }
+    ]
+
     /**
      * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
      */
     private async mounted(): Promise<void> {
-        this.executions = ((await getPipelineExecutions()) ?? []).map(
+        this.executions = ((await getAllPipelineExecutions()) ?? []).map(
             (execution) => ({
                 ...execution,
                 minimized: false,
             })
         );
     }
+
+    /**
+     * Stringifies a pipeline execution
+     */
+    private stringifyExecution(execution: Execution): string {
+        return execution.id + ": " + execution.executionStatus;
+    }
 }
 </script>
-
-<style scoped>
-.titlebar {
-    display: flex;
-    align-items: center;
-}
-</style>

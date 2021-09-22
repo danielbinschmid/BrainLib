@@ -1,4 +1,5 @@
 import { Node } from "@baklavajs/core"
+import * as api from "@/data/api" ;
 
 /**
  * Gets a copy of the position of a Node
@@ -14,16 +15,29 @@ export function positionOfNode(node: Node): { x: number, y: number } {
     }
 }
 
+const nbsp = "\u00A0";
+const zwsp = "\u200b";
+
+/**
+ * Removes non-breaking spaces points and zero-width spaces from the input
+ * 
+ * @param value The string to escapoe
+ * @returns The escaped string
+ */
+function escape(value: string): string {
+    return value.replace(nbsp, "").replace(zwsp, "");
+}
+
 /**
  * Converts a name in an input interface name
  * Input interface have a trailing space character
  * to safely distinguish them from output interfaces
  * 
- * @param name the name of the input interface
+ * @param variable the input variable
  * @returns name with a trailing space character
  */
-export function toInputInterfaceName(name: string): string {
-    return name + " ";
+export function toInputInterfaceName(variable: api.Variable): string {
+    return `${escape(variable.identifier)}:${nbsp}${escape(variable.type)}`;
 }
 
 /**
@@ -31,31 +45,22 @@ export function toInputInterfaceName(name: string): string {
  * Output interface have a leading space character
  * to safely distinguish them from input interfaces
  * 
- * @param name the name of the output interface
+ * @param variable the output variable
  * @returns name with a leading space character
  */
-export function toOutputInterfaceName(name: string): string {
-    return " " + name;
+export function toOutputInterfaceName(variable: api.Variable): string {
+    return `${escape(variable.identifier)}:${nbsp}${escape(variable.type)}${zwsp}`;
 }
 
 /**
- * Converts an input interface name back to the original name
- * by removing the trailing space character
+ * Converts an interface name back to the original name
+ * by removing the type information
  * 
  * @param name the internal input interface name
- * @returns name without the trailing space character
+ * @returns name type information
  */
-export function fromInputInterfaceName(name: string): string {
-    return name.slice(0, -1);
+export function fromInterfaceName(name: string): string {
+    return name.substring(0, name.indexOf(`:${nbsp}`));
 }
 
-/**
- * Converts an output interface name back to the original name
- * by removing the leading space character
- * 
- * @param name the internal output interface name
- * @returns name without the leading space character
- */
-export function fromOutputInterfaceName(name: string): string {
-    return name.substring(1);
-}
+export const nodeInterfaceName = zwsp;

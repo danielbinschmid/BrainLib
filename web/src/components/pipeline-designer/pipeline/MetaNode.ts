@@ -9,11 +9,27 @@ import * as api from "@/data/api"
  * of the beginNode and endNode
  */
 export class MetaNode extends NamedNode {
+    /**
+     * Checks if this Node can be removed
+     */
+    public get canBeRemoved(): boolean {
+        return true;
+    }
 
     /**
      * Function used to switch to the detail view
      */
     private showDetails: (id: string) => any;
+
+    /**
+     * Lookup for input variables
+     */
+    private inputVariableLookup: Map<string, api.Variable>;
+
+    /**
+     * Lookup for output variables
+     */
+     private outputVariableLookup: Map<string, api.Variable>;
 
     /**
      * Creates a new MetaNode
@@ -37,6 +53,17 @@ export class MetaNode extends NamedNode {
             title: "Show Details",
             case: "Detail"
         });
+        this.inputVariableLookup = (inputSchema?.inputVariables ?? []).reduce((map, variable) => {
+            return map.set(variable.identifier, variable);
+        }, new Map<string, api.Variable>());
+        if (outputSchema != undefined && outputSchema.outputVariables.length > 0) {
+            this.outputVariableLookup = (outputSchema.outputVariables[0].variables ?? []).reduce((map, variable) => {
+                return map.set(variable.identifier, variable);
+            }, new Map<string, api.Variable>());
+        } else {
+            this.outputVariableLookup = new Map();
+        }
+        
         this.initAdapters(inputSchema, outputSchema);
     }
 
@@ -50,7 +77,7 @@ export class MetaNode extends NamedNode {
         if (inputSchema != undefined) {
             const inputPropertySet = new Set(inputSchema.inputVariables.map(variable => variable.identifier));
             for (const newProperty of inputPropertySet) {
-                this.addInputInterface(toInputInterfaceName(newProperty), undefined, undefined, {
+                this.addInputInterface(this.toInputInterfaceName(newProperty), undefined, undefined, {
                     type: "Property"
                 });
             }
@@ -58,7 +85,7 @@ export class MetaNode extends NamedNode {
         if (outputSchema != undefined && outputSchema.outputVariables.length > 0) {
             const outputPropertySet = new Set(outputSchema.outputVariables[0].variables?.map(variable => variable.identifier));
             for (const newProperty of outputPropertySet) {
-                this.addOutputInterface(toOutputInterfaceName(newProperty), {
+                this.addOutputInterface(this.toOutputInterfaceName(newProperty), {
                     type: "Property"
                 });
             }
@@ -72,6 +99,30 @@ export class MetaNode extends NamedNode {
      */
     public onButtonClicked(action: string): void {
         this.showDetails(this.id);
+    }
+
+    /**
+     * Converts a name in an input interface name
+     * Input interface have a trailing space character
+     * to safely distinguish them from output interfaces
+     * 
+     * @param name the name of the variable
+     * @returns name with a trailing space character
+     */
+    public toInputInterfaceName(name: string): string {
+        return toInputInterfaceName(this.inputVariableLookup.get(name)!);
+    }
+
+    /**
+     * Converts a name in an output interface name
+     * Output interface have a leading space character
+     * to safely distinguish them from input interfaces
+     * 
+     * @param name the name of the variable
+     * @returns name with a leading space character
+     */
+    public toOutputInterfaceName(name: string): string {
+        return toOutputInterfaceName(this.outputVariableLookup.get(name)!);
     }
 
 }
