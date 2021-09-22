@@ -74,7 +74,7 @@ export default class Connection extends Vue {
 <style>
 .highlight-path {
     pointer-events: all !important;
-    stroke-width: 10px;
+    stroke-width: 8px;
     stroke: transparent;
     fill: transparent;
 }

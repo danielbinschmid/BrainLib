@@ -62,26 +62,8 @@
                         :componentName="option.optionComponent"
                         :node="data"
                         @openSidebar="openSidebar(name)"
+                        class="mb-3"
                     ></component>
-
-                    <portal
-                        :key="'sb_' + name"
-                        to="sidebar"
-                        v-if="
-                            plugin.sidebar.nodeId === data.id &&
-                            plugin.sidebar.optionName === name &&
-                            option.sidebarComponent
-                        "
-                    >
-                        <component
-                            :is="plugin.components.nodeOption"
-                            :key="data.id + name"
-                            :name="name"
-                            :option="option"
-                            :componentName="option.sidebarComponent"
-                            :node="data"
-                        ></component>
-                    </portal>
                 </template>
             </div>
 

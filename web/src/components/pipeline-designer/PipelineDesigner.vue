@@ -23,7 +23,7 @@
 
 <script lang="ts">
 import { Component, Prop, ProvideReactive, Vue, Watch } from "vue-property-decorator";
-import { Editor } from "@baklavajs/core";
+import { Editor, NodeInterface } from "@baklavajs/core";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { OptionPlugin } from "@baklavajs/plugin-options-vue";
 import { InterfaceTypePlugin } from "@baklavajs/plugin-interface-types";
@@ -46,6 +46,7 @@ import { partition, getKeyByValue } from "@/util";
 import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
 import { BaseNode } from "./pipeline/BaseNode";
+import { identity } from "lodash";
 
 @Component({
     components: {
@@ -498,7 +499,7 @@ export default class App extends Vue {
             node.onSchemaChanged(node.schema);
         }
 
-        const configAdapter = new ConfigAdapter(data.configAdapter, this.showSidebar.bind(this));
+        const configAdapter = new ConfigAdapter(data.configAdapter, this.showSidebar.bind(this), this.generateConfig.bind(this));
         this.addNodeAtPos(configAdapter, data.configAdapter.position);
         this.configAdapter = configAdapter;
         outputAdapterLookup.set(data.configAdapter.id, configAdapter);
@@ -644,6 +645,112 @@ export default class App extends Vue {
     }
 
     /**
+     * Automatically generates a config from InputAdapters
+     */
+    private generateConfig(): void {
+        if (this.pipelineDesignerMode == PipelineDesignerMode.DETAILED && this.configAdapter != undefined) {
+            const inputAdapterProperties = partition(this.editor.connections.map(connection => connection.to), inputInterface => inputInterface.parent.id);
+            const adaptersToConnect: {id: string, nodeInterface: NodeInterface, type: string}[] = [];
+            for (const inputAdapter of this.inputAdapters.values()) {
+                const schema = inputAdapter.schema;
+                if (schema != undefined) {
+                    if (inputAdapterProperties.has(inputAdapter.id)) {
+                        const connectedInterfaces = new Set(inputAdapterProperties.get(inputAdapter.id)!
+                            .map(nodeInterface => fromInterfaceName(getKeyByValue(nodeInterface.parent.interfaces, nodeInterface)!)));
+                        for (const variable of schema.inputVariables) {
+                            if (!connectedInterfaces.has(variable.identifier)) {
+                                adaptersToConnect.push({
+                                    id: variable.identifier,
+                                    nodeInterface: inputAdapter.getInterface(inputAdapter.toInputInterfaceName(variable.identifier)),
+                                    type: variable.type
+                                });
+                            }
+                        }
+                    } else {
+                        for (const variable of schema.inputVariables) {
+                            adaptersToConnect.push({
+                                id: variable.identifier,
+                                nodeInterface: inputAdapter.getInterface(inputAdapter.toInputInterfaceName(variable.identifier)),
+                                type: variable.type
+                            });
+                        }
+                    }
+                }
+            }
+            const configTypes = new Set(["str", "int", "float", "bool", "list[str]", "list[int]", "list[float]", "list[bool]"]);
+            const configParams = new Map<string, api.ConfigParam>();
+            const configParamList = this.configAdapter.getData().variables;
+            const newConnections = new Map<string, NodeInterface[]>();
+            for (const configParam of configParamList) {
+                configParams.set(configParam.identifier, configParam);
+            }
+            for (const [name, adapters] of partition(adaptersToConnect.filter(adapter => configTypes.has(adapter.type.toLowerCase())), adapter => adapter.id).entries()) {
+                const adaptersByType = partition(adapters, adapter => adapter.type.toLowerCase());
+                for (const [type, adaptersOfType] of adaptersByType.entries()) {
+                    let paramName: string;
+                    if (configParams.has(`${name}_${type}`) && configParams.get(`${name}_${type}`)!.type.toLowerCase() == type) {
+                        paramName = `${name}_${type}`;
+                    } else if (configParams.has(name) && configParams.get(type)!.type.toLowerCase() == type) {
+                        paramName = name;
+                    } else if (adaptersByType.size == 1) {
+                        configParamList.push({
+                            identifier: name,
+                            type: this.typeToConfigType(type)
+                        });
+                        paramName = name;
+                    } else {
+                        paramName = `${name}_${type}`
+                        configParamList.push({
+                            identifier: paramName,
+                            type: this.typeToConfigType(type)
+                        });
+                    }
+                    newConnections.set(paramName, adaptersOfType.map(adapter => adapter.nodeInterface));
+                }
+            }
+            this.configAdapter.stateChanged(configParamList);
+            for (const [paramName, nodeInterfaces] of newConnections.entries()) {
+                const configInterface = this.configAdapter.getInterface(this.configAdapter.toOutputInterfaceName(paramName));
+                for (const nodeInterface of nodeInterfaces) {
+                    this.editor.addConnection(configInterface, nodeInterface);
+                }
+            }
+        }
+    }
+
+    /**
+     * Converts a type to a config type
+     * 
+     * @param type: The type to convert, should be a config type in lowercase
+     * @returns the converted config type
+     */
+    private typeToConfigType(type: string): "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]" {
+        switch(type) {
+            case "str":
+            case "int":
+            case "float":
+            case "bool": {
+                return type;
+            }
+            case "list[str]": {
+                return "List[str]";
+            }
+            case "list[int]": {
+                return "List[int]";
+            }
+            case "list[float]": {
+                return "List[float]";
+            }
+            case "list[bool": {
+                return "List[bool]";
+            }
+            default: {
+                throw Error("unknown type");
+            }
+        }
+    }
+
+    /**
      * Called whenever the ConfigVariables in the sidebar change
      * calls onConfigVariablesChanged on the affected ConfigAdapter
      * 
@@ -776,3 +883,7 @@ export default class App extends Vue {
     background-color: var(--v-error-base) !important;
 }
 </style>
+
+function fromPropertyName(id: string): any {
+    throw new Error("Function not implemented.");
+}
