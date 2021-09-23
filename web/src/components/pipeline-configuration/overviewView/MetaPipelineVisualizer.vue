@@ -1,48 +1,35 @@
 <template>
-    <v-container class="nopadding">
-            <div v-for="(element, index) in metaNodeNames" 
-                    :key="index" 
-                    class="horizontal-element"
-                    :id= "element"
-                    :style="{width: 50 + '%'}"
-            >
+    <div>
+        <div
+            v-for="(element, index) in metaNodeNames"
+            :key="index"
+            class="horizontal-element"
+            :id="element"
+            :style="{ width: 50 + '%' }"
+        >
             <!--
                 for each meta node
             -->
-                <div
-                    class="horizontal-element-inline"
-                    :id= "element + '-metaNode'"
-                >
+            <div class="horizontal-element-inline" :id="element + '-metaNode'">
                 <!--
                     meta node card
                 -->
-                    <v-hover v-slot="{ hover }" >
-                        <v-card 
+                <v-hover v-slot="{ hover }">
+                    <v-card
                         class="meta-node"
                         :elevation="hover ? 12 : 2"
-                        @click="onMetaNodeCard(element)">
+                        @click="onMetaNodeCard(element)"
+                    >
                         <v-spacer></v-spacer>
-                            <v-card-title class="justify-center">
-                                {{ element }}
-                            </v-card-title>
+                        <v-card-title class="justify-center">
+                            {{ element }}
+                        </v-card-title>
                         <v-spacer></v-spacer>
-                        </v-card>
-                    </v-hover>
-                </div>
-               <!-- 
-                <div
-                    class="horizontal-element m-3"
-                    :id= "element + '-arrow'"
-                    v-if="index != metaNodeNames.length - 1"
-                >
-                    <v-icon>
-                        mdi-arrow-right
-                    </v-icon>
-                </div>
-                -->
+                    </v-card>
+                </v-hover>
             </div>
-    </v-container>
-    
+        </div>
+    </div>
 </template>
 
 
@@ -52,25 +39,29 @@ import { Component, Prop } from "vue-property-decorator";
 
 @Component({
     name: "pipeline-config-overview",
-    components:  {},
+    components: {},
 })
-
-
 export default class MetaPipelineVisualizer extends Vue {
     @Prop()
-    metaNodeNames!: string[]
+    metaNodeNames!: string[];
 
     private cardWidth = 25;
 
     private vert = true;
     mounted(): void {
         if (this.metaNodeNames.length < 4) {
-            this.cardWidth =  Math.floor(100 / this.metaNodeNames.length); 
+            this.cardWidth = Math.floor(100 / this.metaNodeNames.length);
         }
-        this.$emit("offset-width_", document.getElementById(this.metaNodeNames[0] + '-arrow'));
+        this.$emit(
+            "offset-width_",
+            document.getElementById(this.metaNodeNames[0] + "-arrow")
+        );
         Vue.nextTick(() => {
-            this.$emit("offset-width_", document.getElementById(this.metaNodeNames[0] + '-arrow'));
-        })
+            this.$emit(
+                "offset-width_",
+                document.getElementById(this.metaNodeNames[0] + "-arrow")
+            );
+        });
     }
 
     onMetaNodeCard(element: string): void {
@@ -82,16 +73,6 @@ export default class MetaPipelineVisualizer extends Vue {
 <style scoped>
 .card-text {
     min-width: none;
-}
-.nopadding {
-      display: flex;
-  flex-direction: row;
-    padding-left: 0%;
-    padding-right: 0%;
-    margin-left: 0%;
-    margin-right: 0%;
-    max-width: none;
-    min-width: 1000px;
 }
 .meta-node {
     margin: auto;

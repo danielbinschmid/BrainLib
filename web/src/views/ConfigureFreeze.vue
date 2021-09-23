@@ -84,7 +84,7 @@ export default class ConfigureFreeze extends Vue {
                         console.log("ERROR: type not specified.")
                         convertedType = ConfigType.BOOL
                     } 
-                }    
+                }
                 params.push({paramId: nodeSchema.configSchema[paramId].identifier, type: convertedType, defaultValue: nodeSchema.configSchema[paramId].defaultValue})
             }
             this.metaNodes.push({id:nodeSchema.id, params: params})

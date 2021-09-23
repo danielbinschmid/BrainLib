@@ -1,18 +1,18 @@
 <template>
     <div>
-            <v-hover>
-                <v-btn class="fold-symbol2" @click="add()" :style="{width: canvasWidth + 'px', height: '40px'}">
-                    <v-row>
-                        <v-col v-for="i in noArrows" :key="i">
-                            <v-icon>
-                                mdi-table-row-plus-after
-                            </v-icon>  
-                        </v-col>
-                    </v-row>
-                    
-                </v-btn>
-            </v-hover>
-        
+        <v-hover>
+            <v-btn
+                class="fold-symbol2"
+                @click="add()"
+                :style="{ width: canvasWidth + 'px', height: '40px' }"
+            >
+                <v-row>
+                    <v-col v-for="i in noArrows" :key="i">
+                        <v-icon> mdi-table-row-plus-after </v-icon>
+                    </v-col>
+                </v-row>
+            </v-btn>
+        </v-hover>
     </div>
 </template>
 
@@ -31,9 +31,9 @@ export default class AddNewConfig extends Vue {
 
     @Prop()
     private canvasWidth!: number;
-add(): void {
-    this.$emit("add");
-}
+    add(): void {
+        this.$emit("add");
+    }
 }
 </script>
 

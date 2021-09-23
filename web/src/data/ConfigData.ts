@@ -2,14 +2,14 @@ import { Config } from "vuetify";
 
 
 export enum ConfigType {
+    STRING = "str",
     INT = "int",
     FLOAT = "float",
     BOOL = "bool",
-    STRING = "string",
     INTLIST = "List[int]",
     FLOATLIST = "List[float]",
     BOOLLIST = "List[bool]",
-    STRINGLIST = "List[string]",
+    STRINGLIST = "List[str]",
 }
 
 

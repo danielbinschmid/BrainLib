@@ -1,5 +1,5 @@
 <template>
-    <v-container class="no-margin">
+    <div>
 
         <v-card class="title-card">
             <v-card-title class="justify-center">
@@ -103,7 +103,7 @@
                 </v-col>
             </v-row>
         </div>
-    </v-container>
+    </div>
 </template>
 
 <script lang="ts">
@@ -251,13 +251,16 @@ export default class DetailedConfigView extends Vue {
 }
 </script>
 
-<style>
-.left {
-    position: fixed;
+<style scoped>
+.indent-col {
+    display: inline-block;
+    width: 5%;
+    max-width: 10%;
 }
 
-.no-margin {
-    max-width: none;
+.inline-col {
+    display: inline-block;
+    width: 5%;
 }
 
 .title-card {
@@ -283,5 +286,13 @@ export default class DetailedConfigView extends Vue {
 
 .divider {
     color: blue;
+}
+
+.indent-col .indent {
+    width: fit-content;
+    display: block;
+    color: rgb(54, 133, 252);
+    margin-left: auto;
+    margin-right: auto;
 }
 </style>

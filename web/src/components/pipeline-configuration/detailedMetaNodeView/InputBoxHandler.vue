@@ -1,49 +1,55 @@
 <template>
     <v-container>
         <v-row v-for="(value, index) in values" :key="index + paramId">
-            <input-box :paramType="paramType" :value="value"
-            :freeze="freeze"
-            @changedValue="onChangedValue(index, $event)"/>
+            <input-box
+                :paramType="paramType"
+                :value="value"
+                :freeze="freeze"
+                @changedValue="onChangedValue(index, $event)"
+            />
         </v-row>
-        <v-row :style="{margin:'0px'}">
-            <v-col>
-            </v-col> 
+        <v-row :style="{ margin: '0px' }">
+            <v-col> </v-col>
         </v-row>
-        <v-row :style="{margin:'0px'}">
+        <v-row :style="{ margin: '0px' }">
             <v-col>
                 <div class="middle">
                     <v-tooltip bottom>
-							<template v-slot:activator="{ on, attrs }">
-								<v-btn icon @click="onAddDefault()"
-                                    :disabled="freeze"
-                                    color="blue"
-									v-bind="attrs"
-									v-on="on">
-									<v-icon large>
-										mdi-shape-rectangle-plus
-									</v-icon>
-								</v-btn>
-							</template>
-							<span>add</span>
-						</v-tooltip>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                icon
+                                @click="onAddDefault()"
+                                :disabled="freeze"
+                                color="blue"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon large>
+                                    mdi-shape-rectangle-plus
+                                </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>add</span>
+                    </v-tooltip>
                 </div>
             </v-col>
 
             <v-col>
                 <div class="middle">
                     <v-tooltip bottom>
-							<template v-slot:activator="{ on, attrs }">
-								<v-btn icon @click="onRemove()"
-                                    :disabled="freeze"
-									v-bind="attrs"
-									v-on="on">
-									<v-icon>
-										mdi-close-thick
-									</v-icon>
-								</v-btn>
-							</template>
-							<span>remove last</span>
-						</v-tooltip>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                icon
+                                @click="onRemove()"
+                                :disabled="freeze"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-close-thick </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>remove last</span>
+                    </v-tooltip>
                 </div>
             </v-col>
         </v-row>
@@ -54,13 +60,12 @@
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
 import InputBox from "./InputBox.vue";
-import {ConfigType } from '@/data/ConfigData'
-import {ParamValue} from '@/data/ConfigData'
+import { ConfigType } from "@/data/ConfigData";
+import { ParamValue } from "@/data/ConfigData";
 @Component({
     name: "input-box-handler",
-    components:  {InputBox},
+    components: { InputBox },
 })
-
 export default class InputBoxHandler extends Vue {
     @Prop()
     private noValues!: number;
@@ -72,41 +77,40 @@ export default class InputBoxHandler extends Vue {
     private paramType!: ConfigType;
 
     @Prop()
-    private values!: string[]
+    private values!: string[];
 
     @Prop()
     private freeze!: boolean;
 
     onAddDefault(): void {
         if (!this.freeze) {
-            switch(this.paramType) { 
-                case ConfigType.INT: { 
+            switch (this.paramType) {
+                case ConfigType.INT: {
                     this.$emit("addedValue", undefined);
-                    break; 
-                } 
+                    break;
+                }
                 case ConfigType.FLOAT: {
                     this.$emit("addedValue", undefined);
                     break;
-                } 
-                case ConfigType.STRING: { 
+                }
+                case ConfigType.STRING: {
                     this.$emit("addedValue", undefined);
                     break;
-                } 
-                case ConfigType.BOOL: { 
+                }
+                case ConfigType.BOOL: {
                     this.$emit("addedValue", undefined);
-                    break; 
-                } 
-                default: { 
+                    break;
+                }
+                default: {
                     this.$emit("addedValue", undefined);
-                    break; 
-                } 
-            } 
+                    break;
+                }
+            }
         }
-           
     }
 
     onChangedValue(index: number, value: string): void {
-        this.$emit("changedValue", {index: index, value: value});
+        this.$emit("changedValue", { index: index, value: value });
     }
     onRemove(): void {
         if (!this.freeze) {

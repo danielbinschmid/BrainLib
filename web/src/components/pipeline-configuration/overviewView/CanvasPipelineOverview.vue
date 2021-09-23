@@ -1,7 +1,7 @@
 <template>
-    <v-container>
+    <div>
         <canvas :id="'canvas' + configIndex"  :width="canvasWidth" :height="canvasHeight" />
-    </v-container>
+    </div>
 </template>
 
 <script lang="ts">
@@ -221,9 +221,3 @@ export default class CanvasPipelineOverview extends Vue {
     }
 }
 </script>
-
-<style scoped>
-.canvas {
-    height: 100%;
-}
-</style>

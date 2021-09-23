@@ -1,5 +1,5 @@
 <template>
-    <v-container class="no-margin">
+    <div>
         <div class="outer-wrapper">
             <div class="wrapper" :style="{ width: viewWidth + 'vw' }">
                 <v-row no-gutters>
@@ -112,7 +112,7 @@
                 </v-row>
             </div>
         </div>
-    </v-container>
+    </div>
 </template>
 
 <script lang="ts">
@@ -219,7 +219,7 @@ export default class PipelineConfigOverview extends Vue {
     }
 }
 </script>
-<style>
+<style scoped>
 .outer-wrapper {
     min-width: none;
 }
@@ -247,20 +247,4 @@ export default class PipelineConfigOverview extends Vue {
     margin-right: auto;
 }
 
-.indent-col .indent2 {
-    width: fit-content;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.horizontal-scroll {
-    bottom: 0px;
-
-    width: 100%;
-    white-space: nowrap;
-}
-
-.no-margin {
-    max-width: none;
-}
 </style>

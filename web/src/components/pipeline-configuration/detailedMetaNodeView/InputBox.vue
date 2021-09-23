@@ -8,22 +8,8 @@
                 :label="paramType"
                 :disabled="freeze"
                 :value="value"
-                :prefix="isList ? listPrefix: ''"
-                :suffix="isList ? listSuffix: ''"
-                filled
-                v-model="textField"
-                :error="manualError"
-                dense
-                :rules="isList ? [rules.typeCheck]: [rules.required, rules.typeCheck]"
-                prepend-icon="mdi-checkbox-blank-circle-outline"
-            ></v-text-field>
-
-            <v-text-field v-if="paramType == stringType"
-                :label="paramType"
-                :value="value"
-                :disabled="freeze"
-                prefix='"'
-                suffix='"'
+                :prefix="isList ? '[': ''"
+                :suffix="isList ? ']': ''"
                 filled
                 v-model="textField"
                 :error="manualError"
@@ -52,36 +38,17 @@ export default class InputBox extends Vue {
     private value!: string;
 
     @Prop()
-    private otherValues!: string[];
-
-    @Prop()
     private freeze!: boolean;
-    
-    private intList = ConfigType.INTLIST;
-    private floatList = ConfigType.FLOATLIST;
-    private stringList = ConfigType.STRINGLIST;
-    private boolList = ConfigType.BOOLLIST;
-    private intType = ConfigType.INT;
-    private floatType = ConfigType.FLOAT
-    private stringType = ConfigType.STRING;
-    private boolType = ConfigType.BOOL;
-
-    private isList = false;
-
-    private listPrefix = "[";
-    private listSuffix = "]";
 
     private textField = "";
 
     private manualError = false;
 
+    private get isList(): boolean {
+       return this.paramType.substring(0,5) == "List["
+    }
 
     mounted(): void {
-
-        if (this.paramType == ConfigType.INTLIST || this.paramType == ConfigType.FLOATLIST || this.paramType == ConfigType.BOOLLIST || this.paramType == ConfigType.STRINGLIST){
-            this.isList = true
-        }
-
         if (this.value == undefined) {
             this.manualError = true;
         } else if (this.paramType == ConfigType.STRINGLIST) {
@@ -120,7 +87,6 @@ export default class InputBox extends Vue {
                     const pattern = /^(T|F|true|false|True|False|0|1)$/
                     return pattern.test(value) || 'E.g. T for true, F for false' 
                 } 
-                // (a((\s)*\,(\s)*a)*)?
                 case ConfigType.INTLIST: { 
                     const pattern = /^((([+-]?)(([1-9])([0-9])*)|0)((\s)*,(\s)*(([+-]?)(([1-9])([0-9])*)|0))*)?$/
                     return pattern.test(value) || 'Invalid int list element.' 

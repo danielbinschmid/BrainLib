@@ -43,7 +43,6 @@
             -->
             <!--  <canvas id="canvas" :width="canvasWidth" height="500" /> -->
             <canvas-pipeline-overview :canvasWidth="canvasWidth" 
-            class="canvas"
             :style="{height: this.canvasHeight + 'px'}"
             :paramValuesInfoConfigSpecific="configParamValueInfo"
             :configIndex="configIndex"
@@ -135,17 +134,5 @@ export default class MetaPipelineConfig extends Vue {
     position: absolute;
     left: 50%;
     bottom: 0;
-}
-
-.canvas {
-    margin-left: 0%;
-    margin-right: 0%;
-    padding-left: 0%;
-    padding-right: 0%;
-    margin-top: 0%;
-    margin-bottom: 0%;
-    padding-top: 0%;
-    padding-bottom: 0%;
-
 }
 </style>
