@@ -13,7 +13,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import { IPlot, DataFrameEntry, getRows, DataFrameRow } from "../../data/Plot";
+import { IPlot, DataFrameEntry, getRows, DataFrameRow, RemainderConfig } from "../../data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
 import { getSimpleExampleDataFrame, getExampleDataFrame} from "../../data/ExampleDataFrames";
@@ -72,7 +72,7 @@ export default class LineChart extends Vue {
         // map data frame to all series data
 
         // {keys: DataFrameEntry[], metrics: DataFrameEntry[]}[]
-        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(this.dataFrame, [this.xAxisColumn, this.yAxisColumn], [this.metric], this.remainderConfig)
+        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(this.dataFrame, [this.xAxisColumn, this.yAxisColumn], [this.metric], [{entries: this.remainderConfig}])
         let seriesData: {
         name: string;
         data: { x: string; y: number }[];

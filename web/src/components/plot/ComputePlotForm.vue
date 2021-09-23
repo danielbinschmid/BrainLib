@@ -129,7 +129,7 @@ import { PlotType } from "../../data/PlotType";
 import {
     DataFrameEntry,
     DataFrameRow,
-    filter_for_remainder_config,
+    filterForRemainderConfig,
 } from "../../data/Plot";
 
 /**
@@ -243,7 +243,7 @@ export default class ComputePlotForm extends Vue {
         metricColumns: string[],
         remainderConfig: DataFrameEntry[]
     ): FormInput.IFormInput[] {
-        dataFrame = filter_for_remainder_config(
+        dataFrame = filterForRemainderConfig(
             dataFrame,
             keyColumns,
             metricColumns,
