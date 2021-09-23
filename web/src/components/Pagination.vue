@@ -58,7 +58,7 @@
                 :total-visible="6"
             ></v-pagination>
             <v-select
-                v-model="pageSize"
+                v-model="pageSizeProp"
                 :items="pageSizes"
                 item-text="key"
                 item-value="value"
@@ -72,7 +72,7 @@
 <script lang="ts">
 import Vue from "vue";
 import Component from "vue-class-component";
-import { Prop, Watch } from "vue-property-decorator";
+import { Prop, PropSync, Watch } from "vue-property-decorator";
 import PageTitle from "./PageTitle.vue";
 
 /**
@@ -110,6 +110,9 @@ export default class Pagination extends Vue {
      */
     @Prop()
     private orderings!: {name: string, order: (elements: any[]) => any[]}[]
+
+    @PropSync("pageSize")
+    private pageSizeProp!: number;
 
     /**
      * Items for the v-select 
@@ -161,10 +164,6 @@ export default class Pagination extends Vue {
      * The internal current page index, indexed from 1
      */
     private internalPage = 1;
-    /**
-     * The current page size
-     */
-    private pageSize = 5;
 
     /**
      * Getter for the page, indexed from 0
@@ -184,28 +183,28 @@ export default class Pagination extends Vue {
      * The current page count
      */
     private get paginationLength(): number {
-        return Math.ceil(this.sortedFilteredItems.length / this.pageSize);
+        return Math.ceil(this.sortedFilteredItems.length / this.pageSizeProp);
     }
 
     /**
      * The first index displayed
      */
     private get startIndex(): number {
-        return this.page * this.pageSize;
+        return this.page * this.pageSizeProp;
     }
 
     /**
      * Gets the items on the current page
      */
     private get currentItems(): any[] {
-        return this.sortedFilteredItems.slice(this.startIndex, this.startIndex + this.pageSize);
+        return this.sortedFilteredItems.slice(this.startIndex, this.startIndex + this.pageSizeProp);
     }
 
     /**
      * If the amount of items per page is changed, the page size needs to be adapted.
      * Updates the page, so that the current first item will still be displayed
      */
-    @Watch("pageSize")
+    @Watch("pageSizeProp")
     private handlePageSizeChanged(newSize: number, oldSize: number): void {
         const currentFirstItem = this.page * oldSize;
         this.page = Math.floor(currentFirstItem / newSize);

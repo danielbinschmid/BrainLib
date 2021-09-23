@@ -5,6 +5,7 @@
             :items="pipelines"
             :stringify="stringifyPipeline"
             :orderings="pipelineOrderings"
+            :pageSize.sync="pipelinesPageSize"
         >
             <template v-slot:append-title>
                 <v-tooltip bottom>
@@ -114,6 +115,20 @@ export default class PipelinesLayout extends Vue {
      */
     private stringifyPipeline(pipeline: Pipeline): string {
         return pipeline.id + ": " + pipeline.description;
+    }
+
+    /**
+     * Getter for the page size
+     */
+    private get pipelinesPageSize(): number {
+        return this.$store.state.pipelinesPageSize;
+    }
+
+    /**
+     * Setter for the page size
+     */
+    private set pipelinesPageSize(value: number) {
+        this.$store.commit("setPipelinesPageSize", value);
     }
 }
 </script>

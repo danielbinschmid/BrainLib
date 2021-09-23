@@ -5,6 +5,7 @@
             :items="executions"
             :stringify="stringifyExecution"
             :orderings="executionOrderings"
+            :pageSize.sync="executionsPageSize"
         >
             <template v-slot:default="{ item }">
                 <execution-card :execution="item" />
@@ -58,6 +59,20 @@ export default class ExecutionsLayout extends Vue {
      */
     private stringifyExecution(execution: Execution): string {
         return execution.id + ": " + execution.executionStatus;
+    }
+
+    /**
+     * Getter for the page size
+     */
+    private get executionsPageSize(): number {
+        return this.$store.state.executionsPageSize;
+    }
+
+    /**
+     * Setter for the page size
+     */
+    private set executionsPageSize(value: number) {
+        this.$store.commit("setExecutionsPageSize", value);
     }
 }
 </script>
