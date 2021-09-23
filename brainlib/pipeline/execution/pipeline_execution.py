@@ -118,9 +118,10 @@ def execute_pipeline(
             config.profiling_interfere_types,
         )
         execution.result = execution_result
-    except ExecutionFailedException as e:
+    except Exception as e:
         execution.failure_message = str(e)
         execution.status = PipelineExecutionStatus.FAILED
+        raise e
 
 
 def _execute_pipeline_on_instance(
