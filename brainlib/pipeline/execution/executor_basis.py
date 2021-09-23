@@ -171,12 +171,9 @@ class ExecutorBasis(abc.ABC):
 
         global_key_result_mappings: List[KeyResultMapping] = []
         while len(self._tasks) > 0:
-            try:
-                executed_task, output, case, profiling_results = self.get_task_result(
-                    self._tasks
-                )
-            except TaskExecutionException as e:
-                raise ExecutionFailedException(f"Execution failed with: {e}")
+            executed_task, output, case, profiling_results = self.get_task_result(
+                self._tasks
+            )
             exec_node = self._tasks.pop(executed_task)
             for profiling_result in profiling_results:
                 meta_node = self._pipeline.nodes[exec_node.node].meta_node
