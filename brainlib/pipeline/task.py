@@ -163,16 +163,20 @@ class RawTask(Task):
         outputs = self.schema.task_function(**task_input)
         result = {}
         case = None
-        if len(self.schema.output_variables[None]) > 1:
-            if len(outputs) != len(self.schema.output_variables[None]):
-                raise MissingOutputException(
-                    f"Missing output for task of schema {self.schema.id}: "
-                    + f"expected: {len(self.schema.output_variables[None])}, found: {len(outputs)}"
-                )
-            for i, output_var in enumerate(self.schema.output_variables[case]):
-                result[output_var.identifier] = outputs[i]
-        elif len(self.schema.output_variables[None]) == 1:
-            result[self.schema.output_variables[case][0].identifier] = outputs
+        if (
+            self.schema.output_variables is not None
+            and len(self.schema.output_variables) > 0
+        ):
+            if len(self.schema.output_variables[None]) > 1:
+                if len(outputs) != len(self.schema.output_variables[None]):
+                    raise MissingOutputException(
+                        f"Missing output for task of schema {self.schema.id}: "
+                        + f"expected: {len(self.schema.output_variables[None])}, found: {len(outputs)}"
+                    )
+                for i, output_var in enumerate(self.schema.output_variables[case]):
+                    result[output_var.identifier] = outputs[i]
+            else:
+                result[self.schema.output_variables[case][0].identifier] = outputs
         return result, None
 
 
@@ -223,7 +227,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
         func,
         result_acceptor_param,
         input_variables=input_annotations,
-        output_variables=output_annotations,
+        output_variables=output_annotations if return_types is not None else None,
     )
 
 
