@@ -347,7 +347,7 @@ class _PipelineExecution:
     nodes: Dict[Node, ExecutionNode]
     """A list of nodes which can be executed in this context"""
     _sub_nodes: Dict[Node, ExecutionNode]
-    """Nodes which alredy have input, but require further splits
+    """Nodes which already have input, but require further splits
     Are later copied into sub PiplineExecutions"""
     _super_execution: Optional[_PipelineExecution]
     """The execution context which contains this PipelineExecution"""
@@ -355,9 +355,9 @@ class _PipelineExecution:
     """If there is a super_execution, the index of this PipelineExcution
     in the super execution"""
     _split_count: Optional[int]
-    """If there is a super_execution, the total amount of subexections"""
+    """If there is a super_execution, the total amount of subexecutions"""
     _sub_executions: defaultdict[Node, List[_PipelineExecution]]
-    """Sub executions that were created by dynamic splits"""
+    """Subexecutions that were created by dynamic splits"""
     pipeline: ParsedPipeline
     """ParsedPipeline which is executed"""
     _dynamic_split_marker_stack: DynamicSplitMarkerStack
@@ -377,7 +377,7 @@ class _PipelineExecution:
         """Creates a new PipelineExecution
 
         Is used to execute a part of a pipeline and
-        create new sub executions when dynamic splits occur.
+        create new subexecutions when dynamic splits occur.
         Also creates new ExecutionNodes.
 
         Args:
@@ -437,13 +437,13 @@ class _PipelineExecution:
     ) -> Dict[Any, ExecutionNode]:
         """Updates ExecutionNode inputs with results
 
-        Evaluates, which Tasks can be executed next based on
+        Evaluates which Tasks can be executed next based on
         obtained results from an execution node.
         Creates new subexecutions if necessary, and updates
         super_execution if necessary.
 
         Args:
-            execution_node: The execution node from which the results comes from.
+            execution_node: The execution node from which the results come from.
             result: The obtained result with an optional select case.
 
         Returns:
@@ -477,11 +477,11 @@ class _PipelineExecution:
     ) -> None:
         """Updates a connection with results, in case of no split/merge
 
-        Creates new sub executions if necessary
+        Creates new subexecutions if necessary
 
         Args:
             connection: The connection which is updated
-            new_sub_executions: A dict with new sub executions, used to register new sub executions
+            new_sub_executions: A dict with new subexecutions, used to register new subexecutions
             node: The Node which was executed
             results: The results of the execution, used to update the foreign node of connection
             tasks:
@@ -713,7 +713,7 @@ class _PipelineExecution:
     def _find_split_end_properties(
         self, output_property: OutputProperty
     ) -> Set[InputProperty]:
-        """Finds the Properties were a dynamic split ends
+        """Finds the Properties where a dynamic split ends
 
         Can be used to skip the part of the pipeline which is in a dynamic
         split context, and therefore executed in a subexecution
