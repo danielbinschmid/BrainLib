@@ -24,7 +24,7 @@ from .configuration.meta_pipeline_config_set_like import MetaPipelineConfigSetLi
 from .node import Node
 from .node_schema import NodeSchema, default_node_schema
 from .property import Property, InputProperty, OutputProperty
-from .task import Task, TaskExtended, DefaultTask, TaskExecutionException
+from .task import Task, TaskExtended, DefaultTask
 from .task import (
     Task,
     TaskExtended,
