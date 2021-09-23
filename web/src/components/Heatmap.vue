@@ -13,7 +13,7 @@ import { Component, Prop } from "vue-property-decorator";
 import { IPlot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
 import * as form from "../components/plot/form";
 import * as api from "../data/api";
-import { getSimpleExampleDataFrame } from "../data/ExampleDataFrames";
+import { getSimpleExampleDataFrame, getExampleDataFrame} from "../data/ExampleDataFrames";
 
 
 @Component({
@@ -23,30 +23,33 @@ export default class Heatmap extends Vue {
     /**
      * Data frame which contains the needed data for rendering the plot.
      */
-    private dataFrame: api.DataFrame = getSimpleExampleDataFrame();
+    private dataFrame: api.DataFrame = getExampleDataFrame();
     //@Prop()
     //dataFrame!: api.DataFrame;
 
-    private xAxisColumn ="a";
+    private xAxisColumn ="l:gold_truth_lang";
     //@Prop()
     //private xAxisColumn!: string;
-
-    private yAxisColumn= "b";
+    private yAxisColumn= "l:estimated_lang";
     //@Prop()
     //private yAxisColumn!: string;
 
-    private metric = "metric";
+    private metric = "classifcation_hits";
     //@Prop()
     //private metric!: string
 
     private remainderConfig: DataFrameEntry[] = [
             {
-                column: "x",
-                value: 3
+                column: "c:VSA",
+                value: "BSC"
             },
             {
-                column: "y",
-                value: 4
+                column: "c:dimension",
+                value: 5000
+            },
+            {
+                column: "c:encoding",
+                value: "n-gram"
             }
         ]
     //@Prop()

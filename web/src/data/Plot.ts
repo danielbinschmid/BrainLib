@@ -192,11 +192,22 @@ export function getRows(
                                 passed = false;
                             }
                         }
+
+                        // check whether the metrics are not None
+                        for (const metricColumnTitle of metricColumns) {
+                            if (rowEntry.entries[metricColumnTitle].value == "" 
+                                || rowEntry.entries[metricColumnTitle].value == undefined
+                                || rowEntry.entries[metricColumnTitle].value == null) {
+                                    passed = false;
+                                }
+                        } 
+
                         if (passed) {
                             for (const keyColumnTitle of keyColumns) {
                                 keysForCase.entries[keyColumnTitle] = {column: rowEntry.entries[keyColumnTitle].column, value: rowEntry.entries[keyColumnTitle].value }
                             }
                             for (const metricColumnTitle of metricColumns) {
+                                if (rowEntry.entries)
                                 metricsForCase.entries[metricColumnTitle] = {column: rowEntry.entries[metricColumnTitle].column, value: rowEntry.entries[metricColumnTitle].value} 
                             } 
                         }

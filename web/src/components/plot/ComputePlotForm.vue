@@ -1,105 +1,121 @@
 <template>
-  <div>
-    <v-form>
-      <v-container fluid>
-        <v-card v-bind:class="[!isInSidebar ? 'pa-md-10' : 'pa-md-2']">
-          <v-row>
-            <v-col>
-              <v-row v-show="!isInSidebar">
-                <v-col>
-                  <input-renderer
-                    @currentValue="dataFrameInput = $event"
-                    :formInput="getDataFrameInput"
-                  />
-                </v-col>
-                <v-col>
-                  <input-renderer
-                    @currentValue="nameInput = $event"
-                    :formInput="getNameInput"
-                  />
-                </v-col>
-                <v-col>
-                  <input-renderer
-                    @currentValue="typeOfPlotInput = $event"
-                    :formInput="typeOfPlotOptions"
-                  />
-                </v-col>
-              </v-row>
-              <v-row v-show="isInSidebar">
-                <v-col>
-                  <input-renderer
-                    @currentValue="dataFrameInput = $event"
-                    :formInput="getDataFrameInput"
-                  />
-                </v-col>
-              </v-row>
-              <v-row v-show="isInSidebar">
-                <v-col>
-                  <input-renderer
-                    @currentValue="nameInput = $event"
-                    :formInput="getNameInput"
-                  />
-                </v-col>
-              </v-row>
-              <v-row v-show="isInSidebar">
-                <v-col>
-                  <input-renderer
-                    @currentValue="typeOfPlotInput = $event"
-                    :formInput="typeOfPlotOptions"
-                  />
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col v-for="input in visibleDefaultMetrics" :key="input.name">
-                  <input-renderer
-                    @currentValue="formOnChange"
-                    :formInput="input"
-                  />
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col v-for="input in visibleOtherMetrics" :key="input.name">
-                  <input-renderer
-                    @currentValue="formOnChange"
-                    :formInput="input"
-                  />
-                </v-col>
-              </v-row>
-              <div v-if="duplicateValueResolverIsNeeded()">
-                <v-alert type="info">
-                  Duplicate values have to be resolved before plot creation.
-                </v-alert>
-                <v-row>
-                  <v-col>
-                    <input-renderer
-                      @currentValue="formOnChange"
-                      :formInput="duplicateResolvers"
-                    />
-                  </v-col>
-                </v-row>
-                <v-row v-if="duplicateResolvers.model === 'Remainder config'">
-                  <v-col
-                    v-for="(input, index) in calculateCurrentRemainderOptions()"
-                    :key="index"
-                  >
-                    <input-renderer
-                      @currentValue="formOnChange"
-                      :formInput="input"
-                    />
-                  </v-col>
-                </v-row>
-              </div>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>
-              <v-btn color="accent" @click="compute">Compute</v-btn>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-form>
-  </div>
+    <div>
+        <v-form>
+            <v-container fluid>
+                <v-card v-bind:class="[!isInSidebar ? 'pa-md-10' : 'pa-md-2']">
+                    <v-row>
+                        <v-col>
+                            <v-row v-show="!isInSidebar">
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="dataFrameInput = $event"
+                                        :formInput="getDataFrameInput"
+                                    />
+                                </v-col>
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="nameInput = $event"
+                                        :formInput="getNameInput"
+                                    />
+                                </v-col>
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="typeOfPlotInput = $event"
+                                        :formInput="typeOfPlotOptions"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="isInSidebar">
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="dataFrameInput = $event"
+                                        :formInput="getDataFrameInput"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="isInSidebar">
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="nameInput = $event"
+                                        :formInput="getNameInput"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row v-show="isInSidebar">
+                                <v-col>
+                                    <input-renderer
+                                        @currentValue="typeOfPlotInput = $event"
+                                        :formInput="typeOfPlotOptions"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row>
+                                <v-col
+                                    v-for="input in visibleDefaultMetrics"
+                                    :key="input.name"
+                                >
+                                    <input-renderer
+                                        @currentValue="formOnChange"
+                                        :formInput="input"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <v-row>
+                                <v-col
+                                    v-for="input in visibleOtherMetrics"
+                                    :key="input.name"
+                                >
+                                    <input-renderer
+                                        @currentValue="formOnChange"
+                                        :formInput="input"
+                                    />
+                                </v-col>
+                            </v-row>
+                            <div v-if="duplicateValueResolverIsNeeded()">
+                                <v-alert type="info">
+                                    Duplicate values have to be resolved before
+                                    plot creation.
+                                </v-alert>
+                                <v-row>
+                                    <v-col>
+                                        <input-renderer
+                                            @currentValue="formOnChange"
+                                            :formInput="duplicateResolvers"
+                                        />
+                                    </v-col>
+                                </v-row>
+                                <v-row
+                                    v-if="
+                                        duplicateResolvers.model ===
+                                        'Remainder config'
+                                    "
+                                >
+                                    <v-col
+                                        v-for="(
+                                            input, index
+                                        ) in calculateCurrentRemainderOptions()"
+                                        :key="index"
+                                    >
+                                        <input-renderer
+                                            @currentValue="formOnChange"
+                                            :formInput="input"
+                                        />
+                                    </v-col>
+                                </v-row>
+                            </div>
+                        </v-col>
+                    </v-row>
+                    <v-row>
+                        <v-col>
+                            <v-btn color="accent" @click="compute"
+                                >Compute</v-btn
+                            >
+                        </v-col>
+                    </v-row>
+                </v-card>
+            </v-container>
+        </v-form>
+    </div>
 </template>
 
 <script lang="ts">
@@ -110,7 +126,11 @@ import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
 import * as api from "../../data/api";
 import { PlotType } from "../../data/PlotType";
-import { DataFrameEntry, DataFrameRow, filter_for_remainder_config } from "../../data/Plot";
+import {
+    DataFrameEntry,
+    DataFrameRow,
+    filter_for_remainder_config,
+} from "../../data/Plot";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -164,19 +184,29 @@ export default class ComputePlotForm extends Vue {
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
 
     private duplicateResolvers: FormInput.IFormInput =
-        FormInput.generateAutocomplete("Available duplicate resolvers", ["Remainder config", "Average"], true, true);
+        FormInput.generateAutocomplete(
+            "Available duplicate resolvers",
+            ["Remainder config", "Average"],
+            true,
+            true
+        );
 
-    private remainderOptions!: FormInput.IFormInput[]
+    private remainderOptions!: FormInput.IFormInput[];
 
-    mockRemainderParameters():
-        FormInput.IFormInput[] {
-        const mockSet1: Set<string | number | boolean | string[] | number[] | boolean[]> = new Set();
+    mockRemainderParameters(): FormInput.IFormInput[] {
+        const mockSet1: Set<
+            string | number | boolean | string[] | number[] | boolean[]
+        > = new Set();
         mockSet1.add("1");
         mockSet1.add("2");
-        const mockSet2: Set<string | number | boolean | string[] | number[] | boolean[]> = new Set();
+        const mockSet2: Set<
+            string | number | boolean | string[] | number[] | boolean[]
+        > = new Set();
         mockSet1.add("3");
         mockSet1.add("4");
-        const mockSet3: Set<string | number | boolean | string[] | number[] | boolean[]> = new Set();
+        const mockSet3: Set<
+            string | number | boolean | string[] | number[] | boolean[]
+        > = new Set();
         mockSet1.add("1");
         mockSet1.add("2");
         mockSet1.add("3");
@@ -185,16 +215,16 @@ export default class ComputePlotForm extends Vue {
         const mockList2 = Array.from(mockSet1);
         const mockList3 = Array.from(mockSet1);
 
-        let mockRemainderParameters: FormInput.IFormInput[] = []
-        mockRemainderParameters.push(FormInput.generateAutocomplete(
-            "a", mockList1, true, true
-        ))
-        mockRemainderParameters.push(FormInput.generateAutocomplete(
-            "b", mockList2, true, true
-        ))
-        mockRemainderParameters.push(FormInput.generateAutocomplete(
-            "c", mockList3, true, true
-        ))
+        let mockRemainderParameters: FormInput.IFormInput[] = [];
+        mockRemainderParameters.push(
+            FormInput.generateAutocomplete("a", mockList1, true, true)
+        );
+        mockRemainderParameters.push(
+            FormInput.generateAutocomplete("b", mockList2, true, true)
+        );
+        mockRemainderParameters.push(
+            FormInput.generateAutocomplete("c", mockList3, true, true)
+        );
 
         return mockRemainderParameters;
     }
@@ -211,21 +241,27 @@ export default class ComputePlotForm extends Vue {
         dataFrame: api.DataFrame,
         keyColumns: string[],
         metricColumns: string[],
-        remainderConfig: DataFrameEntry[],
+        remainderConfig: DataFrameEntry[]
     ): FormInput.IFormInput[] {
-        dataFrame = filter_for_remainder_config(dataFrame, keyColumns, metricColumns, remainderConfig);
-
+        dataFrame = filter_for_remainder_config(
+            dataFrame,
+            keyColumns,
+            metricColumns,
+            remainderConfig
+        );
 
         let resulting_input_renderer_values: {
-        [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
-        }= {};
+            [name: string]: Set<
+                string | number | boolean | string[] | number[] | boolean[]
+            >;
+        } = {};
 
-        let columnsWithoutKeyColumns: string[] = []
+        let columnsWithoutKeyColumns: string[] = [];
 
         for (const key in dataFrame.data[0]) {
-          if (!keyColumns.includes(key) && !metricColumns.includes(key)) {
-            columnsWithoutKeyColumns.push(key)
-          }
+            if (!keyColumns.includes(key) && !metricColumns.includes(key)) {
+                columnsWithoutKeyColumns.push(key);
+            }
         }
 
         for (const column of columnsWithoutKeyColumns) {
@@ -234,11 +270,13 @@ export default class ComputePlotForm extends Vue {
 
         for (const entry of dataFrame.data) {
             for (const column of columnsWithoutKeyColumns) {
-                resulting_input_renderer_values[column].add(entry[column])
+                resulting_input_renderer_values[column].add(entry[column]);
             }
         }
 
-        return this.convertInputRendererValuesToFormInput(resulting_input_renderer_values);
+        return this.convertInputRendererValuesToFormInput(
+            resulting_input_renderer_values
+        );
     }
 
     /**
@@ -246,26 +284,31 @@ export default class ComputePlotForm extends Vue {
      * @params inputRendererValues
      * @returns
      */
-    convertInputRendererValuesToFormInput(
-        inputRendererValues: {
-        [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
-        }
-        ): FormInput.IFormInput[] {
-        let remainderParameters: FormInput.IFormInput[] = []
+    convertInputRendererValuesToFormInput(inputRendererValues: {
+        [name: string]: Set<
+            string | number | boolean | string[] | number[] | boolean[]
+        >;
+    }): FormInput.IFormInput[] {
+        let remainderParameters: FormInput.IFormInput[] = [];
         for (const inputRendererValue in inputRendererValues) {
-            const inputRendererValueList = Array.from(inputRendererValues[inputRendererValue])
+            const inputRendererValueList = Array.from(
+                inputRendererValues[inputRendererValue]
+            );
             remainderParameters.push(
                 FormInput.generateAutocomplete(
-                    inputRendererValue, inputRendererValueList, true, true
+                    inputRendererValue,
+                    inputRendererValueList,
+                    true,
+                    true
                 )
-            )
+            );
         }
 
-        return remainderParameters
+        return remainderParameters;
     }
     calculateCurrentRemainderOptions(): FormInput.IFormInput[] {
-        let keyColumns: string[] = []
-        let metricColumns: string[] = []
+        let keyColumns: string[] = [];
+        let metricColumns: string[] = [];
 
         for (const data of this.visibleDefaultMetrics) {
             if (data.visible) {
@@ -278,26 +321,25 @@ export default class ComputePlotForm extends Vue {
             }
         }
 
-        let remainderConfig: DataFrameEntry[] = []
-        if (this.remainderOptions != undefined){
-          for (const data of this.remainderOptions) {
-            if (data.visible) {
-                remainderConfig.push(
-                    {
-                        column:data.name,
-                        value:data.model
-                    }
-                );
+        let remainderConfig: DataFrameEntry[] = [];
+        if (this.remainderOptions != undefined) {
+            for (const data of this.remainderOptions) {
+                if (data.visible) {
+                    remainderConfig.push({
+                        column: data.name,
+                        value: data.model,
+                    });
+                }
             }
-          }
         }
 
-        const remainderOptions: FormInput.IFormInput[]  = this.calculateRemainderOptions(
-            this.dataFrame,
-            keyColumns,
-            metricColumns,
-            remainderConfig,
-        )
+        const remainderOptions: FormInput.IFormInput[] =
+            this.calculateRemainderOptions(
+                this.dataFrame,
+                keyColumns,
+                metricColumns,
+                remainderConfig
+            );
 
         return remainderOptions;
     }
@@ -306,15 +348,14 @@ export default class ComputePlotForm extends Vue {
         return true;
     }
 
-
     /**
      * Get the data for plot computation out of the form, only if
      * all required inputs are filled out.
      */
     compute(): void {
         //if (this.isFormComplete()) {
-          //  this.$emit("compute", this.typeOfPlotOptions.model);
-        //} 
+        //  this.$emit("compute", this.typeOfPlotOptions.model);
+        //}
         this.$emit("compute", this.typeOfPlotOptions.model);
     }
 
