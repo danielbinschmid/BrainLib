@@ -217,7 +217,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         @generate_node_schema
         def failing_task(x: int) -> int:
             if x == 1:
-                raise TaskExecutionException("This node failed!")
+                raise Exception("This node failed!")
             else:
                 return x
 
