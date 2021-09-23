@@ -1,31 +1,32 @@
 <template>
     <div>
         <line-chart v-if="plot.type == 'Line Chart'" />
-        <confusion-matrix
-            v-if="plot.type == 'Confusion Matrix'"
+        <confusion-matrix v-if="plot.type == 'Confusion Matrix'" :plot="plot" />
+        <heatmap v-if="plot.type == 'Heat Map'" />
+        <scatter-plot
+            v-if="plot.type == 'Scatter Plot'"
+            :dataFrame="dataFrame"
             :plot="plot"
         />
-        <heatmap v-if="plot.type == 'Heat Map'" />
-        <scatter-plot v-if="plot.type == 'Scatter Plot'" />
-        <bar-chart v-if="plot.type == 'Bar Chart'"/>
+        <bar-chart
+            v-if="plot.type == 'Bar Chart'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
     </div>
 </template>
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop, Watch } from "vue-property-decorator";
 import * as api from "../../data/api";
-import { IPlot } from "../../data/Plot";
+import { Component, Prop } from "vue-property-decorator";
+import { Plot } from "../../data/Plot";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import LineChart from "./LineChart.vue";
 import Heatmap from "../../components/Heatmap.vue";
-import BarChart from "./BarChart.vue";
+import { getDataFrame } from "../../api";
 import ScatterPlot from "./ScatterPlot.vue";
-/*import Component from "vue-class-component";
-import { Prop, Watch } from "vue-property-decorator";
-import ConfusionMatrix from "../components/ConfusionMatrix.vue";
-import { IPlot } from "../data/Plot";
-import * as api from "../data/api";*/
+import BarChart from "./BarChart.vue";
 
 /**
  * Component for rendering the different plots, depending on the selected type on the Web UI.
@@ -37,7 +38,7 @@ import * as api from "../data/api";*/
         LineChart,
         Heatmap,
         BarChart,
-        ScatterPlot
+        ScatterPlot,
     },
 })
 export default class PlotRenderer extends Vue {
@@ -45,7 +46,7 @@ export default class PlotRenderer extends Vue {
      * Type of plot (e.g. line chart), which should be rendered by the PlotRenderer.
      */
     @Prop({ type: Object })
-    plot!: IPlot;
+    plot!: Plot;
 
     /**
      * Data frame containing the data for plot rendering.
@@ -53,9 +54,41 @@ export default class PlotRenderer extends Vue {
     @Prop()
     dataFrame!: api.DataFrame;
 
-    @Watch("this.plot.type")
-    test(): void {
-        console.log(this.plot.type);
+    private selectedDataFrame: api.DataFrame = {
+        id: "",
+        data: [],
+        dataType: {},
+    };
+
+    /**
+     * Get the id of the data frame.
+     *
+     * @returns the id of the data frame
+     */
+    private getDataFrameID(): string {
+        return String(this.plot.data["DataFrame"]) ?? "";
+    }
+
+    /**
+     * Get the data frame.
+     */
+    private async requestDataFrame(): Promise<void> {
+        if (this.plot != undefined) {
+            this.selectedDataFrame = (await getDataFrame(
+                this.getDataFrameID()
+            )) ?? {
+                id: "",
+                data: [],
+                dataType: {},
+            };
+        }
+    }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.requestDataFrame();
     }
 }
 </script>

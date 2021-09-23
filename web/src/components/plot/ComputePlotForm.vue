@@ -131,6 +131,7 @@ import {
     DataFrameRow,
     filter_for_remainder_config,
 } from "../../data/Plot";
+import { getAllPipelineExecutions, getDataFrame } from "../../api";
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -159,6 +160,13 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     isInSidebar!: boolean;
+    private executionStatus: api.PipelineExecutionStatus[] = [];
+    private availableDataFrameIDs: string[] = [];
+    private selectedDataFrame: api.DataFrame = {
+        id: "",
+        data: [],
+        dataType: {},
+    };
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -353,10 +361,15 @@ export default class ComputePlotForm extends Vue {
      * all required inputs are filled out.
      */
     compute(): void {
-        //if (this.isFormComplete()) {
-        //  this.$emit("compute", this.typeOfPlotOptions.model);
-        //}
-        this.$emit("compute", this.typeOfPlotOptions.model);
+        let plot: api.Plot = {
+            id: this.plotNameAlreadyExists(),
+            executionID: "",
+            type: String(this.typeOfPlotInput.model),
+            data: this.getFormData(),
+        };
+        if (this.isFormComplete()) {
+            this.$emit("compute", plot);
+        }
     }
 
     /**
@@ -401,6 +414,15 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
+     * Getter for the current selected data frame ID.
+     *
+     * @returns the current selected data frame ID
+     */
+    get getSelectedDataFrameID(): string {
+        return this.getDataFrameInput.model.toString();
+    }
+
+    /**
      * Getter for the visible form inputs in other metrics.
      */
     get visibleOtherMetrics(): FormInput.IFormInput[] {
@@ -422,10 +444,10 @@ export default class ComputePlotForm extends Vue {
     isFormComplete(): boolean {
         let complete = true;
 
-        for (let key of this.getFormData().keys()) {
+        for (let key of Object.keys(this.getFormData())) {
             if (
-                this.getFormData().get(key) == undefined ||
-                this.getFormData().get(key) == ""
+                this.getFormData()[key] == undefined ||
+                this.getFormData()[key] == ""
             ) {
                 complete = false;
             }
@@ -463,28 +485,22 @@ export default class ComputePlotForm extends Vue {
      *
      * @returns a map of all filled in data in the form
      */
-    getFormData(): Map<
-        string,
-        string | number | boolean | string[] | number[] | boolean[]
-    > {
-        const formData: Map<
-            string,
-            string | number | boolean | string[] | number[] | boolean[]
-        > = new Map();
+    getFormData(): { [name: string]: any } {
+        const formData: { [name: string]: any } = {};
 
-        formData.set(this.getDataFrameInput.name, this.getDataFrameInput.model);
-        formData.set(this.getNameInput.name, this.plotNameAlreadyExists());
-        formData.set(this.typeOfPlotOptions.name, this.typeOfPlotOptions.model);
+        formData[this.getDataFrameInput.name] = this.getDataFrameInput.model;
+        formData[this.getNameInput.name] = this.plotNameAlreadyExists();
+        formData[this.typeOfPlotOptions.name] = this.typeOfPlotOptions.model;
 
         for (const data of this.formInputs.default) {
             if (data.visible) {
-                formData.set(data.name, data.model);
+                formData[data.name] = data.model;
             }
         }
 
         for (const data of this.formInputs.otherMetrics) {
             if (data.visible) {
-                formData.set(data.name, data.model);
+                formData[data.name] = data.model;
             }
         }
 
@@ -523,6 +539,56 @@ export default class ComputePlotForm extends Vue {
                 otherMetrics: [],
             };
         }
+    }
+
+    /**
+     * Get all available data frame IDs.
+     *
+     * @returns a array of all data frame IDs
+     */
+    private getAvailableDataFrameIDs(): string[] {
+        const availableIDs: string[] = [];
+
+        for (let execution of this.executionStatus) {
+            const dataFrameID = execution.dataFrameID;
+            if (dataFrameID != undefined) {
+                availableIDs.push(dataFrameID);
+            }
+        }
+
+        return availableIDs;
+    }
+
+    /**
+     * Get the selected data frame.
+     */
+    @Watch("dataFrameInput.model")
+    private async requestSelectedDataFrame(): Promise<void> {
+        if (this.availableDataFrameIDs.length > 0) {
+            if (
+                this.availableDataFrameIDs.includes(this.getSelectedDataFrameID)
+            ) {
+                this.selectedDataFrame = (await getDataFrame(
+                    this.getSelectedDataFrameID
+                )) ?? {
+                    id: "",
+                    data: [],
+                    dataType: {},
+                };
+            }
+        }
+    }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.executionStatus = ((await getAllPipelineExecutions()) ?? []).map(
+            (execution) => ({
+                ...execution,
+            })
+        );
+        this.availableDataFrameIDs = this.getAvailableDataFrameIDs();
     }
 }
 </script>

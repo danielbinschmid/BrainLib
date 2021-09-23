@@ -10,7 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { IPlot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
+import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
 import * as form from "../components/plot/form";
 import * as api from "../data/api";
 import { getSimpleExampleDataFrame, getExampleDataFrame} from "../data/ExampleDataFrames";

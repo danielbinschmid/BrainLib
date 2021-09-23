@@ -32,10 +32,10 @@
                                         class="card-title-flex-box"
                                         v-bind="attrs"
                                         v-on="on"
-                                        >{{ activePlot.name }}</span
+                                        >{{ nameOfPlot }}</span
                                     >
                                 </template>
-                                <span>{{ activePlot.name }}</span>
+                                <span>{{ nameOfPlot }}</span>
                             </v-tooltip>
 
                             <v-btn icon @click="closeEditView" color="white">
@@ -58,7 +58,7 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import ComputePlotForm from "./ComputePlotForm.vue";
-import { IPlot } from "../../data/Plot";
+import { Plot } from "../../data/Plot";
 import * as api from "../../data/api";
 import PlotRenderer from "./PlotRenderer.vue";
 
@@ -77,7 +77,7 @@ export default class PlotEditView extends Vue {
      * Active plot, which is shown in the edit view.
      */
     @Prop({ type: Object })
-    activePlot!: IPlot;
+    activePlot!: Plot;
 
     /**
      * Data frame containing the data for plot rendering.
@@ -90,6 +90,18 @@ export default class PlotEditView extends Vue {
      */
     closeEditView(): void {
         this.$emit("closePlot");
+    }
+
+    /**
+     * Getter for the plot name.
+     */
+    private get nameOfPlot(): string {
+        const name = this.activePlot.data["Name of Plot"];
+        if (name != undefined) {
+            return String(name);
+        } else {
+            return "";
+        }
     }
 }
 </script>

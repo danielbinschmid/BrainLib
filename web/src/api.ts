@@ -108,11 +108,11 @@ export async function getExecution(
  * @param id the id of the MetaPipeline
  * @returns The corresponding MetaPipelineConfigSchema if found, otherwise undefined
  */
- export async function getMetaPipelineConfigSchema(id: string): Promise<api.MetaPipelineConfigSchema | undefined> {
+export async function getMetaPipelineConfigSchema(id: string): Promise<api.MetaPipelineConfigSchema | undefined> {
     try {
         const result = await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/config-schema`);
         return result.data
-    } catch(e) {
+    } catch (e) {
         //TODO error notification
         return undefined
     }
@@ -167,17 +167,17 @@ export async function addMetaPipeline(
  * @param pipelineId the id of the pipeline
  * @param configSet the configuration set of the execution for the pipeline
  */
- export async function addExecution(
+export async function addExecution(
     executionId: string,
     pipelineId: string,
     configSet: api.MetaPipelineConfigSet
 ): Promise<void> {
     try {
-        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(pipelineId)}/executions`, 
-        {
-            id: executionId, 
-            config: configSet
-        });
+        await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(pipelineId)}/executions`,
+            {
+                id: executionId,
+                config: configSet
+            });
     } catch {
         //TODO error notification
     }
@@ -218,22 +218,20 @@ export async function validatePipelineById(
         //TODO error notification
     }
 }
-/*
- * Makes a get request to the api to get a data frame by id
+
+/**
+ * Gets a DataFrame by id
  * 
- * @param id the id of the data frame to get
- * @returns the DataFrame
+ * @param id the id of the DataFrame
+ * @returns The DataFrame if found, otherwise undefined
  */
-export async function getDataFrame(id: number): Promise<api.DataFrame | undefined> {
-    if (id) {
-        try {
-            const response = await axios.get(`/api/data-frames/${id}`);
-            return response.data;
-        } catch {
-            return undefined;
-        }
-    } else {
-        return undefined;
+export async function getDataFrame(id: string): Promise<api.DataFrame | undefined> {
+    try {
+        const result = await axios.get(`/api/data-frames/${fixedEncodeURIComponent(id)}`);
+        return result.data
+    } catch (e) {
+        //TODO error notification
+        return undefined
     }
 }
 
@@ -243,7 +241,7 @@ export async function getDataFrame(id: number): Promise<api.DataFrame | undefine
  * @returns True if the id is still available, otherwise false
  */
 export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
-    if(!id) {
+    if (!id) {
         return false;
     }
     try {
@@ -265,7 +263,7 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
 export async function isPipelineExecutionIdAvailable(
     id: string
 ): Promise<boolean> {
-    if(!id) {
+    if (!id) {
         return false;
     }
     try {
@@ -282,15 +280,15 @@ export async function isPipelineExecutionIdAvailable(
 }
 
 /**
- * Makes a get request to the api to get a pipeline execution by id
+ * Makes a get request to the api to get a pipeline execution status by id
  * 
- * @param id the id of the pipeline execution to get
+ * @param id the id of the pipeline execution status to get
  * @returns the PipelineExecution
  */
-export async function getPipelineExecution(id: string): Promise<api.PipelineExecution | undefined> {
+export async function getExecutionStatus(id: string): Promise<api.PipelineExecution | undefined> {
     if (id) {
         try {
-            const response = await axios.get(`/api/pipeline-execution/${fixedEncodeURIComponent(id)}`);
+            const response = await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
             return response.data;
         } catch {
             return undefined;
@@ -310,6 +308,81 @@ export async function getAllPipelineExecutions(): Promise<api.PipelineExecutionS
         return (await axios.get("/api/pipeline-executions")).data.array
     } catch {
         return undefined
+    }
+}
+
+/*
+ * Gets all plots and returns them as array of Plot.
+ * 
+ * @returns An array of all Plot
+ */
+export async function getPlots(): Promise<api.Plot[] | undefined> {
+    try {
+        return (await axios.get("/api/plots")).data.array
+    } catch {
+        return undefined
+    }
+}
+
+/**
+ * Adds a Plot
+ *
+ * @param id  The id of the Plot
+ * @param plotBody containing the plot type, executionID and plot data
+ */
+export async function addPlot(id: string, plotBody: api.PlotInput): Promise<void> {
+    try {
+        await axios.post(`/api/plots`, {
+            id: id,
+            executionID: plotBody.executionID,
+            type: plotBody.type,
+            data: plotBody.data,
+        });
+    } catch {
+        //TODO error notification
+    }
+}
+
+/**
+ * Gets a Plot by id
+ * 
+ * @param id the id of the Plot
+ * @returns The Plot if found, otherwise undefined
+ */
+export async function getPlot(id: string): Promise<api.Plot | undefined> {
+    try {
+        const result = await axios.get(`/api/plots/${fixedEncodeURIComponent(id)}`);
+        return result.data
+    } catch (e) {
+        //TODO error notification
+        return undefined
+    }
+}
+
+/**
+ * Updates a Plot
+ * 
+ * @param id The old id of the Plot
+ * @param plotBody The new PlotBody, id may have changed
+ */
+export async function updatePlot(id: string, plotBody: api.PlotInput): Promise<void> {
+    try {
+        await axios.put(`/api/plots/${fixedEncodeURIComponent(id)}`, plotBody);
+    } catch {
+        //TODO error notification
+    }
+}
+
+/**
+ * Deletes a Plot by id
+ * 
+ * @param id The id of the Plot to delete
+ */
+export async function deletePlot(id: string): Promise<void> {
+    try {
+        await axios.delete(`/api/plots/${fixedEncodeURIComponent(id)}`);
+    } catch {
+        //TODO error notification
     }
 }
 

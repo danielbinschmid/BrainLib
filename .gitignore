@@ -183,3 +183,6 @@ pnpm-debug.log*
 
 # webui
 brainlib/webserver/static
+
+# files for debugging 
+main.py
