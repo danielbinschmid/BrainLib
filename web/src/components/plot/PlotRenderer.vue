@@ -1,7 +1,5 @@
 <template>
     <div>
-        <line-chart v-if="plot.type == 'Line Chart'" />
-        <confusion-matrix v-if="plot.type == 'Confusion Matrix'" :plot="plot" />
         <heatmap v-if="plot.type == 'Heat Map'" />
         <scatter-plot
             v-if="plot.type == 'Scatter Plot'"
@@ -10,6 +8,16 @@
         />
         <bar-chart
             v-if="plot.type == 'Bar Chart'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
+        <line-chart
+            v-if="plot.type == 'Line Chart'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
+        <confusion-matrix
+            v-if="plot.type == 'Confusion Matrix'"
             :dataFrame="dataFrame"
             :plot="plot"
         />

@@ -114,7 +114,7 @@ export async function getMetaPipelineConfigSchema(id: string): Promise<api.MetaP
         return result.data
     } catch (e) {
         //TODO error notification
-        return undefined
+        return undefined;
     }
 }
 
@@ -298,16 +298,18 @@ export async function getExecutionStatus(id: string): Promise<api.PipelineExecut
     }
 }
 
-/*
+/**
  * Gets all pipeline executions and returns them as array of PipelineExecutionStatus.
- * 
- * @returns An array of all PipelineExecutionStatus
+ *
+ * @returns An array of PipelineExecutionStatus
  */
-export async function getAllPipelineExecutions(): Promise<api.PipelineExecutionStatus[] | undefined> {
+export async function getAllPipelineExecutions(): Promise<
+    api.PipelineExecutionStatus[] | undefined
+> {
     try {
-        return (await axios.get("/api/pipeline-executions")).data.array
+        return (await axios.get("/api/pipeline-executions")).data.array;
     } catch {
-        return undefined
+        return undefined;
     }
 }
 

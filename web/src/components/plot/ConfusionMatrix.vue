@@ -171,7 +171,7 @@ export default class ConfusionMatrix extends Vue {
     /**
      * Get all series data.
      *
-     * @returns a list of all seires
+     * @returns a list of all series
      */
     private getAllSeries(): {
         name: string;
