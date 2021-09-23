@@ -182,6 +182,7 @@ class ExecutorBasis(abc.ABC):
                 **self._tasks,
                 **exec_node.pipeline_execution.update_with_result(exec_node, result),
             }
+
         return MetaPipelineResults(
             self._meta_pipeline,
             global_key_result_mappings,
