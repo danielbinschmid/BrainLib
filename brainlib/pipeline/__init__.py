@@ -69,7 +69,6 @@ __all__ = [
     "InputProperty",
     "OutputProperty",
     "Task",
-    "TaskExecutionException",
     "Variable",
     "TaskExtended",
     "DefaultTask",
