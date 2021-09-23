@@ -1583,7 +1583,7 @@ Node. If the task returns a profiling result, it can be passed as return argumen
 </dd>
 <dt class="field-even">Returns</dt>
 <dd class="field-even"><p>A class (RawNodeSchema) which is a subclass of NodeSchema including the function
-the task will carry out.</p>
+being carried out by the task.</p>
 </dd>
 <dt class="field-odd">Return type</dt>
 <dd class="field-odd"><p><a class="reference internal" href="#brainlib.pipeline.NodeSchema" title="brainlib.pipeline.node_schema.NodeSchema"><em>NodeSchema</em></a></p>
@@ -1591,6 +1591,26 @@ the task will carry out.</p>
 </dl>
 <dl class="simple">
 <dt>Throws:</dt><dd><p>DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="brainlib.pipeline.type_to_str">
+<span class="sig-name descname"><span class="pre">type_to_str</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.type_to_str" title="Permalink to this definition">¶</a></dt>
+<dd><p>Transforms a type annotation to a string</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>type</strong> – The type annotation to transform</p></li>
+<li><p><strong>type_</strong> (<em>Any</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A human readable string representing the type annotation</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>str</em></p>
 </dd>
 </dl>
 </dd></dl>

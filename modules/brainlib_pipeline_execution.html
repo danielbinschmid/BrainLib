@@ -411,9 +411,26 @@ it to the executor. This allows for the usage of lambdas and other otherwise unp
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.finished_sub_executions">
+<span class="sig-name descname"><span class="pre">finished_sub_executions</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><em class="property"> <span class="pre">=</span> <span class="pre">0</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.finished_sub_executions" title="Permalink to this definition">¶</a></dt>
+<dd><p>The amount of already finished sub-executions</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.id">
 <span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.id" title="Permalink to this definition">¶</a></dt>
 <dd><p>The id of the Execution</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.inc_finished_sub_executions">
+<span class="sig-name descname"><span class="pre">inc_finished_sub_executions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.inc_finished_sub_executions" title="Permalink to this definition">¶</a></dt>
+<dd><p>Increments the finished sub-executions atomically</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>None</em></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">
@@ -438,6 +455,12 @@ it to the executor. This allows for the usage of lambdas and other otherwise unp
 <dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.status">
 <span class="sig-name descname"><span class="pre">status</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.pipeline.execution.PipelineExecutionStatus" title="brainlib.pipeline.execution.pipeline_execution_status.PipelineExecutionStatus"><span class="pre">PipelineExecutionStatus</span></a></em><em class="property"> <span class="pre">=</span> <span class="pre">'Pending'</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.status" title="Permalink to this definition">¶</a></dt>
 <dd><p>Status of the execution, result is only available if SUCCESS</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.pipeline.execution.PipelineExecution.total_sub_executions">
+<span class="sig-name descname"><span class="pre">total_sub_executions</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#brainlib.pipeline.execution.PipelineExecution.total_sub_executions" title="Permalink to this definition">¶</a></dt>
+<dd><p>The total amount of sub-executions</p>
 </dd></dl>
 
 </dd></dl>
