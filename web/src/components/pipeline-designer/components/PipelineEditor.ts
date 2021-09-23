@@ -55,17 +55,7 @@ export default class PipelineEditorView extends EditorView {
         }
 
         this.contextMenu.items = [
-            addNodeMenu,
-            {
-                label: "Copy Nodes",
-                value: "copy",
-                disabledFunction: () => this.selectedNodes.length === 0,
-            },
-            {
-                label: "Paste Nodes",
-                value: "paste",
-                disabledFunction: () => this.clipboard.isEmpty,
-            },
+            addNodeMenu
         ] as IMenuItem[];
     }
 

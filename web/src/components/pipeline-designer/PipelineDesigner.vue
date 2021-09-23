@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, ProvideReactive, Vue, Watch } from "vue-property-decorator";
+import { Component, Prop, Provide, ProvideReactive, Vue, Watch } from "vue-property-decorator";
 import { Editor, NodeInterface } from "@baklavajs/core";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { OptionPlugin } from "@baklavajs/plugin-options-vue";
@@ -162,6 +162,17 @@ export default class App extends Vue {
      */
     @Prop({ default: null })
     pipelineValidationError!: api.PipelineValidationError | null;
+
+    /**
+     * Used to mark a node as begin node
+     */
+    @Provide("markAsBeginNode")
+    markAsBeginNode: (node: DetailedNode) => any = node => this.markBeginNode(node);
+    /**
+     * Used to mark a node as end node
+     */
+    @Provide("markAsEndNode")
+    markAsEndNode: (node: DetailedNode) => any = node => this.markEndNode(node);
 
     /**
      * Called after this component has been mounted
@@ -848,6 +859,28 @@ export default class App extends Vue {
             }
         }
         this.errorConnections = errorConnections;
+    }
+
+    /**
+     * Marks a node as begin node
+     */
+    private markBeginNode(node: DetailedNode): void {
+        if (this.beginNode != undefined &&  this.beginNode != node) {
+            this.beginNode.isBeginNode = false;
+            this.beginNode = node;
+            this.beginNode.isBeginNode = true;
+        }
+    }
+
+    /**
+     * Marks a node as end node
+     */
+    private markEndNode(node: DetailedNode): void {
+        if (this.endNode != undefined &&  this.endNode != node) {
+            this.endNode.isEndNode = false;
+            this.endNode = node;
+            this.endNode.isEndNode = true;
+        }
     }
 }
 
