@@ -149,9 +149,6 @@ class ExecutorBasis(abc.ABC):
 
         Returns:
             The generated results
-
-        Raises:
-            ExecutionFailedException: in case any of the tasks failed to execute.
         """
         if len(self._pipeline.constraint_errors) != 0:
             print(self._pipeline.constraint_errors[0])
@@ -738,7 +735,3 @@ class _PipelineExecution:
                         if connection.connection_type == ConnectionType.MERGE:
                             properties.add(connection.input_property)
         return properties
-
-
-class ExecutionFailedException(Exception):
-    """Raised in case any task fails to execute."""

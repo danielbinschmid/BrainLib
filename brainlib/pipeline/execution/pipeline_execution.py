@@ -1,6 +1,6 @@
 from __future__ import annotations
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
-from . import PipelineExecutor, ExecutionFailedException
+from . import PipelineExecutor
 from .pipeline_execution_status import PipelineExecutionStatus
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from typing import Optional, Tuple
