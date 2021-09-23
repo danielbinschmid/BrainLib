@@ -92,8 +92,27 @@ export async function getExecution(
             `/api/pipeline-executions/${fixedEncodeURIComponent(id)}`
         );
 
-        console.log("RESULT")
-        console.log(result)
+        return result.data;
+    } catch (e) {
+        console.log(e)
+        //TODO error notification
+        return undefined;
+    }
+}
+
+/**
+ * Get execution by id
+ * @param id the id of the Execution
+ * @returns The Execution if found, otherwise undefined
+ */
+export async function getDataframeById(
+    id: string
+): Promise<api.DataFrame| undefined> {
+    try {
+        const result = await axios.get(
+            `/api/data-frames/${fixedEncodeURIComponent(id)}`
+        );
+
         return result.data;
     } catch (e) {
         console.log(e)

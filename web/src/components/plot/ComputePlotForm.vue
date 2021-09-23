@@ -8,6 +8,12 @@
               <v-row v-show="!isInSidebar">
                 <v-col>
                   <input-renderer
+                    @currentValue="input = $event"
+                    :formInput="executionsInput"
+                  />
+                </v-col>
+                <v-col>
+                  <input-renderer
                     @currentValue="dataFrameInput = $event"
                     :formInput="getDataFrameInput"
                   />
@@ -22,6 +28,14 @@
                   <input-renderer
                     @currentValue="typeOfPlotInput = $event"
                     :formInput="typeOfPlotOptions"
+                  />
+                </v-col>
+              </v-row>
+              <v-row v-show="isInSidebar">
+                <v-col>
+                  <input-renderer
+                    @currentValue="input = $event"
+                    :formInput="executionsInput"
                   />
                 </v-col>
               </v-row>
@@ -65,9 +79,12 @@
                   />
                 </v-col>
               </v-row>
-              <div v-if="duplicateValueResolverIsNeeded()">
+              <div>
                 <v-alert type="info" v-if="!remainderConfigInputAccepted()">
                   Duplicate values have to be resolved before plot creation.
+                </v-alert>
+                <v-alert type="success" v-if="remainderConfigInputAccepted()">
+                  Duplicate values have been resolved properly.
                 </v-alert>
                 <v-row>
                   <v-col>
@@ -88,7 +105,6 @@
                     />
                   </v-col>
                 </v-row>
-                {{ getDuplicateValueResult() }}
               </div>
             </v-col>
           </v-row>
@@ -110,18 +126,9 @@ import * as FormInput from "../../data/FormInput";
 import * as form from "./form";
 import InputRenderer from "./InputRenderer.vue";
 import * as api from "../../data/api";
+import { getDataframeById, getAllPipelineExecutions } from "../../api";
 import { PlotType } from "../../data/PlotType";
 import { DataFrameEntry, DataFrameRow, filter_for_remainder_config } from "../../data/Plot";
-
-/**
- * Main component of the plots' form for the users input in Web UI.
- */
-@Component({
-    name: "ComputePlotForm",
-    components: {
-        InputRenderer,
-    },
-})
 
 export class DuplicateValueResolverResult {
   type: string;
@@ -133,6 +140,15 @@ export class DuplicateValueResolverResult {
   }
 }
 
+/**
+ * Main component of the plots' form for the users input in Web UI.
+ */
+@Component({
+    name: "ComputePlotForm",
+    components: {
+        InputRenderer,
+    },
+})
 export default class ComputePlotForm extends Vue {
     /**
      * Available data for plot and input form rendering.
@@ -171,6 +187,22 @@ export default class ComputePlotForm extends Vue {
         true,
         true
     );
+
+    // private executions: api.PipelineExecutionStatus[] = getAllPipelineExecutions().filter(
+    //     (execution) => execution.status == "Success"
+    //   );
+
+    private executions: api.PipelineExecutionStatus[] = [
+      {
+        id: "1",
+        executionStatus: "Success",
+        dataFrameID: "1",
+        metaPipelineID: "1"
+      }
+    ];
+
+    private executionsInput: FormInput.IFormInput =
+        FormInput.generateAutocomplete("Execution ID", this.executions.map((execution) => execution.id), true, true);
 
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
@@ -278,12 +310,12 @@ export default class ComputePlotForm extends Vue {
         let keyColumns: string[] = []
         let metricColumns: string[] = []
 
-        for (const data of this.visibleDefaultMetrics) {
+        for (const data of this.formInputs.default) {
             if (data.visible) {
                 keyColumns.push(data.model as any);
             }
         }
-        for (const data of this.visibleOtherMetrics) {
+        for (const data of this.formInputs.otherMetrics) {
             if (data.visible) {
                 metricColumns.push(data.model as any);
             }
@@ -314,11 +346,13 @@ export default class ComputePlotForm extends Vue {
     }
 
     duplicateValueResolverIsNeeded(): boolean {
-        return this.calculateCurrentRemainderOptions().length > 0 || this.remainderConfigInputAccepted();
+        console.log("Current remainder: ");
+        console.log(this.calculateCurrentRemainderOptions());
+        return this.calculateCurrentRemainderOptions().length > 0;
     }
 
     remainderConfigInputAccepted(): boolean {
-        return this.calculateCurrentRemainderOptions().length == 2;
+        return false;
     }
 
     /**
