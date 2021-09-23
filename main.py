@@ -6,7 +6,7 @@ import random
 from brainlib.pipeline import *
 from brainlib import *
 from typing import List, Tuple, Optional, Dict, Any
-instance = BrainLib(Config(start_webserver=False, log_webserver=True))
+instance = BrainLib(Config(start_webserver=False, log_webserver=True, host="0.0.0.0"))
 
 
 class ProfilingTask(TaskExtended):

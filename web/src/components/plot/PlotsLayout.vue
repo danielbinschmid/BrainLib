@@ -2,7 +2,6 @@
     <div>
         <compute-plot-form
             @compute="formData = $event"
-            :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
             :isInSidebar="false"
         />
@@ -34,7 +33,6 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { IPlot } from "../../data/Plot";
 import { PlotType } from "../../data/PlotType";
 import * as api from "../../data/api";

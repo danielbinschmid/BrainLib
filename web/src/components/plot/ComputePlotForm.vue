@@ -129,6 +129,7 @@ import * as api from "../../data/api";
 import { getDataframeById, getAllPipelineExecutions } from "../../api";
 import { PlotType } from "../../data/PlotType";
 import { DataFrameEntry, DataFrameRow, filter_for_remainder_config } from "../../data/Plot";
+import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
 
 export class DuplicateValueResolverResult {
   type: string;
@@ -151,12 +152,6 @@ export class DuplicateValueResolverResult {
 })
 export default class ComputePlotForm extends Vue {
     /**
-     * Available data for plot and input form rendering.
-     */
-    @Prop()
-    dataFrame!: api.DataFrame;
-
-    /**
      * All assigned names of the plots.
      */
     @Prop()
@@ -167,6 +162,8 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     isInSidebar!: boolean;
+
+    private dataFrame: api.DataFrame = getSimpleExampleDataFrame();
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -188,21 +185,26 @@ export default class ComputePlotForm extends Vue {
         true
     );
 
-    // private executions: api.PipelineExecutionStatus[] = getAllPipelineExecutions().filter(
-    //     (execution) => execution.status == "Success"
-    //   );
+    private executions!: api.PipelineExecutionStatus[] = null;
 
-    private executions: api.PipelineExecutionStatus[] = [
+    async mounted(): Promise<void> {
+      this.executions = (await getAllPipelineExecutions()).filter(
+        (execution) => execution.status == "Success"
+      );
+
+      this.executionsInput = FormInput.generateAutocomplete("Execution ID", this.executions.map((execution) => execution.id), true, true);
+    }
+
+    /*private executions: api.PipelineExecutionStatus[] = [
       {
         id: "1",
         executionStatus: "Success",
         dataFrameID: "1",
         metaPipelineID: "1"
       }
-    ];
+    ];*/
 
-    private executionsInput: FormInput.IFormInput =
-        FormInput.generateAutocomplete("Execution ID", this.executions.map((execution) => execution.id), true, true);
+    private executionsInput!: FormInput.IFormInput = null;
 
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
@@ -210,7 +212,7 @@ export default class ComputePlotForm extends Vue {
     private duplicateResolvers: FormInput.IFormInput =
         FormInput.generateAutocomplete("Available duplicate resolvers", ["Remainder config", "Average"], true, true);
 
-    private remainderOptions!: FormInput.IFormInput[]
+    private remainderOptions!: FormInput.IFormInput[] = null;
 
     mockRemainderParameters():
         FormInput.IFormInput[] {
@@ -335,7 +337,7 @@ export default class ComputePlotForm extends Vue {
           }
         }
 
-        const remainderOptions: FormInput.IFormInput[]  = this.calculateRemainderOptions(
+        const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
             this.dataFrame,
             keyColumns,
             metricColumns,
@@ -471,7 +473,7 @@ export default class ComputePlotForm extends Vue {
      */
     getFormData(): Map<
         string,
-        string | number | boolean | string[] | number[] | boolean[]
+        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
     > {
         const formData: Map<
             string,
@@ -493,6 +495,9 @@ export default class ComputePlotForm extends Vue {
                 formData.set(data.name, data.model);
             }
         }
+
+        const duplicateValueResult = this.getDuplicateValueResult();
+        fromData.set("Duplicate value result", duplicateValueResult);
 
         return formData;
     }

@@ -14,7 +14,6 @@
             >
                 <compute-plot-form
                     @compute="formData = $event"
-                    :dataFrame="exampleDataFrame"
                     :plotNames="allPlotNames"
                     :isInSidebar="true"
                 />
@@ -63,6 +62,7 @@ import ComputePlotForm from "./ComputePlotForm.vue";
 import { IPlot } from "../../data/Plot";
 import * as api from "../../data/api";
 import PlotRenderer from "./PlotRenderer.vue";
+import allPlotNames from "./PlotsLayout"
 
 /**
  * Main component for editing plots on the Web UI.
