@@ -1,6 +1,6 @@
 from __future__ import annotations
 from brainlib.pipeline.profiling.meta_pipeline_results import MetaPipelineResults
-from . import PipelineExecutor, ExecutionFailedException
+from . import PipelineExecutor
 from .pipeline_execution_status import PipelineExecutionStatus
 from brainlib.pipeline.meta_pipeline import MetaPipeline
 from typing import Optional, Tuple
@@ -24,7 +24,7 @@ class PipelineExecution:
     """Config set with which the MetaPipeline was executed"""
     prefixes: bool
     """Provided to MetaPipelineResults.to_pandas_data_frame"""
-    failure_message: str = "No Error"
+    failure_message: Optional[str] = None
     """In case the execution fails, the message will be stored in here."""
     total_sub_executions: int
     """The total amount of sub-executions"""
@@ -123,13 +123,8 @@ def execute_pipeline(
                 ),
             )
         )
-        has_failures = any(has_failure for has_failure, _ in results)
-        execution.status = (
-            PipelineExecutionStatus.FAILED
-            if has_failures
-            else PipelineExecutionStatus.SUCCESS
-        )
-        result_mappings = [result.results for _, result in results]
+        execution.status = PipelineExecutionStatus.SUCCESS
+        result_mappings = [result.results for result in results]
         execution_result = MetaPipelineResults(
             meta_pipeline_config_set.pipeline,
             list(itertools.chain(*result_mappings)),
@@ -137,9 +132,10 @@ def execute_pipeline(
             config.profiling_interfere_types,
         )
         execution.result = execution_result
-    except ExecutionFailedException as e:
-        execution.failure_message = e
+    except Exception as e:
+        execution.failure_message = str(e)
         execution.status = PipelineExecutionStatus.FAILED
+        raise e
 
 
 def _execute_pipeline_on_instance(
@@ -148,7 +144,7 @@ def _execute_pipeline_on_instance(
     parsed_pipeline: ParsedPipeline,
     instance_config: InstanceMetaPipelineConfig,
     config: brainlib.Config,
-) -> Tuple[bool, MetaPipelineResults]:
+) -> MetaPipelineResults:
     """Executes a ParsedPipeline with a specified executor
 
     Args:
@@ -168,7 +164,7 @@ def _execute_pipeline_on_instance(
         parsed_pipeline, instance_config.pipeline, instance_config, config
     )
     execution.inc_finished_sub_executions()
-    return False, execution_result
+    return execution_result
 
 
 class InvalidPipelineException(Exception):
