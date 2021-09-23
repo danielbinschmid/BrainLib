@@ -656,9 +656,9 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
     failureMessage: Optional[str]
     """Message why the execution failed"""
     totalSubExecutions: int
-    """The total amount of sub executions"""
+    """The total amount of sub-executions"""
     finishedSubExecutions: int
-    """The amount of already finished sub executions, only relevant if executionStatus is running or paused"""
+    """The amount of already finished sub-executions, only relevant if executionStatus is running or paused"""
 
     @staticmethod
     def from_pipeline_execution(

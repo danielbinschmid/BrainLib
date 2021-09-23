@@ -27,9 +27,9 @@ class PipelineExecution:
     failure_message: str = "No Error"
     """In case the execution fails, the message will be stored in here."""
     total_sub_executions: int
-    """The total amount of sub executions"""
+    """The total amount of sub-executions"""
     finished_sub_executions: int = 0
-    """The amount of already finished sub executions"""
+    """The amount of already finished sub-executions"""
     _lock: Lock
     """Lock used to increment the finished_sub_executions count"""
 
@@ -69,7 +69,7 @@ class PipelineExecution:
             return None
 
     def inc_finished_sub_executions(self) -> None:
-        """Increments the finished sub executions atomically"""
+        """Increments the finished sub-executions atomically"""
         with self._lock:
             self.finished_sub_executions += 1
 
@@ -154,7 +154,7 @@ def _execute_pipeline_on_instance(
     Args:
         executor: The PipelineExecutor used to execute the pipeline
         execution: The executed PipelineExecution, passed to increment the finished
-            sub executions counter
+            sub-executions counter
         parsed_pipeline: parsed version of the pipeline, must not have any errors
         instance_config: config parameters used to execute the pipeline
         config: Defines profiling type checking and interference
