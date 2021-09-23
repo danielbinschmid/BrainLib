@@ -690,9 +690,9 @@ export default class App extends Vue {
                     let paramName: string;
                     if (configParams.has(`${name}_${type}`) && configParams.get(`${name}_${type}`)!.type.toLowerCase() == type) {
                         paramName = `${name}_${type}`;
-                    } else if (configParams.has(name) && configParams.get(type)!.type.toLowerCase() == type) {
+                    } else if (configParams.has(name) && configParams.get(name)!.type.toLowerCase() == type) {
                         paramName = name;
-                    } else if (adaptersByType.size == 1) {
+                    } else if (adaptersByType.size == 1 && !configParams.has(name)) {
                         configParamList.push({
                             identifier: name,
                             type: this.typeToConfigType(type)
