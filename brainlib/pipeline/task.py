@@ -138,7 +138,7 @@ class RawTask(Task):
 
         Args:
             node: The node which is executed
-            schema: The NodeSchema which node has
+            schema: The NodeSchema of a node
         """
         super().__init__(node)
         self.schema = schema
@@ -180,7 +180,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
 
     Returns:
         A class (RawNodeSchema) which is a subclass of NodeSchema including the function
-        the task will carry out.
+        being carried out by the task.
 
     Throws:
         DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice

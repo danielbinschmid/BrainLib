@@ -149,7 +149,7 @@ def _execute_pipeline_on_instance(
     instance_config: InstanceMetaPipelineConfig,
     config: brainlib.Config,
 ) -> Tuple[bool, MetaPipelineResults]:
-    """Executes a ParsesPipeline with a specified executor
+    """Executes a ParsedPipeline with a specified executor
 
     Args:
         executor: The PipelineExecutor used to execute the pipeline

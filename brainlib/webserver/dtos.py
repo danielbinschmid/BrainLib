@@ -552,7 +552,7 @@ class MetaPipelineSummaryDTO(IdentifiableDTO):
     description: str
     """the description of the MetaPipeline"""
     validationResult: PipelineValidationResultDTO
-    """validation result, contains if pipeline is valid"""
+    """result of the pipeline validation, including  potential validation errors"""
 
 
 @dataclass
@@ -834,7 +834,7 @@ class MetaPipelineConfigDTO:
     """Config on which a Pipeline can be executed"""
 
     extendedConfigs: List[MetaNodeConfigDTO]
-    """MetaNodeConfigs which make up """
+    """MetaNodeConfigs for each MetaNode of the pipeline"""
 
     @staticmethod
     def from_meta_pipeline_config(
@@ -1127,7 +1127,7 @@ def nodes_by_meta_node(pipeline: MetaPipeline) -> Dict[Node, MetaNode]:
             MetaPipelineDTO
 
     Returns:
-        A dict with the associated
+        A dict with the associated MetaNode for each node of the pipeline
     """
     lookup: Dict[Node, MetaNode] = {}
     nodes_to_check: deque[Node] = deque()
