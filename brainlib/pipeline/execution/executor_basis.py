@@ -26,7 +26,6 @@ from brainlib.pipeline import (
     InputProperty,
     OutputProperty,
     Task,
-    TaskExecutionException,
     Connection,
     KeyGenerator,
 )
