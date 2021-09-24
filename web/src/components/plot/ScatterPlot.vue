@@ -11,7 +11,7 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { DataFrame } from "@/data/api";
-import { Plot } from "@/data/Plot";
+import { Plot, DataFrameRow, DataFrameEntry, getRows } from "@/data/Plot";
 
 @Component({
     name: "ScatterPlot",
@@ -34,6 +34,10 @@ export default class ScatterPlot extends Vue {
         data: [x: number, y: number][];
     }[] = this.getAllSeries();
 
+    private remainderConfig: DataFrameEntry[] = [
+        { column: "c:encoding", value: "n-gram" },
+    ];
+
     /**
      * Getter for the series.
      *
@@ -43,6 +47,11 @@ export default class ScatterPlot extends Vue {
         return this.allSeriesData;
     }
 
+    /**
+     * Getter for the chart options.
+     *
+     * @returns the chart options.
+     */
     private get chartOptions() {
         return {
             chart: {
@@ -123,40 +132,6 @@ export default class ScatterPlot extends Vue {
     }
 
     /**
-     * Get the type of the x-axis input.
-     *
-     * @returns the type of the x-axis input
-     */
-    private getXAxisType():
-        | "str"
-        | "int"
-        | "float"
-        | "bool"
-        | "List[str]"
-        | "List[int]"
-        | "List[float]"
-        | "List[bool]" {
-        return this.dataFrame.dataType[this.getXAxisInput()];
-    }
-
-    /**
-     * Get the type of the y-axis input.
-     *
-     * @returns the type of the y-axis input
-     */
-    private getYAxisType():
-        | "str"
-        | "int"
-        | "float"
-        | "bool"
-        | "List[str]"
-        | "List[int]"
-        | "List[float]"
-        | "List[bool]" {
-        return this.dataFrame.dataType[this.getYAxisInput()];
-    }
-
-    /**
      * Get all series data.
      *
      * @returns a list of all seires
@@ -167,7 +142,6 @@ export default class ScatterPlot extends Vue {
     }[] {
         const allSeries: { name: string; data: [x: number, y: number][] }[] =
             [];
-
         for (let value of this.getMetricToCompareDependingInput()) {
             allSeries.push(
                 this.addSeries(value.toString(), this.getSeriesData(value))
@@ -195,67 +169,32 @@ export default class ScatterPlot extends Vue {
     }
 
     /**
-     * Get the data for a series by ...
+     * Get the data for a series by the selected metric to compare values.
      *
-     * @param value ...
+     * @param value of the metric to compare
      * @returns the data of a series
      */
     private getSeriesData(
         value: string | number | boolean | string[] | number[] | boolean[]
     ): [x: number, y: number][] {
         let seriesData: [x: number, y: number][] = [];
+        const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
+            getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), this.getYAxisInput()],
+                [this.getMetricToCompareInput()],
+                this.remainderConfig
+            );
 
-        for (let data of this.dataFrame.data) {
+        for (const rows of filteredRows) {
             if (
-                this.getYAxisInput() != "undefined" &&
-                this.getXAxisInput() != "undefined" &&
-                this.getMetricToCompareInput() != "undefined"
+                rows.metrics.entries[this.getMetricToCompareInput()].value ==
+                value
             ) {
-                if (data[this.getMetricToCompareInput()] == value) {
-                    let x = data[this.getXAxisInput()];
-                    let y = data[this.getYAxisInput()];
-
-                    if (
-                        x != undefined &&
-                        x != "" &&
-                        y != undefined &&
-                        y != ""
-                    ) {
-                        if (
-                            this.getXAxisType() == "int" &&
-                            this.getYAxisType() == "int"
-                        ) {
-                            seriesData.push([
-                                parseInt(x.toString()),
-                                parseInt(y.toString()),
-                            ]);
-                        } else if (
-                            this.getXAxisType() == "int" &&
-                            this.getYAxisType() == "float"
-                        ) {
-                            seriesData.push([
-                                parseInt(x.toString()),
-                                parseFloat(y.toString()),
-                            ]);
-                        } else if (
-                            this.getXAxisType() == "float" &&
-                            this.getYAxisType() == "int"
-                        ) {
-                            seriesData.push([
-                                parseFloat(x.toString()),
-                                parseInt(y.toString()),
-                            ]);
-                        } else if (
-                            this.getXAxisType() == "float" &&
-                            this.getYAxisType() == "float"
-                        ) {
-                            seriesData.push([
-                                parseFloat(x.toString()),
-                                parseFloat(y.toString()),
-                            ]);
-                        }
-                    }
-                }
+                seriesData.push([
+                    rows.keys.entries[this.getXAxisInput()].value,
+                    rows.keys.entries[this.getYAxisInput()].value,
+                ]);
             }
         }
         return seriesData;
