@@ -16,7 +16,10 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../../data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
-import { getSimpleExampleDataFrame, getExampleDataFrame} from "../../data/ExampleDataFrames";
+import {
+    getSimpleExampleDataFrame,
+    getExampleDataFrame,
+} from "../../data/ExampleDataFrames";
 
 /**
  * Line chart example using apex chart
@@ -37,12 +40,12 @@ export default class LineChart extends Vue {
     private padding = 30;
 
     @Prop()
-    dataFrame: api.DataFrame = getExampleDataFrame();
+    dataFrame!: api.DataFrame;
 
-    private xAxisColumn ="c:dimension";
+    private xAxisColumn = "c:dimension";
     //@Prop()
     //private xAxisColumn!: string;
-    private yAxisColumn= "c:VSA";
+    private yAxisColumn = "c:VSA";
     //@Prop()
     //private yAxisColumn!: string;
 
@@ -51,19 +54,18 @@ export default class LineChart extends Vue {
     //private metric!: string
 
     private remainderConfig: DataFrameEntry[] = [
-            {
-                column: "c:encoding",
-                value: "n-gram"
-            }
-        ]
+        {
+            column: "c:encoding",
+            value: "n-gram",
+        },
+    ];
     //@Prop()
     //private remainderConfig!: DataFrameEntry[]
 
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
-    }[] = this.series
-
+    }[] = this.series;
 
     private get series(): {
         name: string;
@@ -72,54 +74,85 @@ export default class LineChart extends Vue {
         // map data frame to all series data
 
         // {keys: DataFrameEntry[], metrics: DataFrameEntry[]}[]
-        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(this.dataFrame, [this.xAxisColumn, this.yAxisColumn], [this.metric], this.remainderConfig)
+        let valuesToPlot: { keys: DataFrameRow; metrics: DataFrameRow }[] =
+            getRows(
+                this.dataFrame,
+                [this.xAxisColumn, this.yAxisColumn],
+                [this.metric],
+                this.remainderConfig
+            );
         let seriesData: {
-        name: string;
-        data: { x: string; y: number }[];
-    }[] = []
-        let dataArray: {x: string, y: number}[] = [];
+            name: string;
+            data: { x: string; y: number }[];
+        }[] = [];
+        let dataArray: { x: string; y: number }[] = [];
         while (valuesToPlot.length >= 1) {
-            let yAxisValue = String(valuesToPlot[0].keys.entries[this.yAxisColumn].value)
+            let yAxisValue = String(
+                valuesToPlot[0].keys.entries[this.yAxisColumn].value
+            );
             for (let valueToPlot of valuesToPlot) {
-                console.log(valueToPlot.keys.entries)
+                console.log(valueToPlot.keys.entries);
             }
-            console.log("this is the yAxisValue: " + yAxisValue)
-            dataArray= [];
-            console.log("for the metric " + this.metric)
-            console.log(valuesToPlot[0].metrics.entries[this.metric])
-            console.log(valuesToPlot[0].keys.entries)
-            if (typeof(valuesToPlot[0].metrics.entries[this.metric].value) != 'number') {
-                console.log(valuesToPlot[0].metrics.entries[this.metric].value)
-                console.log("unfortunately the metric to plot is not a number which is required for a heatmap")
+            console.log("this is the yAxisValue: " + yAxisValue);
+            dataArray = [];
+            console.log("for the metric " + this.metric);
+            console.log(valuesToPlot[0].metrics.entries[this.metric]);
+            console.log(valuesToPlot[0].keys.entries);
+            if (
+                typeof valuesToPlot[0].metrics.entries[this.metric].value !=
+                "number"
+            ) {
+                console.log(valuesToPlot[0].metrics.entries[this.metric].value);
+                console.log(
+                    "unfortunately the metric to plot is not a number which is required for a heatmap"
+                );
                 break;
             } else {
-                dataArray.push({x: String(valuesToPlot[0].keys.entries[this.xAxisColumn].value), y: valuesToPlot[0].metrics.entries[this.metric].value}) 
+                dataArray.push({
+                    x: String(
+                        valuesToPlot[0].keys.entries[this.xAxisColumn].value
+                    ),
+                    y: valuesToPlot[0].metrics.entries[this.metric].value,
+                });
                 valuesToPlot.splice(0, 1);
                 // iterate through rows
-                var i = 0
-                
-                let indecesToBeRemoved: number[] = []
+                var i = 0;
+
+                let indecesToBeRemoved: number[] = [];
                 for (let row of valuesToPlot) {
-                    console.log("//")
-                    console.log(String(row.keys.entries[this.yAxisColumn].value))
-                    console.log(String(row.keys.entries[this.xAxisColumn].value))
-                    console.log("//")
-                    if (String(row.keys.entries[this.yAxisColumn].value) == yAxisValue) {
-                        console.log("this is the xAxisValue: " + String(row.keys.entries[this.xAxisColumn].value))
-                        dataArray.push({x: String(row.keys.entries[this.xAxisColumn].value), y: row.metrics.entries[this.metric].value})
-                        indecesToBeRemoved.push(i)
+                    console.log("//");
+                    console.log(
+                        String(row.keys.entries[this.yAxisColumn].value)
+                    );
+                    console.log(
+                        String(row.keys.entries[this.xAxisColumn].value)
+                    );
+                    console.log("//");
+                    if (
+                        String(row.keys.entries[this.yAxisColumn].value) ==
+                        yAxisValue
+                    ) {
+                        console.log(
+                            "this is the xAxisValue: " +
+                                String(row.keys.entries[this.xAxisColumn].value)
+                        );
+                        dataArray.push({
+                            x: String(row.keys.entries[this.xAxisColumn].value),
+                            y: row.metrics.entries[this.metric].value,
+                        });
+                        indecesToBeRemoved.push(i);
                     }
                     i++;
                 }
                 var numberOfRemoved = 0;
                 for (let index of indecesToBeRemoved) {
                     valuesToPlot.splice(index - numberOfRemoved, 1);
-                    numberOfRemoved ++;
+                    numberOfRemoved++;
                 }
             }
-            seriesData.push({name: yAxisValue, data: dataArray})
+            seriesData.push({ name: yAxisValue, data: dataArray });
         }
-        return seriesData
+        return seriesData;
     }
 
     /**
@@ -142,7 +175,7 @@ export default class LineChart extends Vue {
                 curve: "smooth",
             },
             title: {
-                text: this.plot.id,
+                text: this.plot.data["Name of Plot"],
                 align: "left",
                 offsetY: this.padding,
                 offsetX: this.padding + 30,
@@ -195,7 +228,7 @@ export default class LineChart extends Vue {
      * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
      */
     private getYAxisInput(): string {
-        let yAxisInput = this.plot.data.get("y-Axis Metric");
+        let yAxisInput = this.plot.data["y-Axis Metric"];
         if (yAxisInput != undefined) {
             return yAxisInput.toString();
         } else {
@@ -209,7 +242,7 @@ export default class LineChart extends Vue {
      * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
      */
     private getXAxisInput(): string {
-        let xAxisInput = this.plot.data.get("x-Axis Metric");
+        let xAxisInput = this.plot.data["x-Axis Metric"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
         } else {
@@ -223,7 +256,7 @@ export default class LineChart extends Vue {
      * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
      */
     private getMetricToCompareInput(): string {
-        let metricToCompareInput = this.plot.data.get("Metric to Compare");
+        let metricToCompareInput = this.plot.data["Metric to Compare"];
         if (metricToCompareInput != undefined) {
             return metricToCompareInput.toString();
         } else {

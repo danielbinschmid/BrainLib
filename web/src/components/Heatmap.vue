@@ -13,8 +13,10 @@ import { Component, Prop } from "vue-property-decorator";
 import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
 import * as form from "../components/plot/form";
 import * as api from "../data/api";
-import { getSimpleExampleDataFrame, getExampleDataFrame} from "../data/ExampleDataFrames";
-
+import {
+    getSimpleExampleDataFrame,
+    getExampleDataFrame,
+} from "../data/ExampleDataFrames";
 
 @Component({
     name: "Heatmap",
@@ -27,10 +29,10 @@ export default class Heatmap extends Vue {
     //@Prop()
     //dataFrame!: api.DataFrame;
 
-    private xAxisColumn ="l:gold_truth_lang";
+    private xAxisColumn = "l:gold_truth_lang";
     //@Prop()
     //private xAxisColumn!: string;
-    private yAxisColumn= "l:estimated_lang";
+    private yAxisColumn = "l:estimated_lang";
     //@Prop()
     //private yAxisColumn!: string;
 
@@ -39,27 +41,26 @@ export default class Heatmap extends Vue {
     //private metric!: string
 
     private remainderConfig: DataFrameEntry[] = [
-            {
-                column: "c:VSA",
-                value: "BSC"
-            },
-            {
-                column: "c:dimension",
-                value: 5000
-            },
-            {
-                column: "c:encoding",
-                value: "n-gram"
-            }
-        ]
+        {
+            column: "c:VSA",
+            value: "BSC",
+        },
+        {
+            column: "c:dimension",
+            value: 5000,
+        },
+        {
+            column: "c:encoding",
+            value: "n-gram",
+        },
+    ];
     //@Prop()
     //private remainderConfig!: DataFrameEntry[]
 
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
-    }[] = this.series
-
+    }[] = this.series;
 
     private get series(): {
         name: string;
@@ -68,53 +69,84 @@ export default class Heatmap extends Vue {
         // map data frame to all series data
 
         // {keys: DataFrameEntry[], metrics: DataFrameEntry[]}[]
-        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(this.dataFrame, [this.xAxisColumn, this.yAxisColumn], [this.metric], this.remainderConfig)
+        let valuesToPlot: { keys: DataFrameRow; metrics: DataFrameRow }[] =
+            getRows(
+                this.dataFrame,
+                [this.xAxisColumn, this.yAxisColumn],
+                [this.metric],
+                this.remainderConfig
+            );
         let seriesData: {
-        name: string;
-        data: { x: string; y: number }[];
-    }[] = []
-        let dataArray: {x: string, y: number}[] = [];
+            name: string;
+            data: { x: string; y: number }[];
+        }[] = [];
+        let dataArray: { x: string; y: number }[] = [];
         while (valuesToPlot.length >= 1) {
-            let yAxisValue = String(valuesToPlot[0].keys.entries[this.yAxisColumn].value)
+            let yAxisValue = String(
+                valuesToPlot[0].keys.entries[this.yAxisColumn].value
+            );
             for (let valueToPlot of valuesToPlot) {
-                console.log(valueToPlot.keys.entries)
+                console.log(valueToPlot.keys.entries);
             }
-            console.log("this is the yAxisValue: " + yAxisValue)
-            dataArray= [];
-            console.log(this.metric)
-            console.log(valuesToPlot[0].keys.entries)
-            if (typeof(valuesToPlot[0].metrics.entries[this.metric].value) != 'number') {
-                console.log(valuesToPlot[0].metrics.entries[this.metric].value)
-                console.log("unfortunately the metric to plot is not a number which is required for a heatmap")
+            console.log("this is the yAxisValue: " + yAxisValue);
+            dataArray = [];
+            console.log(this.metric);
+            console.log(valuesToPlot[0].keys.entries);
+            if (
+                typeof valuesToPlot[0].metrics.entries[this.metric].value !=
+                "number"
+            ) {
+                console.log(valuesToPlot[0].metrics.entries[this.metric].value);
+                console.log(
+                    "unfortunately the metric to plot is not a number which is required for a heatmap"
+                );
                 break;
             } else {
-                dataArray.push({x: String(valuesToPlot[0].keys.entries[this.xAxisColumn].value), y: valuesToPlot[0].metrics.entries[this.metric].value}) 
+                dataArray.push({
+                    x: String(
+                        valuesToPlot[0].keys.entries[this.xAxisColumn].value
+                    ),
+                    y: valuesToPlot[0].metrics.entries[this.metric].value,
+                });
                 valuesToPlot.splice(0, 1);
                 // iterate through rows
-                var i = 0
-                
-                let indecesToBeRemoved: number[] = []
+                var i = 0;
+
+                let indecesToBeRemoved: number[] = [];
                 for (let row of valuesToPlot) {
-                    console.log("//")
-                    console.log(String(row.keys.entries[this.yAxisColumn].value))
-                    console.log(String(row.keys.entries[this.xAxisColumn].value))
-                    console.log("//")
-                    if (String(row.keys.entries[this.yAxisColumn].value) == yAxisValue) {
-                        console.log("this is the xAxisValue: " + String(row.keys.entries[this.xAxisColumn].value))
-                        dataArray.push({x: String(row.keys.entries[this.xAxisColumn].value), y: row.metrics.entries[this.metric].value})
-                        indecesToBeRemoved.push(i)
+                    console.log("//");
+                    console.log(
+                        String(row.keys.entries[this.yAxisColumn].value)
+                    );
+                    console.log(
+                        String(row.keys.entries[this.xAxisColumn].value)
+                    );
+                    console.log("//");
+                    if (
+                        String(row.keys.entries[this.yAxisColumn].value) ==
+                        yAxisValue
+                    ) {
+                        console.log(
+                            "this is the xAxisValue: " +
+                                String(row.keys.entries[this.xAxisColumn].value)
+                        );
+                        dataArray.push({
+                            x: String(row.keys.entries[this.xAxisColumn].value),
+                            y: row.metrics.entries[this.metric].value,
+                        });
+                        indecesToBeRemoved.push(i);
                     }
                     i++;
                 }
                 var numberOfRemoved = 0;
                 for (let index of indecesToBeRemoved) {
                     valuesToPlot.splice(index - numberOfRemoved, 1);
-                    numberOfRemoved ++;
+                    numberOfRemoved++;
                 }
             }
-            seriesData.push({name: yAxisValue, data: dataArray})
+            seriesData.push({ name: yAxisValue, data: dataArray });
         }
-        return seriesData
+        return seriesData;
     }
     /**
      * Getter for the chart options.
@@ -129,7 +161,7 @@ export default class Heatmap extends Vue {
             stroke: {
                 width: 1,
                 colors: [
-                    "this.$vuetify.theme.currentTheme.secondary?.toString()",
+                    this.$vuetify.theme.currentTheme.secondary?.toString(),
                 ],
             },
             colors: [this.$vuetify.theme.currentTheme.accent?.toString()],
@@ -145,6 +177,6 @@ export default class Heatmap extends Vue {
                 type: "category",
             },
         };
-    }    
+    }
 }
 </script>

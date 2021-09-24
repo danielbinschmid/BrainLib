@@ -43,8 +43,6 @@ def int_sum(x: int, y: int) -> int:
 pipeline = MetaPipeline("test", [], "my test pipeline")
 instance.register_pipeline(pipeline)
 
-
-<<<<<<< HEAD
 @generate_node_schema
 def start() -> None:
     return
@@ -119,6 +117,4 @@ pipeline = MetaPipeline("pipeline", [A, B])
 
 instance.register_pipeline(pipeline)
 
-=======
->>>>>>> origin/feature/#134_form_input_renderer
 instance.start_webserver()

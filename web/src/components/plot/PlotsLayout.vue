@@ -74,7 +74,9 @@ export default class PlotsLayout extends Vue {
         {
             name: "Id",
             order: (items: Plot[]) =>
-                items.sort((a, b) => a.id.localeCompare(b.id)),
+                items.sort((a, b) =>
+                    a.data["Name of Plot"].localeCompare(b.data["Name of Plot"])
+                ),
         },
     ];
 
