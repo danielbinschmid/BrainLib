@@ -1,6 +1,10 @@
 <template>
     <div>
-        <heatmap v-if="plot.type == 'Heat Map'" />
+        <heat-map
+            v-if="plot.type == 'Heat Map'"
+            :dataFrame="dataFrame"
+            :plot="plot"
+        />
         <scatter-plot
             v-if="plot.type == 'Scatter Plot'"
             :dataFrame="dataFrame"
@@ -31,7 +35,7 @@ import { Component, Prop } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import LineChart from "./LineChart.vue";
-import Heatmap from "../../components/Heatmap.vue";
+import HeatMap from "./HeatMap.vue";
 import { getDataFrame } from "../../api";
 import ScatterPlot from "./ScatterPlot.vue";
 import BarChart from "./BarChart.vue";
@@ -44,7 +48,7 @@ import BarChart from "./BarChart.vue";
     components: {
         ConfusionMatrix,
         LineChart,
-        Heatmap,
+        HeatMap,
         BarChart,
         ScatterPlot,
     },

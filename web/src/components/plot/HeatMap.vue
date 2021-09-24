@@ -10,24 +10,29 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../data/Plot";
-import * as form from "../components/plot/form";
-import * as api from "../data/api";
+import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../../data/Plot";
+import * as form from "./form";
+import * as api from "../../data/api";
 import {
     getSimpleExampleDataFrame,
     getExampleDataFrame,
-} from "../data/ExampleDataFrames";
+} from "../../data/ExampleDataFrames";
 
 @Component({
-    name: "Heatmap",
+    name: "HeatMap",
 })
-export default class Heatmap extends Vue {
+export default class HeatMap extends Vue {
+    /**
+     * Data about the plot, which should be rendered.
+     */
+    @Prop()
+    plot!: Plot;
+
     /**
      * Data frame which contains the needed data for rendering the plot.
      */
-    private dataFrame: api.DataFrame = getExampleDataFrame();
-    //@Prop()
-    //dataFrame!: api.DataFrame;
+    @Prop()
+    dataFrame!: api.DataFrame;
 
     private xAxisColumn = "l:gold_truth_lang";
     //@Prop()
@@ -36,7 +41,7 @@ export default class Heatmap extends Vue {
     //@Prop()
     //private yAxisColumn!: string;
 
-    private metric = "classifcation_hits";
+    private metric = "classification_hits";
     //@Prop()
     //private metric!: string
 
