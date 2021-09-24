@@ -46,7 +46,8 @@ import { partition, getKeyByValue } from "@/util";
 import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
 import { BaseNode } from "./pipeline/BaseNode";
-import { identity } from "lodash";
+import cytoscape from "cytoscape";
+import fcose from 'cytoscape-fcose';
 
 @Component({
     components: {
@@ -325,6 +326,48 @@ export default class App extends Vue {
         } else {
             return false;
         }
+    }
+
+    /**
+     * Auto layouts the graph
+     */
+    public layoutGraph(): void {
+        cytoscape.use(fcose);
+        const cy = cytoscape({
+            headless: true,
+            elements: {
+                nodes: this.editor.nodes.map(node => ({
+                    data: {
+                        id: node.id,
+                    },
+                    position: positionOfNode(node),
+                })),
+                edges: this.editor.connections.map(connection => ({
+                    data: {
+                        id: connection.id,
+                        source: connection.from.parent.id,
+                        target: connection.to.parent.id
+                    }
+                }))
+            },
+        });
+        
+        cy.elements().layout({
+            name: "fcose",
+            animate: false,
+            nodeRepulsion: () => 4500,
+            idealEdgeLength: () => 300,
+            edgeElasticity: () => 0.45,
+            nodeSeparation: 300,
+            stop: () => {
+                for (const node of this.editor.nodes) {
+                    const cyNode = cy.getElementById(node.id);
+                    const position = cyNode.position();
+                    (node as any).position.x = position.x;
+                    (node as any).position.y = position.y;
+                }
+            }
+        } as any).run();
     }
 
     /**

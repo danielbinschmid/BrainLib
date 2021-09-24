@@ -52,6 +52,21 @@
                 <template v-slot:activator="{ on, attrs }">
                     <v-btn
                         icon
+                        @click="onLayoutClick()"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-merge
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Layout graph</span>
+            </v-tooltip>
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
                         @click="onSaveClick()"
                         v-bind="attrs"
                         v-on="on"
@@ -230,6 +245,13 @@ export default class Pipeline extends Vue {
     private async onDeleteClick(): Promise<void> {
         await deleteMetaPipeline(this.pipelineId);
         this.$router.push("/pipelines");
+    }
+
+    /**
+     * Layouts the graph
+     */
+    private async onLayoutClick(): Promise<void> {
+        this.$refs.pipelineDesigner.layoutGraph();
     }
 
     /**

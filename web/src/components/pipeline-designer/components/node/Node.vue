@@ -102,7 +102,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop, Inject, InjectReactive } from "vue-property-decorator";
+import { Component, Vue, Prop, Inject } from "vue-property-decorator";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { DetailedNode } from "../../pipeline/DetailedNode";
 interface IPosition {

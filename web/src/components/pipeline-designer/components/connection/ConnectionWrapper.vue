@@ -102,7 +102,8 @@ export default class ConnectionWrapper extends Vue {
 
     @Watch("connection.from.parent.position", { deep: true })
     @Watch("connection.to.parent.position", { deep: true })
-    updateCoords() {
+    async updateCoords() {
+        await this.$nextTick();
         const from = resolveDom(this.connection.from);
         const to = resolveDom(this.connection.to);
         if (from.node && to.node) {
