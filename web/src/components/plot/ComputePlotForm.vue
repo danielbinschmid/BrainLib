@@ -128,7 +128,7 @@ import InputRenderer from "./InputRenderer.vue";
 import * as api from "../../data/api";
 import { getDataframeById, getAllPipelineExecutions } from "../../api";
 import { PlotType } from "../../data/PlotType";
-import { DataFrameEntry, DataFrameRow, filter_for_remainder_config } from "../../data/Plot";
+import { DataFrameEntry, DataFrameRow, filter_for_remainder_config, toCases } from "../../data/Plot";
 import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
 
 export class DuplicateValueResolverResult {
@@ -278,6 +278,36 @@ export default class ComputePlotForm extends Vue {
             resultingInputRendererValues[column] = new Set();
         }
 
+        let dataFrameCaseData: Map<string, DataFrameRow[]> = toCases(dataFrame, keyColumns)
+        dataFrameCaseData = new Map(
+          [...dataFrameCaseData]
+          .filter(([key, value]) => value.length > 1)
+        );
+
+        for (const [key, value] of dataFrameCaseData) {
+          for (const keyColumn of keyColumns){
+            let columnValue = value[0].entries[keyColumn].value
+            let column = keyColumn
+          }
+        }
+
+        dataFrame.data = dataFrame.data.filter(data => {
+          let anyCaseMatches = false;
+          for (const [key, value] of dataFrameCaseData) {
+            let allValuesMatch = true;
+            for (const keyColumn of keyColumns){
+              let columnValue = value[0].entries[keyColumn].value
+              if(data[keyColumn] != columnValue){
+                allValuesMatch = false;
+              }
+            }
+            anyCaseMatches = anyCaseMatches || allValuesMatch;
+          }
+          return anyCaseMatches;
+        });
+
+        console.log(dataFrame)
+
         for (const entry of dataFrame.data) {
             for (const column of columnsWithoutKeyColumns) {
                 resultingInputRendererValues[column].add(entry[column])
@@ -312,8 +342,8 @@ export default class ComputePlotForm extends Vue {
 
         let i = 0;
         for (const value of currentValues) {
+          remainderParameters[i].items.push(value);
           remainderParameters[i].model = value;
-          console.log("value");
           i++;
         }
 
@@ -321,7 +351,6 @@ export default class ComputePlotForm extends Vue {
     }
 
     calculateCurrentRemainderOptions(): void {
-        console.log("update.")
         let keyColumns: string[] = []
         let metricColumns: string[] = []
 
@@ -339,7 +368,7 @@ export default class ComputePlotForm extends Vue {
         let remainderConfig: DataFrameEntry[] = []
         if (this.remainderOptions != undefined){
           for (const data of this.remainderOptions) {
-            if (data.model !== "") {
+            if (data.model !== "" && data.model != undefined) {
                 remainderConfig.push(
                     {
                         column:data.name,
@@ -349,8 +378,12 @@ export default class ComputePlotForm extends Vue {
             }
           }
         }
-        
-        const currentValues = this.remainderOptions.map((input) => input.model);
+
+        let currentValues: string[] = []
+
+        if (this.remainderOptions != undefined) {
+          currentValues = this.remainderOptions.map((input) => input.model as any);
+        }
 
         const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
             currentValues,
@@ -364,13 +397,23 @@ export default class ComputePlotForm extends Vue {
     }
 
     duplicateValueResolverIsNeeded(): boolean {
-        console.log("Current remainder: ");
-        console.log(this.calculateCurrentRemainderOptions());
-        return this.calculateCurrentRemainderOptions().length > 0;
+        this.calculateCurrentRemainderOptions()
+        return this.remainderOptions.length > 0;
     }
 
     remainderConfigInputAccepted(): boolean {
-        return false;
+        let isAccepted = true;
+        if (this.remainderOptions != undefined){
+          for (const remainderOption of this.remainderOptions){
+            if (remainderOption.items.length > 1) {
+              isAccepted = false;
+            }
+          }
+        }
+        else{
+          isAccepted = false;
+        }
+        return isAccepted;
     }
 
     /**

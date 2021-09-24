@@ -223,7 +223,7 @@ export function getRows(
  * @param keyColumns 
  * @returns 
  */
-function toCases(
+export function toCases(
     dataFrame: api.DataFrame,
     keyColumns: string[]): Map<string, DataFrameRow[]> {
 
