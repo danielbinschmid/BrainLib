@@ -10,7 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { Plot } from "../../data/Plot";
+import { Plot, DataFrameRow, DataFrameEntry, getRows } from "@/data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
 import { getSimpleExampleDataFrame } from "../../data/ExampleDataFrames";
@@ -25,13 +25,45 @@ export default class ConfusionMatrix extends Vue {
      */
     @Prop()
     plot!: Plot;
+    
     /**
      * Data frame which contains the needed data for rendering the plot.
      */
-    //@Prop()
-    //dataFrame!: api.DataFrame;
-    private dataFrame = getSimpleExampleDataFrame();
+    @Prop()
+    dataFrame!: api.DataFrame;
 
+    private xAxisColumn = "l:gold_truth_lang";
+    //@Prop()
+    //private xAxisColumn!: string;
+    private yAxisColumn = "l:estimated_lang";
+    //@Prop()
+    //private yAxisColumn!: string;
+
+    private metric = "classification_hits";
+    //@Prop()
+    //private metric!: string
+
+    /**
+     * Data frame which contains the needed data for rendering the plot.
+     */
+    private remainderConfig: DataFrameEntry[] = [
+        {
+            column: "c:VSA",
+            value: "BSC",
+        },
+        {
+            column: "c:dimension",
+            value: 5000,
+        },
+        {
+            column: "c:encoding",
+            value: "n-gram",
+        },
+    ];
+
+    /**
+     * Saves all series data in this variable.
+     */
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
@@ -59,7 +91,7 @@ export default class ConfusionMatrix extends Vue {
             stroke: {
                 width: 1,
                 colors: [
-                    "this.$vuetify.theme.currentTheme.secondary?.toString()",
+                    this.$vuetify.theme.currentTheme.secondary?.toString(),
                 ],
             },
             colors: [this.$vuetify.theme.currentTheme.accent?.toString()],
@@ -177,9 +209,11 @@ export default class ConfusionMatrix extends Vue {
         name: string;
         data: { x: string; y: number }[];
     }[] {
-        const allSeries: { name: string; data: { x: string; y: number }[] }[] =
-            [];
-
+        const allSeries: {
+            name: string;
+            data: { x: string; y: number }[];
+        }[] = [];
+        
         for (let col of form.filterDataNoDuplicates(this.getYAxisColumn())) {
             if (col != undefined && col != "") {
                 allSeries.push(
@@ -187,7 +221,7 @@ export default class ConfusionMatrix extends Vue {
                 );
             }
         }
-
+        
         return allSeries;
     }
 
@@ -219,7 +253,31 @@ export default class ConfusionMatrix extends Vue {
     ): { x: string; y: number }[] {
         let seriesData: { x: string; y: number }[] = [];
 
-        for (let data of this.dataFrame.data) {
+        const filteredRows: {
+            keys: DataFrameRow;
+            metrics: DataFrameRow;
+        }[] = getRows(
+            this.dataFrame,
+            [this.xAxisColumn, this.yAxisColumn],
+            [this.metric],
+            this.remainderConfig
+        );
+
+        console.log(filteredRows.length);
+
+        for (const rows of filteredRows) {
+            console.log(rows);
+            if (rows.keys.entries[this.yAxisColumn].value == value) {
+                seriesData.push({
+                    x: String(rows.keys.entries[this.xAxisColumn].value),
+                    y:
+                        parseInt(rows.metrics.entries[this.metric]
+                            .value),
+                });
+            }
+        }
+
+        /*for (let data of this.dataFrame.data) {
             if (
                 this.getYAxisInput() != "undefined" &&
                 this.getXAxisInput() != "undefined" &&
@@ -248,7 +306,7 @@ export default class ConfusionMatrix extends Vue {
                         }
                     }
                 }
-        }
+        }*/
 
         return seriesData;
     }

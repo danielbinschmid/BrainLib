@@ -11,7 +11,7 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { DataFrame } from "@/data/api";
-import { Plot } from "@/data/Plot";
+import { Plot, DataFrameRow, DataFrameEntry, getRows } from "@/data/Plot";
 
 @Component({
     name: "BarChart",
@@ -29,6 +29,16 @@ export default class BarChart extends Vue {
     @Prop()
     dataFrame!: DataFrame;
 
+    /**
+     * Data frame which contains the needed data for rendering the plot.
+     */
+    private remainderConfig: DataFrameEntry[] = [
+        { column: "c:encoding", value: "n-gram" },
+    ];
+
+    /**
+     * Saves all series data in this variable.
+     */
     private allSeriesData: {
         name: string;
         data: (number | null)[];
@@ -43,6 +53,11 @@ export default class BarChart extends Vue {
         return this.allSeriesData;
     }
 
+    /**
+     * Getter for the chart options.
+     *
+     * @returns the chart options.
+     */
     private get chartOptions() {
         return {
             chart: {
@@ -81,25 +96,16 @@ export default class BarChart extends Vue {
     private get xaxisCategories(): string[] {
         let categories: string[] = [];
 
-        for (let data of this.dataFrame.data) {
-            if (
-                this.getYAxisInput() != "undefined" &&
-                this.getXAxisInput() != "undefined" &&
-                this.getMetricToCompareInput() != "undefined"
-            ) {
-                let x = data[this.getXAxisInput()];
-                let metricToComapre = data[this.getMetricToCompareInput()];
-                if (
-                    x != undefined &&
-                    x != null &&
-                    x != "" &&
-                    metricToComapre != undefined &&
-                    metricToComapre != null &&
-                    metricToComapre != ""
-                ) {
-                    categories.push(x.toString());
-                }
-            }
+        const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
+            getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), this.getYAxisInput()],
+                [this.getMetricToCompareInput()],
+                this.remainderConfig
+            );
+
+        for (const rows of filteredRows) {
+            categories.push(rows.keys.entries[this.getXAxisInput()].value);
         }
 
         return categories;
@@ -228,35 +234,22 @@ export default class BarChart extends Vue {
     ): (number | null)[] {
         let seriesData: (number | null)[] = [];
 
-        for (let data of this.dataFrame.data) {
+        const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
+            getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), this.getYAxisInput()],
+                [this.getMetricToCompareInput()],
+                this.remainderConfig
+            );
+
+        for (const rows of filteredRows) {
             if (
-                this.getYAxisInput() != "undefined" &&
-                this.getXAxisInput() != "undefined" &&
-                this.getMetricToCompareInput() != "undefined"
+                rows.metrics.entries[this.getMetricToCompareInput()].value ==
+                value
             ) {
-                let x = data[this.getXAxisInput()];
-                let metricToComapre = data[this.getMetricToCompareInput()];
-                if (
-                    x != undefined &&
-                    x != null &&
-                    x != "" &&
-                    metricToComapre != undefined &&
-                    metricToComapre != null &&
-                    metricToComapre != ""
-                ) {
-                    let y = data[this.getYAxisInput()];
-                    if (metricToComapre == value) {
-                        if (y != undefined && y != null && y != "") {
-                            if (this.getYAxisType() == "int") {
-                                seriesData.push(parseInt(y.toString()));
-                            } else if (this.getYAxisType() == "float") {
-                                seriesData.push(parseFloat(y.toString()));
-                            }
-                        } else {
-                            seriesData.push(null);
-                        }
-                    }
-                }
+                seriesData.push(
+                    rows.keys.entries[this.getYAxisInput()].value,
+                );
             }
         }
 

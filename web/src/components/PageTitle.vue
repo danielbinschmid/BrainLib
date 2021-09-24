@@ -9,7 +9,7 @@
                     v-on="on"
                     @click="$emit('back')"
                 >
-                    <v-icon>
+                    <v-icon color="primary">
                         mdi-arrow-left-circle
                     </v-icon>
                 </v-btn>

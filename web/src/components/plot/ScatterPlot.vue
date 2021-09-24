@@ -29,11 +29,17 @@ export default class ScatterPlot extends Vue {
     @Prop()
     dataFrame!: DataFrame;
 
+    /**
+     * Saves all series data in this variable.
+     */
     private allSeriesData: {
         name: string;
         data: [x: number, y: number][];
     }[] = this.getAllSeries();
 
+    /**
+     * The remaining configuration to get a unique plot.
+     */
     private remainderConfig: DataFrameEntry[] = [
         { column: "c:encoding", value: "n-gram" },
     ];
