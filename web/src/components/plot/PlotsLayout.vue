@@ -61,8 +61,6 @@ export default class PlotsLayout extends Vue {
         string | number | boolean | string[] | number[] | boolean[]
     > = new Map();
 
-    exampleDataFrame: api.DataFrame = getSimpleExampleDataFrame();
-
     /**
      * Available data for plot and input form rendering.
      */

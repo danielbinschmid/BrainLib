@@ -89,18 +89,18 @@
                 <v-row>
                   <v-col>
                     <input-renderer
-                      @currentValue="formOnChange"
+                      @currentValue="formOnChangeDuplicateResolver"
                       :formInput="duplicateResolvers"
                     />
                   </v-col>
                 </v-row>
                 <v-row v-if="duplicateResolvers.model === 'Remainder config'">
                   <v-col
-                    v-for="(input, index) in calculateCurrentRemainderOptions()"
+                    v-for="(input, index) in remainderOptions"
                     :key="index"
                   >
                     <input-renderer
-                      @currentValue="formOnChange"
+                      @currentValue="formOnChangeRemainderConfigValue"
                       :formInput="input"
                     />
                   </v-col>
@@ -254,6 +254,7 @@ export default class ComputePlotForm extends Vue {
      * @returns
      */
     calculateRemainderOptions(
+        currentValues: string[],
         dataFrame: api.DataFrame,
         keyColumns: string[],
         metricColumns: string[],
@@ -283,7 +284,9 @@ export default class ComputePlotForm extends Vue {
             }
         }
 
-        return this.convertInputRendererValuesToFormInput(resultingInputRendererValues);
+        return this.convertInputRendererValuesToFormInput(
+          currentValues,
+          resultingInputRendererValues);
     }
 
     /**
@@ -292,6 +295,7 @@ export default class ComputePlotForm extends Vue {
      * @returns
      */
     convertInputRendererValuesToFormInput(
+        currentValues: string[],
         inputRendererValues: {
         [name: string]: Set<string | number | boolean | string[] | number[] | boolean[]>
         }
@@ -306,9 +310,18 @@ export default class ComputePlotForm extends Vue {
             )
         }
 
-        return remainderParameters
+        let i = 0;
+        for (const value of currentValues) {
+          remainderParameters[i].model = value;
+          console.log("value");
+          i++;
+        }
+
+        return remainderParameters;
     }
-    calculateCurrentRemainderOptions(): FormInput.IFormInput[] {
+
+    calculateCurrentRemainderOptions(): void {
+        console.log("update.")
         let keyColumns: string[] = []
         let metricColumns: string[] = []
 
@@ -326,7 +339,7 @@ export default class ComputePlotForm extends Vue {
         let remainderConfig: DataFrameEntry[] = []
         if (this.remainderOptions != undefined){
           for (const data of this.remainderOptions) {
-            if (data.visible) {
+            if (data.model !== "") {
                 remainderConfig.push(
                     {
                         column:data.name,
@@ -336,15 +349,18 @@ export default class ComputePlotForm extends Vue {
             }
           }
         }
+        
+        const currentValues = this.remainderOptions.map((input) => input.model);
 
         const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
+            currentValues,
             this.dataFrame,
             keyColumns,
             metricColumns,
             remainderConfig,
         )
 
-        return remainderOptions;
+        this.remainderOptions = remainderOptions
     }
 
     duplicateValueResolverIsNeeded(): boolean {
@@ -477,7 +493,7 @@ export default class ComputePlotForm extends Vue {
     > {
         const formData: Map<
             string,
-            string | number | boolean | string[] | number[] | boolean[]
+            string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
         > = new Map();
 
         formData.set(this.getDataFrameInput.name, this.getDataFrameInput.model);
@@ -497,7 +513,7 @@ export default class ComputePlotForm extends Vue {
         }
 
         const duplicateValueResult = this.getDuplicateValueResult();
-        fromData.set("Duplicate value result", duplicateValueResult);
+        formData.set("Duplicate value result", duplicateValueResult);
 
         return formData;
     }
@@ -533,6 +549,29 @@ export default class ComputePlotForm extends Vue {
             FormInput.changeChildVisibility(input, this.formInputs);
         }
     }
+
+    /**
+     * Adjust the duplicate form if the values change.
+     *
+     * @param input which value has changed
+     */
+    formOnChangeDuplicateResolver(input: FormInput.IFormInput): void {
+        this.formOnChange(input);
+        if (input.model == "Remainder config") {
+          this.calculateCurrentRemainderOptions();
+        }
+    }
+
+    /**
+     * Adjust the duplicate form if the values change.
+     *
+     * @param input which value has changed
+     */
+    formOnChangeRemainderConfigValue(input: FormInput.IFormInput): void {
+        this.formOnChange(input);
+        this.calculateCurrentRemainderOptions();
+    }
+
 
     /**
      * Changes the displayed form, depending on the selected type of plot.
