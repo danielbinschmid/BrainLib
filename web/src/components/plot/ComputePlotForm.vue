@@ -360,7 +360,9 @@ export default class ComputePlotForm extends Vue {
           const currentRemainderParameter = remainderParameters[i];
           if (currentRemainderParameter != undefined){
             if (currentRemainderParameter.items != undefined){
-              currentRemainderParameter.items.push(value);
+              if (value != undefined){
+                currentRemainderParameter.items.push(value);
+              }
             }            
             currentRemainderParameter.model = value; 
           }
