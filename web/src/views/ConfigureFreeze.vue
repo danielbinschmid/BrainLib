@@ -1,5 +1,5 @@
 <template>
-    <div class="mx-5 mt-3">
+    <div>
         <configure-template v-if="loaded"
         :meta_nodes="meta_nodes"
         :freeze="freeze"

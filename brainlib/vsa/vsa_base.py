@@ -34,36 +34,6 @@ class VSABase(ABC, Generic[TVector, TUnnormalizedVector, TVectorRef]):
         """
 
     @abstractmethod
-    def import_vector(self, vector: TVector) -> TVectorRef:
-        """Imports a vector
-
-        Imports a vector and saves it in an internal representation.
-        The returned VectorRef is valid until it is deleted using
-        delete_vector
-
-        Args:
-            vector: The vector to import
-
-        Returns:
-            A reference to the imported vector
-        """
-
-    @abstractmethod
-    def import_unnormalized_vector(self, vector: TUnnormalizedVector) -> TVectorRef:
-        """Imports an unnormalized vector
-
-        Imports an unnormalized vector and saves it in an internal representation.
-        The returned VectorRef is valid until it is deleted using
-        delete_vector
-
-        Args:
-            vector: The vector to import
-
-        Returns:
-            A reference to the imported vector
-        """
-
-    @abstractmethod
     def export_vector(
         self, vector_ref: TVectorRef
     ) -> Union[TVector, TUnnormalizedVector]:

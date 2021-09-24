@@ -720,22 +720,6 @@ class MAPINumpy(
             similarities, key=lambda vector_similarity_tuple: vector_similarity_tuple[1]
         )[0]
 
-    def import_unnormalized_vector(
-        self,
-        vector: Union[
-            numpy.typing.NDArray[numpy.intc],
-            int,
-            Tuple[numpy.typing.NDArray[numpy.intc], int],
-        ],
-    ) -> numpy.typing.NDArray[numpy.intc]:
-        if not isinstance(vector, Tuple):
-            vector = (vector, 1)
-        next_vector_ref = self.next_vector_ref(True)
-        self.set_current_vector(
-            next_vector_ref, self.external_to_internal_unnormalized_vector(vector)
-        )
-        return next_vector_ref
-
     def internal_to_external_vector(
         self, vector: numpy.typing.NDArray[numpy.intc]
     ) -> numpy.typing.NDArray[numpy.intc]:
@@ -761,3 +745,29 @@ class MAPINumpy(
 
     def end_profiling(self) -> Dict[Hashable, Any]:
         raise NotImplementedError()
+
+    def get_current_vector(
+        self, vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]]
+    ) -> Union[
+        numpy.typing.NDArray[numpy.intc],
+        Tuple[numpy.typing.NDArray[numpy.intc], int],
+        Tuple[Tuple[numpy.typing.NDArray[numpy.intc], int], int],
+    ]:
+        """Gets the current data of a vector
+
+        If necessary, loads from other VSAImplementations.
+        If a tuple is provided, only considers the first parameter as InternalVectorRef
+        and return the second unmodified
+
+        Args:
+            vector_ref: The vector to load
+
+        Returns:
+            The loaded vector
+        """
+
+        if isinstance(vector_ref, tuple):
+            vector_ref_, normalization_count = vector_ref
+            return super().get_current_vector(vector_ref_), normalization_count
+        else:
+            return super().get_current_vector(vector_ref)

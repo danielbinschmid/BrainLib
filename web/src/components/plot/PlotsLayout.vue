@@ -36,7 +36,6 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { IPlot } from "../../data/Plot";
 import { PlotType } from "../../data/PlotType";
 import * as api from "../../data/api";
@@ -64,14 +63,6 @@ export default class PlotsLayout extends Vue {
         string,
         string | number | boolean | string[] | number[] | boolean[]
     > = new Map();
-
-    private readonly orderings = [
-        {
-            name: "Last updated",
-            order: (items: IPlot[]) => items
-        },
-    ] 
-    exampleDataFrame: api.DataFrame = getSimpleExampleDataFrame();
 
     /**
      * Available data for plot and input form rendering.

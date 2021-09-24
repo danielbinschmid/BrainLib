@@ -18,8 +18,13 @@ class BSC(
     def __init__(self, implementations: List[VSAImplementation], config: BSCConfig):
         super().__init__(implementations, config)
 
-
-    def import_unnormalized_vector(self, vector: Union[numpy.typing.NDArray[numpy.intc], Tuple[numpy.typing.NDArray[numpy.intc], int]]):
+    def import_unnormalized_vector(
+        self,
+        vector: Union[
+            numpy.typing.NDArray[numpy.intc],
+            Tuple[numpy.typing.NDArray[numpy.intc], int],
+        ],
+    ):
         if isinstance(vector, tuple):
             return super().import_unnormalized_vector(vector)
         else:

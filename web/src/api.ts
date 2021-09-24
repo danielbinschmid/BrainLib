@@ -92,8 +92,27 @@ export async function getExecution(
             `/api/pipeline-executions/${fixedEncodeURIComponent(id)}`
         );
 
-        console.log("RESULT")
-        console.log(result)
+        return result.data;
+    } catch (e) {
+        console.log(e)
+        //TODO error notification
+        return undefined;
+    }
+}
+
+/**
+ * Get execution by id
+ * @param id the id of the Execution
+ * @returns The Execution if found, otherwise undefined
+ */
+export async function getDataframeById(
+    id: string
+): Promise<api.DataFrame| undefined> {
+    try {
+        const result = await axios.get(
+            `/api/data-frames/${fixedEncodeURIComponent(id)}`
+        );
+
         return result.data;
     } catch (e) {
         console.log(e)
@@ -157,6 +176,25 @@ export async function addMetaPipeline(
         });
     } catch {
         //TODO error notification
+    }
+}
+
+/**
+ * Validates a MetaPipeline
+ *
+ * @param pipeline The MetaPipeline that should be validated
+ */
+ export async function validateMetaPipeline(
+    pipeline: api.MetaPipeline
+): Promise<api.PipelineValidationResult | undefined> {
+    try {
+        return (await axios.post(
+            `/api/validation`,
+            pipeline
+        )).data;
+    } catch {
+        //TODO error notification
+        return undefined
     }
 }
 
@@ -282,25 +320,6 @@ export async function isPipelineExecutionIdAvailable(
 }
 
 /**
- * Makes a get request to the api to get a pipeline execution by id
- * 
- * @param id the id of the pipeline execution to get
- * @returns the PipelineExecution
- */
-export async function getPipelineExecution(id: string): Promise<api.PipelineExecution | undefined> {
-    if (id) {
-        try {
-            const response = await axios.get(`/api/pipeline-execution/${fixedEncodeURIComponent(id)}`);
-            return response.data;
-        } catch {
-            return undefined;
-        }
-    } else {
-        return undefined;
-    }
-}
-
-/*
  * Gets all pipeline executions and returns them as array of PipelineExecutionStatus.
  * 
  * @returns An array of all PipelineExecutionStatus

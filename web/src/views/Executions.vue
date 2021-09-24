@@ -1,13 +1,11 @@
 <template>
-    <div class="mx-5 mt-3">
-        <executions-layout />
-    </div>
+    <executions-layout />
 </template>
 
 <script lang="ts">
 import Vue from "vue";
 import { Component } from "vue-property-decorator";
-import ExecutionsLayout from "../components/pipeline-executions/ExecutionsLayout.vue"
+import ExecutionsLayout from "../components/pipeline-executions/ExecutionsLayout.vue";
 
 @Component({
     name: "Executions",

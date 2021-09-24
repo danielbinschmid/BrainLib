@@ -45,8 +45,15 @@ export default class InputBox extends Vue {
 
     mounted(): void {
         this.onParamTypeChanged();
+        this.onValueChanged();
+    }
+
+    @Watch("value")
+    private onValueChanged(): void {
         if (this.value != undefined) {
             this.textValue = this.valueToString(this.value);
+        } else {
+            this.textValue = "";
         }
     }
 
@@ -58,7 +65,7 @@ export default class InputBox extends Vue {
     }
 
     private hasCorrectFormat(value: string): boolean {
-        return this.formatRule(value) === true;
+        return !value || this.formatRule(value) === true;
     }
 
     private formatRule(value: string): string | boolean {

@@ -1,6 +1,6 @@
 <template>
-    <div>
-        <page-title backButton :title="pageTitle" @back="goBack">
+    <div class="main-wrapper">
+        <page-title backButton :title="pageTitle" @back="goBack" class="mx-5 mt-3">
             <v-form v-model="inputValid">
                 <v-text-field
                     v-if="!freeze"
@@ -38,50 +38,51 @@
                 </v-text-field>
             </v-form>
         </page-title>
-
-        <div v-if="!detailled_view">
-            <pipeline-config-overview
-                :no_configs="no_configs"
-                :meta_node_ids="meta_node_ids"
-                :configurations_per_config="configurations_per_config"
-                :param_value_info="param_values_info"
-                :view_width="view_width"
-                :freeze="freeze"
+        <div class="content-wrapper">
+            <div v-if="!detailled_view">
+                <pipeline-config-overview
+                    :no_configs="no_configs"
+                    :meta_node_ids="meta_node_ids"
+                    :configurations_per_config="configurations_per_config"
+                    :param_value_info="param_values_info"
+                    :view_width="view_width"
+                    :freeze="freeze"
+                    :totalConfigurations="totalConfigurations"
+                    @meta_node_card_clicked="onMetaNodeCardClicked"
+                    @add_config="addNewDefaultConfig"
+                    @insert="insertConfig"
+                    @copy="copyConfig"
+                    @remove="removeConfig"
+                    @execute="executeMetaPipelineConfigSet"
+                />
+            </div>
+            <div v-if="detailled_view">
+                <detailed-config-view
                 :totalConfigurations="totalConfigurations"
-                @meta_node_card_clicked="onMetaNodeCardClicked"
-                @add_config="addNewDefaultConfig"
-                @insert="insertConfig"
-                @copy="copyConfig"
-                @remove="removeConfig"
-                @execute="executeMetaPipelineConfigSet"
-            />
-        </div>
-        <div v-if="detailled_view">
-            <detailed-config-view
-            :totalConfigurations="totalConfigurations"
-                :configurations_per_config="configurations_per_config"
-                :no_configs="no_configs"
-                :meta_node_id="current_meta_node_id"
-                :meta_node_index="current_meta_node_index"
-                :param_ids="param_value_ids[current_meta_node_index]"
-                :param_types="param_value_types[current_meta_node_index]"
-                :default_param_values="
-                    param_value_default_values[current_meta_node_index]
-                "
-                :values_for_params_for_configs="
-                    values_for_params_for_configs_for_meta_nodes[
-                        current_meta_node_index
-                    ]
-                "
-                :freeze="freeze"
-                @addValue="addValue"
-                @changedValue="changedValue"
-                @removeLastValue="removeLastValue"
-                @insertConfig="insertConfig"
-                @copyConfig="copyConfig"
-                @removeConfig="removeConfig"
-                @appendConfig="addNewDefaultConfig"
-            />
+                    :configurations_per_config="configurations_per_config"
+                    :no_configs="no_configs"
+                    :meta_node_id="current_meta_node_id"
+                    :meta_node_index="current_meta_node_index"
+                    :param_ids="param_value_ids[current_meta_node_index]"
+                    :param_types="param_value_types[current_meta_node_index]"
+                    :default_param_values="
+                        param_value_default_values[current_meta_node_index]
+                    "
+                    :values_for_params_for_configs="
+                        values_for_params_for_configs_for_meta_nodes[
+                            current_meta_node_index
+                        ]
+                    "
+                    :freeze="freeze"
+                    @addValue="addValue"
+                    @changedValue="changedValue"
+                    @removeLastValue="removeLastValue"
+                    @insertConfig="insertConfig"
+                    @copyConfig="copyConfig"
+                    @removeConfig="removeConfig"
+                    @appendConfig="addNewDefaultConfig"
+                />
+            </div>
         </div>
     </div>
 </template>
@@ -557,9 +558,16 @@ export default class ConfigureTemplate extends Vue {
 </script>
 
 <style>
-.main-container {
-    margin-left: 0%;
-    margin-right: 0%;
-    max-width: none;
+.main-wrapper {
+    height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content-wrapper {
+    width: 100%;
+    flex-grow: 1;
+    overflow: auto;
 }
 </style>

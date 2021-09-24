@@ -73,7 +73,7 @@ export default class SchemaSelectOption extends Vue {
     /**
      * After create, the option has changed
      */
-    created(): void {
+    mounted(): void {
         this.optionChanged();
     }
 }

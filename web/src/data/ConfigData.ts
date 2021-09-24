@@ -21,7 +21,7 @@ export interface ParamValue{
 export interface ConfigParam{
     type: ConfigType,
     param_id: string
-    default_value?: string | number | boolean | string[] | number[] | boolean[]
+    default_value?: string | number | boolean | string[] | number[] | boolean[] | null
 }
 
 export interface MetaNode{

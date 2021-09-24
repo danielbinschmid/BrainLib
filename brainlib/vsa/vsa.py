@@ -1,5 +1,4 @@
 from __future__ import annotations
-import itertools
 from .config_conflict_error import ConfigConflictError
 from .vector_ref import VectorRef, InternalVectorRef
 from typing import (
@@ -12,7 +11,6 @@ from typing import (
     Tuple,
     Generic,
     Set,
-    Iterable,
 )
 from dataclasses import dataclass
 from collections.abc import Hashable
@@ -217,7 +215,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         """
 
         implementation = implementation or self.implementations[0]
-        vector_ref = implementation.import_vector(vector)
+        vector_ref = implementation.import_vector(vector, None)
         return self._escape_internal_vector(vector_ref)
 
     def import_unnormalized_vector(
@@ -245,7 +243,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         """
 
         implementation = implementation or self.implementations[0]
-        vector_ref = implementation.import_unnormalized_vector(vector)
+        vector_ref = implementation.import_unnormalized_vector(vector, None)
         return self._escape_internal_vector(vector_ref)
 
     def export_vector(
@@ -399,11 +397,11 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         default_implementation = self.implementations[0]
         deserialized_vector_refs: Dict[Hashable, InternalVectorRef] = {
             **{
-                id_: default_implementation.import_vector(vector)
+                id_: default_implementation.import_vector(vector, id_)
                 for id_, vector in state.vector_datas.items()
             },
             **{
-                id_: default_implementation.import_unnormalized_vector(vector)
+                id_: default_implementation.import_unnormalized_vector(vector, id_)
                 for id_, vector in state.unnormalized_vector_datas.items()
             },
         }
@@ -428,11 +426,12 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
         for implementation in self.implementations:
             plugins.extend(implementation.plugin_implementations.values())
             for plugin in implementation.plugin_implementations.values():
-                vector_refs.update(plugin.get_vectors())
+                for vector_ref in plugin.get_vectors():
+                    vector_refs.add(vector_ref)
         for _, vector_ref in self.vector_refs.values():
             vector_refs.add(vector_ref)
 
-        return VSAData(
+        data = VSAData(
             config=self.config,
             plugins=[plugin.getstate() for plugin in plugins],
             vector_refs=list(self.vector_refs.keys()),
@@ -447,6 +446,7 @@ class VSA(VSABase[TVector, TUnnormalizedVector, VectorRef]):
                 if vector.unnormalized
             },
         )
+        return data
 
 
 class HasPluginsError(Exception):

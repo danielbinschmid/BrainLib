@@ -102,9 +102,8 @@ import { Component, Watch } from "vue-property-decorator";
 import PipelineDesigner from "@/components/pipeline-designer/PipelineDesigner.vue";
 import AddPipelineDialog from "@/components/pipeline/AddPipelineDialog.vue";
 import PageTitle from "@/components/PageTitle.vue";
-import axios from "axios";
 import * as api from "@/data/api";
-import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline } from "@/api";
+import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline, validateMetaPipeline } from "@/api";
 
 @Component({
     name: "Pipeline",
@@ -200,11 +199,9 @@ export default class Pipeline extends Vue {
     private async onValidateClick(): Promise<void> {
         const metaPipeline = this.$refs.pipelineDesigner.getMetaPipeline();
         if (metaPipeline != undefined) {
-            try {
-                const result = await axios.post("/api/validation", metaPipeline);
-                this.validationResult = result.data as api.PipelineValidationResult;
-            } catch {
-                // TODO global error handling
+            const result = await validateMetaPipeline(metaPipeline);
+            if (result != undefined) {
+                this.validationResult = result;
             }
         }
     }
