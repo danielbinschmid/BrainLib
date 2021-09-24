@@ -235,15 +235,6 @@ export function filterForRemainderConfig(
                     }
                 }
 
-                // check whether the metrics are not None
-                for (const metricColumnTitle of metricColumns) {
-                    if (rowEntry.entries[metricColumnTitle].value == "" 
-                        || rowEntry.entries[metricColumnTitle].value == undefined
-                        || rowEntry.entries[metricColumnTitle].value == null) {
-                            passed = false;
-                        }
-                } 
-
                 // if passed, the function appends the row to the data frame rows
                 if (passed) {
                     // initialize row

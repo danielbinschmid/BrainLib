@@ -130,6 +130,7 @@ import { getDataframeById, getAllPipelineExecutions } from "../../api";
 import { PlotType } from "../../data/PlotType";
 import { DataFrameEntry, DataFrameRow, filterForRemainderConfig, toCases } from "../../data/Plot";
 import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
+import { isUndefined } from "lodash";
 
 export class DuplicateValueResolverResult {
   type: string;
@@ -185,12 +186,16 @@ export default class ComputePlotForm extends Vue {
         true
     );
 
-    private executions!: api.PipelineExecutionStatus[] = null;
+    private executions: api.PipelineExecutionStatus[] | null = null;
 
     async mounted(): Promise<void> {
-      this.executions = (await getAllPipelineExecutions()).filter(
-        (execution) => execution.status == "Success"
+      const execs = await getAllPipelineExecutions();
+      if (execs != undefined) {
+        this.executions = execs.filter(
+        (execution) => execution.executionStatus == "Success"
       );
+      }
+      
 
       this.executionsInput = FormInput.generateAutocomplete("Execution ID", this.executions.map((execution) => execution.id), true, true);
     }
@@ -204,7 +209,7 @@ export default class ComputePlotForm extends Vue {
       }
     ];*/
 
-    private executionsInput!: FormInput.IFormInput = null;
+    private executionsInput!: FormInput.IFormInput;
 
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
@@ -217,43 +222,7 @@ export default class ComputePlotForm extends Vue {
             true
         );
 
-    private remainderOptions!: FormInput.IFormInput[] = null;
-
-    mockRemainderParameters(): FormInput.IFormInput[] {
-        const mockSet1: Set<
-            string | number | boolean | string[] | number[] | boolean[]
-        > = new Set();
-        mockSet1.add("1");
-        mockSet1.add("2");
-        const mockSet2: Set<
-            string | number | boolean | string[] | number[] | boolean[]
-        > = new Set();
-        mockSet1.add("3");
-        mockSet1.add("4");
-        const mockSet3: Set<
-            string | number | boolean | string[] | number[] | boolean[]
-        > = new Set();
-        mockSet1.add("1");
-        mockSet1.add("2");
-        mockSet1.add("3");
-
-        const mockList1 = Array.from(mockSet1);
-        const mockList2 = Array.from(mockSet1);
-        const mockList3 = Array.from(mockSet1);
-
-        let mockRemainderParameters: FormInput.IFormInput[] = [];
-        mockRemainderParameters.push(
-            FormInput.generateAutocomplete("a", mockList1, true, true)
-        );
-        mockRemainderParameters.push(
-            FormInput.generateAutocomplete("b", mockList2, true, true)
-        );
-        mockRemainderParameters.push(
-            FormInput.generateAutocomplete("c", mockList3, true, true)
-        );
-
-        return mockRemainderParameters;
-    }
+    private remainderOptions: FormInput.IFormInput[] | null = null;
 
     /**
      * Calculates all options for specific remainder configs.
@@ -370,49 +339,49 @@ export default class ComputePlotForm extends Vue {
     }
 
     calculateCurrentRemainderOptions(): void {
-        let keyColumns: string[] = []
-        let metricColumns: string[] = []
+      let keyColumns: string[] = []
+      let metricColumns: string[] = []
 
-        for (const data of this.formInputs.default) {
-            if (data.visible) {
-                keyColumns.push(data.model as any);
-            }
-        }
-        for (const data of this.formInputs.otherMetrics) {
-            if (data.visible) {
-                metricColumns.push(data.model as any);
-            }
-        }
-
-        let remainderConfig: DataFrameEntry[] = []
-        if (this.remainderOptions != undefined){
-          for (const data of this.remainderOptions) {
-            if (data.model !== "" && data.model != undefined) {
-                remainderConfig.push(
-                    {
-                        column:data.name,
-                        value:data.model
-                    }
-                );
-            }
-        }
-
-        let currentValues: string[] = []
-
-        if (this.remainderOptions != undefined) {
-          currentValues = this.remainderOptions.map((input) => input.model as any);
-        }
-
-        const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
-            currentValues,
-            this.dataFrame,
-            keyColumns,
-            metricColumns,
-            remainderConfig,
-        )
-
-        this.remainderOptions = remainderOptions
+      for (const data of this.formInputs.default) {
+          if (data.visible) {
+              keyColumns.push(data.model as any);
+          }
       }
+      for (const data of this.formInputs.otherMetrics) {
+          if (data.visible) {
+              metricColumns.push(data.model as any);
+          }
+      }
+
+      let remainderConfig: DataFrameEntry[] = []
+      if (this.remainderOptions != undefined){
+        for (const data of this.remainderOptions) {
+          if (data.model !== "" && data.model != undefined) {
+              remainderConfig.push(
+                  {
+                      column:data.name,
+                      value:data.model
+                  }
+              );
+          }
+        }
+      }
+
+      let currentValues: string[] = []
+
+      if (this.remainderOptions != undefined) {
+        currentValues = this.remainderOptions.map((input) => input.model as any);
+      }
+
+      const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
+          currentValues,
+          this.dataFrame,
+          keyColumns,
+          metricColumns,
+          remainderConfig,
+      )
+
+      this.remainderOptions = remainderOptions
     }
 
     duplicateValueResolverIsNeeded(): boolean {
@@ -424,9 +393,13 @@ export default class ComputePlotForm extends Vue {
         let isAccepted = true;
         if (this.remainderOptions != undefined){
           for (const remainderOption of this.remainderOptions){
-            if (remainderOption.items.length > 1) {
-              isAccepted = false;
+            const items = remainderOption.items;
+            if (items != undefined) {
+              if (items.length > 1) {
+                isAccepted = false;
+              }
             }
+            
           }
         }
         else{
@@ -443,7 +416,12 @@ export default class ComputePlotForm extends Vue {
         //if (this.isFormComplete()) {
         //  this.$emit("compute", this.typeOfPlotOptions.model);
         //}
-        this.$emit("compute", this.typeOfPlotOptions.model);
+        if (this.remainderConfigInputAccepted()) {
+          this.$emit("compute", this.typeOfPlotOptions.model);
+        } else {
+          this.$emit("compute", this.typeOfPlotOptions.model);
+        }
+        
     }
 
     /**
@@ -623,6 +601,8 @@ export default class ComputePlotForm extends Vue {
         if (input.model == "Remainder config") {
           this.calculateCurrentRemainderOptions();
         }
+        console.log("please lo")
+        console.log(this.remainderOptions)
     }
 
     /**

@@ -2,7 +2,6 @@
     <div>
         <compute-plot-form
             @compute="onCompute"
-            :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
             :isInSidebar="false"
         />
@@ -43,6 +42,8 @@ import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
 import Pagination from "../Pagination.vue";
+import { getSimpleExampleDataFrame } from "@/data/ExampleDataFrames";
+
 
 /**
  * Main component of the plots' layout for the Web UI.
@@ -69,6 +70,13 @@ export default class PlotsLayout extends Vue {
      */
     @Prop()
     dataFrame!: api.DataFrame;
+
+    private readonly orderings = [
+        {
+            name: "Last updated",
+            order: (items: IPlot[]) => items
+        },
+    ] 
 
     private stringifyPlot(plot: IPlot): string {
         return "empty string"
