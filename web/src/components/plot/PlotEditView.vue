@@ -61,7 +61,7 @@ import ComputePlotForm from "./ComputePlotForm.vue";
 import { IPlot } from "../../data/Plot";
 import * as api from "../../data/api";
 import PlotRenderer from "./PlotRenderer.vue";
-import allPlotNames from "./PlotsLayout.vue"
+import allPlotNames from "./PlotsLayout.vue";
 
 /**
  * Main component for editing plots on the Web UI.

@@ -189,15 +189,26 @@ export default class ComputePlotForm extends Vue {
     private executions: api.PipelineExecutionStatus[] | null = null;
 
     async mounted(): Promise<void> {
-      const execs = await getAllPipelineExecutions();
-      if (execs != undefined) {
-        this.executions = execs.filter(
-        (execution) => execution.executionStatus == "Success"
-      );
-      }
-      
+      let executions = (await getAllPipelineExecutions())
+      if (executions != undefined){
+        executions.filter(
+          (execution) => {
+            if (execution.executionStatus != undefined){
+              return execution.executionStatus == "Success"
+            }
+            else {
+              return false;
+            }
+          }
+        );
+        this.executions = executions;
 
-      this.executionsInput = FormInput.generateAutocomplete("Execution ID", this.executions.map((execution) => execution.id), true, true);
+        this.executionsInput = FormInput.generateAutocomplete("Execution ID", this.executions.map((execution) => {
+          if (execution.id != undefined){
+            return execution.id;
+          }
+        }), true, true);
+      }
     }
 
     /*private executions: api.PipelineExecutionStatus[] = [
@@ -209,7 +220,7 @@ export default class ComputePlotForm extends Vue {
       }
     ];*/
 
-    private executionsInput!: FormInput.IFormInput;
+    private executionsInput: FormInput.IFormInput | null = null;
 
     private dataFrameInput: FormInput.IFormInput =
         FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
@@ -331,7 +342,15 @@ export default class ComputePlotForm extends Vue {
 
         let i = 0;
         for (const value of currentValues) {
-          remainderParameters[i].model = value;
+          const currentRemainderParameter = remainderParameters[i];
+          if (currentRemainderParameter != undefined){
+            if (currentRemainderParameter.items != undefined){
+              if (value != undefined){
+                currentRemainderParameter.items.push(value);
+              }
+            }            
+            currentRemainderParameter.model = value; 
+          }
           i++;
         }
 
@@ -386,20 +405,28 @@ export default class ComputePlotForm extends Vue {
 
     duplicateValueResolverIsNeeded(): boolean {
         this.calculateCurrentRemainderOptions()
-        return this.remainderOptions.length > 0;
+        if (this.remainderOptions != undefined){
+          return this.remainderOptions.length > 0;
+        }
+        else {
+          return true;
+        }
     }
 
     remainderConfigInputAccepted(): boolean {
         let isAccepted = true;
         if (this.remainderOptions != undefined){
           for (const remainderOption of this.remainderOptions){
-            const items = remainderOption.items;
-            if (items != undefined) {
-              if (items.length > 1) {
-                isAccepted = false;
+            if (remainderOption != undefined){
+              if(remainderOption.items != undefined){
+                if (remainderOption.items.length > 1) {
+                  isAccepted = false;
+                }
               }
             }
-            
+            else{
+              isAccepted = false;
+            }        
           }
         }
         else{
@@ -568,10 +595,12 @@ export default class ComputePlotForm extends Vue {
     {
       var result: any = undefined
       if (this.duplicateResolvers.model == "Remainder config") {
-        for (const data of this.remainderOptions) {
+        if (this.remainderOptions != undefined){
+          for (const data of this.remainderOptions) {
             if (data.visible) {
                 result.push(data);
             }
+          }
         }
       }
       return new DuplicateValueResolverResult(
@@ -597,7 +626,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChangeDuplicateResolver(input: FormInput.IFormInput): void {
-        this.formOnChange(input);
+        //this.formOnChange(input);
         if (input.model == "Remainder config") {
           this.calculateCurrentRemainderOptions();
         }
@@ -611,7 +640,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChangeRemainderConfigValue(input: FormInput.IFormInput): void {
-        this.formOnChange(input);
+        //this.formOnChange(input);
         this.calculateCurrentRemainderOptions();
     }
 
