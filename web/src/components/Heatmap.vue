@@ -42,7 +42,7 @@ export default class Heatmap extends Vue {
         const metric: string = this.plot.data.get("Metric to Compare") as string;
         const dataFrame: api.DataFrame = this.plot.dataFrame;
         const duplicateResolver = this.plot.data.get("Duplicate value result");
-        let remainderConfig: DataFrameEntry[] = []
+        let remainderConfig: RemainderConfig[] = []
         if (typeof(duplicateResolver) == "object" && !Array.isArray(duplicateResolver)) {
             // convert duplicate resolver into DataFrameEntry[] // get column by .label and value by .model
             remainderConfig = duplicateResolver.result;
@@ -56,13 +56,11 @@ export default class Heatmap extends Vue {
         
     }
 
-    private getSeriesFromRemainderConfig(dataFrame: api.DataFrame, xAxisColumn: string, yAxisColumn: string, metric: string, remainderConfig: DataFrameEntry[]): {
+    private getSeriesFromRemainderConfig(dataFrame: api.DataFrame, xAxisColumn: string, yAxisColumn: string, metric: string, remainderConfig: RemainderConfig[]): {
         name: string;
         data: { x: string; y: number }[];
     }[] {
-        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(dataFrame, [xAxisColumn, yAxisColumn], [metric], [{entries: remainderConfig}])
-        console.log("VALUES TO PLOT");
-        console.log(valuesToPlot);
+        let valuesToPlot: {keys: DataFrameRow, metrics: DataFrameRow}[] = getRows(dataFrame, [xAxisColumn, yAxisColumn], [metric], remainderConfig)
         let seriesData: {
         name: string;
         data: { x: string; y: number }[];
@@ -70,15 +68,8 @@ export default class Heatmap extends Vue {
         let dataArray: {x: string, y: number}[] = [];
         while (valuesToPlot.length >= 1) {
             let yAxisValue = String(valuesToPlot[0].keys.entries[yAxisColumn].value)
-            for (let valueToPlot of valuesToPlot) {
-                console.log(valueToPlot.keys.entries)
-            }
-            console.log("this is the yAxisValue: " + yAxisValue)
             dataArray= [];
-            console.log(metric)
-            console.log(valuesToPlot[0].keys.entries)
             if (typeof(valuesToPlot[0].metrics.entries[metric].value) != 'number') {
-                console.log(valuesToPlot[0].metrics.entries[metric].value)
                 console.log("unfortunately the metric to plot is not a number which is required for a heatmap")
                 break;
             } else {
@@ -89,12 +80,7 @@ export default class Heatmap extends Vue {
                 
                 let indecesToBeRemoved: number[] = []
                 for (let row of valuesToPlot) {
-                    console.log("//")
-                    console.log(String(row.keys.entries[yAxisColumn].value))
-                    console.log(String(row.keys.entries[xAxisColumn].value))
-                    console.log("//")
                     if (String(row.keys.entries[yAxisColumn].value) == yAxisValue) {
-                        console.log("this is the xAxisValue: " + String(row.keys.entries[xAxisColumn].value))
                         dataArray.push({x: String(row.keys.entries[xAxisColumn].value), y: row.metrics.entries[metric].value})
                         indecesToBeRemoved.push(i)
                     }
