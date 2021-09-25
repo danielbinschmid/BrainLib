@@ -13,8 +13,6 @@ import { Component, Prop } from "vue-property-decorator";
 import { Plot, DataFrameRow, DataFrameEntry, getRows } from "@/data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
-import { getSimpleExampleDataFrame } from "../../data/ExampleDataFrames";
-import { PlotType } from "@/data/PlotType";
 
 @Component({
     name: "ConfusionMatrix",
@@ -25,23 +23,12 @@ export default class ConfusionMatrix extends Vue {
      */
     @Prop()
     plot!: Plot;
-    
+
     /**
      * Data frame which contains the needed data for rendering the plot.
      */
     @Prop()
     dataFrame!: api.DataFrame;
-
-    private xAxisColumn = "l:gold_truth_lang";
-    //@Prop()
-    //private xAxisColumn!: string;
-    private yAxisColumn = "l:estimated_lang";
-    //@Prop()
-    //private yAxisColumn!: string;
-
-    private metric = "classification_hits";
-    //@Prop()
-    //private metric!: string
 
     /**
      * Data frame which contains the needed data for rendering the plot.
@@ -67,7 +54,15 @@ export default class ConfusionMatrix extends Vue {
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
-    }[] = this.getAllSeries();
+    }[] = [];
+
+    /**
+     * Saves all rows filtered with the remainder config.
+     */
+    private filteredRows: {
+        keys: DataFrameRow;
+        metrics: DataFrameRow;
+    }[] = [];
 
     /**
      * Getter for the series of data.
@@ -75,6 +70,13 @@ export default class ConfusionMatrix extends Vue {
      * @returns a series of data
      */
     private get series() {
+        this.filteredRows = getRows(
+            this.dataFrame,
+            [this.getXAxisInput(), this.getYAxisInput()],
+            [this.getMetricToCompareInput()],
+            this.remainderConfig
+        );
+        this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
     }
 
@@ -152,39 +154,6 @@ export default class ConfusionMatrix extends Vue {
     }
 
     /**
-     * Get the type of the metric to compare input.
-     *
-     * @returns the type of the metric to compare input
-     */
-    private getMetricToCompareType():
-        | "str"
-        | "int"
-        | "float"
-        | "bool"
-        | "List[str]"
-        | "List[int]"
-        | "List[float]"
-        | "List[bool]" {
-        return this.dataFrame.dataType[this.getMetricToCompareInput()];
-    }
-
-    /**
-     * Get the data frame column of the selected metric to compare.
-     *
-     * @returns the data frame column of the selected metric to compare
-     */
-    private getMetricToCompareColumn(): (
-        | string
-        | number
-        | boolean
-        | string[]
-        | number[]
-        | boolean[]
-    )[] {
-        return form.getColumn(this.dataFrame, this.getMetricToCompareInput());
-    }
-
-    /**
      * Get the data frame column of the selected y-axis metric.
      *
      * @returns the data frame column of the selected y-axis metric
@@ -213,7 +182,7 @@ export default class ConfusionMatrix extends Vue {
             name: string;
             data: { x: string; y: number }[];
         }[] = [];
-        
+
         for (let col of form.filterDataNoDuplicates(this.getYAxisColumn())) {
             if (col != undefined && col != "") {
                 allSeries.push(
@@ -221,7 +190,7 @@ export default class ConfusionMatrix extends Vue {
                 );
             }
         }
-        
+
         return allSeries;
     }
 
@@ -253,60 +222,15 @@ export default class ConfusionMatrix extends Vue {
     ): { x: string; y: number }[] {
         let seriesData: { x: string; y: number }[] = [];
 
-        const filteredRows: {
-            keys: DataFrameRow;
-            metrics: DataFrameRow;
-        }[] = getRows(
-            this.dataFrame,
-            [this.xAxisColumn, this.yAxisColumn],
-            [this.metric],
-            this.remainderConfig
-        );
-
-        console.log(filteredRows.length);
-
-        for (const rows of filteredRows) {
-            console.log(rows);
-            if (rows.keys.entries[this.yAxisColumn].value == value) {
+        for (const rows of this.filteredRows) {
+            if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
-                    x: String(rows.keys.entries[this.xAxisColumn].value),
-                    y:
-                        parseInt(rows.metrics.entries[this.metric]
-                            .value),
+                    x: rows.keys.entries[this.getXAxisInput()].value,
+                    y: rows.metrics.entries[this.getMetricToCompareInput()]
+                        .value,
                 });
             }
         }
-
-        /*for (let data of this.dataFrame.data) {
-            if (
-                this.getYAxisInput() != "undefined" &&
-                this.getXAxisInput() != "undefined" &&
-                this.getMetricToCompareInput() != "undefined"
-            )
-                if (data[this.getYAxisInput()] == value) {
-                    let x = data[this.getXAxisInput()];
-                    let metricToCompare = data[this.getMetricToCompareInput()];
-
-                    if (
-                        x != undefined &&
-                        x != "" &&
-                        metricToCompare != undefined &&
-                        metricToCompare != ""
-                    ) {
-                        if (this.getMetricToCompareType() == "int") {
-                            seriesData.push({
-                                x: x.toString(),
-                                y: parseInt(metricToCompare.toString()),
-                            });
-                        } else if (this.getMetricToCompareType() == "float") {
-                            seriesData.push({
-                                x: x.toString(),
-                                y: parseFloat(metricToCompare.toString()),
-                            });
-                        }
-                    }
-                }
-        }*/
 
         return seriesData;
     }
