@@ -416,15 +416,20 @@ def test_foreach_function(setup):
 def test_if_function(setup):
     """Tests if a conditional is calculated correctly."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = If().with_input(TupleType(BoolType(), IntType(), IntType()))
+    example_dsl_operation = If(Const(False), Const(10), Const(42))
+    dsl_function = mapi.compile(example_dsl_operation)
+    assert dsl_function() == 42
+
+
+def test_if_function_with_input(setup):
+    """Tests that the condition is calculated correctly"""
+    mapi_numpy, mapi = setup
+    example_dsl_operation = Ident().with_input(
+        TupleType(BoolType(), IntType(), IntType())
+    ) >> If(Ident()[0], Ident()[1], Ident()[2])
     dsl_function = mapi.compile(example_dsl_operation)
     assert dsl_function((True, 1, 0)) == 1
     assert dsl_function((False, 1, 0)) == 0
-    example_dsl_operation = Const((True, 1, 0)) >> If()
-    dsl_function = mapi.compile(example_dsl_operation)
-    assert dsl_function(True) == 1
-    example_dsl_operation = Const((True, 1, 0)) >> If()
-    dsl_function = mapi.compile(example_dsl_operation)
 
 
 def test_seq_function(setup):

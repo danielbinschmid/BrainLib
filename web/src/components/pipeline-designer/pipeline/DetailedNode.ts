@@ -2,7 +2,7 @@ import { Node } from "@baklavajs/core";
 import { Editor } from "@baklavajs/core";
 import { InputAdapter } from "./InputAdapter";
 import { OutputAdapter } from "./OutputAdapter";
-import { positionOfNode } from "@/components/pipeline-designer/util";
+import { nodeInterfaceName, positionOfNode } from "@/components/pipeline-designer/util";
 import { NamedNode } from "./BaseNode";
 import { Name } from "./NameRegistry";
 import * as api from "@/data/api" ;
@@ -13,6 +13,13 @@ import * as api from "@/data/api" ;
  * Can be renamed, and is connected to InputAdapters and OutputAdapters
  */
 export class DetailedNode extends NamedNode {
+    /**
+     * Checks if this Node can be removed
+     */
+    public get canBeRemoved(): boolean {
+        return !this.isBeginNode && !this.isEndNode;
+    }
+
     /**
      * Editor used to manage manage Adapters
      */
@@ -26,12 +33,36 @@ export class DetailedNode extends NamedNode {
     /**
      * True if this node is a beginNode
      */
-    public isBeginNode = false;
+    public _isBeginNode = false;
+
+    public get isBeginNode(): boolean {
+        return this._isBeginNode;
+    }
+
+    public set isBeginNode(value: boolean) {
+        const oldValue = this._isBeginNode;
+        this._isBeginNode = value;
+        if (oldValue != this._isBeginNode && this.schema != undefined) {
+            this.updateInputAdapters(this.schema);
+        }
+    }
 
     /**
      * True if this node is an endNode
      */
-    public isEndNode = false;
+    public _isEndNode = false;
+
+    public get isEndNode(): boolean {
+        return this._isEndNode;
+    }
+
+    public set isEndNode(value: boolean) {
+        const oldValue = this._isEndNode;
+        this._isEndNode = value;
+        if (oldValue != this._isEndNode && this.schema != undefined) {
+            this.createOutputAdapters(this.schema);
+        }
+    }
 
     /**
      * Used to control if OutputAdapters can be deleted
@@ -44,6 +75,11 @@ export class DetailedNode extends NamedNode {
     public get isEditOutputAdapter(): boolean {
         return this._isEditOutputAdapter;
     }
+
+    /**
+     * Used to create / remove the add button if necessary
+     */
+    private hasAddButton = false;
 
     /**
      * Creates a new DetailedNode
@@ -70,11 +106,6 @@ export class DetailedNode extends NamedNode {
             schema: schema?.id
         });
 
-        this.addOption("InputButton", "EventButtonOption", undefined, undefined, {
-            title: "Add Input Adapter",
-            case: "InputAdapter"
-        });
-
     }
 
     /**
@@ -84,32 +115,39 @@ export class DetailedNode extends NamedNode {
      */
     public onButtonClicked(action: string): void {
         if (this.schema?.inputVariables?.length ?? 0 > 0) {
-            const variableCount = Object.keys(this.schema?.outputVariables ?? {}).length;
-            const expectedHeight = variableCount * 30 + 80;
-            const existingAdapters = this.findInputAdapters();
-            let lowestPos
-            if (existingAdapters.length > 0) {
-                lowestPos = {
-                    x: 0,
-                    y: Number.NEGATIVE_INFINITY
-                }
-                for (const adapter of existingAdapters) {
-                    const adapterPos = positionOfNode(adapter);
-                    if (adapterPos.y > lowestPos.y) {
-                        lowestPos = adapterPos;
-                    }
-                }
-            } else {
-                lowestPos = positionOfNode(this);
-                lowestPos.x -= 250;
-                lowestPos.y -= expectedHeight;
-            }
+            this.addInputAdapter();
+        }
+    }
 
-            const inputAdapter = this.addNodeWithCoordinates(() => new InputAdapter(undefined), lowestPos.x, lowestPos.y + expectedHeight);
-            this.editor.addConnection(inputAdapter.getInterface("Node"), this.getInterface("Input"));
-            if (this.schema != undefined) {
-                inputAdapter.stateChanged(this.schema);
+    /** 
+     * Adds an InputAdapter
+     */
+    private addInputAdapter(): void {
+        const variableCount = Object.keys(this.schema?.outputVariables ?? {}).length;
+        const expectedHeight = variableCount * 30 + 80;
+        const existingAdapters = this.findInputAdapters();
+        let lowestPos
+        if (existingAdapters.length > 0) {
+            lowestPos = {
+                x: 0,
+                y: Number.NEGATIVE_INFINITY
             }
+            for (const adapter of existingAdapters) {
+                const adapterPos = positionOfNode(adapter);
+                if (adapterPos.y > lowestPos.y) {
+                    lowestPos = adapterPos;
+                }
+            }
+        } else {
+            lowestPos = positionOfNode(this);
+            lowestPos.x -= 250;
+            lowestPos.y -= expectedHeight;
+        }
+
+        const inputAdapter = this.addNodeWithCoordinates(() => new InputAdapter(undefined), lowestPos.x, lowestPos.y + expectedHeight);
+        this.editor.addConnection(inputAdapter.getInterface(nodeInterfaceName), this.getInterface("Input"));
+        if (this.schema != undefined) {
+            inputAdapter.stateChanged(this.schema);
         }
     }
 
@@ -196,7 +234,7 @@ export class DetailedNode extends NamedNode {
      */
     private createOutputAdapters(schema: api.NodeSchema): void {
         this._isEditOutputAdapter = true;
-        const caseCount = schema.outputVariables.length;
+        const caseCount = this.isEndNode ? 0 : schema.outputVariables.length;
         const variableCount = Object.keys(schema.outputVariables).length
         const existingAdapters = this.findOutputAdapters();
         const expectedHeight = variableCount * 30 + 80;
@@ -227,7 +265,7 @@ export class DetailedNode extends NamedNode {
         const toCreate = existingAdapters.length;
         for (let i = 0; i < caseCount - toCreate; i++) {
             const outputAdapter = this.addNodeWithCoordinates(() => new OutputAdapter(undefined), lowestPos.x, lowestPos.y + (i + 1) * expectedHeight);
-            this.editor?.addConnection(this.getInterface("Output"), outputAdapter.getInterface("Node"));
+            this.editor?.addConnection(this.getInterface("Output"), outputAdapter.getInterface(nodeInterfaceName));
             existingAdapters.push(outputAdapter);
         }
 
@@ -238,15 +276,35 @@ export class DetailedNode extends NamedNode {
         this._isEditOutputAdapter = false;
     }
 
+    private updateAddButton(): void {
+        const showButton = this.schema != undefined && this.schema.inputVariables.length > 0 && !this.isBeginNode;
+        if (this.hasAddButton != showButton) {
+            if  (this.hasAddButton) {
+                this.removeOption("InputButton");
+            } else {
+                this.addOption("InputButton", "EventButtonOption", undefined, undefined, {
+                    title: "Add Input Adapter",
+                    case: "InputAdapter"
+                });
+            }
+            this.hasAddButton = showButton;
+        }
+    }
+
      /**
      * Updates OutputAdapters based on a new schema
      * 
      * @param schema the current NodeSchema
      */
     public updateInputAdapters(schema: api.NodeSchema): void {
-        if (schema.inputVariables.length > 0) {
-            for (const inputAdapter of this.findInputAdapters()) {
+        this.updateAddButton();
+        if (schema.inputVariables.length > 0 && !this.isBeginNode) {
+            const inputAdapters = this.findInputAdapters();
+            for (const inputAdapter of inputAdapters) {
                 inputAdapter.stateChanged(schema);
+            }
+            if (inputAdapters.length == 0) {
+                this.addInputAdapter();
             }
         } else {
             for (const inputAdapter of this.findInputAdapters()) {

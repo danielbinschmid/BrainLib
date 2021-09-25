@@ -101,7 +101,7 @@ export default class BarChart extends Vue {
                 this.dataFrame,
                 [this.getXAxisInput(), this.getYAxisInput()],
                 [this.getMetricToCompareInput()],
-                this.remainderConfig
+                [{ entries: this.remainderConfig }]
             );
 
         for (const rows of filteredRows) {
@@ -239,7 +239,7 @@ export default class BarChart extends Vue {
                 this.dataFrame,
                 [this.getXAxisInput(), this.getYAxisInput()],
                 [this.getMetricToCompareInput()],
-                this.remainderConfig
+                [{ entries: this.remainderConfig }]
             );
 
         for (const rows of filteredRows) {

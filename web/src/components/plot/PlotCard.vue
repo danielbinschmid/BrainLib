@@ -88,7 +88,6 @@
                         <div class="plot-no-events">
                             <plot-renderer
                                 :plot="plot"
-                                :dataFrame="dataFrame"
                             />
                         </div>
                     </div>

@@ -189,7 +189,7 @@ export default class ScatterPlot extends Vue {
                 this.dataFrame,
                 [this.getXAxisInput(), this.getYAxisInput()],
                 [this.getMetricToCompareInput()],
-                this.remainderConfig
+                [{ entries: this.remainderConfig }]
             );
 
         for (const rows of filteredRows) {

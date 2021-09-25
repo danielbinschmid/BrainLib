@@ -33,6 +33,7 @@ import Vue from "vue";
 import * as api from "../../data/api";
 import { Component, Prop } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
+import { getExampleDataFrame } from "../../data/ExampleDataFrames";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import LineChart from "./LineChart.vue";
 import HeatMap from "./HeatMap.vue";
@@ -63,9 +64,11 @@ export default class PlotRenderer extends Vue {
     /**
      * Data frame containing the data for plot rendering.
      */
-    @Prop()
-    dataFrame!: api.DataFrame;
+    dataFrame: api.DataFrame = getExampleDataFrame();
 
+    /**
+     * Data frame containing the data for plot rendering.
+     */
     private selectedDataFrame: api.DataFrame = {
         id: "",
         data: [],

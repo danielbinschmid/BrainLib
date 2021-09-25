@@ -43,10 +43,7 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer
-                            :plot="activePlot"
-                            :dataFrame="dataFrame"
-                        />
+                        <plot-renderer :plot="activePlot" />
                     </v-card>
                 </div>
             </v-fade-transition>
@@ -59,7 +56,6 @@ import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import { Plot } from "../../data/Plot";
-import * as api from "../../data/api";
 import PlotRenderer from "./PlotRenderer.vue";
 
 /**
@@ -78,12 +74,6 @@ export default class PlotEditView extends Vue {
      */
     @Prop({ type: Object })
     activePlot!: Plot;
-
-    /**
-     * Data frame containing the data for plot rendering.
-     */
-    @Prop()
-    dataFrame!: api.DataFrame;
 
     /**
      * Event closes the plots edit view.

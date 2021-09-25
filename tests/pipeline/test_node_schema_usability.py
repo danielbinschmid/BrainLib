@@ -116,7 +116,7 @@ class Usability(unittest.TestCase):
         self.assertTrue(gen_hello_world_schema.input_variables[0].var_type == int)
         print(gen_hello_world_schema.output_variables[None][0].var_type)
         self.assertTrue(
-            gen_hello_world_schema.output_variables[None][0].identifier == "str"
+            gen_hello_world_schema.output_variables[None][0].identifier == "return_0"
         )
         self.assertTrue(
             gen_hello_world_schema.output_variables[None][0].var_type == str
@@ -134,20 +134,20 @@ class Usability(unittest.TestCase):
         outputs, case = random_task.run({"switch": -1}, result_acceptor)
         self.assertEqual(len(result_acceptor.results), 0)
         print(outputs)
-        self.assertTrue(outputs["str"] == "smaller than 0")
+        self.assertTrue(outputs["return_0"] == "smaller than 0")
         self.assertTrue(len(outputs) == 1)
         self.assertTrue(case is None)
         outputs, case = random_task.run({"switch": 1}, result_acceptor)
         self.assertEqual(len(result_acceptor.results), 0)
-        self.assertTrue(outputs["str"] == "bigger than 0")
+        self.assertTrue(outputs["return_0"] == "bigger than 0")
 
     def test_node_schema_decorator_multiple_outputs(self):
         schema = gen_multiple_outputs
         print(schema.output_variables[None][0].var_type)
         self.assertTrue(len(schema.output_variables) == 1)
         self.assertTrue(len(schema.output_variables[None]) == 2)
-        self.assertTrue(schema.output_variables[None][0].identifier == "str")
-        self.assertTrue(schema.output_variables[None][1].identifier == "int")
+        self.assertTrue(schema.output_variables[None][0].identifier == "return_0")
+        self.assertTrue(schema.output_variables[None][1].identifier == "return_1")
         self.assertTrue(schema.output_variables[None][0].var_type == str)
         self.assertTrue(schema.output_variables[None][1].var_type == int)
 

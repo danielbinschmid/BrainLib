@@ -100,7 +100,7 @@ export default class InputBox extends Vue {
         }
     }
     private rules = {
-          required: (value: string) => !!value || 'Required.',
+          required: (value: string) => value != undefined && value !== "" || 'Required.',
           counter: (value: string)  => value.length <= 20 || 'Max 20 characters',
           type_check: (value: string)  => {
             switch(this.param_type) { 

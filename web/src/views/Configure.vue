@@ -109,7 +109,6 @@ export default class Configure extends Vue {
 
     executePipeline(configSet: api.MetaPipelineConfigSet): void {
         this.$emit("execute", configSet);
-
     }
 
 }

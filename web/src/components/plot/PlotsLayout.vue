@@ -2,7 +2,6 @@
     <div>
         <compute-plot-form
             @compute="addPlot"
-            :dataFrame="exampleDataFrame"
             :plotNames="allPlotNames"
             :isInSidebar="false"
         />
@@ -18,7 +17,6 @@
                 <template v-slot:default="{ item }">
                     <plot-card
                         :plot="item"
-                        :dataFrame="exampleDataFrame"
                         @selectPlot="activePlot = item"
                         @update:minimized="item.minimized = $event"
                         @deletePlot="deletePlot"
@@ -29,7 +27,6 @@
 
         <plot-edit-view
             :activePlot="activePlot"
-            :dataFrame="exampleDataFrame"
             @closePlot="activePlot = null"
         />
     </div>
@@ -37,8 +34,8 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
 import { getExampleDataFrame } from "../../data/ExampleDataFrames";
+import { Component, Prop } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
 import * as api from "../../data/api";
 import { getPlots, deletePlot, addPlot } from "../../api";
@@ -46,7 +43,6 @@ import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
 import Pagination from "../Pagination.vue";
-import { PlotType } from "@/data/PlotType";
 
 /**
  * Main component of the plots' layout for the Web UI.

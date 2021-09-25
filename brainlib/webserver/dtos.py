@@ -653,6 +653,12 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
     """Id of the DataFrame with the results"""
     metaPipelineID: str
     """Id of the MetaPipeline which is executed"""
+    failureMessage: Optional[str]
+    """Message why the execution failed"""
+    totalSubExecutions: int
+    """The total amount of sub executions"""
+    finishedSubExecutions: int
+    """The amount of already finished sub executions, only relevant if executionStatus is running or paused"""
 
     @staticmethod
     def from_pipeline_execution(
@@ -674,6 +680,9 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
             if pipeline_execution.result is not None
             else None,
             metaPipelineID=pipeline_execution.pipeline.id,
+            failureMessage=pipeline_execution.failure_message,
+            totalSubExecutions=pipeline_execution.total_sub_executions,
+            finishedSubExecutions=pipeline_execution.finished_sub_executions,
         )
 
 
@@ -707,6 +716,9 @@ class PipelineExecutionDTO(PipelineExecutionStatusDTO):
             metaPipelineConfigSet=MetaPipelineConfigSetDTO.from_meta_pipeline_config_set(
                 pipeline_execution.config_set
             ),
+            failureMessage=pipeline_execution.failure_message,
+            totalSubExecutions=pipeline_execution.total_sub_executions,
+            finishedSubExecutions=pipeline_execution.finished_sub_executions,
         )
 
 

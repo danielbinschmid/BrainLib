@@ -133,7 +133,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 42.85929956569674,
+                "task_exec_time": 2.1897694873057194,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -145,7 +145,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 25.17917198009052,
+                "task_exec_time": 14.435632876732342,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -205,7 +205,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 1.7394769265921006,
+                "task_exec_time": 58.33846687075904,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -217,7 +217,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 49.49212482782389,
+                "task_exec_time": 3.0526528505944683,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -277,7 +277,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 17.66476546913981,
+                "task_exec_time": 44.548450111240996,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -289,7 +289,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 49.992451466334735,
+                "task_exec_time": 57.45046030450525,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -349,7 +349,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 53.08935698178735,
+                "task_exec_time": 19.9275890144856,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -361,7 +361,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 48.12647899263363,
+                "task_exec_time": 28.259349238498125,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -421,7 +421,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 31.585896389621436,
+                "task_exec_time": 9.647896057664811,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -433,7 +433,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 59.965297494737214,
+                "task_exec_time": 58.656286892953545,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -493,7 +493,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 21.074425263198787,
+                "task_exec_time": 38.30942529898505,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -505,7 +505,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 59.347180607640276,
+                "task_exec_time": 12.431328543491176,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -565,7 +565,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 17.977132549921862,
+                "task_exec_time": 50.652114854550874,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -577,7 +577,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 26.22792601755867,
+                "task_exec_time": 40.8943493733984,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -637,7 +637,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 17.015801902774342,
+                "task_exec_time": 33.50911896030106,
                 "classification_acc": "",
                 "classification_hits": ""
             },
@@ -649,7 +649,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 39.24307623792829,
+                "task_exec_time": 31.718944035720988,
                 "classification_acc": "",
                 "classification_hits": ""
             }

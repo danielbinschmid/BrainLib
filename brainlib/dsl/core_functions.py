@@ -215,7 +215,7 @@ class ComposeArray(DSLCoreFunctionDef):
 
 
 class UniformElementError(ValueError):
-    """Array elements should to be of uniform DSLType."""
+    """Array/If elements should to be of uniform DSLType."""
 
 
 class Const(DSLCoreFunctionDef):
@@ -536,30 +536,83 @@ class If(DSLCoreFunctionDef):
 
     Input type of condition, if_function and else_function have to be compatible.
     Output type of if_function and else_function have to be compatible.
-    Default value vor else_function is Ident().
     """
 
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+    def __init__(
+        self,
+        condition_function,
+        if_function: DSLFunctionDef,
+        else_function: DSLFunctionDef,
+        input_argument: Optional[DSLFunctionDef] = None,
+    ):
         super().__init__(
-            [(TupleType(BoolType(), DSLType(), DSLType()), DSLType())], input_argument
+            [(TupleType(BoolType(), DSLType()), DSLType()), (BoolType(), DSLType())],
+            input_argument,
+            [condition_function, if_function, else_function],
         )
         self.check_composition(input_argument)
+
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]) -> None:
+        """Additionally checks if all input arguments have the same output_type.
+
+        Args:
+            input_argument: DSLFunctionDef that is checked type safety upon.
+        """
+        if input_argument is not None:
+            if input_argument.active_io_configuration is not None:
+                activated_inner_dsl_function_defs = []
+                assert self.inner_dsl_function_defs is not None
+                for inner_dsl_function_def in self.inner_dsl_function_defs:
+                    activated_inner_dsl_function_defs.append(
+                        input_argument >> inner_dsl_function_def
+                    )
+                output_argument_types = [
+                    activated_inner_dsl_function_def.active_io_configuration[1]
+                    for activated_inner_dsl_function_def in activated_inner_dsl_function_defs[
+                        1:
+                    ]
+                    if activated_inner_dsl_function_def.active_io_configuration
+                    is not None
+                ]
+                if (
+                    not activated_inner_dsl_function_defs[0]
+                    .active_io_configuration[1]
+                    .is_subtype_of(BoolType())
+                ):
+                    raise MustReturnBoolError(
+                        "The condition function must return a bool"
+                    )
+                if not all(
+                    output_argument_type.is_subtype_of(output_argument_types[0])
+                    for output_argument_type in output_argument_types
+                ):
+                    raise UniformElementError()
+                assert input_argument.active_io_configuration is not None
+                self.active_io_configuration = (
+                    input_argument.active_io_configuration[1],
+                    TupleType(*output_argument_types),
+                )
+            else:
+                self._postpone_method(self.check_composition, (input_argument,))
 
     def compile(
         self,
         dsl_function: DSLFunction,
         inner_dsl_functions: Optional[List[DSLFunction]] = None,
     ) -> DSLFunction:
-        if inner_dsl_functions is not None:
-            raise InnerDSLFunctionNotSupportedError()
+        assert inner_dsl_functions is not None and len(inner_dsl_functions) == 3
 
         def dsl_function_tmp(input_argument: Any) -> Any:
-            if input_argument[0]:
-                return dsl_function(input_argument[1])
+            if inner_dsl_functions[0](input_argument):
+                return dsl_function(inner_dsl_functions[1](input_argument))
             else:
-                return dsl_function(input_argument[2])
+                return dsl_function(inner_dsl_functions[2](input_argument))
 
         return dsl_function_tmp
+
+
+class MustReturnBoolError(Exception):
+    """Raised if the condition function of If does not return a bool"""
 
 
 class Seq(DSLCoreFunctionDef):

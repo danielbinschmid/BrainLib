@@ -87,7 +87,6 @@ export default class ConfigPropertiesOption extends Vue {
      */
     @Watch("variables", {deep: true}) 
     variablesChanged(): void {
-        console.log(this.variables)
         this.$emit("update:variables", this.variables?.map(variable => ({
             identifier: variable.identifier,
             type: variable.type,
@@ -96,9 +95,9 @@ export default class ConfigPropertiesOption extends Vue {
     }
 
     /**
-     * Called after component has been created, calls variablesChanged
+     * Called after component has been mounted, calls variablesChanged
      */
-    created(): void {
+    mounted(): void {
         this.variablesChanged();
     }
 

@@ -74,7 +74,7 @@ export default class ConfusionMatrix extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            this.remainderConfig
+            [{ entries: this.remainderConfig }]
         );
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;

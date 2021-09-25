@@ -92,8 +92,6 @@ export async function getExecution(
             `/api/pipeline-executions/${fixedEncodeURIComponent(id)}`
         );
 
-        console.log("RESULT")
-        console.log(result)
         return result.data;
     } catch (e) {
         console.log(e)
@@ -157,6 +155,25 @@ export async function addMetaPipeline(
         });
     } catch {
         //TODO error notification
+    }
+}
+
+/**
+ * Validates a MetaPipeline
+ *
+ * @param pipeline The MetaPipeline that should be validated
+ */
+ export async function validateMetaPipeline(
+    pipeline: api.MetaPipeline
+): Promise<api.PipelineValidationResult | undefined> {
+    try {
+        return (await axios.post(
+            `/api/validation`,
+            pipeline
+        )).data;
+    } catch {
+        //TODO error notification
+        return undefined
     }
 }
 
