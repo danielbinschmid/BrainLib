@@ -8,8 +8,47 @@
                 label="Search"
                 prepend-inner-icon="mdi-magnify"
                 class="mr-3 filter-component"
-                clearable
-            />
+            >
+                <template #append>
+                    <div>
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on, attrs }">
+                                <v-btn
+                                    icon
+                                    small
+                                    class="ml-2"
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    :color="matchCase ? 'primary' : ''"
+                                    @click="matchCase = !matchCase"
+                                >
+                                    <v-icon>
+                                        mdi-format-letter-case
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>Match case</span>
+                        </v-tooltip>
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on, attrs }">
+                                <v-btn
+                                    icon
+                                    small
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    :color="useRegEx ? 'primary' : ''"
+                                    @click="useRegEx = !useRegEx"
+                                >
+                                    <v-icon>
+                                        mdi-regex
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>Use RegEx</span>
+                        </v-tooltip>
+                    </div>
+                </template>
+            </v-text-field>
             <v-select
                 v-model="selectedOrderingIndex"
                 :items="orderingSelectItems"
@@ -70,6 +109,7 @@
 </template>
 
 <script lang="ts">
+import { filter } from "lodash";
 import Vue from "vue";
 import Component from "vue-class-component";
 import { Prop, PropSync, Watch } from "vue-property-decorator";
@@ -135,13 +175,36 @@ export default class Pagination extends Vue {
     private reversedOrder = false;
 
     /**
+     * If false, case is ignored
+     */
+    private matchCase = false;
+
+    /**
+     * If true, regex is used for string matching
+     */
+    private useRegEx = false;
+
+    /**
      * Current selected order function
      */
     private selectedOrderingIndex = 0;
 
     private get sortedFilteredItems(): any[] {
         const order = this.orderings[this.selectedOrderingIndex].order;
-        const orderedItems = order(this.items.filter(item => this.stringify(item).includes(this.searchText ?? "")));
+        let filteredItems;
+        if (this.searchText) {
+            if (this.useRegEx) {
+                const regex = new RegExp(this.searchText, this.matchCase ? "" : "i");
+                filteredItems = this.items.filter(item => regex.test(this.stringify(item)));
+            } else if (this.matchCase) {
+                filteredItems = this.items.filter(item => this.stringify(item).includes(this.searchText ?? ""));
+            } else {
+                filteredItems = this.items.filter(item => this.stringify(item).toLowerCase().includes(this.searchText?.toLowerCase() ?? ""));
+            }
+        } else {
+            filteredItems = [...this.items]
+        }
+        const orderedItems = order(filteredItems);
         if (this.reversedOrder) {
             orderedItems.reverse();
         }
