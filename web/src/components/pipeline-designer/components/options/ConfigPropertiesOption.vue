@@ -44,6 +44,7 @@
                 <input-box
                     :paramType="variable.type"
                     v-model="variable.defaultValue"
+                    class="input-box"
                 />
             </v-container>
         </v-card>
@@ -70,7 +71,7 @@
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 import * as api from "@/data/api" ;
-import InputBox from "./InputBox.vue";
+import InputBox from "@/components/input-box/InputBox.vue";
 
 /**
  * Component which allows adding / removing config properties
@@ -136,9 +137,12 @@ export default class ConfigPropertiesOption extends Vue {
 
 </script>
 <style>
+.input-box .v-input .v-text-field__details,
 .no-underline .v-text-field__details {
     display: none;
 }
+
+.input-box .v-input,
 .no-underline {
     margin-top: 0 !important;
 }

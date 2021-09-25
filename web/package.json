@@ -9,7 +9,6 @@
     },
     "dependencies": {
         "@juggle/resize-observer": "^3.3.1",
-        "@mdi/js": "^5.9.55",
         "axios": "^0.21.1",
         "baklavajs": "^1.9.2",
         "chart.js": "^3.4.1",
@@ -21,6 +20,7 @@
         "vue-class-component": "^7.2.3",
         "vue-property-decorator": "^9.1.2",
         "vue-router": "^3.2.0",
+        "vuedraggable": "^2.24.3",
         "vuetify": "^2.4.0",
         "vuex": "^3.4.0",
         "vuex-persist": "^3.1.3"

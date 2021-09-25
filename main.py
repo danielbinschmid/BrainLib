@@ -6,6 +6,7 @@ import random
 from brainlib.pipeline import *
 from brainlib import *
 from typing import List, Tuple, Optional, Dict, Any
+
 instance = BrainLib(Config(start_webserver=False, log_webserver=True))
 
 
@@ -48,6 +49,7 @@ instance.register_pipeline(pipeline)
 def start() -> None:
     return
 
+
 config_schema_A = MetaNodeConfigSchema({"signal": (List[float], [0, 1, 2, 3])})
 A = MetaNode(
     "A",
@@ -64,6 +66,7 @@ Connection(
 config_params = {"switch1": (int, 1), "switch2": (int, -1)}
 config_schema_B = MetaNodeConfigSchema(config_params)
 
+
 class BPM(TaskExtended):
     input_variables = {"switch1": int}
     output_variables = {None: {}}
@@ -75,10 +78,9 @@ class BPM(TaskExtended):
         self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
     ) -> Tuple[Dict[str, Any], Optional[str]]:
         assert "switch1" in inputs
-        result_acceptor.with_key(beat="galaxy_surfing").add_result(
-            BPM=Param(95, int)
-        )
+        result_acceptor.with_key(beat="galaxy_surfing").add_result(BPM=Param(95, int))
         return {}, None
+
 
 class Pitch(TaskExtended):
     input_variables = {"switch2": int}
@@ -95,6 +97,7 @@ class Pitch(TaskExtended):
             pitch=Param("c_sharp", str)
         )
         return {}, None
+
 
 B = MetaNode(
     "B",
