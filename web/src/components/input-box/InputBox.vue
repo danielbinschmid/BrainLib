@@ -72,6 +72,8 @@
                                 required
                                 :filled="filled"
                                 class="list-input-box"
+                                @submit="onListKeydown(index)"
+                                ref="listInputBox"
                             />
                             <v-tooltip bottom>
                                 <template v-slot:activator="{ on, attrs }">
@@ -221,8 +223,10 @@ export default class InputBox extends Vue {
     /**
      * Adds a list entry
      */
-    private addListEntry() {
-        this.listValue = [...this.listValue, this.elementType == "str" ? "" : null];
+    private async addListEntry(index = this.listValue.length): Promise<void> {
+        this.listValue.splice(index, 0, this.elementType == "str" ? "" : null);
+        await this.$nextTick();
+        (this.$refs.listInputBox as Vue[])[index].$el.querySelector("input")?.focus();
     }
 
     /**
@@ -389,6 +393,13 @@ export default class InputBox extends Vue {
             }
         }
         return stringList;
+    }
+
+    /**
+     *  On list enter keydown
+     */
+    private onListKeydown(index: number): void {
+        this.addListEntry(index + 1);
     }
 }
 </script>

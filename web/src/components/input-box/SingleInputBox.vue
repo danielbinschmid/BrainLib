@@ -10,6 +10,7 @@
             :rules="[!manualError || 'Required']"
             :disabled="disabled"
             :filled="filled"
+            @keydown.enter="$emit('submit')"
         />
         <v-select
             v-else
