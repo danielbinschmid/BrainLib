@@ -128,19 +128,10 @@ import InputRenderer from "./InputRenderer.vue";
 import * as api from "../../data/api";
 import { getDataframeById, getAllPipelineExecutions } from "../../api";
 import { PlotType } from "../../data/PlotType";
-import { DataFrameEntry, DataFrameRow, filterForRemainderConfig, toCases } from "../../data/Plot";
+import { DataFrameEntry, DataFrameRow, filterForRemainderConfig, toCases, DuplicateValueResolverResult } from "../../data/Plot";
 import { getSimpleExampleDataFrame, getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { isUndefined } from "lodash";
 
-export class DuplicateValueResolverResult {
-  type: string;
-  result: any;
-
-  constructor(type = "", result = undefined){
-    this.type = type
-    this.result = result
-  }
-}
 
 /**
  * Main component of the plots' form for the users input in Web UI.
@@ -164,7 +155,7 @@ export default class ComputePlotForm extends Vue {
     @Prop()
     isInSidebar!: boolean;
 
-    private dataFrame: api.DataFrame = getSimpleExampleDataFrame();
+    private dataFrame: api.DataFrame = getExampleDataFrame();
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -256,6 +247,8 @@ export default class ComputePlotForm extends Vue {
             metricColumns,
             remainderConfig
         );
+        console.log("AFTER FILTERING")
+        console.log(dataFrame.data)
 
         let resultingInputRendererValues: {
         [name: string]: (Set<string | number | boolean | string[] | number[] | boolean[]>)
@@ -357,6 +350,22 @@ export default class ComputePlotForm extends Vue {
         return remainderParameters;
     }
 
+    private get remainderConfigFromRemainderOptions(): DataFrameEntry[] {
+      let remainderConfig: DataFrameEntry[] = []
+      if (this.remainderOptions != undefined){
+        for (const data of this.remainderOptions) {
+          if (data.model !== "" && data.model != undefined) {
+              remainderConfig.push(
+                  {
+                      column:data.name,
+                      value:data.model
+                  }
+              );
+          }
+        }
+      }
+      return remainderConfig
+    }
     calculateCurrentRemainderOptions(): void {
       let keyColumns: string[] = []
       let metricColumns: string[] = []
@@ -391,7 +400,6 @@ export default class ComputePlotForm extends Vue {
       if (this.remainderOptions != undefined) {
         currentValues = this.remainderOptions.map((input) => input.model as any);
       }
-
       const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
           currentValues,
           this.dataFrame,
@@ -442,11 +450,11 @@ export default class ComputePlotForm extends Vue {
     compute(): void {
         //if (this.isFormComplete()) {
         //  this.$emit("compute", this.typeOfPlotOptions.model);
-        //}
+        //}{
         if (this.remainderConfigInputAccepted()) {
-          this.$emit("compute", this.typeOfPlotOptions.model);
+          this.$emit("compute", this.getFormData, this.dataFrame);
         } else {
-          this.$emit("compute", this.typeOfPlotOptions.model);
+          console.log("remainderConfigInputNotAccepted");
         }
         
     }
@@ -514,10 +522,10 @@ export default class ComputePlotForm extends Vue {
     isFormComplete(): boolean {
         let complete = true;
 
-        for (let key of this.getFormData().keys()) {
+        for (let key of this.getFormData.keys()) {
             if (
-                this.getFormData().get(key) == undefined ||
-                this.getFormData().get(key) == ""
+                this.getFormData.get(key) == undefined ||
+                this.getFormData.get(key) == ""
             ) {
                 complete = false;
             }
@@ -555,7 +563,7 @@ export default class ComputePlotForm extends Vue {
      *
      * @returns a map of all filled in data in the form
      */
-    getFormData(): Map<
+    private get getFormData(): Map<
         string,
         string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
     > {
@@ -593,19 +601,14 @@ export default class ComputePlotForm extends Vue {
      */
     getDuplicateValueResult(): DuplicateValueResolverResult
     {
-      var result: any = undefined
+      var result: any = []
       if (this.duplicateResolvers.model == "Remainder config") {
-        if (this.remainderOptions != undefined){
-          for (const data of this.remainderOptions) {
-            if (data.visible) {
-                result.push(data);
-            }
-          }
-        }
+        // TODO: return remainder config instead of this
+        result = this.remainderConfigFromRemainderOptions;
       }
       return new DuplicateValueResolverResult(
         this.duplicateResolvers.model as any,
-        result,
+        result as any,
       );
     }
 

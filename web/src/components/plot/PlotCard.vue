@@ -88,7 +88,6 @@
                         <div class="plot-no-events">
                             <plot-renderer
                                 :plot="plot"
-                                :dataFrame="dataFrame"
                             />
                         </div>
                     </div>
@@ -122,12 +121,6 @@ export default class PlotCard extends Vue {
      */
     @Prop({ type: Object })
     plot!: IPlot;
-
-    /**
-     * Data frame containing the data for plot rendering.
-     */
-    @Prop()
-    dataFrame!: api.DataFrame;
 }
 </script>
 <style>

@@ -86,8 +86,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.9922977301178141,
-                "classifcation_hits": 7231
+                "classification_acc": "",
+                "classifcation_hits": 1125
             },
             {
                 "c:VSA": "BSC",
@@ -98,8 +98,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.8663720847435873,
-                "classifcation_hits": 4187
+                "classification_acc": "",
+                "classifcation_hits": 4065
             },
             {
                 "c:VSA": "BSC",
@@ -110,8 +110,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.9434050533333669,
-                "classifcation_hits": 3396
+                "classification_acc": "",
+                "classifcation_hits": 3976
             },
             {
                 "c:VSA": "BSC",
@@ -122,8 +122,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.5084952339751143,
-                "classifcation_hits": 7063
+                "classification_acc": "",
+                "classifcation_hits": 1806
             },
             {
                 "c:VSA": "BSC",
@@ -133,7 +133,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 42.85929956569674,
+                "task_exec_time": "",
+                "classification_acc": 0.2788906622414602,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "BSC",
+                "c:dimension": 10000,
+                "c:encoding": "n-gram",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 2.1897694873057194,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -145,7 +157,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 25.17917198009052,
+                "task_exec_time": 14.435632876732342,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -158,8 +170,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.07311253963997788,
-                "classifcation_hits": 8897
+                "classification_acc": "",
+                "classifcation_hits": 10028
             },
             {
                 "c:VSA": "BSC",
@@ -170,8 +182,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.4621753253258639,
-                "classifcation_hits": 6803
+                "classification_acc": "",
+                "classifcation_hits": 8674
             },
             {
                 "c:VSA": "BSC",
@@ -182,8 +194,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.7489108850243226,
-                "classifcation_hits": 11897
+                "classification_acc": "",
+                "classifcation_hits": 3344
             },
             {
                 "c:VSA": "BSC",
@@ -194,8 +206,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.45250867373928527,
-                "classifcation_hits": 8385
+                "classification_acc": "",
+                "classifcation_hits": 3561
             },
             {
                 "c:VSA": "BSC",
@@ -205,7 +217,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 1.7394769265921006,
+                "task_exec_time": "",
+                "classification_acc": 0.5586715467028602,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "BSC",
+                "c:dimension": 10000,
+                "c:encoding": "HoloGN",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 58.33846687075904,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -217,7 +241,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 49.49212482782389,
+                "task_exec_time": 3.0526528505944683,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -230,8 +254,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.08153565613055425,
-                "classifcation_hits": 7007
+                "classification_acc": "",
+                "classifcation_hits": 3329
             },
             {
                 "c:VSA": "BSC",
@@ -242,8 +266,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.7361386262854567,
-                "classifcation_hits": 1515
+                "classification_acc": "",
+                "classifcation_hits": 5324
             },
             {
                 "c:VSA": "BSC",
@@ -254,8 +278,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.30872389140398127,
-                "classifcation_hits": 9935
+                "classification_acc": "",
+                "classifcation_hits": 11264
             },
             {
                 "c:VSA": "BSC",
@@ -266,8 +290,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.9522203259535261,
-                "classifcation_hits": 8436
+                "classification_acc": "",
+                "classifcation_hits": 6297
             },
             {
                 "c:VSA": "BSC",
@@ -277,7 +301,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 17.66476546913981,
+                "task_exec_time": "",
+                "classification_acc": 0.003054955299651385,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "BSC",
+                "c:dimension": 5000,
+                "c:encoding": "n-gram",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 44.548450111240996,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -289,7 +325,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 49.992451466334735,
+                "task_exec_time": 57.45046030450525,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -302,8 +338,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.539385645422305,
-                "classifcation_hits": 9477
+                "classification_acc": "",
+                "classifcation_hits": 4795
             },
             {
                 "c:VSA": "BSC",
@@ -314,8 +350,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.9528846228327925,
-                "classifcation_hits": 11932
+                "classification_acc": "",
+                "classifcation_hits": 8240
             },
             {
                 "c:VSA": "BSC",
@@ -326,8 +362,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.060325315040286154,
-                "classifcation_hits": 4949
+                "classification_acc": "",
+                "classifcation_hits": 1750
             },
             {
                 "c:VSA": "BSC",
@@ -338,8 +374,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.21208582858641678,
-                "classifcation_hits": 3813
+                "classification_acc": "",
+                "classifcation_hits": 3108
             },
             {
                 "c:VSA": "BSC",
@@ -349,7 +385,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 53.08935698178735,
+                "task_exec_time": "",
+                "classification_acc": 0.19063571399392154,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "BSC",
+                "c:dimension": 5000,
+                "c:encoding": "HoloGN",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 19.9275890144856,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -361,7 +409,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 48.12647899263363,
+                "task_exec_time": 28.259349238498125,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -374,8 +422,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.8391560327043007,
-                "classifcation_hits": 9509
+                "classification_acc": "",
+                "classifcation_hits": 635
             },
             {
                 "c:VSA": "MAPI",
@@ -386,8 +434,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.25594033651605375,
-                "classifcation_hits": 1743
+                "classification_acc": "",
+                "classifcation_hits": 7255
             },
             {
                 "c:VSA": "MAPI",
@@ -398,8 +446,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.8917510923986187,
-                "classifcation_hits": 44
+                "classification_acc": "",
+                "classifcation_hits": 9665
             },
             {
                 "c:VSA": "MAPI",
@@ -410,8 +458,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.7960597913034699,
-                "classifcation_hits": 2725
+                "classification_acc": "",
+                "classifcation_hits": 726
             },
             {
                 "c:VSA": "MAPI",
@@ -421,7 +469,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 31.585896389621436,
+                "task_exec_time": "",
+                "classification_acc": 0.150280555703161,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "MAPI",
+                "c:dimension": 10000,
+                "c:encoding": "n-gram",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 9.647896057664811,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -433,7 +493,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 59.965297494737214,
+                "task_exec_time": 58.656286892953545,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -446,8 +506,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.9986646228523126,
-                "classifcation_hits": 11144
+                "classification_acc": "",
+                "classifcation_hits": 40
             },
             {
                 "c:VSA": "MAPI",
@@ -458,8 +518,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.9866351237911019,
-                "classifcation_hits": 9312
+                "classification_acc": "",
+                "classifcation_hits": 11283
             },
             {
                 "c:VSA": "MAPI",
@@ -470,8 +530,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.38088332067035535,
-                "classifcation_hits": 5823
+                "classification_acc": "",
+                "classifcation_hits": 3829
             },
             {
                 "c:VSA": "MAPI",
@@ -482,8 +542,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.26609628806880037,
-                "classifcation_hits": 7881
+                "classification_acc": "",
+                "classifcation_hits": 3827
             },
             {
                 "c:VSA": "MAPI",
@@ -493,7 +553,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 21.074425263198787,
+                "task_exec_time": "",
+                "classification_acc": 0.09921559427729543,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "MAPI",
+                "c:dimension": 10000,
+                "c:encoding": "HoloGN",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 38.30942529898505,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -505,7 +577,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 59.347180607640276,
+                "task_exec_time": 12.431328543491176,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -518,8 +590,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.2943952029099266,
-                "classifcation_hits": 1843
+                "classification_acc": "",
+                "classifcation_hits": 10339
             },
             {
                 "c:VSA": "MAPI",
@@ -530,8 +602,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.9921224226272477,
-                "classifcation_hits": 5997
+                "classification_acc": "",
+                "classifcation_hits": 1885
             },
             {
                 "c:VSA": "MAPI",
@@ -542,8 +614,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.43320715389370346,
-                "classifcation_hits": 7759
+                "classification_acc": "",
+                "classifcation_hits": 3600
             },
             {
                 "c:VSA": "MAPI",
@@ -554,8 +626,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.07065394718400286,
-                "classifcation_hits": 2553
+                "classification_acc": "",
+                "classifcation_hits": 6609
             },
             {
                 "c:VSA": "MAPI",
@@ -565,7 +637,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 17.977132549921862,
+                "task_exec_time": "",
+                "classification_acc": 0.39834012594652557,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "MAPI",
+                "c:dimension": 5000,
+                "c:encoding": "n-gram",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 50.652114854550874,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -577,7 +661,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 26.22792601755867,
+                "task_exec_time": 40.8943493733984,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -590,8 +674,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.29221642614964227,
-                "classifcation_hits": 10227
+                "classification_acc": "",
+                "classifcation_hits": 3925
             },
             {
                 "c:VSA": "MAPI",
@@ -602,8 +686,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Japanese",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.16456959857523745,
-                "classifcation_hits": 4148
+                "classification_acc": "",
+                "classifcation_hits": 5296
             },
             {
                 "c:VSA": "MAPI",
@@ -614,8 +698,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Japanese",
                 "task_exec_time": "",
-                "classification_acc": 0.45367193078857226,
-                "classifcation_hits": 5623
+                "classification_acc": "",
+                "classifcation_hits": 10318
             },
             {
                 "c:VSA": "MAPI",
@@ -626,8 +710,8 @@ export function getExampleDataFrame(): api.DataFrame{
                 "l:gold_truth_lang": "Korean",
                 "l:estimated_lang": "Korean",
                 "task_exec_time": "",
-                "classification_acc": 0.18961359052575522,
-                "classifcation_hits": 10475
+                "classification_acc": "",
+                "classifcation_hits": 8727
             },
             {
                 "c:VSA": "MAPI",
@@ -637,7 +721,19 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "classification",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 17.015801902774342,
+                "task_exec_time": "",
+                "classification_acc": 0.29487324999488707,
+                "classifcation_hits": ""
+            },
+            {
+                "c:VSA": "MAPI",
+                "c:dimension": 5000,
+                "c:encoding": "HoloGN",
+                "c:n-gram": "",
+                "meta_node": "classification",
+                "l:gold_truth_lang": "",
+                "l:estimated_lang": "",
+                "task_exec_time": 33.50911896030106,
                 "classification_acc": "",
                 "classifcation_hits": ""
             },
@@ -649,7 +745,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "meta_node": "encoding",
                 "l:gold_truth_lang": "",
                 "l:estimated_lang": "",
-                "task_exec_time": 39.24307623792829,
+                "task_exec_time": 31.718944035720988,
                 "classification_acc": "",
                 "classifcation_hits": ""
             }

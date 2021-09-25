@@ -12,10 +12,19 @@ export interface IPlot {
     minimized: boolean;
     data: Map<
         string,
-        string | number | boolean | string[] | number[] | boolean[]
+        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
     >;
+    dataFrame: api.DataFrame;
 }
-
+export class DuplicateValueResolverResult {
+    type: string;
+    result: any;
+  
+    constructor(type = "", result = undefined){
+      this.type = type
+      this.result = result
+    }
+  }
 
 /**
  * 
@@ -41,6 +50,10 @@ export function vectorSimilar(rowEntry: {[column: string]: DataFrameEntry}, rema
     let similar = true
     for (const remainderColumn of remainderConfig) {
         if (rowEntry[remainderColumn.column].value != remainderColumn.value) {
+            console.log("THE COLUMN IS")
+            console.log(remainderColumn.column + " with ");
+            console.log(rowEntry[remainderColumn.column].value)
+            console.log(remainderColumn.value)
             similar = false
         }
     }
@@ -215,7 +228,13 @@ export function filterForRemainderConfig(
     metricColumns: string[],
     remainderConfig: DataFrameEntry[],
 ): api.DataFrame {
+    console.log("DATA FRAME")
+    console.log(dataFrame.data);
+    console.log("KEY COLUMNS");
+    console.log(keyColumns)
     const cases = toCases(dataFrame, keyColumns);
+    console.log("CASES")
+    console.log(cases);
     const filteredData: api.DataFrame = {id: "1", data: [], dataType: {}}
 
     for (const [key, value] of cases) {
@@ -235,6 +254,14 @@ export function filterForRemainderConfig(
                     }
                 }
 
+                for (const metricColumnTitle of metricColumns) {
+                    console.log("IS SOMETHING HAPPENING?")
+                    if (rowEntry.entries[metricColumnTitle].value == "" 
+                        || rowEntry.entries[metricColumnTitle].value == undefined
+                        || rowEntry.entries[metricColumnTitle].value == null) {
+                            passed = false;
+                        }
+                } 
                 // if passed, the function appends the row to the data frame rows
                 if (passed) {
                     // initialize row
@@ -274,6 +301,7 @@ export function filterForRemainderConfig(
                         row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
                     }
                     // push whole row
+                    console.log("push row")
                     filteredData.data.push(row)
                 }
             }

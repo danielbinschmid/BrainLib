@@ -5,7 +5,7 @@
             v-if="plot.type == 'Confusion Matrix'"
             :plot="plot"
         />
-        <heatmap v-if="plot.type == 'Heat Map'" />
+        <heatmap v-if="plot.type == 'Heat Map'" :plot="plot"/>
         <scatter-plot v-if="plot.type == 'Scatter Plot'" />
         <bar-chart v-if="plot.type == 'Bar Chart'"/>
     </div>
@@ -50,8 +50,6 @@ export default class PlotRenderer extends Vue {
     /**
      * Data frame containing the data for plot rendering.
      */
-    @Prop()
-    dataFrame!: api.DataFrame;
 
     @Watch("this.plot.type")
     test(): void {

@@ -15,7 +15,6 @@
                 <template v-slot:default="{ item }">
                     <plot-card
                         :plot="item"
-                        :dataFrame="exampleDataFrame"
                         @selectPlot="activePlot = item"
                         @update:minimized="item.minimized = $event"
                         @deletePlot="deletePlot"
@@ -35,7 +34,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import { IPlot } from "../../data/Plot";
+import { DuplicateValueResolverResult, IPlot } from "../../data/Plot";
 import { PlotType } from "../../data/PlotType";
 import * as api from "../../data/api";
 import ComputePlotForm from "./ComputePlotForm.vue";
@@ -62,14 +61,12 @@ export default class PlotsLayout extends Vue {
     private activePlot: IPlot | null = null;
     private formData: Map<
         string,
-        string | number | boolean | string[] | number[] | boolean[]
+        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
     > = new Map();
-
     /**
      * Available data for plot and input form rendering.
      */
-    @Prop()
-    dataFrame!: api.DataFrame;
+    private dataFrame!: api.DataFrame;
 
     private readonly orderings = [
         {
@@ -99,7 +96,7 @@ export default class PlotsLayout extends Vue {
      */
     get getFormData(): Map<
         string,
-        string | number | boolean | string[] | number[] | boolean[]
+        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
     > {
         return this.formData;
     }
@@ -125,26 +122,12 @@ export default class PlotsLayout extends Vue {
     }
 
 
-    private onCompute(plotType: string): void {
-        let iplot!: IPlot;
-        switch(plotType) {
-            case "Line Chart":
-                iplot = {name: plotType, type: PlotType.LINE_CHART, minimized: false, data: new Map()};
-                break;
-            case "Bar Chart":
-                iplot = {name: plotType, type: PlotType.BAR_CHART, minimized: false, data: new Map()};
-                break;
-            case "Confusion Matrix":
-                iplot = {name: plotType, type: PlotType.CONFUSION_MATRIX, minimized: false, data: new Map()};
-                break;
-            case "Heat Map":
-                iplot = {name: plotType, type: PlotType.HEAT_MAP, minimized: false, data: new Map()};
-                break;
-            case "Scatter Plot":
-                iplot = {name: plotType, type: PlotType.SCATTER_PLOT, minimized: false, data: new Map()};
-                break;
-        }
-        this.plotsData.push(iplot);
+    private onCompute(formData: Map<
+        string,
+        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
+    >, dataFrame: api.DataFrame): void {
+        this.dataFrame = dataFrame;
+        this.formData = formData;
     }
 
     /**
@@ -156,7 +139,7 @@ export default class PlotsLayout extends Vue {
     getPlotType(
         formData: Map<
             string,
-            string | number | boolean | string[] | number[] | boolean[]
+            string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
         >
     ): PlotType {
         let plotType: PlotType = PlotType.LINE_CHART;
@@ -183,7 +166,7 @@ export default class PlotsLayout extends Vue {
     getPlotName(
         formData: Map<
             string,
-            string | number | boolean | string[] | number[] | boolean[]
+            string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
         >
     ): string {
         return (
@@ -201,6 +184,7 @@ export default class PlotsLayout extends Vue {
             type: this.getPlotType(this.getFormData),
             minimized: false,
             data: this.getFormData,
+            dataFrame: this.dataFrame
         });
     }
 
