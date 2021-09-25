@@ -159,7 +159,7 @@ class RawNodeSchema(NodeSchema):
     task_function: Callable
     """Function which is executed on run"""
     result_acceptor_param: Optional[str]
-    """Name of the ResulAcceptor param if existing"""
+    """Name of the ResultAcceptor param if existing"""
 
     def __init__(
         self,

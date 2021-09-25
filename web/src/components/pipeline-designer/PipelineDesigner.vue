@@ -612,7 +612,7 @@ export default class App extends Vue {
     }
 
     /**
-     * Creatse a new DetailedNode with the name
+     * Creates a new DetailedNode with the name
      * Node_x
      * 
      * @returns the newly created DetailedNode

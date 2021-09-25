@@ -1,4 +1,5 @@
 import unittest
+import pytest
 from brainlib import BrainLib, Config
 from .example_node_schemas import (
     BasicStartNode,
@@ -215,7 +216,7 @@ class TestExecutionWorkflow(unittest.TestCase):
         @generate_node_schema
         def failing_task(x: int) -> int:
             if x == 1:
-                raise TaskExecutionException("This node failed!")
+                raise Exception("This node failed!")
             else:
                 return x
 
@@ -239,15 +240,16 @@ class TestExecutionWorkflow(unittest.TestCase):
 
         instance = BrainLib(Config(start_webserver=False))
         instance.register_pipeline(failing_pipeline)
-        results = instance.execute_pipeline(
-            "pipeline",
-            MetaPipelineConfigSet(
-                failing_pipeline,
-                [MetaPipelineConfig(failing_pipeline, [MetaNodeConfig(A, [])])],
-            ),
-            executor=executor,
-        )
-        assert results.status == PipelineExecutionStatus.FAILED
+        with pytest.raises(Exception):
+            results = instance.execute_pipeline(
+                "pipeline",
+                MetaPipelineConfigSet(
+                    failing_pipeline,
+                    [MetaPipelineConfig(failing_pipeline, [MetaNodeConfig(A, [])])],
+                ),
+                executor=executor,
+            )
+            assert results.status == PipelineExecutionStatus.FAILED
 
     def run_simple_acyclic_pipeline_test(
         self, executor: Optional[PipelineExecutor] = None

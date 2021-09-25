@@ -48,9 +48,6 @@ class Task(metaclass=abc.ABCMeta):
         Returns:
             - Dict[str, Any]: The outputs with the output variable identifier as keys from the node above.
             - Optional[str]: The output case.
-
-        Raises:
-            - TaskExecutionException depending on users implementation. Offered for easier debugging.
         """
         raise NotImplementedError()
 
@@ -140,7 +137,7 @@ class RawTask(Task):
 
         Args:
             node: The node which is executed
-            schema: The NodeSchema which node has
+            schema: The NodeSchema of a node
         """
         super().__init__(node)
         self.schema = schema
@@ -190,7 +187,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
 
     Returns:
         A class (RawNodeSchema) which is a subclass of NodeSchema including the function
-        the task will carry out.
+        being carried out by the task.
 
     Throws:
         DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice
@@ -237,11 +234,6 @@ class MissingInputException(Exception):
 
 class MissingOutputException(Exception):
     """Raised if not enough output is returned."""
-
-
-class TaskExecutionException(Exception):
-    """For user to implement in a task function.
-    Raise this execution in a task where necessary to stop execution and get a proper failure message on top level."""
 
 
 class DuplicateInjectedResultAcceptorException(Exception):
