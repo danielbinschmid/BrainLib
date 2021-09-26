@@ -1020,9 +1020,11 @@ class PipelineExecutionInputDTO(IdentifiableDTO):
 
 
 @dataclass
-class PlotDTO(IdentifiableDTO):
-    """Plot displayed in the frontend"""
+class PlotInputDTO:
+    """Used to create/update plots"""
 
+    name: str
+    """Name of the plot"""
     executionID: str
     """id of the execution associated with the Plot"""
     type: str
@@ -1032,15 +1034,8 @@ class PlotDTO(IdentifiableDTO):
 
 
 @dataclass
-class PlotInputDTO:
-    """Used to create/update plots"""
-
-    executionID: str
-    """id of the execution associated with the Plot"""
-    type: str
-    """The type of the plot"""
-    data: Dict[str, Any]
-    """Additional data which depends on plot type"""
+class PlotDTO(IdentifiableDTO, PlotInputDTO):
+    """Plot displayed in the frontend"""
 
 
 def type_to_config_type(type_: Any) -> ConfigVariableType:

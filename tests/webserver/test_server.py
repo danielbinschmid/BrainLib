@@ -319,7 +319,7 @@ def test_get_plots(setup: Tuple[BrainLib, FlaskClient]):
     """Tests getting all plots"""
     instance, client = setup
     instance.plots["test_plot"] = PlotDTO(
-        "test_plot", "test_execution", "line", {"entry": 1}
+        "test_plot", "test_execution", "line", {"entry": 1}, id="test_plot"
     )
     response = client.get("/api/plots").get_json()
     array = response["array"]
@@ -335,7 +335,7 @@ def test_get_plot(setup: Tuple[BrainLib, FlaskClient]):
     """Tests getting a plot by id"""
     instance, client = setup
     instance.plots["test_plot"] = PlotDTO(
-        "test_plot", "test_execution", "line", {"entry": 1}
+        "test_plot", "test_execution", "line", {"entry": 1}, id="test_plot"
     )
     plot = client.get("/api/plots/test_plot").get_json()
     assert plot["id"] == "test_plot"
@@ -349,7 +349,7 @@ def test_add_plot(setup: Tuple[BrainLib, FlaskClient]):
     instance, client = setup
     client.post(
         "/api/plots",
-        json={"executionID": "test_execution", "type": "line", "data": {"entry": 1}},
+        json={"executionID": "test_execution", "name": "test_plot", "type": "line", "data": {"entry": 1}},
     )
     assert len(instance.plots) == 1
     plot = next(iter(instance.plots.values()))
@@ -357,15 +357,16 @@ def test_add_plot(setup: Tuple[BrainLib, FlaskClient]):
     assert plot.type == "line"
     assert len(plot.data) == 1
     assert plot.data["entry"] == 1
+    assert plot.name == "test_plot"
 
 
 def test_update_plot(setup: Tuple[BrainLib, FlaskClient]):
     """Tests getting a plot by id"""
     instance, client = setup
-    instance.plots["test_plot"] = PlotDTO("test_plot", "x", "x", {"entry": 1})
+    instance.plots["test_plot"] = PlotDTO("test_plot", "x", "x", {"entry": 1}, id="test_plot")
     client.put(
         "/api/plots/test_plot",
-        json={"executionID": "test_execution", "type": "line", "data": {"entry": 1}},
+        json={"executionID": "test_execution", "name": "test_update", "type": "line", "data": {"entry": 1}},
     )
     assert len(instance.plots) == 1
     plot = next(iter(instance.plots.values()))
@@ -373,13 +374,14 @@ def test_update_plot(setup: Tuple[BrainLib, FlaskClient]):
     assert plot.type == "line"
     assert len(plot.data) == 1
     assert plot.data["entry"] == 1
+    assert plot.name == "test_update"
 
 
 def test_delete_plot(setup: Tuple[BrainLib, FlaskClient]):
     """Tests deleting a plot"""
     instance, client = setup
     instance.plots["test_plot"] = PlotDTO(
-        "test_plot", "test_execution", "line", {"entry": 1}
+        "test_plot", "test_execution", "line", {"entry": 1}, id="test_plot"
     )
     client.delete("/api/plots/test_plot")
     assert len(instance.plots) == 0
