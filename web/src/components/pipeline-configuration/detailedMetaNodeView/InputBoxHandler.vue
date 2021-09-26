@@ -4,8 +4,13 @@
             <input-box
                 :paramType="paramType"
                 :value="value"
-                :freeze="freeze"
-                @changedValue="onChangedValue(index, $event)"
+                :disabled="freeze"
+                @input="onChangedValue(index, $event)"
+                :label="paramType"
+                prependIcon="mdi-checkbox-blank-circle-outline"
+                filled
+                required
+                class="flex-grow-1 mx-3"
             />
         </v-row>
         <v-row :style="{ margin: '0px' }">
@@ -59,7 +64,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import InputBox from "./InputBox.vue";
+import InputBox from "@/components/input-box/InputBox.vue";
 import { ConfigType } from "@/data/ConfigData";
 import { ParamValue } from "@/data/ConfigData";
 @Component({
@@ -76,7 +81,7 @@ export default class InputBoxHandler extends Vue {
     @Prop()
     private paramType!: ConfigType;
 
-    @Prop()
+    @Prop({default: () => []})
     private values!: string[];
 
     @Prop()
