@@ -8,8 +8,47 @@
                 label="Search"
                 prepend-inner-icon="mdi-magnify"
                 class="mr-3 filter-component"
-                clearable
-            />
+            >
+                <template #append>
+                    <div>
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on, attrs }">
+                                <v-btn
+                                    icon
+                                    small
+                                    class="ml-2"
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    :color="matchCase ? 'primary' : ''"
+                                    @click="matchCase = !matchCase"
+                                >
+                                    <v-icon>
+                                        mdi-format-letter-case
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>Match case</span>
+                        </v-tooltip>
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on, attrs }">
+                                <v-btn
+                                    icon
+                                    small
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    :color="useRegEx ? 'primary' : ''"
+                                    @click="useRegEx = !useRegEx"
+                                >
+                                    <v-icon>
+                                        mdi-regex
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>Use RegEx</span>
+                        </v-tooltip>
+                    </div>
+                </template>
+            </v-text-field>
             <v-select
                 v-model="selectedOrderingIndex"
                 :items="orderingSelectItems"
@@ -58,7 +97,7 @@
                 :total-visible="6"
             ></v-pagination>
             <v-select
-                v-model="pageSize"
+                v-model="pageSizeProp"
                 :items="pageSizes"
                 item-text="key"
                 item-value="value"
@@ -70,9 +109,10 @@
 </template>
 
 <script lang="ts">
+import { filter } from "lodash";
 import Vue from "vue";
 import Component from "vue-class-component";
-import { Prop, Watch } from "vue-property-decorator";
+import { Prop, PropSync, Watch } from "vue-property-decorator";
 import PageTitle from "./PageTitle.vue";
 
 /**
@@ -112,6 +152,12 @@ export default class Pagination extends Vue {
     private orderings!: {name: string, order: (elements: any[]) => any[]}[]
 
     /**
+     * Size of the page
+     */
+    @PropSync("pageSize")
+    private pageSizeProp!: number;
+
+    /**
      * Items for the v-select 
      */
     private get orderingSelectItems(): {text: string, value: number}[] {
@@ -132,13 +178,36 @@ export default class Pagination extends Vue {
     private reversedOrder = false;
 
     /**
+     * If false, case is ignored
+     */
+    private matchCase = false;
+
+    /**
+     * If true, regex is used for string matching
+     */
+    private useRegEx = false;
+
+    /**
      * Current selected order function
      */
     private selectedOrderingIndex = 0;
 
     private get sortedFilteredItems(): any[] {
         const order = this.orderings[this.selectedOrderingIndex].order;
-        const orderedItems = order(this.items.filter(item => this.stringify(item).includes(this.searchText ?? "")));
+        let filteredItems;
+        if (this.searchText) {
+            if (this.useRegEx) {
+                const regex = new RegExp(this.searchText, this.matchCase ? "" : "i");
+                filteredItems = this.items.filter(item => regex.test(this.stringify(item)));
+            } else if (this.matchCase) {
+                filteredItems = this.items.filter(item => this.stringify(item).includes(this.searchText ?? ""));
+            } else {
+                filteredItems = this.items.filter(item => this.stringify(item).toLowerCase().includes(this.searchText?.toLowerCase() ?? ""));
+            }
+        } else {
+            filteredItems = [...this.items]
+        }
+        const orderedItems = order(filteredItems);
         if (this.reversedOrder) {
             orderedItems.reverse();
         }
@@ -161,10 +230,6 @@ export default class Pagination extends Vue {
      * The internal current page index, indexed from 1
      */
     private internalPage = 1;
-    /**
-     * The current page size
-     */
-    private pageSize = 5;
 
     /**
      * Getter for the page, indexed from 0
@@ -184,28 +249,28 @@ export default class Pagination extends Vue {
      * The current page count
      */
     private get paginationLength(): number {
-        return Math.ceil(this.sortedFilteredItems.length / this.pageSize);
+        return Math.ceil(this.sortedFilteredItems.length / this.pageSizeProp);
     }
 
     /**
      * The first index displayed
      */
     private get startIndex(): number {
-        return this.page * this.pageSize;
+        return this.page * this.pageSizeProp;
     }
 
     /**
      * Gets the items on the current page
      */
     private get currentItems(): any[] {
-        return this.sortedFilteredItems.slice(this.startIndex, this.startIndex + this.pageSize);
+        return this.sortedFilteredItems.slice(this.startIndex, this.startIndex + this.pageSizeProp);
     }
 
     /**
      * If the amount of items per page is changed, the page size needs to be adapted.
      * Updates the page, so that the current first item will still be displayed
      */
-    @Watch("pageSize")
+    @Watch("pageSizeProp")
     private handlePageSizeChanged(newSize: number, oldSize: number): void {
         const currentFirstItem = this.page * oldSize;
         this.page = Math.floor(currentFirstItem / newSize);

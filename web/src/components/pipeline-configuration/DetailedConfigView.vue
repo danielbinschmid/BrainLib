@@ -1,21 +1,9 @@
 <template>
-    <v-container class="no-margin">
-		<!--	
-        <div class="left">
-            <v-tooltip bottom>
-                <template v-slot:activator="{ on, attrs }">
-                    <v-btn icon @click="goBack()" v-bind="attrs" v-on="on">
-                        <v-icon x-large> mdi-page-previous-outline </v-icon>
-                    </v-btn>
-                </template>
+    <div>
 
-                <span>back</span>
-            </v-tooltip>
-        </div>
-		-->
         <v-card class="title-card">
             <v-card-title class="justify-center">
-                {{ meta_node_id }}
+                {{ metaNodeId }}
             </v-card-title>
         </v-card>
 
@@ -26,13 +14,13 @@
             <v-row no-gutters>
                 <v-col> </v-col>
             </v-row>
-            <v-row v-for="(no, index) in no_configs" :key="index + 'id'">
+            <v-row v-for="(no, index) in noConfigs" :key="index + 'id'">
                 <v-col class="indent-col">
                     <v-divider> </v-divider>
                     <div class="indent">
                         {{
-                            configurations_per_config[index] +
-                            instancesText(configurations_per_config[index])
+                            configurationsPerConfig[index] +
+                            instancesText(configurationsPerConfig[index])
                         }}
                     </div>
                     <div class="indent">
@@ -81,13 +69,13 @@
                     </div>
                 </v-col>
                 <v-col class="inline-col">
-                    <div :style="{ width: config_param_width + 'px' }">
+                    <div :style="{ width: configParamWidth + 'px' }">
                         <meta-node-config
-                            :param_ids="param_ids"
-                            :param_types="param_types"
-                            :param_default_values="default_param_values"
-                            :values_for_params="
-                                values_for_params_for_configs[index]
+                            :paramIds="paramIds"
+                            :paramTypes="paramTypes"
+                            :paramDefaultValues="defaultParamValues"
+                            :valuesForParams="
+                                valuesForParamsForConfigs[index]
                             "
                             :freeze="freeze"
                             @addValue="addValue(...$event, index)"
@@ -115,15 +103,15 @@
                 </v-col>
             </v-row>
         </div>
-    </v-container>
+    </div>
 </template>
 
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop, Watch } from "vue-property-decorator";
-import MetaNodeConfig from "./detailed_meta_node_view/MetaNodeConfig.vue";
+import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
 import { ConfigType, ParamValue } from "@/data/ConfigData";
-import AddNewConfig from "./overview_view/AddNewConfig.vue";
+import AddNewConfig from "./overviewView/AddNewConfig.vue";
 
 @Component({
     name: "detailed-config-view",
@@ -133,32 +121,32 @@ import AddNewConfig from "./overview_view/AddNewConfig.vue";
     },
 })
 export default class DetailedConfigView extends Vue {
-    private config_param_width = 0;
-    private param_proportion = 0.25;
+    private configParamWidth = 0;
+    private paramProportion = 0.25;
 
     @Prop()
-    private param_ids!: string[];
+    private paramIds!: string[];
 
     @Prop()
-    private param_types!: ConfigType[];
+    private paramTypes!: ConfigType[];
 
     @Prop()
-    private default_param_values!: string[];
+    private defaultParamValues!: string[];
 
     @Prop()
-    private no_configs!: number;
+    private noConfigs!: number;
 
     @Prop()
-    private meta_node_id!: string;
+    private metaNodeId!: string;
 
     @Prop()
-    private meta_node_index!: number;
+    private metaNodeIndex!: number;
 
     @Prop()
-    private values_for_params_for_configs!: any[];
+    private valuesForParamsForConfigs!: any[];
 
     @Prop()
-    private configurations_per_config!: number[];
+    private configurationsPerConfig!: number[];
 
     @Prop()
     private totalConfigurations!: number;
@@ -168,11 +156,11 @@ export default class DetailedConfigView extends Vue {
 
 
     getWidth(): number {
-        var summed_width = Math.ceil(
-            this.param_ids.length * this.param_proportion * window.innerWidth
+        var summedWidth = Math.ceil(
+            this.paramIds.length * this.paramProportion * window.innerWidth
         );
-        if (summed_width > window.innerWidth) {
-            return summed_width;
+        if (summedWidth > window.innerWidth) {
+            return summedWidth;
         } else {
             return window.innerWidth * 0.8;
         }
@@ -180,7 +168,7 @@ export default class DetailedConfigView extends Vue {
 
     mounted(): void {
         this.$nextTick(() => {
-            this.config_param_width = this.getWidth();
+            this.configParamWidth = this.getWidth();
         });
     }
 
@@ -192,46 +180,46 @@ export default class DetailedConfigView extends Vue {
     }
 
     onResize(): void {
-        this.config_param_width = this.getWidth();
+        this.configParamWidth = this.getWidth();
     }
     goBack(): void {
         this.$emit("goBack", true);
     }
 
     addValue(
-        param_index: number,
-        new_value: string,
-        config_index: number
+        paramIndex: number,
+        newValue: string,
+        configIndex: number
     ): void {
         this.$emit(
             "addValue",
-            param_index,
-            config_index,
-            this.meta_node_index,
-            new_value
+            paramIndex,
+            configIndex,
+            this.metaNodeIndex,
+            newValue
         );
     }
 
     changedValue(
-        param_index: number,
-        new_value: ParamValue,
-        config_index: number
+        paramIndex: number,
+        newValue: ParamValue,
+        configIndex: number
     ) {
         this.$emit(
             "changedValue",
-            param_index,
-            config_index,
-            this.meta_node_index,
-            new_value
+            paramIndex,
+            configIndex,
+            this.metaNodeIndex,
+            newValue
         );
     }
 
-    removeLastValue(param_index: number, config_index: number): void {
+    removeLastValue(paramIndex: number, configIndex: number): void {
         this.$emit(
             "removeLastValue",
-            param_index,
-            config_index,
-            this.meta_node_index
+            paramIndex,
+            configIndex,
+            this.metaNodeIndex
         );
     }
 
@@ -263,13 +251,16 @@ export default class DetailedConfigView extends Vue {
 }
 </script>
 
-<style>
-.left {
-    position: fixed;
+<style scoped>
+.indent-col {
+    display: inline-block;
+    width: 5%;
+    max-width: 10%;
 }
 
-.no-margin {
-    max-width: none;
+.inline-col {
+    display: inline-block;
+    width: 5%;
 }
 
 .title-card {
@@ -295,5 +286,13 @@ export default class DetailedConfigView extends Vue {
 
 .divider {
     color: blue;
+}
+
+.indent-col .indent {
+    width: fit-content;
+    display: block;
+    color: rgb(54, 133, 252);
+    margin-left: auto;
+    margin-right: auto;
 }
 </style>

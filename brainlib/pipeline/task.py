@@ -48,9 +48,6 @@ class Task(metaclass=abc.ABCMeta):
         Returns:
             - Dict[str, Any]: The outputs with the output variable identifier as keys from the node above.
             - Optional[str]: The output case.
-
-        Raises:
-            - TaskExecutionException depending on users implementation. Offered for easier debugging.
         """
         raise NotImplementedError()
 
@@ -140,7 +137,7 @@ class RawTask(Task):
 
         Args:
             node: The node which is executed
-            schema: The NodeSchema which node has
+            schema: The NodeSchema of a node
         """
         super().__init__(node)
         self.schema = schema
@@ -163,16 +160,20 @@ class RawTask(Task):
         outputs = self.schema.task_function(**task_input)
         result = {}
         case = None
-        if len(self.schema.output_variables[None]) > 1:
-            if len(outputs) != len(self.schema.output_variables[None]):
-                raise MissingOutputException(
-                    f"Missing output for task of schema {self.schema.id}: "
-                    + f"expected: {len(self.schema.output_variables[None])}, found: {len(outputs)}"
-                )
-            for i, output_var in enumerate(self.schema.output_variables[case]):
-                result[output_var.identifier] = outputs[i]
-        elif len(self.schema.output_variables[None]) == 1:
-            result[self.schema.output_variables[case][0].identifier] = outputs
+        if (
+            self.schema.output_variables is not None
+            and len(self.schema.output_variables) > 0
+        ):
+            if len(self.schema.output_variables[None]) > 1:
+                if len(outputs) != len(self.schema.output_variables[None]):
+                    raise MissingOutputException(
+                        f"Missing output for task of schema {self.schema.id}: "
+                        + f"expected: {len(self.schema.output_variables[None])}, found: {len(outputs)}"
+                    )
+                for i, output_var in enumerate(self.schema.output_variables[case]):
+                    result[output_var.identifier] = outputs[i]
+            else:
+                result[self.schema.output_variables[case][0].identifier] = outputs
         return result, None
 
 
@@ -186,7 +187,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
 
     Returns:
         A class (RawNodeSchema) which is a subclass of NodeSchema including the function
-        the task will carry out.
+        being carried out by the task.
 
     Throws:
         DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice
@@ -223,7 +224,7 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
         func,
         result_acceptor_param,
         input_variables=input_annotations,
-        output_variables=output_annotations,
+        output_variables=output_annotations if return_types is not None else None,
     )
 
 
@@ -233,11 +234,6 @@ class MissingInputException(Exception):
 
 class MissingOutputException(Exception):
     """Raised if not enough output is returned."""
-
-
-class TaskExecutionException(Exception):
-    """For user to implement in a task function.
-    Raise this execution in a task where necessary to stop execution and get a proper failure message on top level."""
 
 
 class DuplicateInjectedResultAcceptorException(Exception):

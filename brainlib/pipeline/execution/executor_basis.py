@@ -26,7 +26,6 @@ from brainlib.pipeline import (
     InputProperty,
     OutputProperty,
     Task,
-    TaskExecutionException,
     Connection,
     KeyGenerator,
 )
@@ -149,9 +148,6 @@ class ExecutorBasis(abc.ABC):
 
         Returns:
             The generated results
-
-        Raises:
-            ExecutionFailedException in case any of the tasks failed to execute.
         """
         if len(self._pipeline.constraint_errors) != 0:
             print(self._pipeline.constraint_errors[0])
@@ -171,12 +167,9 @@ class ExecutorBasis(abc.ABC):
 
         global_key_result_mappings: List[KeyResultMapping] = []
         while len(self._tasks) > 0:
-            try:
-                executed_task, output, case, profiling_results = self.get_task_result(
-                    self._tasks
-                )
-            except TaskExecutionException as e:
-                raise ExecutionFailedException(f"Execution failed with: {e}")
+            executed_task, output, case, profiling_results = self.get_task_result(
+                self._tasks
+            )
             exec_node = self._tasks.pop(executed_task)
             for profiling_result in profiling_results:
                 meta_node = self._pipeline.nodes[exec_node.node].meta_node
@@ -347,7 +340,7 @@ class _PipelineExecution:
     nodes: Dict[Node, ExecutionNode]
     """A list of nodes which can be executed in this context"""
     _sub_nodes: Dict[Node, ExecutionNode]
-    """Nodes which alredy have input, but require further splits
+    """Nodes which already have input, but require further splits
     Are later copied into sub PiplineExecutions"""
     _super_execution: Optional[_PipelineExecution]
     """The execution context which contains this PipelineExecution"""
@@ -355,9 +348,9 @@ class _PipelineExecution:
     """If there is a super_execution, the index of this PipelineExcution
     in the super execution"""
     _split_count: Optional[int]
-    """If there is a super_execution, the total amount of subexections"""
+    """If there is a super_execution, the total amount of sub-executions"""
     _sub_executions: defaultdict[Node, List[_PipelineExecution]]
-    """Sub executions that were created by dynamic splits"""
+    """Sub-executions that were created by dynamic splits"""
     pipeline: ParsedPipeline
     """ParsedPipeline which is executed"""
     _dynamic_split_marker_stack: DynamicSplitMarkerStack
@@ -377,7 +370,7 @@ class _PipelineExecution:
         """Creates a new PipelineExecution
 
         Is used to execute a part of a pipeline and
-        create new sub executions when dynamic splits occur.
+        create new sub-executions when dynamic splits occur.
         Also creates new ExecutionNodes.
 
         Args:
@@ -385,9 +378,9 @@ class _PipelineExecution:
             dynamic_split_marker_stack: The split state of this execution context
             super_execution: if existing, the execution context which contains
                 this execution context
-            index: if super_execution is not None the index of this subexecution
+            index: if super_execution is not None the index of this sub-execution
             split_count: if super_execution is not None the total amount of
-                subexecutions
+                sub-executions
             executor: Associated ExecutorBasis
         """
 
@@ -437,13 +430,13 @@ class _PipelineExecution:
     ) -> Dict[Any, ExecutionNode]:
         """Updates ExecutionNode inputs with results
 
-        Evaluates, which Tasks can be executed next based on
+        Evaluates which Tasks can be executed next based on
         obtained results from an execution node.
-        Creates new subexecutions if necessary, and updates
+        Creates new sub-executions if necessary, and updates
         super_execution if necessary.
 
         Args:
-            execution_node: The execution node from which the results comes from.
+            execution_node: The execution node from which the results come from.
             result: The obtained result with an optional select case.
 
         Returns:
@@ -477,11 +470,11 @@ class _PipelineExecution:
     ) -> None:
         """Updates a connection with results, in case of no split/merge
 
-        Creates new sub executions if necessary
+        Creates new sub-executions if necessary
 
         Args:
             connection: The connection which is updated
-            new_sub_executions: A dict with new sub executions, used to register new sub executions
+            new_sub_executions: A dict with new sub-executions, used to register new sub-executions
             node: The Node which was executed
             results: The results of the execution, used to update the foreign node of connection
             tasks:
@@ -601,7 +594,7 @@ class _PipelineExecution:
         Finds all ExecutionNodes that are associated with node.
         If node has the same split state, ExecutionNodes from
         this execution context are returned. Otherwise
-        subexecutions are queried for execution nodes.
+        sub-executions are queried for execution nodes.
 
         Args:
             node: The Node to search for associated ExecutionNodes
@@ -630,7 +623,7 @@ class _PipelineExecution:
         Finds all ExecutionNodes that are associated with node.
         If node has the same split state, sub_nodes from
         this execution context are returned. Otherwise
-        subexecutions are queried for execution nodes.
+        sub-executions are queried for execution nodes.
         Typically used if no ExecutionNodes were found in nodes,
         therefore final split state was not reached yet.
 
@@ -656,7 +649,7 @@ class _PipelineExecution:
             return []
 
     def remove_loop_inputs(self, node: Node) -> None:
-        """Removes inputs and subexecutions before starting reexecution
+        """Removes inputs and sub-executions before starting reexecution
 
         If a secondary InputAdapter is reached, it is necessary to clean
         the execution context before a new execution can start.
@@ -713,10 +706,10 @@ class _PipelineExecution:
     def _find_split_end_properties(
         self, output_property: OutputProperty
     ) -> Set[InputProperty]:
-        """Finds the Properties were a dynamic split ends
+        """Finds the Properties where a dynamic split ends
 
         Can be used to skip the part of the pipeline which is in a dynamic
-        split context, and therefore executed in a subexecution
+        split context, and therefore executed in a sub-execution
 
         Args:
             output_property: OutputProperty causing the dynamic split
@@ -741,7 +734,3 @@ class _PipelineExecution:
                         if connection.connection_type == ConnectionType.MERGE:
                             properties.add(connection.input_property)
         return properties
-
-
-class ExecutionFailedException(Exception):
-    """Raised in case any task fails to execute."""

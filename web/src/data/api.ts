@@ -150,6 +150,7 @@ export interface PipelineValidationResult {
 }
 export interface Plot {
     id: string;
+    name: string;
     executionID: string;
     type: string;
     data: {
@@ -157,6 +158,7 @@ export interface Plot {
     };
 }
 export interface PlotInput {
+    name: string;
     executionID: string;
     type: string;
     data: {

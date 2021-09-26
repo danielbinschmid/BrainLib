@@ -1,5 +1,6 @@
 import axios from "axios";
 import * as api from "@/data/api";
+import { notifications } from "./plugins/notificationHandler";
 
 /**
  * Escapes a string so that it can be used in a url
@@ -25,7 +26,9 @@ export async function getMetaPipelines(): Promise<
 > {
     try {
         return (await axios.get("/api/meta-pipelines")).data.array;
-    } catch {
+    } catch (e) {
+        console.error(e);
+        notifications.showError("Cannot get pipelines");
         return undefined;
     }
 }
@@ -44,8 +47,9 @@ export async function getNodeSchema(
             `/api/node-schemas/${fixedEncodeURIComponent(id)}`
         );
         return response.data;
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get node schma ${id}`);
         return undefined;
     }
 }
@@ -56,7 +60,13 @@ export async function getNodeSchema(
  * @returns An array of all NodeSchemas
  */
 export async function getNodeSchemas(): Promise<string[] | undefined> {
-    return (await axios.get("/api/node-schemas")).data.array;
+    try {
+        return (await axios.get("/api/node-schemas")).data.array;
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get node schmas`);
+        return undefined;
+    }
 }
 
 /**
@@ -73,8 +83,9 @@ export async function getMetaPipeline(
             `/api/meta-pipelines/${fixedEncodeURIComponent(id)}`
         );
         return result.data;
-    } catch (e) {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get meta pipeline ${id}`);
         return undefined;
     }
 }
@@ -114,9 +125,9 @@ export async function getDataframeById(
         );
 
         return result.data;
-    } catch (e) {
-        console.log(e)
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get execution ${id}`);
         return undefined;
     }
 }
@@ -132,7 +143,8 @@ export async function getDataframeById(
         const result = await axios.get(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/config-schema`);
         return result.data
     } catch(e) {
-        //TODO error notification
+        console.error(e);
+        notifications.showError(`Cannot get config schema of meta pipeline ${id}`);
         return undefined
     }
 }
@@ -152,8 +164,9 @@ export async function updateMetaPipeline(
             `/api/meta-pipelines/${fixedEncodeURIComponent(id)}`,
             pipeline
         );
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot update meta pipeline ${id}`);
     }
 }
 
@@ -174,8 +187,9 @@ export async function addMetaPipeline(
             metaNodes: [],
             connections: [],
         });
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot add meta pipeline ${id}`);
     }
 }
 
@@ -192,8 +206,9 @@ export async function addMetaPipeline(
             `/api/validation`,
             pipeline
         )).data;
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot validate meta pipeline ${pipeline?.id}`);
         return undefined
     }
 }
@@ -216,8 +231,9 @@ export async function addMetaPipeline(
             id: executionId, 
             config: configSet
         });
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot add execution ${executionId}`);
     }
 }
 
@@ -232,8 +248,9 @@ export async function deleteMetaPipeline(id: string): Promise<void> {
         await axios.delete(
             `/api/meta-pipelines/${fixedEncodeURIComponent(id)}`
         );
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot delete meta pipeline ${id}`);
     }
 }
 
@@ -290,7 +307,9 @@ export async function isMetaPipelineIdAvailable(id: string): Promise<boolean> {
                 `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/id-status`
             )
         ).data.available;
-    } catch {
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot check if meta pipeline id ${id} is still available`);
         return false;
     }
 }
@@ -314,7 +333,9 @@ export async function isPipelineExecutionIdAvailable(
                 )}/id-status`
             )
         ).data.available;
-    } catch {
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot check if execution id ${id} is still available`);
         return false;
     }
 }
@@ -327,7 +348,9 @@ export async function isPipelineExecutionIdAvailable(
 export async function getAllPipelineExecutions(): Promise<api.PipelineExecutionStatus[] | undefined> {
     try {
         return (await axios.get("/api/pipeline-executions")).data.array
-    } catch {
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get all executions`);
         return undefined
     }
 }
@@ -347,15 +370,9 @@ export async function getPipelineExecutions(
                 `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/executions`
             )
         ).data.array;
-    } catch {
-        return undefined;
-    }
-}
-
-export async function getValidationResult(id: string): Promise<api.PipelineValidationResult | undefined> {
-    try {
-        return (await axios.post(`/api/meta-pipelines/${fixedEncodeURIComponent(id)}/validation`)).data;
-    } catch {
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get executions of pipeline ${id}`);
         return undefined;
     }
 }

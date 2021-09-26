@@ -1,5 +1,5 @@
 from .base_pipeline_executor import BasePipelineExecutor
-from .executor_basis import ExecutorBasis, ExecutionFailedException
+from .executor_basis import ExecutorBasis
 from .pipeline_executor import PipelineExecutor
 from .ray_pipeline_executor import RayPipelineExecutor
 from .pipeline_execution import PipelineExecution
@@ -9,7 +9,6 @@ from .multiprocessing_pipeline_executor import MultiprocessingPipelineExecutor
 __all__ = [
     "BasePipelineExecutor",
     "ExecutorBasis",
-    "ExecutionFailedException",
     "PipelineExecutor",
     "RayPipelineExecutor",
     "PipelineExecution",

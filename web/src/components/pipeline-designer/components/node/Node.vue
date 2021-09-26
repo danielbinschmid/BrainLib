@@ -62,26 +62,8 @@
                         :componentName="option.optionComponent"
                         :node="data"
                         @openSidebar="openSidebar(name)"
+                        class="mb-3"
                     ></component>
-
-                    <portal
-                        :key="'sb_' + name"
-                        to="sidebar"
-                        v-if="
-                            plugin.sidebar.nodeId === data.id &&
-                            plugin.sidebar.optionName === name &&
-                            option.sidebarComponent
-                        "
-                    >
-                        <component
-                            :is="plugin.components.nodeOption"
-                            :key="data.id + name"
-                            :name="name"
-                            :option="option"
-                            :componentName="option.sidebarComponent"
-                            :node="data"
-                        ></component>
-                    </portal>
                 </template>
             </div>
 
@@ -120,8 +102,9 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop, Inject, InjectReactive } from "vue-property-decorator";
+import { Component, Vue, Prop, Inject } from "vue-property-decorator";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
+import { DetailedNode } from "../../pipeline/DetailedNode";
 interface IPosition {
     x: number;
     y: number;
@@ -144,6 +127,16 @@ export default class NodeView extends Vue {
     plugin!: ViewPlugin;
     @Inject("selectedNodeViews")
     selectedNodeViews!: NodeView[];
+    /**
+     * Used to mark a node as begin node
+     */
+    @Inject("markAsBeginNode")
+    markAsBeginNode!: (node: DetailedNode) => any;
+    /**
+     * Used to mark a node as end node
+     */
+    @Inject("markAsEndNode")
+    markAsEndNode!: (node: DetailedNode) => any;
     isDragging = false;
     draggingStartPosition: IPosition | null = null;
     draggingStartPoint: IPosition | null = null;
@@ -156,6 +149,8 @@ export default class NodeView extends Vue {
         items: [
             { value: "rename", label: "Rename", disabledFunction: () => !this.data.canEditName },
             { value: "delete", label: "Delete", disabledFunction: () => !this.data.canBeRemoved },
+            { value: "markAsBeginNode", label: "Mark as begin node", disabledFunction: () => this.data.type != "DetailedNode" },
+            { value: "markAsEndNode", label: "Mark as end node", disabledFunction: () => this.data.type != "DetailedNode" },
         ],
     };
     get elevation(): number {
@@ -258,6 +253,13 @@ export default class NodeView extends Vue {
             case "rename":
                 this.tempName = this.data.name;
                 this.renaming = true;
+                break;
+            case "markAsBeginNode":
+                this.markAsBeginNode(this.data);
+                break;
+            case "markAsEndNode":
+                this.markAsEndNode(this.data);
+                break;
         }
     }
     doneRenaming() {

@@ -16,20 +16,30 @@ export class ConfigAdapter extends Adapter {
      * Takes the ConfigVariables as input
      */
     private openSidebar: (variables: api.ConfigParam[]) => any;
+    /**
+     * Function which can be called to automatically generate 
+     */
+    private generateConfig: () => any;
 
     /**
      * Creates a new ConfigAdapter
      * 
      * @param data if existing, the data which contains the ConfigVariables
      * @param openSidebar function to open the sidebar
+     * @param generateConfig function to automatically generate a config
      */
-    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigParam[]) => any) {
+    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigParam[]) => any, generateConfig: () => any) {
         super("ConfigAdapter", "Config", data?.id);
 
         this.openSidebar = openSidebar;
+        this.generateConfig = generateConfig;
         this.addOption("SidebarButton", "EventButtonOption", undefined, "ConfigPropertiesOption", {
             title: "Edit variables",
             case: "editVariables"
+        });
+        this.addOption("GenerateConfigButton", "EventButtonOption", undefined, "ConfigPropertiesOption", {
+            title: "Generate config",
+            case: "generateVariables"
         });
         if (data != undefined) {
             this.stateChanged(data.variables);
@@ -41,7 +51,11 @@ export class ConfigAdapter extends Adapter {
      * @param input provided by EventButtonOption, ignored
      */
     onButtonClicked(input: string): void {
-        this.openSidebar([...this.configVariables.values()]);
+        if (input == "editVariables") {
+            this.openSidebar([...this.configVariables.values()]);
+        } else {
+            this.generateConfig();
+        }
     }
 
     /**

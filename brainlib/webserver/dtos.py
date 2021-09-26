@@ -552,7 +552,7 @@ class MetaPipelineSummaryDTO(IdentifiableDTO):
     description: str
     """the description of the MetaPipeline"""
     validationResult: PipelineValidationResultDTO
-    """validation result, contains if pipeline is valid"""
+    """result of the pipeline validation, including  potential validation errors"""
 
 
 @dataclass
@@ -656,9 +656,9 @@ class PipelineExecutionStatusDTO(IdentifiableDTO):
     failureMessage: Optional[str]
     """Message why the execution failed"""
     totalSubExecutions: int
-    """The total amount of sub executions"""
+    """The total amount of sub-executions"""
     finishedSubExecutions: int
-    """The amount of already finished sub executions, only relevant if executionStatus is running or paused"""
+    """The amount of already finished sub-executions, only relevant if executionStatus is running or paused"""
 
     @staticmethod
     def from_pipeline_execution(
@@ -834,7 +834,7 @@ class MetaPipelineConfigDTO:
     """Config on which a Pipeline can be executed"""
 
     extendedConfigs: List[MetaNodeConfigDTO]
-    """MetaNodeConfigs which make up """
+    """MetaNodeConfigs for each MetaNode of the pipeline"""
 
     @staticmethod
     def from_meta_pipeline_config(
@@ -1020,9 +1020,11 @@ class PipelineExecutionInputDTO(IdentifiableDTO):
 
 
 @dataclass
-class PlotDTO(IdentifiableDTO):
-    """Plot displayed in the frontend"""
+class PlotInputDTO:
+    """Used to create/update plots"""
 
+    name: str
+    """Name of the plot"""
     executionID: str
     """id of the execution associated with the Plot"""
     type: str
@@ -1032,15 +1034,8 @@ class PlotDTO(IdentifiableDTO):
 
 
 @dataclass
-class PlotInputDTO:
-    """Used to create/update plots"""
-
-    executionID: str
-    """id of the execution associated with the Plot"""
-    type: str
-    """The type of the plot"""
-    data: Dict[str, Any]
-    """Additional data which depends on plot type"""
+class PlotDTO(IdentifiableDTO, PlotInputDTO):
+    """Plot displayed in the frontend"""
 
 
 def type_to_config_type(type_: Any) -> ConfigVariableType:
@@ -1127,7 +1122,7 @@ def nodes_by_meta_node(pipeline: MetaPipeline) -> Dict[Node, MetaNode]:
             MetaPipelineDTO
 
     Returns:
-        A dict with the associated
+        A dict with the associated MetaNode for each node of the pipeline
     """
     lookup: Dict[Node, MetaNode] = {}
     nodes_to_check: deque[Node] = deque()
