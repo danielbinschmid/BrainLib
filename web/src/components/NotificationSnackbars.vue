@@ -19,16 +19,11 @@
                     <slot :message="snackbar.definition.text">
                         {{ snackbar.definition.text }}
                     </slot>
-                    <component :is="'style'" v-if="snackbar.definition.timeout > 0">
-                        .progress-bar-{{ snackbar.definition.timeout }} {
-                            animation-duration: {{ snackbar.definition.timeout }}ms
-                        }
-                    </component>
                     <div
                         v-if="snackbar.definition.timeout > 0"
                         class="progress-bar-wrapper"
                     >
-                        <div :class="`progress-bar progress-bar-${snackbar.definition.timeout}`"/>
+                        <div :class="`progress-bar`" :style="`animation-duration: ${snackbar.definition.timeout}ms`"/>
                     </div>
                 </template>
                 <template v-slot:action>
