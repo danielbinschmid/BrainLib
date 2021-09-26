@@ -46,6 +46,7 @@ from ..stores.store import (
     RemoveEntry,
     StoreImplementation,
 )
+from scipy import spatial
 
 
 class MAPINumpy(
@@ -610,13 +611,29 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         """Calculates the cosine similarity."""
+        if dsl_function_def.active_io_configuration[0].is_subtype_of(
+            TupleType(UVectorType(), UVectorType())
+        ):
 
-        def dsl_function_tmp(input_argument: Any) -> Any:
-            (vector_1, vector_2) = (
-                self.get_current_vector(vector_ref) for vector_ref in input_argument
-            )
-            similarity = self._dsl_function_calc_similarity_internal(vector_1, vector_2)
-            return dsl_function((similarity, input_argument))
+            def dsl_function_tmp(input_argument: Any) -> Any:
+                (vector_1, vector_2) = (
+                    self.get_current_vector(vector_ref) for vector_ref in input_argument
+                )
+                similarity = self._dsl_function_calc_similarity_internal(
+                    vector_1[0], vector_2[0]
+                )
+                return dsl_function((similarity, input_argument))
+
+        else:
+
+            def dsl_function_tmp(input_argument: Any) -> Any:
+                (vector_1, vector_2) = (
+                    self.get_current_vector(vector_ref) for vector_ref in input_argument
+                )
+                similarity = self._dsl_function_calc_similarity_internal(
+                    vector_1, vector_2
+                )
+                return dsl_function((similarity, input_argument))
 
         return dsl_function_tmp
 
@@ -625,11 +642,7 @@ class MAPINumpy(
         vector_1: numpy.typing.NDArray[numpy.intc],
         vector_2: numpy.typing.NDArray[numpy.intc],
     ) -> float:
-        inner_product = numpy.inner(vector_1, vector_2)
-        norm_1 = numpy.linalg.norm([vector_1])
-        norm_2 = numpy.linalg.norm([vector_2])
-        norm_product = norm_1 * norm_2
-        return inner_product / norm_product
+        return -spatial.distance.cosine(vector_1, vector_2) + 1
 
     def dsl_function_random_vector(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
