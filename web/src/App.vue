@@ -1,5 +1,6 @@
 <template>
     <v-app>
+        <notification-snackbars/>
         <v-app-bar app height="64px">
             <div class="brainlib-logo" v-ripple>
                 <v-tooltip bottom>
@@ -57,11 +58,16 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
+import NotificationSnackbars from "./components/NotificationSnackbars.vue";
+
 /**
  * Main component of the Web UI
  */
 @Component({
     name: "App",
+    components: {
+        NotificationSnackbars
+    }
 })
 export default class App extends Vue {
     /**

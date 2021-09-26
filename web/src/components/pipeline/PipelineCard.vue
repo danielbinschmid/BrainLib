@@ -207,7 +207,7 @@ import * as api from "@/data/api";
 import {
     getPipelineExecutions,
     fixedEncodeURIComponent,
-    getValidationResult,
+    validatePipelineById,
 } from "@/api";
 import { Pipeline } from "@/data/Pipeline";
 
@@ -259,7 +259,7 @@ export default class PipelineCard extends Vue {
      * Validates the MetaPipeline
      */
     private async onRevalidateClick(): Promise<void> {
-        this.currentValidationResult = await getValidationResult(this.pipeline.id) ?? null;
+        this.currentValidationResult = await validatePipelineById(this.pipeline.id) ?? null;
     }
 
     /**
