@@ -1,7 +1,5 @@
 import { PlotType } from "./PlotType";
-import { Application } from "vuetify/types/services/application";
 import * as api from "@/data/api";
-import { VAlert } from "vuetify/lib";
 
 /**
  * Interface of a plot. Contains name, data, type and current display status. 
@@ -16,6 +14,10 @@ export interface IPlot {
     >;
     dataFrame: api.DataFrame;
 }
+
+/**
+ * Object used to resolve duplicates for keyColumn pairs for the plot computation.
+ */
 export class DuplicateValueResolverResult {
     type: string;
     result: any;
@@ -27,29 +29,37 @@ export class DuplicateValueResolverResult {
   }
 
 /**
- * 
+ * Mapping of a data frame entry to its column.
  */
 export interface DataFrameEntry{
     column: string,
     value: any
 }
 
+/**
+ * List of DataFrameEntry s, used to resolve duplicate cases for the plot computation.
+ */
 export interface RemainderConfig{
     entries: DataFrameEntry[]
 }
 
 /**
- * 
+ * A single data frame row, column descriptors are used as keys and DataFrameEntry objects as values.
  */
 export interface DataFrameRow{
     entries: { [column: string]: DataFrameEntry}
 }
 
-
-export function vectorSimilar(rowEntry: {[column: string]: DataFrameEntry}, remainderConfig: DataFrameEntry[]): boolean {
+/**
+ * Checks if a data frame row matches with a RemainderConfig.
+ * @param row the row of the data frame.
+ * @param remainderConfig the RemainderConfig. 
+ * @returns true if they match.
+ */
+export function vectorSimilar(row: {[column: string]: DataFrameEntry}, remainderConfig: DataFrameEntry[]): boolean {
     let similar = true
     for (const remainderColumn of remainderConfig) {
-        if (rowEntry[remainderColumn.column].value != remainderColumn.value) {
+        if (row[remainderColumn.column].value != remainderColumn.value) {
             similar = false
         }
     }
@@ -57,16 +67,67 @@ export function vectorSimilar(rowEntry: {[column: string]: DataFrameEntry}, rema
 }
 
 /**
- * only consider the first case encountered
- * ambiguous case
- * => if the filtered data has length greater than one, stop iterating through cases and return filtered data
- * not ambiguous case
- * => append thing
- * @param recentDataFrame 
- * @param keyColumns 
- * @param metricColumns 
- * @param remainderConfigs 
- * @returns 
+ * Checks if the metric columns of a data frame row are not None. 
+ * @param row the row of the data frame.
+ * @param metricColumns the metric columns of the data frame.
+ * @returns true, if the metric value exists (is not empty string, undefined or null).
+ */
+ export function metricPassed(row: DataFrameRow, metricColumns: string[]): boolean {
+    let metricPassed = true;
+    for (const metricColumnTitle of metricColumns)  {             
+        if (row.entries[metricColumnTitle].value === "" 
+            || row.entries[metricColumnTitle].value === undefined
+            || row.entries[metricColumnTitle].value === null) {
+                metricPassed = false;
+            }
+    } 
+    return metricPassed;
+}
+
+
+/**
+ * Takes a data frame and a list of potential data frame rows and pushes the rows, which matches with a RemainderConfig. 
+ * @param dataFrame the data frame without the rows.
+ * @param rows the potential rows to push.
+ * @param remainderConfig the RemainderConfig.
+ * @param metricColumns the metric columns of the plot.
+ */
+ export function pushRowBasedOnRemainderConfig(dataFrame: api.DataFrame, rows: DataFrameRow[], remainderConfig: RemainderConfig, metricColumns: string[]): void {
+    for (const row of rows) {
+        if (vectorSimilar(row.entries, remainderConfig.entries) && metricPassed(row, metricColumns)) {
+            const rowDataFrame: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
+            for (const key in row.entries) {
+                rowDataFrame[row.entries[key].column] = row.entries[key].value            
+            }
+            dataFrame.data.push(rowDataFrame)
+        }
+    }
+}
+
+/**
+ * Pushes rows to a data frame.
+ * @param dataFrame the data frame without the rows.
+ * @param rows the rows to push.
+ */
+export function pushAll(dataFrame: api.DataFrame, rows: DataFrameRow[]): void {
+    for (const row of rows) {
+        const rowDataFrame: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
+        for (const key in row.entries) {
+            rowDataFrame[row.entries[key].column] = row.entries[key].value;
+        }
+        dataFrame.data.push(rowDataFrame);
+    }   
+}
+
+/**
+ * Filters data frame to a data frame, where every ambigiuous case except of the first encountered one is discarded. Furthermore filters
+ * the data frame with a single RemainderConfig.
+ * 
+ * @param recentDataFrame the input data frame.
+ * @param keyColumns the key columns of the plot.
+ * @param metricColumns the metric columns of the plot.
+ * @param remainderConfigs the single RemainderConfig.
+ * @returns the filtered data frame.
  */
 export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
     keyColumns: string[],
@@ -81,35 +142,10 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
             // ambiguous case
             let counter = 0;
             if (!ambiguousCaseFound) {
-                    // iterates through rows
                 for (const rowEntry of value) {
-                    // check whether rowEntry fulfills constraints of remainderConfig
-                    let passed = true;
-                    for (const remainderColumn of remainderConfig) {
-                        if (rowEntry.entries[remainderColumn.column].value != remainderColumn.value) {
-                            passed = false;
-                        }
-                    }
-
-                    // check whether the metrics are not None
-                    for (const metricColumnTitle of metricColumns) {
-                        if (rowEntry.entries[metricColumnTitle].value === "" 
-                            || rowEntry.entries[metricColumnTitle].value === undefined
-                            || rowEntry.entries[metricColumnTitle].value === null) {
-                                passed = false;
-                            }
-                    } 
-
-                    // if passed, the function appends the row to the data frame rows
-                    if (passed) {
-                        // initialize row
-                        const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-                        for (const key in rowEntry.entries) {
-                            row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
-                        }
-                        // push whole row
+                    if (vectorSimilar(rowEntry.entries, remainderConfig) && metricPassed(rowEntry, metricColumns)){
+                        pushAll(filteredData, [rowEntry]);
                         counter++;
-                        filteredData.data.push(row)
                     }
                     if (counter > 1) {
                         ambiguousCaseFound = true;
@@ -118,66 +154,24 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
             }
         } else if (value.length == 1){
             // unambiguous case
-
-            // the data frame row is appended to the data frame rows
-            // if passed, the function appends the row to the data frame rows
-                // initialize row
-            const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-            for (const key in value[0].entries) {
-                row[value[0].entries[key].column] = value[0].entries[key].value            
-            }
-            // push whole row
-            filteredData.data.push(row)
-        }else{
-            //case has no rows, should not occur
+            pushAll(filteredData, value);
         }
     }
     filteredData.dataType = recentDataFrame.dataType;
     return filteredData;
 }
 
-
-export function metricPassed(row: DataFrameRow, metricColumns: string[]): boolean {
-    let metricPassed = true;
-    for (const metricColumnTitle of metricColumns)  {             
-        if (row.entries[metricColumnTitle].value === "" 
-            || row.entries[metricColumnTitle].value === undefined
-            || row.entries[metricColumnTitle].value === null) {
-                metricPassed = false;
-            }
-    } 
-    return metricPassed;
-}
-
-export function pushRowBasedOnRemainderConfig(dataFrame: api.DataFrame, rows: DataFrameRow[], remainderConfig: RemainderConfig, metricColumns: string[]): void {
-    for (const row of rows) {
-        if (vectorSimilar(row.entries, remainderConfig.entries) && metricPassed(row, metricColumns)) {
-            const rowDataFrame: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-            for (const key in row.entries) {
-                rowDataFrame[row.entries[key].column] = row.entries[key].value            
-            }
-            dataFrame.data.push(rowDataFrame)
-        }
-    }
-}
-
-export function pushAll(dataFrame: api.DataFrame, rows: DataFrameRow[]): void {
-    for (const row of rows) {
-        const rowDataFrame: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-        for (const key in row.entries) {
-            rowDataFrame[row.entries[key].column] = row.entries[key].value;
-        }
-        dataFrame.data.push(rowDataFrame);
-    }   
-}
-
 /**
-     * Removes all duplicate values according to the remainderConfig.
-     * @param keyColumns 
-     * @param metricColumns 
-     * @param remainderConfig 
-     * @returns 
-     */
+ * Removes all duplicate values from a data frame according to a list of RemainderConfigs.
+ * 
+ * For each case it is checked, whether a RemainderConfig resolves the case uniquely. If not, the data frame contains at least two rows
+ * of the not uniquely resolved case.
+ * 
+ * @param keyColumns the key columns of the plot.
+ * @param metricColumns the metric columns of the plot.
+ * @param remainderConfig the RemainderConfig.
+ * @returns The filtered data frame in which each case of the original data frame still exists.
+ */
 export function filterForRemaindingConfigs(
     dataFrame: api.DataFrame,
     keyColumns: string[],
@@ -216,11 +210,10 @@ export function filterForRemaindingConfigs(
             if (remainderConfigs.length == 0) {
                 pushAll(filteredData, value);
             }
+
         } else if (value.length == 1){
             // unambiguous case
             pushAll(filteredData, value);
-        }else{
-            //case has no rows, should not occur
         }
     }
     filteredData.dataType = dataFrame.dataType;
@@ -228,12 +221,14 @@ export function filterForRemaindingConfigs(
 }
 
 /**
+ * Takes keyColumns, metricColumns and a remainderConfig and yields the filtered data frame in a compressed output data structure.
  * 
- * for keys: ignore null entries (obviously)
- * @param keyColumns 
- * @param metricColumns 
- * @param remainderConfig 
- * @returns 
+ * Implemented via filterForRemaindingConfigs which filteres the DataFrame with a remainderConfig. After filtering, the algorithm iterates 
+ * one time over the extant rows to convert the filtered data frame into the compressed format.
+ * @param keyColumns the key columns of the plot.
+ * @param metricColumns the metric columns of the plot.
+ * @param remainderConfig the remainder configuration of the plot.
+ * @returns The filtered data frame in {keys: DataFrameRow, metrics: DataFrameRow}[] format. Each list entry fully represents a single row.
  */
 export function getRows(
     dataFrame: api.DataFrame,
@@ -264,9 +259,9 @@ export function getRows(
  * Rows for which an entry of a key column is not specified are ignored. 
  * Empty entries are assumed to be empty strings.
  * 
- * @param dataFrame 
- * @param keyColumns 
- * @returns 
+ * @param dataFrame the data frame for which the cases should be extracted.
+ * @param keyColumns The key columns of the plot.
+ * @returns A map, where each entry is one case. Strings are used to identify cases and a list of data frame rows is used as value mapping.
  */
 export function toCases(
     dataFrame: api.DataFrame,
@@ -284,7 +279,7 @@ export function toCases(
     for(let rowIndex = 0; rowIndex < dataFrameData.length; rowIndex++) {
 
         // caseValues consists of the row-entries of the key column
-        let caseValuesID = "";
+        let caseValuesID = '';
         let nullEntry = false;
 
         //iterate through the key columns and initialize caseValues
@@ -292,7 +287,8 @@ export function toCases(
             if (dataFrameData[rowIndex][keyColumn] == "" || dataFrameData[rowIndex][keyColumn] == undefined || dataFrameData[rowIndex][keyColumn] == null) {
                 nullEntry = true;
             }
-            caseValuesID = caseValuesID + String(dataFrameData[rowIndex][keyColumn]) 
+            caseValuesID = caseValuesID + ', "'+ String(dataFrameData[rowIndex][keyColumn]) + '"';
+            // TODO: Concatenation-uniqueness check
         }
 
         if (!nullEntry) {
@@ -300,7 +296,6 @@ export function toCases(
             for (const column in dataFrame.data[rowIndex]){
                 rowToPush.entries[column] = {column: column, value:dataFrame.data[rowIndex][column]}
             }
-
             // append new row to the currently found rows of the keyColumns case
             const currentDataFrameEntries = cases.get(caseValuesID)
             if (currentDataFrameEntries == undefined) {
@@ -312,7 +307,6 @@ export function toCases(
                 cases.set(caseValuesID, currentDataFrameEntries)
             }
         }
-        
     }
     return cases;   
 }

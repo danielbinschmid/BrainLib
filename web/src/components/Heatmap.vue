@@ -11,28 +11,20 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { IPlot, DataFrameEntry, getRows, DataFrameRow, RemainderConfig } from "../data/Plot";
-import * as form from "../components/plot/form";
 import * as api from "../data/api";
-import { getSimpleExampleDataFrame, getExampleDataFrame} from "../data/ExampleDataFrames";
 
 
 @Component({
     name: "Heatmap",
 })
 export default class Heatmap extends Vue {
-    /**
-     * Data frame which contains the needed data for rendering the plot.
-     */
 
     @Prop()
     private plot!: IPlot;
 
-    private allSeriesData: {
-        name: string;
-        data: { x: string; y: number }[];
-    }[] = this.series
-
-
+    /**
+     * Extracts the relevant data from the plot property. 
+     */
     private get series(): {
         name: string;
         data: { x: string; y: number }[];
@@ -42,20 +34,22 @@ export default class Heatmap extends Vue {
         const metric: string = this.plot.data.get("Metric to Compare") as string;
         const dataFrame: api.DataFrame = this.plot.dataFrame;
         const duplicateResolver = this.plot.data.get("Duplicate value result");
-        let remainderConfig: RemainderConfig[] = []
+        let remainderConfig: RemainderConfig[] = [];
         if (typeof(duplicateResolver) == "object" && !Array.isArray(duplicateResolver)) {
-            // convert duplicate resolver into DataFrameEntry[] // get column by .label and value by .model
             remainderConfig = duplicateResolver.result;
-        }else {
-            console.log("empty remainder config");
         }
         return this.getSeriesFromRemainderConfig(dataFrame, xAxisColumn, yAxisColumn, metric, remainderConfig);
-        // map data frame to all series data
-
-        // {keys: DataFrameEntry[], metrics: DataFrameEntry[]}[]
-        
     }
 
+
+    /**
+     * Extracts the relevant data from a data frame using a RemainderConfig which is tailored to the x-axis, y-axis and metric column.
+     * @param dataFrame the data frame to plot.
+     * @param xAxisColumn the x-axis of the plot.
+     * @param yAxisColumn the y-axis of the plot.
+     * @param metric the metric of the plot.
+     * @param remainderConfig the RemainderConfig of the plot.
+     */
     private getSeriesFromRemainderConfig(dataFrame: api.DataFrame, xAxisColumn: string, yAxisColumn: string, metric: string, remainderConfig: RemainderConfig[]): {
         name: string;
         data: { x: string; y: number }[];
@@ -75,14 +69,12 @@ export default class Heatmap extends Vue {
             } else {
                 dataArray.push({x: String(valuesToPlot[0].keys.entries[xAxisColumn].value), y: valuesToPlot[0].metrics.entries[metric].value}) 
                 valuesToPlot.splice(0, 1);
-                // iterate through rows
-                var i = 0
-                
+                var i = 0;                
                 let indecesToBeRemoved: number[] = []
                 for (let row of valuesToPlot) {
                     if (String(row.keys.entries[yAxisColumn].value) == yAxisValue) {
-                        dataArray.push({x: String(row.keys.entries[xAxisColumn].value), y: row.metrics.entries[metric].value})
-                        indecesToBeRemoved.push(i)
+                        dataArray.push({x: String(row.keys.entries[xAxisColumn].value), y: row.metrics.entries[metric].value});
+                        indecesToBeRemoved.push(i);
                     }
                     i++;
                 }
@@ -92,7 +84,7 @@ export default class Heatmap extends Vue {
                     numberOfRemoved ++;
                 }
             }
-            seriesData.push({name: yAxisValue, data: dataArray})
+            seriesData.push({name: yAxisValue, data: dataArray});
         }
         return seriesData
     }

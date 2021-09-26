@@ -292,6 +292,21 @@ export default class ComputePlotForm extends Vue {
         } else {
             console.log("remainderConfigInputNotAccepted");
         }
+<<<<<<< HEAD
+=======
+      });
+      this.executions = executions;
+      this.executionsInput = FormInput.generateAutocomplete(
+        "Execution ID",
+        this.executions.map((execution) => {
+          if (execution.id != undefined) {
+            return execution.id;
+          }
+        }),
+        true,
+        true
+      );
+>>>>>>> 421a19a905f9dd4260a20b3064e6c93b734e36fb
     }
 
     /**
@@ -373,6 +388,7 @@ export default class ComputePlotForm extends Vue {
             };
         }
     }
+<<<<<<< HEAD
     // -----------------------------------------------------
 
     // -------------Remainder-Config-Methods----------------
@@ -383,6 +399,19 @@ export default class ComputePlotForm extends Vue {
      * @param metricColumns
      * @param remainderConfig
      * @returns
+=======
+  }
+  // -----------------------------------------------------
+
+  // -------------Remainder-Config-Methods----------------
+    /**
+     * Calculates all options for specific remainder configs.
+     * Collects all possible metric values.
+     * @param keyColumns the key colums of the plot.
+     * @param metricColumns the metric columns of the plot.
+     * @param remainderConfig the RemainderConfig.
+     * @returns a remainderOption
+>>>>>>> 421a19a905f9dd4260a20b3064e6c93b734e36fb
      */
     calculateRemainderOptions(
         currentValues: string[],
@@ -563,6 +592,7 @@ export default class ComputePlotForm extends Vue {
                     remainderOptions;
             }
         }
+<<<<<<< HEAD
     }
 
     /**
@@ -622,8 +652,82 @@ export default class ComputePlotForm extends Vue {
                     );
                 }
             }
+=======
+        
+        currentRemainderParameter.model = value;
+      }
+      i++;
+    }
+
+    return remainderParameters;
+  }
+
+  /**
+   * Extracts the RemainderConfig from a remainderOption.
+   * @param remainderOption the remainderOption with the informations for the RemainderConfig.
+   * @returns the entries of the RemainderConfig
+   */
+  private remainderConfigFromRemainderOptions(
+    remainderOption: FormInput.IFormInput[] | null
+  ): DataFrameEntry[] {
+    let remainderConfig: DataFrameEntry[] = [];
+    if (remainderOption != undefined && remainderOption != null) {
+      for (const data of remainderOption) {
+        if (data.model !== "" && data.model != undefined) {
+          remainderConfig.push({
+            column: data.name,
+            value: data.model,
+          });
+>>>>>>> 421a19a905f9dd4260a20b3064e6c93b734e36fb
         }
     }
+<<<<<<< HEAD
+=======
+    return remainderConfig;
+  }
+
+    /**
+     * Updates the remainder option with index indexRemainderOption of the remainderOptionList.
+     * @param indexRemainderOption the index of the remainder option.
+     */
+    calculateCurrentRemainderOptions(indexRemainderOption: number): void {
+      const keyColumns: string[] = this.keyColumns;
+      const metricColumns: string[] = this.metricColumns;
+
+    if (this.dataFrame != undefined) {
+      let currentDataFrame = this.dataFrame;
+      currentDataFrame = filterForRemaindingConfigs(
+        this.dataFrame,
+        keyColumns,
+        metricColumns,
+        this.previousRemainderConfigs
+      );
+
+      const remainderConfig = this.remainderConfigFromRemainderOptions(
+        this.remainderOptionList[this.remainderOptionList.length - 1].option
+      );
+      currentDataFrame = filterForSingleRemaindingConfig(
+        currentDataFrame,
+        keyColumns,
+        metricColumns,
+        remainderConfig
+      );
+
+      let currentValues: string[] = [];
+      const rem = this.remainderOptionList[indexRemainderOption].option;
+      if (rem != undefined) {
+        currentValues = rem.map((input) => input.model as any);
+      }
+
+      const remainderOptions: FormInput.IFormInput[] =
+        this.calculateRemainderOptions(
+          currentValues,
+          currentDataFrame,
+          keyColumns,
+          metricColumns,
+          remainderConfig
+        );
+>>>>>>> 421a19a905f9dd4260a20b3064e6c93b734e36fb
 
     // -----------------------------------------------------
 
@@ -641,6 +745,7 @@ export default class ComputePlotForm extends Vue {
     } {
         return this.selectedFormInputs;
     }
+<<<<<<< HEAD
 
     /**
      * Getter for the available types of plots.
@@ -649,6 +754,66 @@ export default class ComputePlotForm extends Vue {
      */
     get typeOfPlotOptions(): FormInput.IFormInput {
         return this.typeOfPlotInput;
+=======
+  }
+
+  /**
+     * Checks, whether a new RemainderConfig is necessary and if yes, pushes a new RemainderOption to the RemainderOptionList.
+     */
+  private spawnNewRemainderConfig(): void {
+    const keyColumns: string[] = this.keyColumns;
+    const metricColumns: string[] = this.metricColumns;
+    if (this.dataFrame != undefined) {
+      let currentDataFrame = this.dataFrame;
+      const previousRemainderConfigs: RemainderConfig[] =
+        this.previousRemainderConfigs;
+      if (previousRemainderConfigs.length != 0) {
+        currentDataFrame = filterForRemaindingConfigs(
+          this.dataFrame,
+          keyColumns,
+          metricColumns,
+          previousRemainderConfigs
+        );
+      }
+      const remainderConfig = this.remainderConfigFromRemainderOptions(
+        this.remainderOptionList[this.remainderOptionList.length - 1].option
+      );
+      currentDataFrame = filterForSingleRemaindingConfig(
+        currentDataFrame,
+        keyColumns,
+        metricColumns,
+        remainderConfig
+      );
+      const cases = toCases(currentDataFrame, keyColumns);
+      let singleFinishedMaybeSpawnNew = true;
+      for (const [key, value] of cases) {
+        if (value.length > 1) {
+          singleFinishedMaybeSpawnNew = false;
+        }
+      }
+      if (singleFinishedMaybeSpawnNew) {
+        let spawnNew = false;
+
+        const allCurrentDataFrame = filterForRemaindingConfigs(
+          this.dataFrame,
+          keyColumns,
+          metricColumns,
+          this.currentRemainderConfigs
+        );
+        const casesAll = toCases(allCurrentDataFrame, keyColumns);
+        for (const [key, value] of casesAll) {
+          if (value.length > 1) {
+            spawnNew = true;
+          }
+        }
+        if (spawnNew) {
+          this.remainderOptionList.push({ option: null });
+          this.calculateCurrentRemainderOptions(
+            this.remainderOptionList.length - 1
+          );
+        }
+      }
+>>>>>>> 421a19a905f9dd4260a20b3064e6c93b734e36fb
     }
 
     /**
