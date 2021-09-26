@@ -14,12 +14,6 @@
                 </v-col>
                 <v-col>
                   <input-renderer
-                    @currentValue="dataFrameInput = $event"
-                    :formInput="getDataFrameInput"
-                  />
-                </v-col>
-                <v-col>
-                  <input-renderer
                     @currentValue="nameInput = $event"
                     :formInput="getNameInput"
                   />
@@ -42,8 +36,8 @@
               <v-row v-show="isInSidebar">
                 <v-col>
                   <input-renderer
-                    @currentValue="dataFrameInput = $event"
-                    :formInput="getDataFrameInput"
+                    @currentValue="input = $event"
+                    :formInput="executionsInput"
                   />
                 </v-col>
               </v-row>
@@ -162,7 +156,7 @@ export default class ComputePlotForm extends Vue {
   // -----------------------------------------------------
 
   // ----------------------fields-------------------------
-    private dataFrame: api.DataFrame = getSimpleExampleDataFrameTwoConfigCrossProducts();
+    private dataFrame: api.DataFrame | null = null;
 
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
@@ -189,9 +183,6 @@ export default class ComputePlotForm extends Vue {
     private executions: api.PipelineExecutionStatus[] | null = null;
 
     private executionsInput: FormInput.IFormInput | null = null;
-
-    private dataFrameInput: FormInput.IFormInput =
-        FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
 
     private duplicateResolvers: FormInput.IFormInput =
         FormInput.generateAutocomplete(
@@ -227,6 +218,12 @@ export default class ComputePlotForm extends Vue {
             return execution.id;
           }
         }), true, true);
+      }
+
+      if (this.executionsInput != undefined){
+        if (this.executionsInput.model != undefined){
+          this.dataFrame = await getDataframeById(this.executionsInput.model.id)
+        }
       }
     }
 
@@ -724,14 +721,22 @@ export default class ComputePlotForm extends Vue {
       const keyColumns = this.keyColumns;
       const metricColumns: string[] = this.metricColumns;
       const currentRemainderConfigs: RemainderConfig[] = this.currentRemainderConfigs;
-      const filteredDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
-      const cases = toCases(filteredDataFrame, keyColumns);
-      for (const [key, value] of cases){
-        if (value.length > 1) {
-          isAccepted = false;
-        }
+      let filteredDataFrame: api.DataFrame | null = this.dataFrame;
+      if (this.dataFrame != undefined){
+        filteredDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
       }
-      if (cases.size < toCases(this.dataFrame, keyColumns).size) {
+      if (filteredDataFrame != undefined && this.dataFrame != undefined){
+        const cases = toCases(filteredDataFrame, keyColumns);
+        for (const [key, value] of cases){
+          if (value.length > 1) {
+            isAccepted = false;
+          }
+        }
+        if (cases.size < toCases(this.dataFrame, keyColumns).size) {
+          isAccepted = false;
+        }        
+      }
+      else {
         isAccepted = false;
       }
       return isAccepted;
