@@ -336,10 +336,22 @@
 
 </dd></dl>
 
-<dl class="py class">
+<dl class="py function">
 <dt class="sig sig-object py" id="brainlib.dsl.Bind">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Bind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Bind" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<span class="sig-name descname"><span class="pre">Bind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Bind" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new BindInternal and only returns the first result</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – The input argument for the function</p></li>
+<li><p><strong>normalize</strong> – Flag to specify if the output vector is normalized.</p></li>
+<li><p><strong>new_vector</strong> – Flag to manage initialization of new memory versus overwriting an existing vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a></p>
+</dd>
+</dl>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25%" />
@@ -360,15 +372,15 @@
 <td><p>Vector</p></td>
 <td><p>Binds an array of vectors and normalizes the result, creates a new vector if new_vector</p></td>
 </tr>
-<tr class="row-odd"><td><p>normalize=false</p></td>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
 <td><p>Vector[]</p></td>
 <td><p>UVector</p></td>
-<td><p>Binds an array of vectors, createa a new vector if new_vector</p></td>
+<td><p>Binds an array of vectors</p></td>
 </tr>
-<tr class="row-even"><td><p>normalize=true</p></td>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
 <td><p>UVector[]</p></td>
 <td><p>Vector</p></td>
-<td><p>Binds an array of unnormalized vectors and normalizes the result, creates a new vector if new_vector</p></td>
+<td><p>Binds an array of unnormalized vectors and normalizes the result</p></td>
 </tr>
 <tr class="row-odd"><td><p>normalize=false</p></td>
 <td><p>UVector[]</p></td>
@@ -377,40 +389,68 @@
 </tr>
 </tbody>
 </table>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.BindInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">BindInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.BindInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(Vector, Vector[])</p></td>
+<td><p>Binds an array of vectors and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(UVector, Vector[])</p></td>
+<td><p>Binds an array of vectors</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(Vector, UVector[])</p></td>
+<td><p>Binds an array of unnormalized vectors and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(UVector, UVector[])</p></td>
+<td><p>Binds an array of unnormalized vectors, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – </p></li>
+<li><p><strong>new_vector</strong> (<em>bool</em>) – </p></li>
+</ul>
 </dd>
 </dl>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bind.active_io_configuration">
-<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bind.active_io_configuration" title="Permalink to this definition">¶</a></dt>
-<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+<dt class="sig sig-object py" id="brainlib.dsl.BindInternal.new_vector">
+<span class="sig-name descname"><span class="pre">new_vector</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.BindInternal.new_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to manage initialization of new memory versus overwriting an existing vector.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bind.inner_dsl_function_defs">
-<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bind.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
-<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bind.input_argument">
-<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bind.input_argument" title="Permalink to this definition">¶</a></dt>
-<dd><p>Function input argument. Usually passed from subclass.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bind.io_configurations">
-<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bind.io_configurations" title="Permalink to this definition">¶</a></dt>
-<dd><p>List of <cite>io_configurations</cite>.</p>
-<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bind.postponed_methods">
-<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bind.postponed_methods" title="Permalink to this definition">¶</a></dt>
-<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
+<dt class="sig sig-object py" id="brainlib.dsl.BindInternal.normalize">
+<span class="sig-name descname"><span class="pre">normalize</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.BindInternal.normalize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to specify if the output vector is normalized.</p>
 </dd></dl>
 
 </dd></dl>
@@ -422,10 +462,22 @@
 <p>Represents a boolean value.</p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py function">
 <dt class="sig sig-object py" id="brainlib.dsl.Bundle">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Bundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Bundle" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<span class="sig-name descname"><span class="pre">Bundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Bundle" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new BundleInternal and only returns the first result</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – The input argument for the function</p></li>
+<li><p><strong>normalize</strong> – Flag to specify if the output vector is normalized.</p></li>
+<li><p><strong>new_vector</strong> – Flag to manage initialization of new memory versus overwriting an existing vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a></p>
+</dd>
+</dl>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25%" />
@@ -446,25 +498,25 @@
 <td><p>Vector</p></td>
 <td><p>Bundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
 </tr>
-<tr class="row-odd"><td><p>normalize=false</p></td>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
 <td><p>Vector[]</p></td>
 <td><p>UVector</p></td>
-<td><p>Bundles an array of vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+<td><p>Bundles an array of vector, the weighting for each vector = 1</p></td>
 </tr>
-<tr class="row-even"><td><p>normalize=true</p></td>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
 <td><p>UVector[]</p></td>
 <td><p>Vector</p></td>
-<td><p>Bundles an array of unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+<td><p>Bundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1</p></td>
 </tr>
 <tr class="row-odd"><td><p>normalize=false</p></td>
 <td><p>UVector[]</p></td>
 <td><p>UVector</p></td>
 <td><p>Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
 </tr>
-<tr class="row-even"><td><p>normalize=true</p></td>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
 <td><p>(UVector[], Vector[])</p></td>
 <td><p>Vector</p></td>
-<td><p>Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+<td><p>Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1</p></td>
 </tr>
 <tr class="row-odd"><td><p>normalize=false</p></td>
 <td><p>(UVector[], Vector[])</p></td>
@@ -476,25 +528,25 @@
 <td><p>Vector</p></td>
 <td><p>Bundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
 </tr>
-<tr class="row-odd"><td><p>normalize=false</p></td>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
 <td><p>(Vector, float)[]</p></td>
 <td><p>UVector</p></td>
-<td><p>Bundles an array of vector-weighting-pairs, creates a new vector if new_vector</p></td>
+<td><p>Bundles an array of vector-weighting-pairs</p></td>
 </tr>
-<tr class="row-even"><td><p>normalize=true</p></td>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
 <td><p>(UVector, float)[]</p></td>
 <td><p>Vector</p></td>
-<td><p>Bundles an array of unnormalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and normalizes the result</p></td>
 </tr>
 <tr class="row-odd"><td><p>normalize=false</p></td>
 <td><p>(UVector, float)[]</p></td>
 <td><p>UVector</p></td>
 <td><p>Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
 </tr>
-<tr class="row-even"><td><p>normalize=true</p></td>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
 <td><p>((UVector, float)[], (Vector, float)[])</p></td>
 <td><p>Vector</p></td>
-<td><p>Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result</p></td>
 </tr>
 <tr class="row-odd"><td><p>normalize=false</p></td>
 <td><p>((UVector, float)[], (Vector, float)[])</p></td>
@@ -503,39 +555,203 @@
 </tr>
 </tbody>
 </table>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.BundleIdentityVector">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">BundleIdentityVector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.BundleIdentityVector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>Creates the Bundle identity vector</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
 </dd>
 </dl>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bundle.active_io_configuration">
-<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bundle.active_io_configuration" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.dsl.BundleIdentityVector.active_io_configuration">
+<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.BundleIdentityVector.active_io_configuration" title="Permalink to this definition">¶</a></dt>
 <dd><p>A specific input and output configuration that is set due to outer constraints.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bundle.inner_dsl_function_defs">
-<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bundle.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.dsl.BundleIdentityVector.inner_dsl_function_defs">
+<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.BundleIdentityVector.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
 <dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bundle.input_argument">
-<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bundle.input_argument" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.dsl.BundleIdentityVector.input_argument">
+<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.BundleIdentityVector.input_argument" title="Permalink to this definition">¶</a></dt>
 <dd><p>Function input argument. Usually passed from subclass.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bundle.io_configurations">
-<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bundle.io_configurations" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.dsl.BundleIdentityVector.io_configurations">
+<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.BundleIdentityVector.io_configurations" title="Permalink to this definition">¶</a></dt>
 <dd><p>List of <cite>io_configurations</cite>.</p>
 <p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Bundle.postponed_methods">
-<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Bundle.postponed_methods" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.dsl.BundleIdentityVector.postponed_methods">
+<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.BundleIdentityVector.postponed_methods" title="Permalink to this definition">¶</a></dt>
+<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.BundleInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">BundleInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.BundleInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(Vector, Vector[])</p></td>
+<td><p>Bundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(UVector, Vector[])</p></td>
+<td><p>Bundles an array of vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(Vector, UVector[])</p></td>
+<td><p>Bundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(UVector, UVector[])</p></td>
+<td><p>Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>(Vector, (UVector[], Vector[]))</p></td>
+<td><p>Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>(UVector, (UVector[], Vector[]))</p></td>
+<td><p>Bundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>(Vector, (Vector, float)[])</p></td>
+<td><p>Bundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>(UVector, (Vector, float)[])</p></td>
+<td><p>Bundles an array of vector-weighting-pairs</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>(Vector, (UVector, float)[])</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>(UVector, (UVector, float)[])</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>(Vector, ((UVector, float)[], (Vector, float)[]))</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>(UVector, ((UVector, float)[], (Vector, float)[]))</p></td>
+<td><p>Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – </p></li>
+<li><p><strong>new_vector</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.BundleInternal.new_vector">
+<span class="sig-name descname"><span class="pre">new_vector</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.BundleInternal.new_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to manage initialization of new memory versus overwriting an existing vector.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.BundleInternal.normalize">
+<span class="sig-name descname"><span class="pre">normalize</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.BundleInternal.normalize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to specify if the output vector is normalized.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarity">
+<span class="sig-name descname"><span class="pre">CalcSimilarity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.CalcSimilarity" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarityInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">CalcSimilarityInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.CalcSimilarityInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>Calculates the similarity between two vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarityInternal.active_io_configuration">
+<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.CalcSimilarityInternal.active_io_configuration" title="Permalink to this definition">¶</a></dt>
+<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarityInternal.inner_dsl_function_defs">
+<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.CalcSimilarityInternal.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarityInternal.input_argument">
+<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.CalcSimilarityInternal.input_argument" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function input argument. Usually passed from subclass.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarityInternal.io_configurations">
+<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.CalcSimilarityInternal.io_configurations" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of <cite>io_configurations</cite>.</p>
+<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.CalcSimilarityInternal.postponed_methods">
+<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.CalcSimilarityInternal.postponed_methods" title="Permalink to this definition">¶</a></dt>
 <dd><p>Methods that need to be reinvoked later, due to missing information.</p>
 </dd></dl>
 
@@ -607,15 +823,15 @@
 
 <dl class="py class">
 <dt class="sig sig-object py" id="brainlib.dsl.ComposeArray">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ComposeArray</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner_dsl_function_defs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.ComposeArray" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ComposeArray</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">inner_dsl_function_defs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.ComposeArray" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLCoreFunctionDef" title="brainlib.dsl.core_functions.DSLCoreFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.core_functions.DSLCoreFunctionDef</span></code></a></p>
 <p>Similar to ComposeTuple, however returns an array instead of a tuple.</p>
 <p>All functions must be compatible with the same input and have the same output.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 <li><p><strong>inner_dsl_function_defs</strong> (<em>Optional</em><em>[</em><em>List</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 </ul>
 </dd>
 </dl>
@@ -689,7 +905,7 @@
 
 <dl class="py class">
 <dt class="sig sig-object py" id="brainlib.dsl.ComposeTuple">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ComposeTuple</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner_dsl_function_defs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.ComposeTuple" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">ComposeTuple</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">inner_dsl_function_defs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.ComposeTuple" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLCoreFunctionDef" title="brainlib.dsl.core_functions.DSLCoreFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.core_functions.DSLCoreFunctionDef</span></code></a></p>
 <p>Constructed with a list of functions, all functions must be compatible with the same input.</p>
 <dl class="simple">
@@ -699,8 +915,8 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 <li><p><strong>inner_dsl_function_defs</strong> (<em>Optional</em><em>[</em><em>List</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 </ul>
 </dd>
 </dl>
@@ -830,6 +1046,49 @@ If <cite>input_argument</cite> has no <cite>active_io_configuration</cite>, then
 <dt class="sig sig-object py" id="brainlib.dsl.Const.value">
 <span class="sig-name descname"><span class="pre">value</span></span><em class="property"><span class="pre">:</span> <span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">None</span><span class="p"><span class="pre">,</span> </span><span class="pre">int</span><span class="p"><span class="pre">,</span> </span><span class="pre">float</span><span class="p"><span class="pre">,</span> </span><span class="pre">bool</span><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><span class="pre">InternalVectorRef</span></a><span class="p"><span class="pre">,</span> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">PythonDSLType</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">PythonDSLType</span><span class="p"><span class="pre">,</span> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Const.value" title="Permalink to this definition">¶</a></dt>
 <dd><p>The constant value that is inserted using the Const function.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.Copy">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Copy" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>Copies a vector, returns both the copy and original vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Copy.active_io_configuration">
+<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Copy.active_io_configuration" title="Permalink to this definition">¶</a></dt>
+<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Copy.inner_dsl_function_defs">
+<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Copy.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Copy.input_argument">
+<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Copy.input_argument" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function input argument. Usually passed from subclass.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Copy.io_configurations">
+<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Copy.io_configurations" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of <cite>io_configurations</cite>.</p>
+<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Copy.postponed_methods">
+<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Copy.postponed_methods" title="Permalink to this definition">¶</a></dt>
+<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1421,7 +1680,7 @@ without the <cite>input_argument</cite>.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="brainlib.dsl.Foreach">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Foreach</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner_dsl_function_defs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parallel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Foreach" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Foreach</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">map_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parallel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Foreach" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLCoreFunctionDef" title="brainlib.dsl.core_functions.DSLCoreFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.core_functions.DSLCoreFunctionDef</span></code></a></p>
 <p>Calls a function foreach element of an input array.</p>
 <div class="admonition note">
@@ -1434,8 +1693,8 @@ without the <cite>input_argument</cite>.</p>
 </dd>
 <dt class="field-even">Parameters</dt>
 <dd class="field-even"><ul class="simple">
+<li><p><strong>map_function</strong> (<a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
 <li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
-<li><p><strong>inner_dsl_function_defs</strong> (<em>Optional</em><em>[</em><em>List</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em><em>]</em>) – </p></li>
 <li><p><strong>parallel</strong> (<em>bool</em>) – </p></li>
 </ul>
 </dd>
@@ -1758,21 +2017,38 @@ If <cite>input_argument</cite> has no <cite>active_io_configuration</cite>, then
 
 <dl class="py class">
 <dt class="sig sig-object py" id="brainlib.dsl.If">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">If</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.If" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">If</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">condition_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">else_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.If" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLCoreFunctionDef" title="brainlib.dsl.core_functions.DSLCoreFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.core_functions.DSLCoreFunctionDef</span></code></a></p>
 <p>Input is piped into condition, if true the original input is piped into if_function, otherwise piped into else_function.</p>
 <p>Input type of condition, if_function and else_function have to be compatible.
-Output type of if_function and else_function have to be compatible.
-Default value vor else_function is Ident().</p>
+Output type of if_function and else_function have to be compatible.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>if_function</strong> (<a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
+<li><p><strong>else_function</strong> (<a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+</ul>
 </dd>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="brainlib.dsl.If.active_io_configuration">
 <span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.If.active_io_configuration" title="Permalink to this definition">¶</a></dt>
 <dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.dsl.If.check_composition">
+<span class="sig-name descname"><span class="pre">check_composition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.If.check_composition" title="Permalink to this definition">¶</a></dt>
+<dd><p>Additionally checks if all input arguments have the same output_type.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – DSLFunctionDef that is checked type safety upon.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -2151,6 +2427,49 @@ Default value vor else_function is Ident().</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.Normalize">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Normalize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>Normalizes an unnormalized vector, returns the the normalized and the original vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Normalize.active_io_configuration">
+<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Normalize.active_io_configuration" title="Permalink to this definition">¶</a></dt>
+<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Normalize.inner_dsl_function_defs">
+<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Normalize.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Normalize.input_argument">
+<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Normalize.input_argument" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function input argument. Usually passed from subclass.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Normalize.io_configurations">
+<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Normalize.io_configurations" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of <cite>io_configurations</cite>.</p>
+<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.Normalize.postponed_methods">
+<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Normalize.postponed_methods" title="Permalink to this definition">¶</a></dt>
+<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="brainlib.dsl.Not">
 <em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Not</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Not" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLCoreFunctionDef" title="brainlib.dsl.core_functions.DSLCoreFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.core_functions.DSLCoreFunctionDef</span></code></a></p>
@@ -2421,10 +2740,21 @@ If <cite>input_argument</cite> has no <cite>active_io_configuration</cite>, then
 
 </dd></dl>
 
-<dl class="py class">
+<dl class="py function">
 <dt class="sig sig-object py" id="brainlib.dsl.Permutate">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Permutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Permutate" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<span class="sig-name descname"><span class="pre">Permutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Permutate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new BundleInternal and only returns the first result</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – The input argument for the function</p></li>
+<li><p><strong>new_vector</strong> – Flag to manage initialization of new memory versus overwriting an existing vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a></p>
+</dd>
+</dl>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 33%" />
@@ -2456,40 +2786,55 @@ If <cite>input_argument</cite> has no <cite>active_io_configuration</cite>, then
 </tr>
 </tbody>
 </table>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.PermutateInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PermutateInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.PermutateInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vector</p></td>
+<td><p>(Vector, Vector)</p></td>
+<td><p>Permutates a vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>UVector</p></td>
+<td><p>UVector, UVector)</p></td>
+<td><p>Permutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>(Vector, int)</p></td>
+<td><p>Vector, Vector)</p></td>
+<td><p>Permutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, int)</p></td>
+<td><p>(UVector, UVector)</p></td>
+<td><p>Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+<li><p><strong>new_vector</strong> (<em>bool</em>) – </p></li>
+</ul>
 </dd>
 </dl>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Permutate.active_io_configuration">
-<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Permutate.active_io_configuration" title="Permalink to this definition">¶</a></dt>
-<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Permutate.inner_dsl_function_defs">
-<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Permutate.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
-<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Permutate.input_argument">
-<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Permutate.input_argument" title="Permalink to this definition">¶</a></dt>
-<dd><p>Function input argument. Usually passed from subclass.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Permutate.io_configurations">
-<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Permutate.io_configurations" title="Permalink to this definition">¶</a></dt>
-<dd><p>List of <cite>io_configurations</cite>.</p>
-<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.dsl.Permutate.postponed_methods">
-<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Permutate.postponed_methods" title="Permalink to this definition">¶</a></dt>
-<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
+<dt class="sig sig-object py" id="brainlib.dsl.PermutateInternal.new_vector">
+<span class="sig-name descname"><span class="pre">new_vector</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.PermutateInternal.new_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to manage initialization of new memory versus overwriting an existing vector.</p>
 </dd></dl>
 
 </dd></dl>
@@ -2549,6 +2894,62 @@ Input and output types depend on the provided Python functions and have to be sp
 <dt class="sig sig-object py" id="brainlib.dsl.PythonFunction.python_function">
 <span class="sig-name descname"><span class="pre">python_function</span></span><em class="property"><span class="pre">:</span> <span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">PythonDSLType</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.PythonFunction.python_function" title="Permalink to this definition">¶</a></dt>
 <dd><p>Applied Python function.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">RandomVector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.RandomVector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>Creates a new random normalized vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector.active_io_configuration">
+<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.RandomVector.active_io_configuration" title="Permalink to this definition">¶</a></dt>
+<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector.check_composition">
+<span class="sig-name descname"><span class="pre">check_composition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.RandomVector.check_composition" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Raises</dt>
+<dd class="field-odd"><p><strong>Exception</strong> – Input needs to be specified for RandomVector.</p>
+</dd>
+<dt class="field-even">Parameters</dt>
+<dd class="field-even"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector.inner_dsl_function_defs">
+<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.RandomVector.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector.input_argument">
+<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.RandomVector.input_argument" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function input argument. Usually passed from subclass.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector.io_configurations">
+<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.RandomVector.io_configurations" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of <cite>io_configurations</cite>.</p>
+<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.RandomVector.postponed_methods">
+<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.RandomVector.postponed_methods" title="Permalink to this definition">¶</a></dt>
+<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
 </dd></dl>
 
 </dd></dl>
@@ -2619,7 +3020,7 @@ Input and output types depend on the provided Python functions and have to be sp
 
 <dl class="py class">
 <dt class="sig sig-object py" id="brainlib.dsl.Seq">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Seq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner_dsl_function_defs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Seq" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Seq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">inner_dsl_function_defs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Seq" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLCoreFunctionDef" title="brainlib.dsl.core_functions.DSLCoreFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.core_functions.DSLCoreFunctionDef</span></code></a></p>
 <p>Sequentially executes several statements on the same input data.</p>
 <p>All but the last subfunction should have the output type VoidType, if not they are wrapped in a Permutate which returns nothing.</p>
@@ -2630,8 +3031,8 @@ Input and output types depend on the provided Python functions and have to be sp
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 <li><p><strong>inner_dsl_function_defs</strong> (<em>Optional</em><em>[</em><em>List</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 </ul>
 </dd>
 </dl>
@@ -2714,6 +3115,49 @@ If <cite>input_argument</cite> has no <cite>active_io_configuration</cite>, then
 <dl class="py attribute">
 <dt class="sig sig-object py" id="brainlib.dsl.Seq.postponed_methods">
 <span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.Seq.postponed_methods" title="Permalink to this definition">¶</a></dt>
+<dd><p>Methods that need to be reinvoked later, due to missing information.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.SetVector">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">SetVector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.SetVector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>Sets second vector to the value of the first vector argument, returns both vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.SetVector.active_io_configuration">
+<span class="sig-name descname"><span class="pre">active_io_configuration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.SetVector.active_io_configuration" title="Permalink to this definition">¶</a></dt>
+<dd><p>A specific input and output configuration that is set due to outer constraints.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.SetVector.inner_dsl_function_defs">
+<span class="sig-name descname"><span class="pre">inner_dsl_function_defs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.SetVector.inner_dsl_function_defs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Specific inner DSLFunctionDef for compilation usage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.SetVector.input_argument">
+<span class="sig-name descname"><span class="pre">input_argument</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.DSLFunctionDef"><span class="pre">DSLFunctionDef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.SetVector.input_argument" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function input argument. Usually passed from subclass.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.SetVector.io_configurations">
+<span class="sig-name descname"><span class="pre">io_configurations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.DSLType"><span class="pre">DSLType</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.SetVector.io_configurations" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of <cite>io_configurations</cite>.</p>
+<p>The possible input and output configurations that the specific atomic DSLFunction supports.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.SetVector.postponed_methods">
+<span class="sig-name descname"><span class="pre">postponed_methods</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.dsl.SetVector.postponed_methods" title="Permalink to this definition">¶</a></dt>
 <dd><p>Methods that need to be reinvoked later, due to missing information.</p>
 </dd></dl>
 
@@ -3004,6 +3448,430 @@ If <cite>input_argument</cite> has no <cite>active_io_configuration</cite>, then
 <dd class="field-even"><p><em>bool</em></p>
 </dd>
 </dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.UVectorType">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">UVectorType</span></span><a class="headerlink" href="#brainlib.dsl.UVectorType" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_types.DSLType</span></code></a></p>
+<p>Represents an unnormalized vector with elements of for example IntType, FloatType or BoolType.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="brainlib.dsl.Unbind">
+<span class="sig-name descname"><span class="pre">Unbind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Unbind" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new UnbindInternal and only returns the first result</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – The input argument for the function</p></li>
+<li><p><strong>normalize</strong> – Flag to specify if the output vector is normalized.</p></li>
+<li><p><strong>new_vector</strong> – Flag to manage initialization of new memory versus overwriting an existing vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a></p>
+</dd>
+</dl>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbinds an array of vectors and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbinds an array of vectors</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbinds an array of unnormalized vectors and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbinds an array of unnormalized vectors, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.UnbindInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">UnbindInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.UnbindInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(Vector, Vector[])</p></td>
+<td><p>Unbinds an array of vectors and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(UVector, Vector[])</p></td>
+<td><p>Unbinds an array of vectors</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(Vector, UVector[])</p></td>
+<td><p>Unbinds an array of unnormalized vectors and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(UVector, UVector[])</p></td>
+<td><p>Unbinds an array of unnormalized vectors, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – </p></li>
+<li><p><strong>new_vector</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.UnbindInternal.new_vector">
+<span class="sig-name descname"><span class="pre">new_vector</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.UnbindInternal.new_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to manage initialization of new memory versus overwriting an existing vector.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.UnbindInternal.normalize">
+<span class="sig-name descname"><span class="pre">normalize</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.UnbindInternal.normalize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to specify if the output vector is normalized.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="brainlib.dsl.Unbundle">
+<span class="sig-name descname"><span class="pre">Unbundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Unbundle" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new UnbundleInternal and only returns the first result</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – The input argument for the function</p></li>
+<li><p><strong>normalize</strong> – Flag to specify if the output vector is normalized.</p></li>
+<li><p><strong>new_vector</strong> – Flag to manage initialization of new memory versus overwriting an existing vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a></p>
+</dd>
+</dl>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundles an array of vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundles an array of vector-weighting-pairs</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>Vector</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>UVector</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.UnbundleInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">UnbundleInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.UnbundleInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Params</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(Vector, Vector[])</p></td>
+<td><p>Unbundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>Vector[]</p></td>
+<td><p>(UVector, Vector[])</p></td>
+<td><p>Unbundles an array of vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(Vector, UVector[])</p></td>
+<td><p>Unbundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>UVector[]</p></td>
+<td><p>(UVector, UVector[])</p></td>
+<td><p>Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>(Vector, (UVector[], Vector[]))</p></td>
+<td><p>Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector[], Vector[])</p></td>
+<td><p>(UVector, (UVector[], Vector[]))</p></td>
+<td><p>Unbundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>(Vector, (Vector, float)[])</p></td>
+<td><p>Unbundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false and new_vector=true</p></td>
+<td><p>(Vector, float)[]</p></td>
+<td><p>(UVector, (Vector, float)[])</p></td>
+<td><p>Unbundles an array of vector-weighting-pairs</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>(Vector, (UVector, float)[])</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>(UVector, float)[]</p></td>
+<td><p>(UVector, (UVector, float)[])</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>normalize=true and new_vector=true</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>(Vector, ((UVector, float)[], (Vector, float)[]))</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>normalize=false</p></td>
+<td><p>((UVector, float)[], (Vector, float)[])</p></td>
+<td><p>(UVector, ((UVector, float)[], (Vector, float)[]))</p></td>
+<td><p>Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – </p></li>
+<li><p><strong>new_vector</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.UnbundleInternal.new_vector">
+<span class="sig-name descname"><span class="pre">new_vector</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.UnbundleInternal.new_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to manage initialization of new memory versus overwriting an existing vector.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.UnbundleInternal.normalize">
+<span class="sig-name descname"><span class="pre">normalize</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.UnbundleInternal.normalize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to specify if the output vector is normalized.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="brainlib.dsl.Unpermutate">
+<span class="sig-name descname"><span class="pre">Unpermutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.Unpermutate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new BundleInternal and only returns the first result</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – The input argument for the function</p></li>
+<li><p><strong>new_vector</strong> – Flag to manage initialization of new memory versus overwriting an existing vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a></p>
+</dd>
+</dl>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vector</p></td>
+<td><p>Vector</p></td>
+<td><p>Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>UVector</p></td>
+<td><p>UVector</p></td>
+<td><p>Unpermutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>(Vector, int)</p></td>
+<td><p>Vector</p></td>
+<td><p>Unpermutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, int)</p></td>
+<td><p>UVector</p></td>
+<td><p>Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.dsl.UnpermutateInternal">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">UnpermutateInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.dsl.UnpermutateInternal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vector</p></td>
+<td><p>(Vector, Vector)</p></td>
+<td><p>Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>UVector</p></td>
+<td><p>(UVector, UVector)</p></td>
+<td><p>Unpermutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-even"><td><p>(Vector, int)</p></td>
+<td><p>Vector, Vector)</p></td>
+<td><p>Unpermutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+<tr class="row-odd"><td><p>(UVector, int)</p></td>
+<td><p>(UVector, UVector)</p></td>
+<td><p>Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
+<li><p><strong>new_vector</strong> (<em>bool</em>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.dsl.UnpermutateInternal.new_vector">
+<span class="sig-name descname"><span class="pre">new_vector</span></span><em class="property"><span class="pre">:</span> <span class="pre">bool</span></em><a class="headerlink" href="#brainlib.dsl.UnpermutateInternal.new_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flag to manage initialization of new memory versus overwriting an existing vector.</p>
 </dd></dl>
 
 </dd></dl>

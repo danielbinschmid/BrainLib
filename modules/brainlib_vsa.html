@@ -179,7 +179,7 @@
 <dt class="sig sig-object py" id="brainlib.vsa.ConfigConflictError">
 <em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">ConfigConflictError</span></span><a class="headerlink" href="#brainlib.vsa.ConfigConflictError" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
-<p>Thrown to indicate that the config of the provided state does not match the config of the VSA</p>
+<p>Thrown to indicate that the config of the provided state does not match the config</p>
 </dd></dl>
 
 <dl class="py class">
@@ -333,12 +333,6 @@ with a corresponding ImplementationElementOptional.</p>
 </dl>
 </dd></dl>
 
-<dl class="py property">
-<dt class="sig sig-object py" id="brainlib.vsa.DSLFunctionRegistry.registered_dsl_functions">
-<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">registered_dsl_functions</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict[Type[brainlib.dsl.dsl_function.DSLFunctionDef],</span> <span class="pre">List[Union[brainlib.vsa.dsl_function_registry._ImplementationElement,</span> <span class="pre">brainlib.vsa.dsl_function_registry._MissingImplementationElement]]]</span></em><a class="headerlink" href="#brainlib.vsa.DSLFunctionRegistry.registered_dsl_functions" title="Permalink to this definition">¶</a></dt>
-<dd><p>Dynamically builds dictionary from given VSA and its implementations.</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="brainlib.vsa.DSLFunctionRegistry.supports_function">
 <span class="sig-name descname"><span class="pre">supports_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.DSLFunctionRegistry.supports_function" title="Permalink to this definition">¶</a></dt>
@@ -348,23 +342,6 @@ with a corresponding ImplementationElementOptional.</p>
 Then checks for corresponding support.</p>
 </dd>
 </dl>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – The DSLFunctionDef that is checked for support.</p>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>True if DSLFunctionDef is supported, otherwise False.</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><em>bool</em></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.DSLFunctionRegistry.supports_function_without_core_function_registry">
-<span class="sig-name descname"><span class="pre">supports_function_without_core_function_registry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.DSLFunctionRegistry.supports_function_without_core_function_registry" title="Permalink to this definition">¶</a></dt>
-<dd><p>Checks if the provided DSLFunctionDef is supported in <cite>self</cite> by a registered implementation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – The DSLFunctionDef that is checked for support.</p>
@@ -430,646 +407,32 @@ the VectorRef, mainly stores. E.g., if a store stores a InternalVectorRef, it ha
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPI">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MAPI</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">implementations</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPI" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#brainlib.vsa.VSA" title="brainlib.vsa.vsa.VSA"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa.VSA</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>]</p>
-<p>VSA using Multiply add permutate with intergers</p>
-<p>Bind is defined using elementwise multiplication.
-Bundle is defined by elementwise addition.
-Permutation is implemented as rotary shift.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPI.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.vsa.VSAConfig" title="brainlib.vsa.VSAConfig"><span class="pre">VSAConfig</span></a></em><a class="headerlink" href="#brainlib.vsa.MAPI.config" title="Permalink to this definition">¶</a></dt>
-<dd><p>Config of this VSA</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPI.dsl_function_registry">
-<span class="sig-name descname"><span class="pre">dsl_function_registry</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.vsa.DSLFunctionRegistry" title="brainlib.vsa.DSLFunctionRegistry"><span class="pre">DSLFunctionRegistry</span></a></em><a class="headerlink" href="#brainlib.vsa.MAPI.dsl_function_registry" title="Permalink to this definition">¶</a></dt>
-<dd><p>The associated function registry for fallback implementations</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPI.implementations">
-<span class="sig-name descname"><span class="pre">implementations</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.vsa.VSAImplementation" title="brainlib.vsa.VSAImplementation"><span class="pre">VSAImplementation</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.MAPI.implementations" title="Permalink to this definition">¶</a></dt>
-<dd><p>Implementation used to execute DSL functions</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPI.plugins">
-<span class="sig-name descname"><span class="pre">plugins</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.VSAPlugin"><span class="pre">VSAPlugin</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.MAPI.plugins" title="Permalink to this definition">¶</a></dt>
-<dd><p>Plugins known to this VSA</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPI.vector_refs">
-<span class="sig-name descname"><span class="pre">vector_refs</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.vsa.VectorRef" title="brainlib.vsa.VectorRef"><span class="pre">VectorRef</span></a><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.InternalVectorRef"><span class="pre">InternalVectorRef</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.MAPI.vector_refs" title="Permalink to this definition">¶</a></dt>
-<dd><p>All VectorRefs-InternalVectorRef pairs which are known to the outside by id
-May not contain all InternalVectorRefs</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIConfig">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MAPIConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIConfig" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#brainlib.vsa.VSAConfig" title="brainlib.vsa.vsa.VSAConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa.VSAConfig</span></code></a></p>
-<p>Simple config for MAPI</p>
-<p>Sets vector length to 10000 by default</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>vector_length</strong> (<em>int</em>) – </p>
-</dd>
-</dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIConfig.vector_length">
-<span class="sig-name descname"><span class="pre">vector_length</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#brainlib.vsa.MAPIConfig.vector_length" title="Permalink to this definition">¶</a></dt>
-<dd><p>Length of hyperdimensional vectors</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIConfig.vsa_id">
-<span class="sig-name descname"><span class="pre">vsa_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.MAPIConfig.vsa_id" title="Permalink to this definition">¶</a></dt>
-<dd><p>Id of the VSA that should be used</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MAPINumpy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#brainlib.vsa.MAPIPython" title="brainlib.vsa.mapi_python.MAPIPython"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.mapi_python.MAPIPython</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>]</p>
-<p>The documentation for all functions <cite>dsl_function_</cite> following the DSLFunctionDef refomatted in Python convention.</p>
-<p>TODO: Put independent implementations in superclass.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="pre">:</span> <span class="pre">brainlib_vsa.VSAConfig</span></em><a class="headerlink" href="#brainlib.vsa.MAPINumpy.config" title="Permalink to this definition">¶</a></dt>
-<dd><p>The config of the associated VSA</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.create_plugin">
-<span class="sig-name descname"><span class="pre">create_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.create_plugin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Create a VSAPlugin</p>
-<p>Creates a VSAPlugin for the specified config.
-Must not be called if the plugin is not supported</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – The config which defines the plugin</p>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>The created plugin</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_bind">
-<span class="sig-name descname"><span class="pre">dsl_function_bind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_bind" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_bundle">
-<span class="sig-name descname"><span class="pre">dsl_function_bundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_bundle" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_calc_similarity">
-<span class="sig-name descname"><span class="pre">dsl_function_calc_similarity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_calc_similarity" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_copy">
-<span class="sig-name descname"><span class="pre">dsl_function_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_copy" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_normalize">
-<span class="sig-name descname"><span class="pre">dsl_function_normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_normalize" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_permutate">
-<span class="sig-name descname"><span class="pre">dsl_function_permutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_permutate" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_random_vector">
-<span class="sig-name descname"><span class="pre">dsl_function_random_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_random_vector" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_set_vector">
-<span class="sig-name descname"><span class="pre">dsl_function_set_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_set_vector" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_unbind">
-<span class="sig-name descname"><span class="pre">dsl_function_unbind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_unbind" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_unbundle">
-<span class="sig-name descname"><span class="pre">dsl_function_unbundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_unbundle" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.dsl_function_unpermutate">
-<span class="sig-name descname"><span class="pre">dsl_function_unpermutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.dsl_function_unpermutate" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.supported_atomic_dsl_function_def_types">
-<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">supported_atomic_dsl_function_def_types</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterable[Type[brainlib.dsl.dsl_function.DSLFunctionDef]]</span></em><a class="headerlink" href="#brainlib.vsa.MAPINumpy.supported_atomic_dsl_function_def_types" title="Permalink to this definition">¶</a></dt>
-<dd><p>Builds list of supported atomic DSLFunctionDef types from <cite>self.implementations</cite> dictionary.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.supported_profilers">
-<span class="sig-name descname"><span class="pre">supported_profilers</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.MAPINumpy.supported_profilers" title="Permalink to this definition">¶</a></dt>
-<dd><p>A list of supported profilers that can be enabled</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPINumpy.supports_plugin">
-<span class="sig-name descname"><span class="pre">supports_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plugin_config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPINumpy.supports_plugin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Checks if a VSAPluginConfig is supported</p>
-<p>Checks if the provided VSAPluginConfig is supported.
-If true, create_plugin can be used to create the plugin</p>
+<dt class="sig sig-object py" id="brainlib.vsa.PluginDSLFunctionDef">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PluginDSLFunctionDef</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plugin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">io_configurations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.PluginDSLFunctionDef" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.dsl.dsl_function.DSLFunctionDef</span></code></a></p>
+<p>DSLFunctionDef that is associated with a plugin</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>plugin_def</strong> – The VSAPluginConfig that is checked for support</p></li>
-<li><p><strong>plugin_config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+<li><p><strong>plugin</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a>) – </p></li>
+<li><p><strong>io_configurations</strong> (<em>List</em><em>[</em><em>Tuple</em><em>[</em><a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><em>DSLType</em></a><em>, </em><a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><em>DSLType</em></a><em>]</em><em>]</em>) – </p></li>
+<li><p><strong>input_argument</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a><em>]</em>) – </p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>True if plugin_def is supported, otherwise False</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><em>bool</em></p>
-</dd>
 </dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">MAPIPython</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_python.VSAPythonImplementation</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">brainlib.vsa.mapi_python.TVector</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">brainlib.vsa.mapi_python.TUnnormalizedVector</span></code>], <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
-<p>MAPI implementation using Python and Numpy features.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.compile">
-<span class="sig-name descname"><span class="pre">compile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">supports_recursion</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.compile" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – The DSLFunctionDef that is transformed into an executable function</p></li>
-<li><p><strong>supports_recursion</strong> (<em>bool</em>) – If the specific call should support a recursive call of <cite>compile</cite>.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Raises</dt>
-<dd class="field-even"><p><strong>DoubleBranchingError</strong> – </p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="pre">:</span> <span class="pre">brainlib_vsa.VSAConfig</span></em><a class="headerlink" href="#brainlib.vsa.MAPIPython.config" title="Permalink to this definition">¶</a></dt>
-<dd><p>The config of the associated VSA</p>
+<dt class="sig sig-object py" id="brainlib.vsa.PluginDSLFunctionDef.plugin">
+<span class="sig-name descname"><span class="pre">plugin</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.VSAPlugin"><span class="pre">VSAPlugin</span></a></em><a class="headerlink" href="#brainlib.vsa.PluginDSLFunctionDef.plugin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Associated store</p>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.delete_vector">
-<span class="sig-name descname"><span class="pre">delete_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.delete_vector" title="Permalink to this definition">¶</a></dt>
-<dd><p>Deletes the vector represented by ref</p>
-<p>Deletes the internal vector associated with ref and
-frees all memory required.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>vector_ref</strong> – The VectorRef to delete the associated vector</p></li>
-<li><p><strong>ref</strong> (<a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><em>None</em></p>
-</dd>
-</dl>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>ref is no legal VectorRef afterwards and therefore cannot
-be used any longer</p>
-</div>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_bind">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_bind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_bind" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_bundle">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_bundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_bundle" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_calc_similarity">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_calc_similarity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_calc_similarity" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_copy">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_copy" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_normalize">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_normalize" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_permutate">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_permutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_permutate" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_random_vector">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_random_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_random_vector" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_set_vector">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_set_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_set_vector" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_unbind">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_unbind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_unbind" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_unbundle">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_unbundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_unbundle" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.dsl_function_unpermutate">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">dsl_function_unpermutate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.dsl_function_unpermutate" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dsl_function</strong> (<em>collections.abc.Callable</em>) – </p></li>
-<li><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p>collections.abc.Callable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.end_profiling">
-<span class="sig-name descname"><span class="pre">end_profiling</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.end_profiling" title="Permalink to this definition">¶</a></dt>
-<dd><p>Ends all profiling</p>
-<p>Ends all profiling and returns the collected results</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns</dt>
-<dd class="field-odd"><p>The results of all profilers that were previously
-started by profiler</p>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><em>Dict</em>[collections.abc.Hashable, <em>Any</em>]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.export_vector">
-<span class="sig-name descname"><span class="pre">export_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.export_vector" title="Permalink to this definition">¶</a></dt>
-<dd><p>Exports a VectorRef</p>
-<p>Exports the vector associated with ref.
-The exportet vector is independent of the internal
-vector, changes on the internal vector are not represented
-on the exported vector and vice versa. Also note that
-<code class="xref py py-func docutils literal notranslate"><span class="pre">delete_vector()</span></code> does
-not affect the exported vector.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>vector_ref</strong> – The VectorRef to export the underlying vector</p></li>
-<li><p><strong>ref</strong> (<a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><em>Union</em>[brainlib.vsa.mapi_python.TVector, brainlib.vsa.mapi_python.TUnnormalizedVector]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.import_unnormalized_vector">
-<span class="sig-name descname"><span class="pre">import_unnormalized_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.import_unnormalized_vector" title="Permalink to this definition">¶</a></dt>
-<dd><p>Imports an unnormalized vector</p>
-<p>Imports an unnormalized vector and saves it in an internal representation.
-The returned VectorRef is valid until it is deleted using
-delete_vector</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>vector</strong> (<em>brainlib.vsa.mapi_python.TUnnormalizedVector</em>) – The vector to import</p>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>A reference to the imported vector</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.import_vector">
-<span class="sig-name descname"><span class="pre">import_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.import_vector" title="Permalink to this definition">¶</a></dt>
-<dd><p>Imports a vector</p>
-<p>Imports a vector and saves it in an internal representation.
-The returned VectorRef is valid until it is deleted using
-delete_vector</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>vector</strong> (<em>brainlib.vsa.mapi_python.TVector</em>) – The vector to import</p>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>A reference to the imported vector</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.start_profiling">
-<span class="sig-name descname"><span class="pre">start_profiling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">profilers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.MAPIPython.start_profiling" title="Permalink to this definition">¶</a></dt>
-<dd><p>Starts profiling</p>
-<p>Starts profiling of specified profilers.
-Profiling continues until <a class="reference internal" href="#brainlib.vsa.VSA.end_profiling" title="brainlib.vsa.VSA.end_profiling"><code class="xref py py-func docutils literal notranslate"><span class="pre">end_profiling()</span></code></a>
-has been called</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>profilers</strong> (<em>List</em><em>[</em><em>collections.abc.Hashable</em><em>]</em>) – The id of the profilers to profile</p>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><em>None</em></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.MAPIPython.supported_profilers">
-<span class="sig-name descname"><span class="pre">supported_profilers</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.MAPIPython.supported_profilers" title="Permalink to this definition">¶</a></dt>
-<dd><p>A list of supported profilers that can be enabled</p>
-</dd></dl>
-
+<dl class="py exception">
+<dt class="sig sig-object py" id="brainlib.vsa.PluginNotSupportedError">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">PluginNotSupportedError</span></span><a class="headerlink" href="#brainlib.vsa.PluginNotSupportedError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>Raised if a plugin cannot be created as it is not supported</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1119,7 +482,6 @@ Inputs:</p>
 <span class="sig-name descname"><span class="pre">create_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSA.create_plugin" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create a VSAPlugin
 Creates a VSAPlugin based on the provided config.
-If data is provided, the newly created plugin is initalized, too.
 By default the first available implementation is used to provide the plugin.
 :param config: The config which defines the plugin</p>
 <dl class="field-list simple">
@@ -1127,7 +489,7 @@ By default the first available implementation is used to provide the plugin.
 <dd class="field-odd"><p>The created VSAPlugin</p>
 </dd>
 <dt class="field-even">Raises</dt>
-<dd class="field-even"><p><strong>PluginNotSupportedError</strong> – If no implementation for the plugin is available</p>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.vsa.PluginNotSupportedError" title="brainlib.vsa.PluginNotSupportedError"><strong>PluginNotSupportedError</strong></a> – If no implementation for the plugin is available</p>
 </dd>
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p>
@@ -1306,12 +668,6 @@ to the vector</p>
 </dl>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.VSA.plugins">
-<span class="sig-name descname"><span class="pre">plugins</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><span class="pre">VSAPlugin</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.VSA.plugins" title="Permalink to this definition">¶</a></dt>
-<dd><p>Plugins known to this VSA</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="brainlib.vsa.VSA.setstate">
 <span class="sig-name descname"><span class="pre">setstate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSA.setstate" title="Permalink to this definition">¶</a></dt>
@@ -1453,46 +809,6 @@ not affect the exported vector.</p>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.VSABase.import_unnormalized_vector">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">import_unnormalized_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSABase.import_unnormalized_vector" title="Permalink to this definition">¶</a></dt>
-<dd><p>Imports an unnormalized vector</p>
-<p>Imports an unnormalized vector and saves it in an internal representation.
-The returned VectorRef is valid until it is deleted using
-delete_vector</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>vector</strong> (<em>brainlib.vsa.vsa_base.TUnnormalizedVector</em>) – The vector to import</p>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>A reference to the imported vector</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>brainlib.vsa.vsa_base.TVectorRef</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.VSABase.import_vector">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">import_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSABase.import_vector" title="Permalink to this definition">¶</a></dt>
-<dd><p>Imports a vector</p>
-<p>Imports a vector and saves it in an internal representation.
-The returned VectorRef is valid until it is deleted using
-delete_vector</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>vector</strong> (<em>brainlib.vsa.vsa_base.TVector</em>) – The vector to import</p>
-</dd>
-<dt class="field-even">Returns</dt>
-<dd class="field-even"><p>A reference to the imported vector</p>
-</dd>
-<dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>brainlib.vsa.vsa_base.TVectorRef</p>
-</dd>
-</dl>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py class">
@@ -1592,19 +908,46 @@ Must be added to only one VSA! Undefined behaviour otherwise</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.create_plugin">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">create_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.create_plugin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Create a VSAPlugin</p>
-<p>Creates a VSAPlugin for the specified config.
-Must not be called if the plugin is not supported</p>
+<span class="sig-name descname"><span class="pre">create_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.create_plugin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a new plugin and sets data if possible</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – The config which defines the plugin</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – The config which defines the plugin</p></li>
+<li><p><strong>data</strong> (<em>Optional</em><em>[</em><em>Tuple</em><em>[</em><a class="reference internal" href="#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a><em>, </em><em>Dict</em><em>[</em><em>collections.abc.Hashable</em><em>, </em><a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>]</em><em>]</em><em>]</em>) – Optional data for the plugin, and all vectors that may be used by the plugin</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns</dt>
 <dd class="field-even"><p>The created plugin</p>
 </dd>
 <dt class="field-odd">Return type</dt>
 <dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.create_plugin_internal">
+<span class="sig-name descname"><span class="pre">create_plugin_internal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.create_plugin_internal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create a VSAPlugin</p>
+<p>Creates a VSAPlugin for the specified config.
+Must not be called if the plugin is not supported</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> – The id for the new plugin</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – The config which defines the plugin</p></li>
+<li><p><strong>id_</strong> (<em>collections.abc.Hashable</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The created plugin</p>
+</dd>
+<dt class="field-odd">Raises</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.PluginNotSupportedError" title="brainlib.vsa.PluginNotSupportedError"><strong>PluginNotSupportedError</strong></a> – If the plugin is not supported</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.vsa.VSAPluginImplementation" title="brainlib.vsa.vsa_plugin.VSAPluginImplementation"><em>VSAPluginImplementation</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1621,6 +964,68 @@ started by profiler</p>
 </dd>
 <dt class="field-even">Return type</dt>
 <dd class="field-even"><p><em>Dict</em>[collections.abc.Hashable, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.import_unnormalized_vector">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">import_unnormalized_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.import_unnormalized_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Imports an unnormalized vector</p>
+<p>Imports an unnormalized vector and saves it in an internal representation.
+The returned VectorRef is valid until it is deleted using
+delete_vector</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>vector</strong> (<em>brainlib.vsa.vsa_implementation.TUnnormalizedVector</em>) – The vector to import</p></li>
+<li><p><strong>id</strong> – If given, this id is used</p></li>
+<li><p><strong>id_</strong> (<em>Optional</em><em>[</em><em>collections.abc.Hashable</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A reference to the imported vector</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.import_vector">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">import_vector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.import_vector" title="Permalink to this definition">¶</a></dt>
+<dd><p>Imports a vector</p>
+<p>Imports a vector and saves it in an internal representation.
+The returned VectorRef is valid until it is deleted using
+delete_vector</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>vector</strong> (<em>brainlib.vsa.vsa_implementation.TVector</em>) – The vector to import</p></li>
+<li><p><strong>id</strong> – If given, this id is used</p></li>
+<li><p><strong>id_</strong> (<em>Optional</em><em>[</em><em>collections.abc.Hashable</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A reference to the imported vector</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.next_id">
+<span class="sig-name descname"><span class="pre">next_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.next_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the next id which can be used for VectorRefs or VSAPlugins</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>A new id</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p>collections.abc.Hashable</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1643,11 +1048,17 @@ is unnormalized, otherwise false</p>
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.plugin_implementations">
+<span class="sig-name descname"><span class="pre">plugin_implementations</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">,</span> </span><a class="reference internal" href="#brainlib.vsa.VSAPluginImplementation" title="brainlib.vsa.vsa_plugin.VSAPluginImplementation"><span class="pre">VSAPluginImplementation</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.VSAImplementation.plugin_implementations" title="Permalink to this definition">¶</a></dt>
+<dd><p>All registered plugins. Readonly internal access only!</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.start_profiling">
 <em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">start_profiling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">profilers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.start_profiling" title="Permalink to this definition">¶</a></dt>
 <dd><p>Starts profiling</p>
-<p>Starts profiling of specified profilers.
+<p>Starts profiling o specified profilers.
 Profiling continues until <a class="reference internal" href="#brainlib.vsa.VSA.end_profiling" title="brainlib.vsa.VSA.end_profiling"><code class="xref py py-func docutils literal notranslate"><span class="pre">end_profiling()</span></code></a>
 has been called</p>
 <dl class="field-list simple">
@@ -1660,16 +1071,27 @@ has been called</p>
 </dl>
 </dd></dl>
 
-<dl class="py property">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.supported_atomic_dsl_function_def_types">
-<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">supported_atomic_dsl_function_def_types</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterable[Type[brainlib.dsl.dsl_function.DSLFunctionDef]]</span></em><a class="headerlink" href="#brainlib.vsa.VSAImplementation.supported_atomic_dsl_function_def_types" title="Permalink to this definition">¶</a></dt>
-<dd><p>Builds list of supported atomic DSLFunctionDef types from <cite>self.implementations</cite> dictionary.</p>
-</dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.supported_profilers">
 <span class="sig-name descname"><span class="pre">supported_profilers</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.VSAImplementation.supported_profilers" title="Permalink to this definition">¶</a></dt>
 <dd><p>A list of supported profilers that can be enabled</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.supports_atomic_dsl_function_def">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">supports_atomic_dsl_function_def</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsl_function_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.supports_atomic_dsl_function_def" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks if certain atomic DSLFunctionDef is supported by implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>dsl_function_def</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLFunctionDef" title="brainlib.dsl.dsl_function.DSLFunctionDef"><em>DSLFunctionDef</em></a>) – The DSLFunctionDef to check support upon.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>True, if supported.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>bool</em></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py attribute">
@@ -1714,7 +1136,7 @@ Does not change fallback compilation mechanics.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="brainlib.vsa.VSAImplementation.supports_plugin">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">supports_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plugin_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.supports_plugin" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">supports_plugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plugin_def</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAImplementation.supports_plugin" title="Permalink to this definition">¶</a></dt>
 <dd><p>Checks if a VSAPluginConfig is supported</p>
 <p>Checks if the provided VSAPluginConfig is supported.
 If true, create_plugin can be used to create the plugin</p>
@@ -1741,17 +1163,21 @@ If true, create_plugin can be used to create the plugin</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="brainlib.vsa.VSAPlugin">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPlugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPlugin" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPlugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPlugin" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
 <p>Plugin for a VSA</p>
 <p>VSAPlugins are typically used to extend the functionality of a
 specific VSA, in a VSAImplementation independent way.
 This is for example used to implement associative stores.
 A VSAImplementation can provide an internal implementation for a
-VSAPlugin, however external implementations are also possible.</p>
+VSAPlugin, however external implementations are also possible.
+Must be serializable</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+</ul>
 </dd>
 </dl>
 <dl class="py attribute">
@@ -1760,9 +1186,107 @@ VSAPlugin, however external implementations are also possible.</p>
 <dd><p>The config associated with this VSAPlugin</p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPlugin.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.VSAPlugin.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>The unique identifier used for serialization</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPluginConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plugin_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Config for a VSAPlugin</p>
+<p>Configures a VSAPlugin by defining the id of the plugin.
+A specific VSAPlugin can also be enforced.
+Specific VSAPlugins can add more configuration by subclassing
+this class</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>plugin_id</strong> (<em>collections.abc.Hashable</em>) – </p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginConfig.plugin_id">
+<span class="sig-name descname"><span class="pre">plugin_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.VSAPluginConfig.plugin_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Id of the plugin that should be used</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginData">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPluginData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginData" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Serializable data of a VSAPlugin</p>
+<p>Contains the used config</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>collections.abc.Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginData.config">
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><span class="pre">VSAPluginConfig</span></a></em><a class="headerlink" href="#brainlib.vsa.VSAPluginData.config" title="Permalink to this definition">¶</a></dt>
+<dd><p>“Associated config which defines the plugin and other properties</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginData.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.VSAPluginData.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>The unique identifier used for serialization</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPluginImplementation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPlugin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Internal implementation of a plugin</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation.config">
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><span class="pre">VSAPluginConfig</span></a></em><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation.config" title="Permalink to this definition">¶</a></dt>
+<dd><p>The config associated with this VSAPlugin</p>
+</dd></dl>
+
 <dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPlugin.get_vectors">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">get_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPlugin.get_vectors" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation.get_plugin">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">get_plugin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation.get_plugin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets a plugin that represents this VSAPluginImplementation</p>
+<p>Must not return just this VSAPluginImplementation</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created plugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation.get_vectors">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">get_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation.get_vectors" title="Permalink to this definition">¶</a></dt>
 <dd><p>Gets all vectors this plugin internally saves
 It is guaranteed that these</p>
 <dl class="field-list simple">
@@ -1773,8 +1297,8 @@ It is guaranteed that these</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPlugin.getstate">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">getstate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPlugin.getstate" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation.getstate">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">getstate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation.getstate" title="Permalink to this definition">¶</a></dt>
 <dd><p>Gets the state of the plugin</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns</dt>
@@ -1786,9 +1310,15 @@ It is guaranteed that these</p>
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation.id">
+<span class="sig-name descname"><span class="pre">id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation.id" title="Permalink to this definition">¶</a></dt>
+<dd><p>The unique identifier used for serialization</p>
+</dd></dl>
+
 <dl class="py method">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPlugin.setstate">
-<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">setstate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_refs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPlugin.setstate" title="Permalink to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginImplementation.setstate">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">setstate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_refs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginImplementation.setstate" title="Permalink to this definition">¶</a></dt>
 <dd><p>Initializes the plugin from a predefined VSAPluginData</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
@@ -1802,62 +1332,6 @@ Must include all InternalVectorRefs returned by get_vectors before serialization
 <dd class="field-even"><p><em>None</em></p>
 </dd>
 </dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginConfig">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPluginConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plugin_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_implementation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginConfig" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Config for a VSAPlugin</p>
-<p>Configures a VSAPlugin by defining the id of the plugin.
-A specific VSAPlugin can also be enforced.
-Specific VSAPlugins can add more configuration by subclassing
-this class</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>plugin_id</strong> (<em>collections.abc.Hashable</em>) – </p></li>
-<li><p><strong>force_implementation</strong> (<em>Optional</em><em>[</em><em>collections.abc.Hashable</em><em>]</em>) – </p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><em>None</em></p>
-</dd>
-</dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginConfig.force_implementation">
-<span class="sig-name descname"><span class="pre">force_implementation</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#brainlib.vsa.VSAPluginConfig.force_implementation" title="Permalink to this definition">¶</a></dt>
-<dd><p>If set, the specific implementation that must be used</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginConfig.plugin_id">
-<span class="sig-name descname"><span class="pre">plugin_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.VSAPluginConfig.plugin_id" title="Permalink to this definition">¶</a></dt>
-<dd><p>Id of the plugin that should be used</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginData">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">VSAPluginData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.VSAPluginData" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Serializable data of a VSAPlugin</p>
-<p>Contains the used config</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><em>None</em></p>
-</dd>
-</dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="brainlib.vsa.VSAPluginData.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><span class="pre">VSAPluginConfig</span></a></em><a class="headerlink" href="#brainlib.vsa.VSAPluginData.config" title="Permalink to this definition">¶</a></dt>
-<dd><p>“Associated config which defines the plugin and other properties</p>
 </dd></dl>
 
 </dd></dl>
