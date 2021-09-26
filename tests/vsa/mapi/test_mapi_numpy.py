@@ -4,6 +4,7 @@ import pytest
 from brainlib.dsl import *
 from brainlib.vsa import DSLFunctionRegistry
 from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
+from brainlib.vsa.stores import AutoassociativeStoreConfig, AutoassociativeStore
 
 
 @pytest.fixture
@@ -105,7 +106,7 @@ def test_bundle_tuple_overload(setup):
 def test_bundle_tuple_overload_with_normalization(setup):
     """Test if the bundling unnormalized and normalized vectors and normalization works as expected."""
     mapi_numpy, mapi = setup
-    example_dsl_operation = Bundle(normalize=True).with_input(
+    example_dsl_operation = Bundle(normalize=True, new_vector=True).with_input(
         TupleType(ArrayType(UVectorType()), ArrayType(VectorType()))
     )
     dsl_function = mapi.compile(example_dsl_operation)
@@ -360,7 +361,8 @@ def test_vsa_vector_import_and_export(setup):
 def test_vsa_implementation_vector_import_and_export_with_change(setup):
     """Tests VSAImplementation vector import and export behaviour."""
     mapi_numpy, mapi = setup
-    internal_vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    vector_ref = mapi.import_unnormalized_vector(numpy.array([1, 2, 3]))
+    internal_vector_ref = mapi._escape_external_vector(vector_ref)
     vector = mapi_numpy.get_current_vector(internal_vector_ref)
     vector = numpy.array([2, 3, 1])
     mapi_numpy.set_current_vector(internal_vector_ref, vector)
@@ -379,3 +381,25 @@ def test_vsa_vector_import_and_export_with_change(setup):
     vector_ref = mapi._escape_internal_vector(internal_vector_ref)
     vector = mapi.export_vector(vector_ref)
     assert not (numpy.array([2, 3, 1]) - vector).any()
+
+
+def test_autoassociative_store(setup):
+    """Tests the functionality of an autoassociative store"""
+    mapi_numpy, mapi = setup
+    store = mapi.create_plugin(AutoassociativeStoreConfig())
+    assert isinstance(store, AutoassociativeStore)
+    v1 = mapi.import_vector(numpy.array([1, 1, 0]))
+    v2 = mapi.import_vector(numpy.array([1, 1, 1]))
+    v3 = mapi.import_vector(numpy.array([0, 0, 1]))
+    set_entry = mapi.compile(store.set_entry())
+    set_entry(v1)
+    set_entry(v2)
+    set_entry(v3)
+    all_entries = mapi.compile(store.all_entries())
+    assert {v1, v2, v3} == set(all_entries())
+    get_entry = mapi.compile(store.get_entry())
+    similar_to_3 = mapi.import_vector(numpy.array([0, 0, 1]))
+    assert get_entry(similar_to_3) == v3
+    remove_entry = mapi.compile(store.remove_entry())
+    remove_entry(v3)
+    assert {v1, v2} == set(all_entries())

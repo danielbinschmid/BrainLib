@@ -8,9 +8,10 @@ from brainlib.vsa import (
     VSAPluginConfig,
     VSAPluginData,
     InternalVectorRef,
+    VSAPluginImplementation,
 )
 from brainlib.dsl import DSLFunctionDef, DSLFunction
-from typing import List, Optional, Dict, Any, Iterable, Type
+from typing import List, Optional, Dict, Any
 from collections.abc import Hashable
 from dataclasses import dataclass
 
@@ -68,9 +69,10 @@ class MockVSAImplementation(VSAImplementation[List[int], List[int]]):
     def __init__(self, config: VSAConfig):
         super().__init__(config)
 
-    @property
-    def supported_atomic_dsl_function_def_types(self) -> Iterable[Type[DSLFunctionDef]]:
-        return []
+    def supports_atomic_dsl_function_def(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> bool:
+        return False
 
     def supports_function(self, function_def: DSLFunctionDef) -> bool:
         return True
@@ -78,8 +80,10 @@ class MockVSAImplementation(VSAImplementation[List[int], List[int]]):
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
         return True
 
-    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
-        return MockVSAPlugin(config)
+    def create_plugin_internal(
+        self, id_: Hashable, config: VSAPluginConfig
+    ) -> VSAPlugin:
+        return MockVSAPluginImplementation(id_, config)
 
     def export_vector(self, ref: InternalVectorRef) -> List[int]:
         raise NotImplementedError()
@@ -109,27 +113,45 @@ class MockVSAPluginData(VSAPluginData):
 
 
 class MockVSAPluginConfig(VSAPluginConfig):
-    def __init__(
-        self,
-        plugin_id: Hashable = "MockVSAPlugin",
-    ):
-        super().__init__(plugin_id=plugin_id)
-
-
-class MockVSAPlugin(VSAPlugin):
-    """Mock VSAPlugin with a simple value data"""
 
     value: str = "Value"
     """A simple value used to test serialization"""
 
+    def __init__(
+        self,
+        value: str = "value",
+        plugin_id: Hashable = "MockVSAPlugin",
+    ):
+        super().__init__(plugin_id=plugin_id)
+        self.value = value
+
+
+class MockVSAPluginImplementation(VSAPluginImplementation):
+    """Mock VSAPlugin with a simple value data"""
+
+    value: str
+    """A simple value used to test serialization"""
+
+    def __init__(self, id_: Hashable, config: VSAPluginConfig):
+        super().__init__(id_, config)
+        assert isinstance(config, MockVSAPluginConfig)
+        self.value = config.value
+
+    def get_plugin(self) -> VSAPlugin:
+        plugin = MockVSAPlugin(self.id, self.config)
+        plugin.value = self.value
+        return plugin
+
     def get_vectors(self) -> List[InternalVectorRef]:
         return []
-
-    def __init__(self, config: VSAPluginConfig):
-        super().__init__(config)
 
     def setstate(self, state: MockVSAPluginData, _) -> None:
         self.value = state.value
 
     def getstate(self) -> MockVSAPluginData:
-        return MockVSAPluginData(config=self.config, value=self.value)
+        return MockVSAPluginData(id=self.id, config=self.config, value=self.value)
+
+
+class MockVSAPlugin(VSAPlugin):
+    value: str = "Value"
+    """A simple value used to test serialization"""

@@ -67,4 +67,5 @@ __all__ = [
     "PermutateInternal",
     "UnpermutateInternal",
     "CalcSimilarityInternal",
+    "BundleIdentityVector",
 ]

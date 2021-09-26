@@ -14,13 +14,13 @@ export interface ArrayOfPlots {
 }
 export interface ConfigAdapter {
     id: string;
-    position?: Position;
+    position?: Position | null;
     variables: ConfigParam[];
 }
 export interface ConfigParam {
     identifier: string;
     type: "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]";
-    defaultValue?: string | number | boolean | string[] | number[] | boolean[];
+    defaultValue?: string | number | boolean | string[] | number[] | boolean[] | null;
 }
 export interface ConfigParamValues {
     identifier: string;
@@ -49,7 +49,7 @@ export interface IdStatus {
 }
 export interface InputAdapter {
     id: string;
-    position?: Position;
+    position?: Position | null;
 }
 export interface MetaNode {
     id: string;
@@ -58,7 +58,7 @@ export interface MetaNode {
     configAdapter: ConfigAdapter;
     nodes: Node[];
     connections: Connection[];
-    position?: Position;
+    position?: Position | null;
 }
 export interface MetaNodeConfig {
     id: string;
@@ -92,7 +92,7 @@ export interface MetaPipelineSummary {
 }
 export interface Node {
     id: string;
-    position?: Position;
+    position?: Position | null;
     nodeSchemaID: string;
     inputAdapters: InputAdapter[];
     outputAdapters: OutputAdapter[];
@@ -108,12 +108,15 @@ export interface NodeSchema {
 export interface OutputAdapter {
     id: string;
     case: string | null;
-    position?: Position;
+    position?: Position | null;
 }
 export interface PipelineExecution {
     id: string;
     executionStatus: "Initializing" | "Pending" | "Running" | "Paused" | "Failed" | "Success";
-    dataFrameID?: string;
+    failureMessage?: string | null;
+    totalSubExecutions?: number;
+    finishedSubExecutions?: number;
+    dataFrameID?: string | null;
     metaPipelineID: string;
     metaPipelineConfigSet: MetaPipelineConfigSet;
 }
@@ -124,6 +127,9 @@ export interface PipelineExecutionInput {
 export interface PipelineExecutionStatus {
     id: string;
     executionStatus: "Initializing" | "Pending" | "Running" | "Paused" | "Failed" | "Success";
+    failureMessage?: string | null;
+    totalSubExecutions?: number;
+    finishedSubExecutions?: number;
     dataFrameID?: string;
     metaPipelineID: string;
 }
@@ -140,7 +146,7 @@ export interface PipelineValidationError {
 }
 export interface PipelineValidationResult {
     validationResult: boolean;
-    pipelineValidationError?: PipelineValidationError;
+    pipelineValidationError?: PipelineValidationError | null;
 }
 export interface Plot {
     id: string;

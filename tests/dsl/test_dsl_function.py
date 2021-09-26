@@ -31,16 +31,6 @@ def test_multi_io_configuration():
     Equals().with_input(TupleType(FloatType(), IntType())) >> Not()
 
 
-def test_dsl_function_def_type_safety(setup):
-    """Tests if composed DSL function definitions are type safe."""
-    with pytest.raises(Exception):
-        ComposeTuple(UVectorType())
-    with pytest.raises(Exception):
-        ComposeArray(UVectorType())
-    with pytest.raises(Exception):
-        Bundle(TupleType(UVectorType(), UVectorType()))
-
-
 def test_ident_function_composition_conversion(setup):
     """Tests if composition conversion works properly."""
     mapi_numpy, mapi = setup
@@ -98,18 +88,18 @@ def test_dsl_function_composition_conversion_atomicity(setup):
 
 def test_composition_with_inner_dsl_function_defs_to_list(setup):
     """Tests if composition conversion with respect to inner DSLFunctionDef works as expected."""
-    example_dsl_operation = ComposeTuple(
-        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
-    ).with_input(UVectorType())
+    example_dsl_operation = ComposeTuple(ComposeTuple(Ident())).with_input(
+        UVectorType()
+    )
     dsl_function_defs = (
         example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
     )
     assert len(dsl_function_defs) == 3
     for dsl_function_def in dsl_function_defs:
         assert dsl_function_def.input_argument is None
-    example_dsl_operation = Ident() >> ComposeTuple(
-        inner_dsl_function_defs=[ComposeTuple(inner_dsl_function_defs=[Ident()])]
-    ).with_input(UVectorType())
+    example_dsl_operation = Ident() >> ComposeTuple(ComposeTuple(Ident())).with_input(
+        UVectorType()
+    )
     dsl_function_defs = (
         example_dsl_operation.composition_with_inner_dsl_function_defs_to_list()
     )

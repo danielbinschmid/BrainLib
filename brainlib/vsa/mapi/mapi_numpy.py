@@ -1,8 +1,12 @@
-from typing import Dict, Hashable, Any, List, Union
+from typing import Dict, Hashable, Any, List, Union, Iterable
 import numpy
 import numpy.typing
 from typing import Tuple
-from brainlib.vsa.vsa_plugin import VSAPlugin, VSAPluginConfig
+from brainlib.vsa.vsa_plugin import (
+    VSAPluginConfig,
+    VSAPluginImplementation,
+    PluginDSLFunctionDef,
+)
 from .mapi_python import MAPIPython
 from brainlib.dsl import (
     DSLFunctionDef,
@@ -24,9 +28,25 @@ from brainlib.dsl import (
     VectorType,
     FloatType,
     DSLType,
+    BundleIdentityVector,
 )
 import brainlib.vsa as brainlib_vsa
 from .. import InternalVectorRef
+from ..stores.autoassociative_store import (
+    AutoassociativeStoreImplementation,
+)
+from ..stores.general_store import GeneralStoreImplementation
+from ..stores.heteroassociative_store import (
+    HeteroassociativeStoreImplementation,
+)
+from ..stores.store import (
+    AllEntries,
+    GetEntry,
+    SetEntry,
+    RemoveEntry,
+    StoreImplementation,
+)
+from scipy import spatial
 
 
 class MAPINumpy(
@@ -62,6 +82,11 @@ class MAPINumpy(
                 RandomVector: self.dsl_function_random_vector,
                 SetVector: self.dsl_function_set_vector,
                 Copy: self.dsl_function_copy,
+                AllEntries: self.dsl_function_all_entries,
+                GetEntry: self.dsl_function_get_entry,
+                SetEntry: self.dsl_function_set_entry,
+                RemoveEntry: self.dsl_function_remove_entry,
+                BundleIdentityVector: self.dsl_function_bundle_identity_vector,
             }
         )
 
@@ -71,10 +96,23 @@ class MAPINumpy(
         return type(dsl_function_def) in self.implementations.keys()
 
     def supports_plugin(self, plugin_config: VSAPluginConfig) -> bool:
-        return False
+        return super().supports_plugin(plugin_config) or plugin_config.plugin_id in [
+            "AutoassociativeStore",
+            "HeteroassociativeStore",
+            "GeneralStore",
+        ]
 
-    def create_plugin(self, config: VSAPluginConfig) -> VSAPlugin:
-        raise NotImplementedError()
+    def create_plugin_internal(
+        self, id_: Hashable, config: VSAPluginConfig
+    ) -> VSAPluginImplementation:
+        if config.plugin_id == "AutoassociativeStore":
+            return AutoassociativeStoreImplementation(id_, config)
+        elif config.plugin_id == "HeteroassociativeStore":
+            return HeteroassociativeStoreImplementation(id_, config)
+        elif config.plugin_id == "GeneralStore":
+            return GeneralStoreImplementation(id_, config)
+        else:
+            return super().create_plugin_internal(id_, config)
 
     def dsl_function_bind_internal(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -103,7 +141,9 @@ class MAPINumpy(
         Returns:
             The InternalVectorRef to the updated vector, and all input vectors
         """
+        assert isinstance(dsl_function_def, BindInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
             vector = numpy.multiply(*[vector[0] for vector in vectors])
             normalization_count = numpy.prod([vector[1] for vector in vectors])
@@ -127,6 +167,7 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         assert isinstance(dsl_function_def, BundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0].is_subtype_of(
             TupleType(DSLType(), DSLType())
         ):
@@ -150,6 +191,8 @@ class MAPINumpy(
     def _dsl_function_bundle_internal(
         self, vector_refs: List[Any], dsl_function_def: DSLFunctionDef
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+        assert isinstance(dsl_function_def, BundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         if dsl_function_def.active_io_configuration[0] == ArrayType(
             UVectorType()
@@ -205,12 +248,22 @@ class MAPINumpy(
         self.set_current_vector(update_vector_ref, vector)
         return update_vector_ref, vector_refs
 
+    OptionallyWeightedInternalVectorRef = Union[
+        InternalVectorRef, Tuple[InternalVectorRef]
+    ]
+
     def _dsl_function_bundle_internal_normalized_and_unnormalized(
         self,
-        input_argument: Tuple[List[Any], List[Any]],
+        input_argument: Tuple[
+            List[OptionallyWeightedInternalVectorRef],
+            List[OptionallyWeightedInternalVectorRef],
+        ],
         dsl_function_def: DSLFunctionDef,
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
         """Resolves tuple overload with existing functionality."""
+        assert isinstance(dsl_function_def, BundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
+        assert isinstance(dsl_function_def.active_io_configuration[0], TupleType)
         (unnormalized_vector_refs, normalized_vector_refs) = input_argument
         (
             unnormalized_dsl_types,
@@ -257,6 +310,8 @@ class MAPINumpy(
     def _dsl_function_permutate_internal(
         self, vector_ref: InternalVectorRef, dsl_function_def: DSLFunctionDef
     ) -> InternalVectorRef:
+        assert isinstance(dsl_function_def, PermutateInternal)
+        assert dsl_function_def.active_io_configuration is not None
         vector = self.get_current_vector(vector_ref)
         if dsl_function_def.active_io_configuration[0] == UVectorType():
             (
@@ -305,10 +360,12 @@ class MAPINumpy(
         Returns:
             The InternalVectorRef to the updated vector, and all input vectors
         """
+        assert isinstance(dsl_function_def, UnbindInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         vector_length = len(vectors[0])
         denominator_vectors = vectors[1:]
         denominator_vectors.append(numpy.ones(vector_length))
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
             denominator_vector = numpy.multiply(
                 *[vector[0] for vector in denominator_vectors]
@@ -343,6 +400,7 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         assert isinstance(dsl_function_def, UnbundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0].is_subtype_of(
             TupleType(DSLType(), DSLType())
         ):
@@ -366,9 +424,13 @@ class MAPINumpy(
         return dsl_function_tmp
 
     def _dsl_function_unbundle_internal(
-        self, vector_refs: List[Any], dsl_function_def: DSLFunctionDef
+        self,
+        vector_refs: List[OptionallyWeightedInternalVectorRef],
+        dsl_function_def: DSLFunctionDef,
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+        assert isinstance(dsl_function_def, UnbundleInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(
             UVectorType()
         ) or dsl_function_def.active_io_configuration[0] == ArrayType(
@@ -425,13 +487,25 @@ class MAPINumpy(
 
     def _dsl_function_unbundle_internal_normalized_and_unnormalized(
         self,
-        input_argument: Tuple[List[Any], List[Any]],
+        input_argument: Tuple[
+            List[OptionallyWeightedInternalVectorRef],
+            List[OptionallyWeightedInternalVectorRef],
+        ],
         dsl_function_def: DSLFunctionDef,
-    ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+    ) -> Tuple[
+        InternalVectorRef,
+        Tuple[
+            List[OptionallyWeightedInternalVectorRef],
+            List[OptionallyWeightedInternalVectorRef],
+        ],
+    ]:
+        assert isinstance(dsl_function_def, UnbundleInternal)
         """Resolves tuple overload with existing functionality."""
         (unnormalized_vector_refs, normalized_vector_refs) = input_argument
         unnormalized_vector_ref = unnormalized_vector_refs[0]
         unnormalized_vector_refs[1:]
+        assert dsl_function_def.active_io_configuration is not None
+        assert isinstance(dsl_function_def.active_io_configuration[0], TupleType)
         (
             unnormalized_dsl_types,
             normalized_dsl_types,
@@ -484,7 +558,9 @@ class MAPINumpy(
     def _dsl_function_unpermutate_internal(
         self, vector_ref: InternalVectorRef, dsl_function_def: DSLFunctionDef
     ) -> InternalVectorRef:
+        assert isinstance(dsl_function_def, UnpermutateInternal)
         vector = self.get_current_vector(vector_ref)
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == UVectorType():
             (
                 vector,
@@ -538,19 +614,38 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         """Calculates the cosine similarity."""
+        if dsl_function_def.active_io_configuration[0].is_subtype_of(
+            TupleType(UVectorType(), UVectorType())
+        ):
 
-        def dsl_function_tmp(input_argument: Any) -> Any:
-            (vector_1, vector_2) = (
-                self.get_current_vector(vector_ref) for vector_ref in input_argument
-            )
-            inner_product = numpy.inner(vector_1, vector_2)
-            norm_1 = numpy.linalg.norm([vector_1])
-            norm_2 = numpy.linalg.norm([vector_2])
-            norm_product = norm_1 * norm_2
-            similarity = inner_product / norm_product
-            return dsl_function((similarity, input_argument))
+            def dsl_function_tmp(input_argument: Any) -> Any:
+                (vector_1, vector_2) = (
+                    self.get_current_vector(vector_ref) for vector_ref in input_argument
+                )
+                similarity = self._dsl_function_calc_similarity_internal(
+                    vector_1[0], vector_2[0]
+                )
+                return dsl_function((similarity, input_argument))
+
+        else:
+
+            def dsl_function_tmp(input_argument: Any) -> Any:
+                (vector_1, vector_2) = (
+                    self.get_current_vector(vector_ref) for vector_ref in input_argument
+                )
+                similarity = self._dsl_function_calc_similarity_internal(
+                    vector_1, vector_2
+                )
+                return dsl_function((similarity, input_argument))
 
         return dsl_function_tmp
+
+    def _dsl_function_calc_similarity_internal(
+        self,
+        vector_1: numpy.typing.NDArray[numpy.intc],
+        vector_2: numpy.typing.NDArray[numpy.intc],
+    ) -> float:
+        return -spatial.distance.cosine(vector_1, vector_2) + 1
 
     def dsl_function_random_vector(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
@@ -588,21 +683,105 @@ class MAPINumpy(
 
         return dsl_function_tmp
 
-    def import_unnormalized_vector(
-        self,
-        vector: Union[
-            numpy.typing.NDArray[numpy.intc],
-            int,
-            Tuple[numpy.typing.NDArray[numpy.intc], int],
-        ],
-    ) -> numpy.typing.NDArray[numpy.intc]:
-        if not isinstance(vector, Tuple):
-            vector = (vector, 1)
-        next_vector_ref = self.next_vector_ref(True)
+    def dsl_function_all_entries(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(_: Any) -> Any:
+            return dsl_function(store.handle_all_entries())
+
+        return dsl_function_tmp
+
+    def dsl_function_get_entry(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
+            most_similar_vector = self._get_most_similar_vector(
+                input_argument, store.get_vectors()
+            )
+            return dsl_function(store.handle_get_entry(most_similar_vector))
+
+        return dsl_function_tmp
+
+    def dsl_function_set_entry(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(input_argument: Tuple[InternalVectorRef, Any]) -> Any:
+            return dsl_function(store.handle_set_entry(input_argument))
+
+        return dsl_function_tmp
+
+    def dsl_function_remove_entry(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        store = self._get_internal_store(dsl_function_def)
+
+        def dsl_function_tmp(input_argument: InternalVectorRef) -> Any:
+            most_similar_vector = self._get_most_similar_vector(
+                input_argument, store.get_vectors()
+            )
+            return dsl_function(store.handle_remove_entry(most_similar_vector))
+
+        return dsl_function_tmp
+
+    def dsl_function_bundle_identity_vector(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        new_vector_ref = self.next_vector_ref(True)
         self.set_current_vector(
-            next_vector_ref, self.external_to_internal_unnormalized_vector(vector)
+            new_vector_ref,
+            (numpy.array([0 for _ in range(self.config.vector_length)], 0)),
         )
-        return next_vector_ref
+        return lambda input_: dsl_function(new_vector_ref)
+
+    def _get_internal_store(
+        self, dsl_function_def: DSLFunctionDef
+    ) -> StoreImplementation:
+        """Gets the internal store from a PluginDSLFunctionDef with a store
+
+        Args:
+            dsl_function_def: The DSLFunctionDef with the store
+
+        Returns:
+            The store
+        """
+        assert isinstance(dsl_function_def, PluginDSLFunctionDef)
+        plugin = dsl_function_def.plugin
+        store_implementation = self.plugin_implementations[plugin.id]
+        assert isinstance(store_implementation, StoreImplementation)
+        return store_implementation
+
+    def _get_most_similar_vector(
+        self, vector: InternalVectorRef, vectors: Iterable[InternalVectorRef]
+    ) -> InternalVectorRef:
+        """Gets the most similar vector of a list of vectors
+
+        Args:
+            vector: The vector to compare to
+            vectors: A list of vectors
+
+        Returns:
+            The most similar vector to vector in vectors
+        """
+
+        vector_content = self.get_current_vector(vector)
+        similarities = [
+            (
+                store_vector,
+                self._dsl_function_calc_similarity_internal(
+                    vector_content, self.get_current_vector(store_vector)
+                ),
+            )
+            for store_vector in vectors
+        ]
+        return max(
+            similarities, key=lambda vector_similarity_tuple: vector_similarity_tuple[1]
+        )[0]
 
     def internal_to_external_vector(
         self, vector: numpy.typing.NDArray[numpy.intc]
@@ -629,3 +808,29 @@ class MAPINumpy(
 
     def end_profiling(self) -> Dict[Hashable, Any]:
         raise NotImplementedError()
+
+    def get_current_vector(
+        self, vector_ref: Union[InternalVectorRef, Tuple[InternalVectorRef, int]]
+    ) -> Union[
+        numpy.typing.NDArray[numpy.intc],
+        Tuple[numpy.typing.NDArray[numpy.intc], int],
+        Tuple[Tuple[numpy.typing.NDArray[numpy.intc], int], int],
+    ]:
+        """Gets the current data of a vector
+
+        If necessary, loads from other VSAImplementations.
+        If a tuple is provided, only considers the first parameter as InternalVectorRef
+        and return the second unmodified
+
+        Args:
+            vector_ref: The vector to load
+
+        Returns:
+            The loaded vector
+        """
+
+        if isinstance(vector_ref, tuple):
+            vector_ref_, normalization_count = vector_ref
+            return super().get_current_vector(vector_ref_), normalization_count
+        else:
+            return super().get_current_vector(vector_ref)

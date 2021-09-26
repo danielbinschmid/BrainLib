@@ -57,3 +57,20 @@ class ProfilingTask(TaskExtended):
         mean = mean / len(inputs["signal_in"])
         result_acceptor.add_result(mean=Param(mean, float))
         return {}, None
+
+
+class FinalTaskWithResult(TaskExtended):
+    """Just return the input"""
+
+    input_variables = {"x": int}
+    output_variables = {}
+
+    def __init__(self, node: Node):
+        super().__init__(node)
+
+    def run(
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
+        assert "x" in inputs
+        result_acceptor.add_result(x=Param(inputs["x"], int))
+        return {}, None

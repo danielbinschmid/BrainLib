@@ -1,9 +1,10 @@
 from __future__ import annotations
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Union
 from collections.abc import Callable
 from .dsl_types import DSLType
 from copy import copy
 import brainlib.dsl as dsl
+import brainlib.dsl.core_functions as core_functions
 
 
 class DSLFunctionDef:
@@ -153,7 +154,7 @@ class DSLFunctionDef:
             dsl_function_def._continue_method(dsl_function_def.check_composition)
         return other
 
-    def __getitem__(self, *key: int) -> DSLFunctionDef:
+    def __getitem__(self, key: Optional[Union[Tuple[int], int]]) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
 
         Args:
@@ -165,7 +166,13 @@ class DSLFunctionDef:
         Behavior:
             A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        return dsl.Perm(self, permutation=list(key))
+        if key is None:
+            permutation = None
+        elif isinstance(key, tuple):
+            permutation = list(key)
+        else:
+            permutation = [key]
+        return core_functions.Perm(self, permutation=permutation)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -184,45 +191,43 @@ class DSLFunctionDef:
         return dsl.Perm(self, list(range(lower_bound, upper_bound)))
 
     def __add__(self, other: DSLFunctionDef) -> dsl.Add:
-        return dsl.Add(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.Add(dsl.ComposeTuple(self, other))
 
     def __sub__(self, other: DSLFunctionDef) -> dsl.Sub:
-        return dsl.Sub(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.Sub(dsl.ComposeTuple(self, other))
 
     def __mul__(self, other: DSLFunctionDef) -> dsl.Mul:
-        return dsl.Mul(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.Mul(dsl.ComposeTuple(self, other))
 
     def __truediv__(self, other: DSLFunctionDef) -> dsl.TrueDiv:
-        return dsl.TrueDiv(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.TrueDiv(dsl.ComposeTuple(self, other))
 
     def __floordiv__(self, other: DSLFunctionDef) -> dsl.FloorDiv:
-        return dsl.FloorDiv(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.FloorDiv(dsl.ComposeTuple(self, other))
 
     def __and__(self, other: DSLFunctionDef) -> dsl.And:
-        return dsl.And(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.And(dsl.ComposeTuple(self, other))
 
     def __or__(self, other: DSLFunctionDef) -> dsl.Or:
-        return dsl.Or(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.Or(dsl.ComposeTuple(self, other))
 
     def __xor__(self, other: DSLFunctionDef) -> dsl.Xor:
-        return dsl.Xor(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.Xor(dsl.ComposeTuple(self, other))
 
     def __invert__(self) -> dsl.Not:
         return dsl.Not(self)
 
     def __lt__(self, other: DSLFunctionDef) -> dsl.LesserThan:
-        return dsl.LesserThan(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.LesserThan(dsl.ComposeTuple(self, other))
 
     def __le__(self, other: DSLFunctionDef) -> dsl.LesserEquals:
-        return dsl.LesserEquals(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.LesserEquals(dsl.ComposeTuple(self, other))
 
     def __gt__(self, other: DSLFunctionDef) -> dsl.GreaterThan:
-        return dsl.GreaterThan(dsl.ComposeTuple(inner_dsl_function_defs=[self, other]))
+        return dsl.GreaterThan(dsl.ComposeTuple(self, other))
 
     def __ge__(self, other: DSLFunctionDef) -> dsl.GreaterEquals:
-        return dsl.GreaterEquals(
-            dsl.ComposeTuple(inner_dsl_function_defs=[self, other])
-        )
+        return dsl.GreaterEquals(dsl.ComposeTuple(self, other))
 
     def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
