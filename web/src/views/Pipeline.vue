@@ -78,22 +78,6 @@
                 </template>
                 <span>Save</span>
             </v-tooltip>
-            <v-tooltip bottom>
-                <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        icon
-                        color="error"
-                        @click="onDeleteClick()"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                        <v-icon>
-                            mdi-delete
-                        </v-icon>
-                    </v-btn>
-                </template>
-                <span>Delete</span>
-            </v-tooltip>
         </page-title>
         <div class="pipeline-designer">
             <pipeline-designer
@@ -235,14 +219,6 @@ export default class Pipeline extends Vue {
                 this.$router.replace(`/pipelines/${fixedEncodeURIComponent(metaPipeline.id)}`);
             }
         }
-    }
-
-    /**
-     * Deletes the current MetaPipeline and goes to /pipelines
-     */
-    private async onDeleteClick(): Promise<void> {
-        await deleteMetaPipeline(this.pipelineId);
-        this.$router.push("/pipelines");
     }
 
     /**
