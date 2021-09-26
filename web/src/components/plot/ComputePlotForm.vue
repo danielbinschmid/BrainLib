@@ -355,22 +355,30 @@ export default class ComputePlotForm extends Vue {
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
         console.log("start");
-        if (this.typeOfPlotOptions.model == PlotType.LINE_CHART) {
-            this.selectedFormInputs = form.getLineChartInputs(this.dataFrame);
-            console.log("end");
-        } else if (this.typeOfPlotOptions.model == PlotType.BAR_CHART) {
-            this.selectedFormInputs = form.getBarChart(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.SCATTER_PLOT) {
-            this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.HEAT_MAP) {
-            this.selectedFormInputs = form.getHeatMap(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.CONFUSION_MATRIX) {
-            this.selectedFormInputs = form.getConfusionMatrix(this.dataFrame);
-        } else {
-            this.selectedFormInputs = {
-                default: [],
-                otherMetrics: [],
-            };
+        if (this.dataFrame != undefined) {
+            if (this.typeOfPlotOptions.model == PlotType.LINE_CHART) {
+                this.selectedFormInputs = form.getLineChartInputs(
+                    this.dataFrame
+                );
+                console.log("end");
+            } else if (this.typeOfPlotOptions.model == PlotType.BAR_CHART) {
+                this.selectedFormInputs = form.getBarChart(this.dataFrame);
+            } else if (this.typeOfPlotOptions.model == PlotType.SCATTER_PLOT) {
+                this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
+            } else if (this.typeOfPlotOptions.model == PlotType.HEAT_MAP) {
+                this.selectedFormInputs = form.getHeatMap(this.dataFrame);
+            } else if (
+                this.typeOfPlotOptions.model == PlotType.CONFUSION_MATRIX
+            ) {
+                this.selectedFormInputs = form.getConfusionMatrix(
+                    this.dataFrame
+                );
+            } else {
+                this.selectedFormInputs = {
+                    default: [],
+                    otherMetrics: [],
+                };
+            }
         }
     }
     // -----------------------------------------------------

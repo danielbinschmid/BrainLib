@@ -53,16 +53,16 @@ export function getColumn(dataFrame: api.DataFrame, name: string): (string | num
 }
 
 /**
- * Get all keys of type "Float" and "Int" in DataFrame.dataType.
+ * Get all keys of type "Float" and "Int" in DataFrame.dataTypes.
  * 
  * @param dataFrame which contains the information with which the inputs are generated
- * @returns a list with only DataFrame.dataType of type "Int" or "Float"
+ * @returns a list with only DataFrame.dataTypes of type "Int" or "Float"
  */
 export function onlyNumberOptions(dataFrame: api.DataFrame): string[] {
     const metricToCompareOptions: string[] = [];
 
-    for (const key of Object.keys(dataFrame.dataType)) {
-        if (dataFrame.dataType[key] == "int" || dataFrame.dataType[key] == "float") {
+    for (const key of Object.keys(dataFrame.dataTypes)) {
+        if (dataFrame.dataTypes[key] == "int" || dataFrame.dataTypes[key] == "float") {
             metricToCompareOptions.push(key);
         }
     }
@@ -91,20 +91,20 @@ function defaultForm(dataFrame: api.DataFrame | null | undefined): {
     };
 
     if (dataFrame != null && dataFrame != undefined) {
-        inputs.default.push(xAxisMetric(Object.keys(dataFrame.dataType)));
+        inputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
         inputs.default.push(yAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataType)));
+        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataTypes)));
 
         const compareMetric = FormInput.getFormInput(inputs.otherMetrics, "Metric to Compare");
 
         if (compareMetric != null) {
             if (typeof (compareMetric.items) != "undefined") {
                 for (const item of compareMetric.items) {
-                    if (dataFrame.dataType[item.toString()] == "str" || dataFrame.dataType[item.toString()] == "int" || dataFrame.dataType[item.toString()] == "float") {
+                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
                         const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
                         FormInput.connectFormInputs(compareMetric, child, item.toString());
                         inputs.otherMetrics.push(child);
-                    } else if (dataFrame.dataType[item.toString()] == "bool") {
+                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
                         const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
                         FormInput.connectFormInputs(compareMetric, child, item.toString());
                         inputs.otherMetrics.push(child);
@@ -175,8 +175,8 @@ export function getHeatMap(dataFrame: api.DataFrame | null | undefined): {
     };
 
     if (dataFrame != null && dataFrame != undefined) {
-        heatMapInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataType)));
-        heatMapInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataType)));
+        heatMapInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
+        heatMapInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataTypes)));
         heatMapInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
     }
 

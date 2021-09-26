@@ -62,7 +62,7 @@ export function getSimpleExampleDataFrame(): api.DataFrame{
                 "metric": 15
             }
         ],
-        "dataType": 
+        "dataTypes": 
             {
                 "a": "int",
                 "b": "int",
@@ -114,7 +114,7 @@ export function getSimpleExampleDataFrameTwoConfigCrossProducts(): api.DataFrame
                 "metric": 80
             },
         ],
-        "dataType": 
+        "dataTypes": 
             {
                 "a": "int",
                 "b": "int",
@@ -5004,7 +5004,7 @@ export function getExampleDataFrameTwoConfigCrossProducts(): api.DataFrame{
         "classifcation_hits": ""
     }
 ],
-dataType: {
+dataTypes: {
     "c:VSA": "str",
     "c:dimension": "int",
     "c:encoding": "str",
@@ -5696,7 +5696,7 @@ export function getExampleDataFrame(): api.DataFrame{
                 "classifcation_hits": ""
             }
         ],
-        dataType: {
+        dataTypes: {
             "c:VSA": "str",
             "c:dimension": "int",
             "c:encoding": "str",

@@ -36,7 +36,7 @@ export interface DataFrame {
     data: {
         [name: string]: string | number | boolean | string[] | number[] | boolean[];
     }[];
-    dataType: {
+    dataTypes: {
         [name: string]: "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]";
     };
 }

@@ -135,7 +135,7 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
     remainderConfig: DataFrameEntry[]): api.DataFrame {
 
     const cases = toCases(recentDataFrame, keyColumns);
-    const filteredData: api.DataFrame = {id: "1", data: [], dataType: {}}
+    const filteredData: api.DataFrame = {id: "1", data: [], dataTypes: {}}
     let ambiguousCaseFound = false;
     for (const [key, value] of cases) {
         if (value.length > 1) {
@@ -157,7 +157,7 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
             pushAll(filteredData, value);
         }
     }
-    filteredData.dataType = recentDataFrame.dataType;
+    filteredData.dataTypes = recentDataFrame.dataTypes;
     return filteredData;
 }
 
@@ -179,7 +179,7 @@ export function filterForRemaindingConfigs(
     remainderConfigs: RemainderConfig[],
 ): api.DataFrame {
     const cases = toCases(dataFrame, keyColumns);
-    const filteredData: api.DataFrame = {id: "1", data: [], dataType: {}}
+    const filteredData: api.DataFrame = {id: "1", data: [], dataTypes: {}}
 
     for (const [key, value] of cases) {
         if (value.length > 1) {
@@ -216,7 +216,7 @@ export function filterForRemaindingConfigs(
             pushAll(filteredData, value);
         }
     }
-    filteredData.dataType = dataFrame.dataType;
+    filteredData.dataTypes = dataFrame.dataTypes;
     return filteredData;
 }
 
