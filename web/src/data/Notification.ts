@@ -4,6 +4,10 @@
  */
  export interface Notification {
     /**
+     * Icon of the snackbar
+     */
+    icon: string;
+    /**
      * the color of the notification
      */
     color: string;
@@ -26,8 +30,9 @@
     onClose?: (action: string | "close_button" | "timeout" | "exit") => Promise<void>;
     /**
      * Array of button definitions. Each button causes the snackar to close
+     * icon: icon displayed in the button
      * text: the text the button displays
      * key: the value for the action parameter of the onClose function
      */
-    buttons: { text: string; key: string }[];
+    buttons: { icon: string, text: string; key: string }[];
 }

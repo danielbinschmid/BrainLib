@@ -53,9 +53,10 @@ export class NotificationHandler {
      */
     public showError(message: string): void {
         this.showNotification({
+            icon: "mdi-alert-circle-outline",
             color: "error",
             text: message,
-            timeout: 5000,
+            timeout: 7500,
             buttons: []
         });
     }

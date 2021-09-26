@@ -353,7 +353,8 @@ export default class InputBox extends Vue {
                 this.listValue.push(...this.parseStringList(value));
             }
         } catch (e) {
-            //TODO error handling
+            console.error(e);
+            this.$notifications.showError("Failed to parse clipboard content");
         }
     }
 

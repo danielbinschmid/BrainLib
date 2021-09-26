@@ -203,8 +203,6 @@ export default class Pipeline extends Vue {
             this.pipeline = pipeline;
             await this.$nextTick();
             await this.$refs.pipelineDesigner.loadMetaPipeline(this.pipeline);
-        } else {
-            // TODO support unloading pipeline
         }
     }
 

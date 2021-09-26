@@ -19,25 +19,45 @@
                     <slot :message="snackbar.definition.text">
                         {{ snackbar.definition.text }}
                     </slot>
+                    <component :is="'style'" v-if="snackbar.definition.timeout > 0">
+                        .progress-bar-{{ snackbar.definition.timeout }} {
+                            animation-duration: {{ snackbar.definition.timeout }}ms
+                        }
+                    </component>
+                    <div
+                        v-if="snackbar.definition.timeout > 0"
+                        class="progress-bar-wrapper"
+                    >
+                        <div :class="`progress-bar progress-bar-${snackbar.definition.timeout}`"/>
+                    </div>
                 </template>
                 <template v-slot:action>
                     <slot>
-                        <v-btn
-                            v-for="(btn, btn_id) in snackbar.definition.buttons"
+                        <div
+                            v-for="(btn, btn_id) in [
+                                ...snackbar.definition.buttons,
+                                { icon: 'mdi-close-circle-outline', text: 'Close', key: 'close_button' }
+                            ]"
                             :key="btn_id"
-                            @click="removeSnackbar(snackbar.key, btn.key)"
-                            text
                         >
-                            {{ btn.text }}
-                        </v-btn>
-                        <v-btn
-                            @click="
-                                removeSnackbar(snackbar.key, 'close_button')
-                            "
-                            icon
-                        >
-                            <v-icon> mdi-close-circle-outline </v-icon>
-                        </v-btn>
+                            <v-tooltip top>
+                                <template v-slot:activator="{ on, attrs }">
+                                    <v-btn
+                                        icon
+                                        @click="removeSnackbar(snackbar.key, btn.key)"
+                                        v-bind="attrs"
+                                        v-on="on"
+                                    >
+                                        <v-icon>
+                                            {{ btn.icon }}
+                                        </v-icon>
+                                    </v-btn>
+                                </template>
+                                <span>
+                                    {{ btn.text }}
+                                </span>
+                            </v-tooltip>
+                        </div>
                     </slot>
                 </template>
             </v-snackbar>
@@ -144,3 +164,29 @@ interface SnackbarWrapper {
     key: number;
 }
 </script>
+<style scoped>
+.progress-bar-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 5px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0 0 4px 4px;
+}
+.progress-bar {
+    height: 100%;
+    animation-name: progress-bar-animation;
+    animation-timing-function: linear;
+    background: white;
+}
+
+@keyframes progress-bar-animation {
+    from {
+        width: 0%;
+    }
+    to {
+        width: 100%;
+    }
+}
+</style>
