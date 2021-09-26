@@ -79,29 +79,10 @@ class Instantiation(unittest.TestCase):
         c_p_v = ConfigParamValues("a", values=[4, 5, 6])
         self.assertTrue(isinstance(c_p_v, ConfigParamValues))
 
-    def test_key(self):
-        """Instantiation of Key."""
-        k = Key("a", "10")
-        self.assertTrue(isinstance(k, Key))
-
-    def test_key_result_mapping(self):
-        """Instantiation of KeyResultMapping."""
-        k_r_m = KeyResultMapping(
-            [Key("a", "10")], Result("accuracy", 0.56, var_type=float)
-        )
-        self.assertTrue(isinstance(k_r_m, KeyResultMapping))
-
     def test_meta_node_config_schema(self):
         """Instantiation of MetaNodeConfigSchema."""
         m_n_c_s = MetaNodeConfigSchema({"a": (int, 100)})
         self.assertTrue(isinstance(m_n_c_s, MetaNodeConfigSchema))
-
-    def test_meta_pipeline_results(self):
-        """Instantiation of MetaPipelineResults."""
-        meta_pipeline_results = MetaPipelineResults(
-            MetaPipeline("a", []), results=[], metrics=None
-        )
-        self.assertTrue(isinstance(meta_pipeline_results, MetaPipelineResults))
 
     def test_property(self):
         """Instantiation of an InputProperty and an OutputProperty."""
@@ -109,11 +90,6 @@ class Instantiation(unittest.TestCase):
         output_prop = OutputProperty(Variable("v", float))
         self.assertTrue(isinstance(input_prop, InputProperty))
         self.assertTrue(isinstance(output_prop, OutputProperty))
-
-    def test_result(self):
-        """Instantiation of Result."""
-        result = Result(metric="accuracy", result=0.5, var_type=float)
-        self.assertTrue(isinstance(result, Result))
 
     def test_variable(self):
         """Instantiation of a Variable."""

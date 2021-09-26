@@ -1,16 +1,16 @@
 from __future__ import annotations
 from typing import Optional
 from .configuration.meta_node_config_schema import MetaNodeConfigSchema
-from .property import OutputProperty
 import brainlib.pipeline.node as pipeline_node
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
-import brainlib.pipeline.adapter as pipeline_adapter
 import brainlib.pipeline.node_schema as pipeline_node_schema
 import copy
 import brainlib.pipeline.task as pipeline_task
+from .positionable import Positionable
+import uuid
 
 
-class MetaNode:
+class MetaNode(Positionable):
     """
     Bundle of Nodes.
 
@@ -51,23 +51,17 @@ class MetaNode:
             config_schema: The configuration schema of the meta node.
         """
         if begin_node is None:
-
-            @pipeline_task.generate_node_schema
-            def start() -> None:
-                return
-
-            self.begin_node = pipeline_node.Node("start", start)
+            self.begin_node = pipeline_node.Node(
+                f"start_{uuid.uuid4().hex}", pipeline_node_schema.default_node_schema
+            )
         else:
             begin_node.meta_node = self
             self.begin_node = begin_node
 
         if end_node is None:
-
-            @pipeline_task.generate_node_schema
-            def end() -> None:
-                return
-
-            self.end_node = pipeline_node.Node("end", end)
+            self.end_node = pipeline_node.Node(
+                f"end_{uuid.uuid4().hex}", pipeline_node_schema.default_node_schema
+            )
         else:
             end_node.meta_node = self
             self.end_node = end_node
@@ -80,7 +74,7 @@ class MetaNode:
             config_schema_copy.meta_node = self
             self.config_schema = config_schema_copy
         self.config_node = pipeline_node.Node(
-            name="config node for " + self.id,
+            id_=f"config_{self.id}_{uuid.uuid4().hex}",
             schema=pipeline_node_schema.ConfigNodeSchema(
                 {
                     None: {

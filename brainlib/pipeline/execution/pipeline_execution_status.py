@@ -4,15 +4,15 @@ from enum import Enum, auto
 class PipelineExecutionStatus(Enum):
     """The different possible status of a MetaPipeline execution"""
 
-    PENDING = auto()
+    PENDING = "Pending"
     """Execution has not started yet"""
-    RUNNING = auto()
+    RUNNING = "Running"
     """Execution is running"""
-    PAUSED = auto()
+    PAUSED = "Paused"
     """Execution is paused"""
-    FAILED = auto()
+    FAILED = "Failed"
     """Execution has failed"""
-    SUCCESS = auto()
+    SUCCESS = "Success"
     """Execution has finished successfully"""
-    INITIALIZING = auto()
+    INITIALIZING = "Initializing"
     """Initializing, execution starting soon"""

@@ -2,9 +2,16 @@ from __future__ import annotations
 from typing import List
 import brainlib.pipeline.meta_pipeline as pipeline_meta_pipeline
 import brainlib.pipeline.configuration.instance_meta_node_config as instance_meta_node_config
+import brainlib.pipeline.configuration.meta_pipeline_config_set as meta_pipeline_config_set
+import brainlib.pipeline.configuration.meta_pipeline_config_set_like as meta_pipeline_config_set_like
+import brainlib.pipeline.configuration.meta_pipeline_config as meta_pipeline_config
+import brainlib.pipeline.configuration.meta_node_config as meta_node_config
+import brainlib.pipeline.configuration.config_param_values as config_param_values
 
 
-class InstanceMetaPipelineConfig:
+class InstanceMetaPipelineConfig(
+    meta_pipeline_config_set_like.MetaPipelineConfigSetLike
+):
     """
     Configuration instance for a meta pipeline.
 
@@ -41,7 +48,26 @@ class InstanceMetaPipelineConfig:
         self.pipeline = pipeline
         self.node_configs = node_configs
 
-    def generate_id(self) -> str:
-        # raise NotImplementedError()
-        # TODO: implement or check whether it is used in brainlib class.
-        return "not implemented"
+    def to_meta_pipeline_config_set(
+        self,
+    ) -> meta_pipeline_config_set.MetaPipelineConfigSet:
+        return meta_pipeline_config_set.MetaPipelineConfigSet(
+            self.pipeline,
+            [
+                meta_pipeline_config.MetaPipelineConfig(
+                    self.pipeline,
+                    [
+                        meta_node_config.MetaNodeConfig(
+                            node_config.meta_node,
+                            [
+                                config_param_values.ConfigParamValues(
+                                    identifier, [value]
+                                )
+                                for identifier, value in node_config.values.items()
+                            ],
+                        )
+                        for node_config in self.node_configs
+                    ],
+                )
+            ],
+        )

@@ -1,12 +1,12 @@
 from __future__ import annotations
 from typing import List, Dict, Optional
 from .node_schema import NodeSchema
+from .positionable import Positionable
 from .property import OutputProperty, InputProperty
 import brainlib.pipeline.adapter as pipeline_adapter
-import brainlib.pipeline.meta_node as pipeline_meta_node
 
 
-class Node:
+class Node(Positionable):
     """Describes one specific step in the pipeline.
 
     Is always related to a NodeSchema. Has 0..* OutputAdapter and 0..* InputAdapter.
@@ -14,7 +14,7 @@ class Node:
     from NodeSchema. Task creation is done through the related NodeSchema.
     """
 
-    name: str
+    id: str
     """Name of the Node."""
     schema: NodeSchema
     """Related NodeSchema."""
@@ -25,7 +25,7 @@ class Node:
 
     def __init__(
         self,
-        name: str,
+        id_: str,
         schema: NodeSchema,
     ):
         """Creates a new Node instance.
@@ -35,9 +35,9 @@ class Node:
         Args:
             schema: The node schema of the node from which the properties of the output and input adapters are
                 generated.
-            name: The name of the node.
+            id_: The name of the node.
         """
-        self.name = name
+        self.id = id_
         self.schema = schema
         self.input_adapters = []
 

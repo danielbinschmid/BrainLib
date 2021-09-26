@@ -15,8 +15,8 @@ class BasicSelectTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         # print input
         print("BasicSelectTask starts running")
         for variable in self.input_variables:
@@ -24,9 +24,9 @@ class BasicSelectTask(Task):
             print("The input for variable " + variable + " is " + str(inputs[variable]))
 
         if inputs["case"]:
-            return {"a": 5}, "x", []
+            return {"a": 5}, "x"
         else:
-            return {"a": 0, "b": "yo"}, None, []
+            return {"a": 0, "b": "yo"}, None
 
 
 class BasicSelectNode(NodeSchema):
@@ -51,9 +51,9 @@ class BasicStartTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        return {"a": 1, "b": False, "c": "bsc"}, None, []
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
+        return {"a": 1, "b": False, "c": "bsc"}, None
 
 
 class BasicStartNode(NodeSchema):
@@ -74,9 +74,9 @@ class DynamicStartTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-        return {"x": [1, 2, 3]}, None, []
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
+        return {"x": [1, 2, 3]}, None
 
 
 class DynamicStartNodeSchema(NodeSchema):
@@ -101,8 +101,8 @@ class SumIntsTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         print("AddIntsTask starts running")
         for variable in self.input_variables:
             assert isinstance(inputs[variable.identifier], variable.var_type)
@@ -113,11 +113,11 @@ class SumIntsTask(Task):
                 + str(inputs[variable.identifier])
             )
 
-        sum = 0
+        sum_ = 0
         assert isinstance(self.input_variables, List)
         for variable in self.input_variables:
-            sum += inputs[variable.identifier]
-        return {"sum": sum}, None, []
+            sum_ += inputs[variable.identifier]
+        return {"sum": sum_}, None
 
 
 class SumIntsNodeSchema(NodeSchema):
@@ -143,8 +143,8 @@ class PrintIntTask(Task):
         super().__init__(node)
 
     def run(
-        self, inputs: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
+        self, inputs: Dict[str, Any], result_acceptor: ResultAcceptor
+    ) -> Tuple[Dict[str, Any], Optional[str]]:
         assert len(inputs) == 1
         sum_ = 0
         for value in inputs.values():
@@ -154,7 +154,8 @@ class PrintIntTask(Task):
             else:
                 sum_ += value
             print(value)
-        return {}, None, [KeyResultMapping([], Result("sum", sum_, int))]
+        result_acceptor.add_result(sum=Param(sum_, int))
+        return {}, None
 
 
 class PrintIntNodeSchema(NodeSchema):

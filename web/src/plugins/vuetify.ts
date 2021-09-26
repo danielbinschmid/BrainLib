@@ -17,7 +17,7 @@ export default new Vuetify({
             dark: {
                 primary: "#0692FD",
                 accent: "#0692FD",
-                contrast: "#999999"
+                contrast: "#999999",
             },
         },
     },

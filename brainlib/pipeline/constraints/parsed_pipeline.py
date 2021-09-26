@@ -1,12 +1,21 @@
 from __future__ import annotations
 from typing import List, Dict, Tuple, Optional, Set, Iterable
-from .dynamic_split_marker import *
-from .select_marker import *
-from .parse_error import *
+from .dynamic_split_marker import DynamicSplitMarkerStack, DynamicSplitMarker
+from .select_marker import SelectMarker, SelectMarkerSetCollection, SelectMarkerSet
+from .parse_error import PipelineParseError, PipelinePart, PipelineParseErrorType
 from .parsed_node import ParsedNode
 from collections import deque
 import typing_utils
-from brainlib.pipeline import ConnectionType, Node, MetaPipeline, MetaNode
+from brainlib.pipeline import (
+    ConnectionType,
+    Node,
+    MetaPipeline,
+    MetaNode,
+    InputAdapter,
+    InputProperty,
+    Connection,
+)
+import copy
 
 
 class ParsedPipeline:
@@ -50,7 +59,9 @@ class ParsedPipeline:
         meta_pipeline_errors: List[PipelineParseError] = self._find_all_nodes(pipeline)
         if len(meta_pipeline_errors) > 0:
             return meta_pipeline_errors
-        self._check_inputs_are_valid()
+        input_errors = self._check_inputs_are_valid()
+        if len(input_errors) > 0:
+            return input_errors
         self.typing_errors = self._check_types()
         select_marker_errors = self._check_select_markers()
         if len(select_marker_errors) > 0:
@@ -243,7 +254,7 @@ class ParsedPipeline:
     @staticmethod
     def _find_meta_node_start_nodes(meta_node: MetaNode):
         """Finds all start nodes based on a MetaNode
-        Finds all nodes with 0 InputAdapters that are connected to
+        Finds all nodes without ingoing connections that are connected to
         the begin- or endNode of the meta_node, if they are part of this subpipeline
         Args:
             meta_node: The meta_node which contains the subpipeline
@@ -260,7 +271,10 @@ class ParsedPipeline:
             node_to_check = nodes_to_check.pop()
             if node_to_check not in found_nodes:
                 found_nodes.add(node_to_check)
-                if len(node_to_check.input_adapters) == 0:
+                if len(node_to_check.input_adapters) == 0 or all(
+                    len(input_adapter.connections) == 0
+                    for input_adapter in node_to_check.input_adapters
+                ):
                     start_nodes.append(node_to_check)
                 if node_to_check != meta_node.begin_node:
                     for input_adapter in node_to_check.input_adapters:
@@ -337,6 +351,17 @@ class ParsedPipeline:
         errors: List[PipelineParseError] = []
         for node in self.nodes.values():
             properties: Optional[Set[InputProperty]] = None
+            if (
+                len(node.node.input_adapters) == 0
+                and len(node.node.schema.input_variables) > 0
+            ):
+                errors.append(
+                    PipelineParseError(
+                        PipelineParseErrorType.MISSING_INPUT_ADAPTERS,
+                        "A node with a schema with at least one input property must have at least one InputAdapter",
+                        PipelinePart(nodes=[node.node]),
+                    )
+                )
             for input_adapter in node.node.input_adapters:
                 adapter_properties = {
                     prop for prop in input_adapter.properties.values()
