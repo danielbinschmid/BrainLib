@@ -82,7 +82,7 @@ export default class ExecutionsLayout extends Vue {
      * Getter for the page size
      */
     private get executionsPageSize(): number {
-        return this.$store.state.executionsPageSize;
+        return this.$store.state.persist.executionsPageSize;
     }
 
     /**

@@ -151,6 +151,9 @@ export default class Pagination extends Vue {
     @Prop()
     private orderings!: {name: string, order: (elements: any[]) => any[]}[]
 
+    /**
+     * Size of the page
+     */
     @PropSync("pageSize")
     private pageSizeProp!: number;
 

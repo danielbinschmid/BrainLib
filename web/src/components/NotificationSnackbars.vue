@@ -100,6 +100,29 @@ export default class NotificationSnackbars extends Vue {
     }
 
     /**
+     * Executed before mount
+     * Adds the cleanup handler
+     */
+    private beforeMount() {
+        window.addEventListener("beforeunload", this.cleanup);
+        this.$once("hook:beforeDestroy", () => {
+            window.removeEventListener("beforeunload", this.cleanup);
+        });
+    }
+
+    /**
+     * Closes all snackbars
+     */
+    private cleanup(): void {
+        for (const notification of this.snackbars) {
+            const definition = notification.definition;
+            if (definition.onClose != undefined) {
+                definition.onClose("exit");
+            }
+        }
+    }
+
+    /**
      * Adds the snackbar specified by the definition
      *
      * @param snackbar defines the snackbar to add

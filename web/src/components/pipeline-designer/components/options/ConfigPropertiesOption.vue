@@ -28,7 +28,7 @@
                                     v-on="on"
                                 >
                                     <v-icon>
-                                        mdi-delete
+                                        mdi-close-thick
                                     </v-icon>
                                 </v-btn>
                             </template>

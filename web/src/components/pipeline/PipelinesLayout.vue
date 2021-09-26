@@ -2,7 +2,7 @@
     <div>
         <pagination 
             title="Pipelines" 
-            :items="pipelines"
+            :items="currentPipelines"
             :stringify="stringifyPipeline"
             :orderings="pipelineOrderings"
             :pageSize.sync="pipelinesPageSize"
@@ -66,6 +66,14 @@ export default class PipelinesLayout extends Vue {
     //Pipeline variables in general
     private pipelines: Pipeline[] = [];
 
+    /**
+     * Non-deleted pipelines
+     */
+    private get currentPipelines(): Pipeline[] {
+        const pipelinesToDelete = this.$store.state.pipelinesToDelete as Record<string, any>;
+        return this.pipelines.filter(pipeline => !pipelinesToDelete[pipeline.id]);
+    }
+
     //Add Pipeline variables
     private addPipelineDialog = false;
 
@@ -95,8 +103,27 @@ export default class PipelinesLayout extends Vue {
      * Deletes the specified pipeline.
      */
     private async deletePipeline(pipeline: MetaPipelineSummary): Promise<void> {
-        await deleteMetaPipeline(pipeline.id);
-        this.pipelines = this.pipelines.filter(item => item != pipeline);
+        this.$store.commit("addPipelineToDelete", pipeline.id);
+        const store = this.$store;
+
+        this.$notifications.showNotification({
+            icon: "mdi-delete",
+            color: "warning",
+            text: `Deleted pipeline ${pipeline.id}`,
+            timeout: 10000,
+            buttons: [{
+                icon: "mdi-undo",
+                text: "Undo",
+                key: "undo"
+            }],
+            async onClose(action: string): Promise<void> {
+                if (action == "undo") {
+                    store.commit("removePipelineToDelete", pipeline.id);
+                } else {
+                    await deleteMetaPipeline(pipeline.id);
+                }
+            }
+        })
     }
 
     /**
@@ -121,7 +148,7 @@ export default class PipelinesLayout extends Vue {
      * Getter for the page size
      */
     private get pipelinesPageSize(): number {
-        return this.$store.state.pipelinesPageSize;
+        return this.$store.state.persist.pipelinesPageSize;
     }
 
     /**
