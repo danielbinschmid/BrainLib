@@ -313,14 +313,12 @@ export default class ComputePlotForm extends Vue {
     async formOnChangeQueryDataset(input: FormInput.IFormInput): Promise<void> {
         if (this.executionsInput != undefined) {
             if (this.executionsInput.model != undefined) {
-                console.log(this.executionsInput.model);
                 let dataFrame = await getDataframeById(
                     this.executionsInput.model as any
                 );
                 if (dataFrame != undefined) {
                     this.dataFrame = dataFrame;
                 }
-                console.log(this.dataFrame);
             }
         }
     }
@@ -354,13 +352,11 @@ export default class ComputePlotForm extends Vue {
      */
     @Watch("typeOfPlotOptions.model")
     selectFormType(): void {
-        console.log("start");
         if (this.dataFrame != undefined) {
             if (this.typeOfPlotOptions.model == PlotType.LINE_CHART) {
                 this.selectedFormInputs = form.getLineChartInputs(
                     this.dataFrame
                 );
-                console.log("end");
             } else if (this.typeOfPlotOptions.model == PlotType.BAR_CHART) {
                 this.selectedFormInputs = form.getBarChart(this.dataFrame);
             } else if (this.typeOfPlotOptions.model == PlotType.SCATTER_PLOT) {
@@ -474,9 +470,12 @@ export default class ComputePlotForm extends Vue {
     ): FormInput.IFormInput[] {
         let remainderParameters: FormInput.IFormInput[] = [];
         for (const inputRendererValue in inputRendererValues) {
-            const inputRendererValueList = Array.from(
+
+            let inputRendererValueList = Array.from(
                 inputRendererValues[inputRendererValue]
             );
+            inputRendererValueList = inputRendererValueList.filter(element => element != undefined);
+            
             remainderParameters.push(
                 FormInput.generateAutocomplete(
                     inputRendererValue,
@@ -568,6 +567,7 @@ export default class ComputePlotForm extends Vue {
                     metricColumns,
                     remainderConfig
                 );
+            this.remainderOptionList[indexRemainderOption].option = remainderOptions;
         }
     }
 
@@ -889,10 +889,18 @@ export default class ComputePlotForm extends Vue {
      * Checks if config alert should be shown to user.
      */
     remainderConfigAlertVisible(): boolean {
-        if (this.formInputs.default[0] != undefined) {
-            return this.formInputs.default[0].visible;
+        let visible = true;
+        for (const defaults of this.formInputs.default) {
+            if (defaults.model == "") {
+              visible = false;
+            }
         }
-        return false;
+        for (const otherMetric of this.formInputs.otherMetrics) {
+            if (otherMetric.model == "") {
+              visible = false;
+            }
+        }
+        return visible;
     }
 }
 </script>
