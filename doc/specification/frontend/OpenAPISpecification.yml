@@ -910,7 +910,7 @@ components:
               - type: array
                 items:
                   type: boolean
-        dataType: # Dictionary (string to string (enum values))
+        dataTypes: # Dictionary (string to string (enum values))
           type: object
           additionalProperties:
             type: string
