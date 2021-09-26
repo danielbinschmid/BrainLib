@@ -232,7 +232,6 @@ export default class ComputePlotForm extends Vue {
         }
       });
       this.executions = executions;
-
       this.executionsInput = FormInput.generateAutocomplete(
         "Execution ID",
         this.executions.map((execution) => {
@@ -841,7 +840,7 @@ export default class ComputePlotForm extends Vue {
    * Checks if config alert should be shown to user.
    */
   remainderConfigAlertVisible(): boolean {
-    if (this.formInputs != undefined){
+    if (this.formInputs.default[0] != undefined){
       return this.formInputs.default[0].visible;
     }
     return false;
