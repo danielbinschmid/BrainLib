@@ -25,7 +25,6 @@
 
         <plot-edit-view
             :activePlot="activePlot"
-            :dataFrame="exampleDataFrame"
             @closePlot="activePlot = null"
         />
     </div>
@@ -41,7 +40,7 @@ import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
 import Pagination from "../Pagination.vue";
-import { getSimpleExampleDataFrame } from "@/data/ExampleDataFrames";
+import { getSimpleExampleDataFrame } from "../../data/ExampleDataFrames";
 
 
 /**

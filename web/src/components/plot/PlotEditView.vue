@@ -45,7 +45,6 @@
 
                         <plot-renderer
                             :plot="activePlot"
-                            :dataFrame="dataFrame"
                         />
                     </v-card>
                 </div>
@@ -79,12 +78,6 @@ export default class PlotEditView extends Vue {
      */
     @Prop({ type: Object })
     activePlot!: IPlot;
-
-    /**
-     * Data frame containing the data for plot rendering.
-     */
-    @Prop()
-    dataFrame!: api.DataFrame;
 
     /**
      * Event closes the plots edit view.
