@@ -9,9 +9,13 @@
         <br />
 
         <v-container fluid>
-            <pagination :items="plots"
-            :orderings="orderings"
-            :stringify="stringifyPlot">
+            <pagination
+                title="Plots" 
+                :items="plots"
+                :orderings="orderings"
+                :stringify="stringifyPlot"
+                :pageSize.sync="plotsPageSize"
+            >
                 <template v-slot:default="{ item }">
                     <plot-card
                         :plot="item"
@@ -42,7 +46,6 @@ import PlotEditView from "./PlotEditView.vue";
 import Pagination from "../Pagination.vue";
 import { getSimpleExampleDataFrame } from "../../data/ExampleDataFrames";
 
-
 /**
  * Main component of the plots' layout for the Web UI.
  */
@@ -60,7 +63,13 @@ export default class PlotsLayout extends Vue {
     private activePlot: IPlot | null = null;
     private formData: Map<
         string,
-        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+        | DuplicateValueResolverResult
     > = new Map();
     /**
      * Available data for plot and input form rendering.
@@ -70,12 +79,12 @@ export default class PlotsLayout extends Vue {
     private readonly orderings = [
         {
             name: "Last updated",
-            order: (items: IPlot[]) => items
+            order: (items: IPlot[]) => items,
         },
-    ] 
+    ];
 
     private stringifyPlot(plot: IPlot): string {
-        return "empty string"
+        return "empty string";
     }
     /**
      * Getter for the plots' data.
@@ -95,7 +104,13 @@ export default class PlotsLayout extends Vue {
      */
     get getFormData(): Map<
         string,
-        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+        | DuplicateValueResolverResult
     > {
         return this.formData;
     }
@@ -120,11 +135,19 @@ export default class PlotsLayout extends Vue {
         });
     }
 
-
-    private onCompute(formData: Map<
-        string,
-        string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
-    >, dataFrame: api.DataFrame): void {
+    private onCompute(
+        formData: Map<
+            string,
+            | string
+            | number
+            | boolean
+            | string[]
+            | number[]
+            | boolean[]
+            | DuplicateValueResolverResult
+        >,
+        dataFrame: api.DataFrame
+    ): void {
         this.dataFrame = dataFrame;
         this.formData = formData;
     }
@@ -138,7 +161,13 @@ export default class PlotsLayout extends Vue {
     getPlotType(
         formData: Map<
             string,
-            string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
+            | string
+            | number
+            | boolean
+            | string[]
+            | number[]
+            | boolean[]
+            | DuplicateValueResolverResult
         >
     ): PlotType {
         let plotType: PlotType = PlotType.LINE_CHART;
@@ -165,7 +194,13 @@ export default class PlotsLayout extends Vue {
     getPlotName(
         formData: Map<
             string,
-            string | number | boolean | string[] | number[] | boolean[] | DuplicateValueResolverResult
+            | string
+            | number
+            | boolean
+            | string[]
+            | number[]
+            | boolean[]
+            | DuplicateValueResolverResult
         >
     ): string {
         return (
@@ -183,7 +218,7 @@ export default class PlotsLayout extends Vue {
             type: this.getPlotType(this.getFormData),
             minimized: false,
             data: this.getFormData,
-            dataFrame: this.dataFrame
+            dataFrame: this.dataFrame,
         });
     }
 
@@ -193,6 +228,20 @@ export default class PlotsLayout extends Vue {
     deletePlot(plot: IPlot): void {
         const arrayPosition = this.plots.indexOf(plot);
         this.plots.splice(arrayPosition, 1);
+    }
+
+    /**
+     * Getter for the page size
+     */
+    private get plotsPageSize(): number {
+        return this.$store.state.persist.plotsPageSize;
+    }
+
+    /**
+     * Setter for the page size
+     */
+    private set plotsPageSize(value: number) {
+        this.$store.commit("setPlotsPageSize", value);
     }
 }
 </script>
