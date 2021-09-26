@@ -74,12 +74,14 @@
                 </v-col>
               </v-row>
               <div>
-                <v-alert type="info" v-if="!remainderConfigInputAccepted()">
-                  Duplicate values have to be resolved before plot creation.
-                </v-alert>
-                <v-alert type="success" v-if="remainderConfigInputAccepted()">
-                  Duplicate values have been resolved properly.
-                </v-alert>
+                <div v-if="remainderConfigAlertVisible()">
+                  <v-alert type="info" v-if="!remainderConfigInputAccepted()">
+                    Duplicate values have to be resolved before plot creation.
+                  </v-alert>
+                  <v-alert type="success" v-if="remainderConfigInputAccepted()">
+                    Duplicate values have been resolved properly.
+                  </v-alert>
+                </div>
                 <v-row>
                   <v-col>
                     <input-renderer
@@ -830,6 +832,15 @@ export default class ComputePlotForm extends Vue {
     }
     return isAccepted;
   }
-  // -----------------------------------------------------
+  
+  /**
+   * Checks if config alert should be shown to user.
+   */
+  remainderConfigAlertVisible(): boolean {
+    if (this.formInputs[0] != undefined){
+      return this.formInputs[0].default.visible;
+    }
+    return false;
+  }
 }
 </script>
