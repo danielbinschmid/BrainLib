@@ -813,7 +813,6 @@ export default class ComputePlotForm extends Vue {
           );
         }
       }
->>>>>>> 421a19a905f9dd4260a20b3064e6c93b734e36fb
     }
 
     /**
