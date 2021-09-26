@@ -4,7 +4,6 @@ from collections.abc import Callable
 from .dsl_types import DSLType
 from copy import copy
 import brainlib.dsl as dsl
-import brainlib.dsl.core_functions as core_functions
 
 
 class DSLFunctionDef:
@@ -172,7 +171,7 @@ class DSLFunctionDef:
             permutation = list(key)
         else:
             permutation = [key]
-        return core_functions.Perm(self, permutation=permutation)
+        return dsl.Perm(self, permutation=permutation)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
