@@ -492,10 +492,13 @@ class MAPINumpy(
             List[OptionallyWeightedInternalVectorRef],
         ],
         dsl_function_def: DSLFunctionDef,
-    ) -> Tuple[InternalVectorRef, Tuple[
+    ) -> Tuple[
+        InternalVectorRef,
+        Tuple[
             List[OptionallyWeightedInternalVectorRef],
             List[OptionallyWeightedInternalVectorRef],
-        ]]:
+        ],
+    ]:
         assert isinstance(dsl_function_def, UnbundleInternal)
         """Resolves tuple overload with existing functionality."""
         (unnormalized_vector_refs, normalized_vector_refs) = input_argument
