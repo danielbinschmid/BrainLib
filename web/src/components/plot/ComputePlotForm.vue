@@ -133,7 +133,7 @@ import * as api from "../../data/api";
 import { getDataframeById, getAllPipelineExecutions } from "../../api";
 import { PlotType } from "../../data/PlotType";
 import { DataFrameEntry, DataFrameRow, toCases, DuplicateValueResolverResult, filterForSingleRemaindingConfig, filterForRemaindingConfigs, RemainderConfig } from "../../data/Plot";
-import { getSimpleExampleDataFrame, getExampleDataFrame, getExampleDataFrameTwoConfigCrossProducts } from "../../data/ExampleDataFrames";
+import { getSimpleExampleDataFrame, getExampleDataFrame, getExampleDataFrameTwoConfigCrossProducts, getSimpleExampleDataFrameTwoConfigCrossProducts } from "../../data/ExampleDataFrames";
 import { isUndefined } from "lodash";
 
 
@@ -159,9 +159,9 @@ export default class ComputePlotForm extends Vue {
     @Prop()
     isInSidebar!: boolean;
 
-    //private dataFrame: api.DataFrame = getExampleDataFrame();
-    private dataFrame: api.DataFrame = getExampleDataFrameTwoConfigCrossProducts();
-
+     private dataFrame: api.DataFrame = getExampleDataFrame();
+    //private dataFrame: api.DataFrame = getExampleDataFrameTwoConfigCrossProducts();
+    // private dataFrame: api.DataFrame = getSimpleExampleDataFrameTwoConfigCrossProducts();
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
