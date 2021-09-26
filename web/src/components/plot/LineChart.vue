@@ -12,20 +12,10 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop, Watch } from "vue-property-decorator";
-import {
-    Plot,
-    DataFrameEntry,
-    getRows,
-    DataFrameRow,
-    RemainderConfig,
-} from "../../data/Plot";
+import { Component, Prop } from "vue-property-decorator";
+import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../../data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
-import {
-    getSimpleExampleDataFrame,
-    getExampleDataFrame,
-} from "../../data/ExampleDataFrames";
 
 /**
  * Line chart example using apex chart
@@ -46,6 +36,9 @@ export default class LineChart extends Vue {
     @Prop()
     dataFrame!: api.DataFrame;
 
+    /**
+     * The padding for the plot.
+     */
     private padding = 30;
 
     /**
@@ -106,9 +99,8 @@ export default class LineChart extends Vue {
             },
             title: {
                 text: this.plot.data["Name of Plot"],
-                align: "left",
+                align: "center",
                 offsetY: this.padding,
-                offsetX: this.padding + 30,
             },
             grid: {
                 row: {
@@ -118,7 +110,6 @@ export default class LineChart extends Vue {
                 padding: {
                     top: this.padding,
                     right: this.padding,
-                    bottom: this.padding,
                     left: this.padding,
                 },
             },
@@ -170,20 +161,6 @@ export default class LineChart extends Vue {
     }
 
     /**
-     * Get the selected y-axis input.
-     *
-     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
-     */
-    private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
-        if (yAxisInput != undefined) {
-            return yAxisInput.toString();
-        } else {
-            return "undefined";
-        }
-    }
-
-    /**
      * Get the selected x-axis input.
      *
      * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
@@ -192,6 +169,20 @@ export default class LineChart extends Vue {
         let xAxisInput = this.plot.data["x-Axis Metric"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the selected y-axis input.
+     *
+     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
+     */
+    private getYAxisInput(): string {
+        let yAxisInput = this.plot.data["y-Axis Metric"];
+        if (yAxisInput != undefined) {
+            return yAxisInput.toString();
         } else {
             return "undefined";
         }

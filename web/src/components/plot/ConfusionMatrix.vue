@@ -56,7 +56,7 @@ export default class ConfusionMatrix extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            [{ entries: this.getRemainderConfigInput }]
+            [{ entries: this.getRemainderConfigInput() }]
         );
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
@@ -78,6 +78,18 @@ export default class ConfusionMatrix extends Vue {
                     this.$vuetify.theme.currentTheme.secondary?.toString(),
                 ],
             },
+            title: {
+                text: this.plot.data["Name of Plot"],
+                align: "center",
+                offsetY: 20,
+            },
+            grid: {
+                padding: {
+                    top: 10,
+                    right: 10,
+                    left: 10,
+                },
+            },
             colors: [this.$vuetify.theme.currentTheme.accent?.toString()],
             dataLabels: {
                 enabled: true,
@@ -89,22 +101,16 @@ export default class ConfusionMatrix extends Vue {
             },
             xaxis: {
                 type: "category",
+                title: {
+                    text: this.getXAxisInput(),
+                },
+            },
+            yaxis: {
+                title: {
+                    text: this.getYAxisInput(),
+                },
             },
         };
-    }
-
-    /**
-     * Get the selected y-axis input.
-     *
-     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
-     */
-    private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
-        if (yAxisInput != undefined) {
-            return yAxisInput.toString();
-        } else {
-            return "undefined";
-        }
     }
 
     /**
@@ -116,6 +122,20 @@ export default class ConfusionMatrix extends Vue {
         let xAxisInput = this.plot.data["x-Axis Metric"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the selected y-axis input.
+     *
+     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
+     */
+    private getYAxisInput(): string {
+        let yAxisInput = this.plot.data["y-Axis Metric"];
+        if (yAxisInput != undefined) {
+            return yAxisInput.toString();
         } else {
             return "undefined";
         }
@@ -138,7 +158,7 @@ export default class ConfusionMatrix extends Vue {
     /**
      * Get the data of the remainder config inputs.
      */
-    private get getRemainderConfigInput(): DataFrameEntry[] {
+    private getRemainderConfigInput(): DataFrameEntry[] {
         let remainderInput = this.plot.data["Duplicate value result"];
         if (remainderInput != undefined) {
             return remainderInput.result;
@@ -220,8 +240,9 @@ export default class ConfusionMatrix extends Vue {
             if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
                     x: rows.keys.entries[this.getXAxisInput()].value,
-                    y: rows.metrics.entries[this.getMetricToCompareInput()]
-                        .value,
+                    y:
+                        rows.metrics.entries[this.getMetricToCompareInput()]
+                            .value,
                 });
             }
         }

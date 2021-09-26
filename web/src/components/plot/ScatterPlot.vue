@@ -30,6 +30,11 @@ export default class ScatterPlot extends Vue {
     dataFrame!: DataFrame;
 
     /**
+     * The padding for the plot.
+     */
+    private padding = 30;
+
+    /**
      * Saves all series data in this variable.
      */
     private allSeriesData: {
@@ -60,6 +65,22 @@ export default class ScatterPlot extends Vue {
                     type: "xy",
                 },
             },
+            title: {
+                text: this.plot.data["Name of Plot"],
+                align: "center",
+                offsetY: this.padding,
+            },
+            grid: {
+                row: {
+                    colors: ["#f3f3f3", "transparent"], // takes an array which will be repeated on columns
+                    opacity: 0.5,
+                },
+                padding: {
+                    top: this.padding,
+                    right: this.padding,
+                    left: this.padding,
+                },
+            },
             xaxis: {
                 tickAmount: 10,
                 labels: {
@@ -67,25 +88,26 @@ export default class ScatterPlot extends Vue {
                         return parseFloat(val).toFixed(1);
                     },
                 },
+                title: {
+                    text: this.getXAxisInput(),
+                },
             },
             yaxis: {
                 tickAmount: 7,
+                title: {
+                    text: this.getYAxisInput(),
+                },
+            },
+            legend: {
+                show: true,
+                showForSingleSeries: true,
+                position: "top",
+                horizontalAlign: "right",
+                floating: true,
+                offsetY: 0,
+                offsetX: -20,
             },
         };
-    }
-
-    /**
-     * Get the selected y-axis input.
-     *
-     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
-     */
-    private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
-        if (yAxisInput != undefined) {
-            return yAxisInput.toString();
-        } else {
-            return "undefined";
-        }
     }
 
     /**
@@ -97,6 +119,20 @@ export default class ScatterPlot extends Vue {
         let xAxisInput = this.plot.data["x-Axis Metric"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the selected y-axis input.
+     *
+     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
+     */
+    private getYAxisInput(): string {
+        let yAxisInput = this.plot.data["y-Axis Metric"];
+        if (yAxisInput != undefined) {
+            return yAxisInput.toString();
         } else {
             return "undefined";
         }

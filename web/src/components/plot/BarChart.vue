@@ -30,11 +30,9 @@ export default class BarChart extends Vue {
     dataFrame!: DataFrame;
 
     /**
-     * Data frame which contains the needed data for rendering the plot.
+     * The padding for the plot.
      */
-    private remainderConfig: DataFrameEntry[] = [
-        { column: "c:encoding", value: "n-gram" },
-    ];
+    private padding = 30;
 
     /**
      * Saves all series data in this variable.
@@ -82,8 +80,41 @@ export default class BarChart extends Vue {
                 width: 2,
                 colors: ["transparent"],
             },
+            title: {
+                text: this.plot.data["Name of Plot"],
+                align: "center",
+                offsetY: this.padding,
+            },
+            grid: {
+                row: {
+                    colors: ["#f3f3f3", "transparent"], // takes an array which will be repeated on columns
+                    opacity: 0.5,
+                },
+                padding: {
+                    top: this.padding,
+                    right: this.padding,
+                    left: this.padding,
+                },
+            },
             xaxis: {
-                categories: this.xaxisCategories,
+                categories: this.xAxisCategories,
+                title: {
+                    text: this.getXAxisInput(),
+                },
+            },
+            yaxis: {
+                title: {
+                    text: this.getYAxisInput(),
+                },
+            },
+            legend: {
+                show: true,
+                showForSingleSeries: true,
+                position: "top",
+                horizontalAlign: "right",
+                floating: true,
+                offsetY: 0,
+                offsetX: -20,
             },
         };
     }
@@ -93,36 +124,24 @@ export default class BarChart extends Vue {
      *
      * @returns an array with categories
      */
-    private get xaxisCategories(): string[] {
+    private get xAxisCategories(): string[] {
         let categories: string[] = [];
 
-        const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
-            getRows(
-                this.dataFrame,
-                [this.getXAxisInput(), this.getYAxisInput()],
-                [this.getMetricToCompareInput()],
-                [{ entries: this.getRemainderConfigInput() }]
-            );
+        const filteredRows: {
+            keys: DataFrameRow;
+            metrics: DataFrameRow;
+        }[] = getRows(
+            this.dataFrame,
+            [this.getXAxisInput(), this.getYAxisInput()],
+            [this.getMetricToCompareInput()],
+            [{ entries: this.getRemainderConfigInput() }]
+        );
 
         for (const rows of filteredRows) {
             categories.push(rows.keys.entries[this.getXAxisInput()].value);
         }
 
         return categories;
-    }
-
-    /**
-     * Get the selected y-axis input.
-     *
-     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
-     */
-    private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
-        if (yAxisInput != undefined) {
-            return yAxisInput.toString();
-        } else {
-            return "undefined";
-        }
     }
 
     /**
@@ -134,6 +153,20 @@ export default class BarChart extends Vue {
         let xAxisInput = this.plot.data["x-Axis Metric"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the selected y-axis input.
+     *
+     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
+     */
+    private getYAxisInput(): string {
+        let yAxisInput = this.plot.data["y-Axis Metric"];
+        if (yAxisInput != undefined) {
+            return yAxisInput.toString();
         } else {
             return "undefined";
         }
@@ -177,23 +210,6 @@ export default class BarChart extends Vue {
         } else {
             return [];
         }
-    }
-
-    /**
-     * Get the type of the y-axis input.
-     *
-     * @returns the type of the y-axis input
-     */
-    private getYAxisType():
-        | "str"
-        | "int"
-        | "float"
-        | "bool"
-        | "List[str]"
-        | "List[int]"
-        | "List[float]"
-        | "List[bool]" {
-        return this.dataFrame.dataType[this.getYAxisInput()];
     }
 
     /**
@@ -246,13 +262,15 @@ export default class BarChart extends Vue {
     ): (number | null)[] {
         let seriesData: (number | null)[] = [];
 
-        const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
-            getRows(
-                this.dataFrame,
-                [this.getXAxisInput(), this.getYAxisInput()],
-                [this.getMetricToCompareInput()],
-                [{ entries: this.getRemainderConfigInput() }]
-            );
+        const filteredRows: {
+            keys: DataFrameRow;
+            metrics: DataFrameRow;
+        }[] = getRows(
+            this.dataFrame,
+            [this.getXAxisInput(), this.getYAxisInput()],
+            [this.getMetricToCompareInput()],
+            [{ entries: this.getRemainderConfigInput() }]
+        );
 
         for (const rows of filteredRows) {
             if (

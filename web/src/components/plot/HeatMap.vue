@@ -10,19 +10,9 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import {
-    Plot,
-    DataFrameEntry,
-    getRows,
-    DataFrameRow,
-    RemainderConfig,
-} from "../../data/Plot";
+import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../../data/Plot";
 import * as form from "../../components/plot/form";
 import * as api from "../../data/api";
-import {
-    getSimpleExampleDataFrame,
-    getExampleDataFrame,
-} from "../../data/ExampleDataFrames";
 
 @Component({
     name: "HeatMap",
@@ -46,123 +36,28 @@ export default class HeatMap extends Vue {
         data: { x: string; y: number }[];
     }[] = this.series;
 
+    /**
+     * Saves all rows filtered with the remainder config.
+     */
+    private filteredRows: {
+        keys: DataFrameRow;
+        metrics: DataFrameRow;
+    }[] = [];
+
     private get series(): {
         name: string;
         data: { x: string; y: number }[];
     }[] {
-        const xAxisColumn: string = this.plot.data["x-Axis Metric"] as string;
-        const yAxisColumn: string = this.plot.data["y-Axis Metric"] as string;
-        const metric: string = this.plot.data["Metric to Compare"] as string;
-        const dataFrame: api.DataFrame = this.dataFrame;
-        const duplicateResolver = this.plot.data["Duplicate value result"];
-        let remainderConfig: DataFrameEntry[] = [];
-        if (
-            typeof duplicateResolver == "object" &&
-            !Array.isArray(duplicateResolver)
-        ) {
-            // convert duplicate resolver into DataFrameEntry[] // get column by .label and value by .model
-            remainderConfig = duplicateResolver.result;
-        } else {
-            console.log("empty remainder config");
-        }
-        return this.getSeriesFromRemainderConfig(
-            dataFrame,
-            xAxisColumn,
-            yAxisColumn,
-            metric,
-            remainderConfig
+        this.filteredRows = getRows(
+            this.dataFrame,
+            [this.getXAxisInput(), this.getYAxisInput()],
+            [this.getMetricToCompareInput()],
+            [{ entries: this.getRemainderConfigInput }]
         );
-        // map data frame to all series data
-
-        // {keys: DataFrameEntry[], metrics: DataFrameEntry[]}[]
+        this.allSeriesData = this.getAllSeries();
+        return this.allSeriesData;
     }
 
-    private getSeriesFromRemainderConfig(
-        dataFrame: api.DataFrame,
-        xAxisColumn: string,
-        yAxisColumn: string,
-        metric: string,
-        remainderConfig: DataFrameEntry[]
-    ): {
-        name: string;
-        data: { x: string; y: number }[];
-    }[] {
-        let valuesToPlot: {
-            keys: DataFrameRow;
-            metrics: DataFrameRow;
-        }[] = getRows(
-            dataFrame,
-            [xAxisColumn, yAxisColumn],
-            [metric],
-            [{ entries: remainderConfig }]
-        );
-        console.log("VALUES TO PLOT");
-        console.log(valuesToPlot);
-        let seriesData: {
-            name: string;
-            data: { x: string; y: number }[];
-        }[] = [];
-        let dataArray: { x: string; y: number }[] = [];
-        while (valuesToPlot.length >= 1) {
-            let yAxisValue = String(
-                valuesToPlot[0].keys.entries[yAxisColumn].value
-            );
-            for (let valueToPlot of valuesToPlot) {
-                console.log(valueToPlot.keys.entries);
-            }
-            console.log("this is the yAxisValue: " + yAxisValue);
-            dataArray = [];
-            console.log(metric);
-            console.log(valuesToPlot[0].keys.entries);
-            if (
-                typeof valuesToPlot[0].metrics.entries[metric].value != "number"
-            ) {
-                console.log(valuesToPlot[0].metrics.entries[metric].value);
-                console.log(
-                    "unfortunately the metric to plot is not a number which is required for a heatmap"
-                );
-                break;
-            } else {
-                dataArray.push({
-                    x: String(valuesToPlot[0].keys.entries[xAxisColumn].value),
-                    y: valuesToPlot[0].metrics.entries[metric].value,
-                });
-                valuesToPlot.splice(0, 1);
-                // iterate through rows
-                var i = 0;
-
-                let indecesToBeRemoved: number[] = [];
-                for (let row of valuesToPlot) {
-                    console.log("//");
-                    console.log(String(row.keys.entries[yAxisColumn].value));
-                    console.log(String(row.keys.entries[xAxisColumn].value));
-                    console.log("//");
-                    if (
-                        String(row.keys.entries[yAxisColumn].value) ==
-                        yAxisValue
-                    ) {
-                        console.log(
-                            "this is the xAxisValue: " +
-                                String(row.keys.entries[xAxisColumn].value)
-                        );
-                        dataArray.push({
-                            x: String(row.keys.entries[xAxisColumn].value),
-                            y: row.metrics.entries[metric].value,
-                        });
-                        indecesToBeRemoved.push(i);
-                    }
-                    i++;
-                }
-                var numberOfRemoved = 0;
-                for (let index of indecesToBeRemoved) {
-                    valuesToPlot.splice(index - numberOfRemoved, 1);
-                    numberOfRemoved++;
-                }
-            }
-            seriesData.push({ name: yAxisValue, data: dataArray });
-        }
-        return seriesData;
-    }
     /**
      * Getter for the chart options.
      *
@@ -176,8 +71,20 @@ export default class HeatMap extends Vue {
             stroke: {
                 width: 1,
                 colors: [
-                    "this.$vuetify.theme.currentTheme.secondary?.toString()",
+                    this.$vuetify.theme.currentTheme.secondary?.toString(),
                 ],
+            },
+            title: {
+                text: this.plot.data["Name of Plot"],
+                align: "center",
+                offsetY: 20,
+            },
+            grid: {
+                padding: {
+                    top: 10,
+                    right: 10,
+                    left: 10,
+                },
             },
             colors: [this.$vuetify.theme.currentTheme.accent?.toString()],
             dataLabels: {
@@ -190,8 +97,153 @@ export default class HeatMap extends Vue {
             },
             xaxis: {
                 type: "category",
+                title: {
+                    text: this.getXAxisInput(),
+                },
+            },
+            yaxis: {
+                title: {
+                    text: this.getYAxisInput(),
+                },
             },
         };
+    }
+
+    /**
+     * Get the selected x-axis input.
+     *
+     * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
+     */
+    private getXAxisInput(): string {
+        let xAxisInput = this.plot.data["x-Axis Metric"];
+        if (xAxisInput != undefined) {
+            return xAxisInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the selected y-axis input.
+     *
+     * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
+     */
+    private getYAxisInput(): string {
+        let yAxisInput = this.plot.data["y-Axis Metric"];
+        if (yAxisInput != undefined) {
+            return yAxisInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the selected Metric to Compare input.
+     *
+     * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
+     */
+    private getMetricToCompareInput(): string {
+        let metricToCompareInput = this.plot.data["Metric to Compare"];
+        if (metricToCompareInput != undefined) {
+            return metricToCompareInput.toString();
+        } else {
+            return "undefined";
+        }
+    }
+
+    /**
+     * Get the data of the remainder config inputs.
+     */
+    private get getRemainderConfigInput(): DataFrameEntry[] {
+        let remainderInput = this.plot.data["Duplicate value result"];
+        if (remainderInput != undefined) {
+            return remainderInput.result;
+        } else {
+            return [];
+        }
+    }
+
+    /**
+     * Get the data frame column of the selected y-axis metric.
+     *
+     * @returns the data frame column of the selected y-axis metric
+     */
+    private getYAxisColumn(): (
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+    )[] {
+        return form.getColumn(this.dataFrame, this.getYAxisInput());
+    }
+
+    /**
+     * Get all series data.
+     *
+     * @returns a list of all series
+     */
+    private getAllSeries(): {
+        name: string;
+        data: { x: string; y: number }[];
+    }[] {
+        const allSeries: {
+            name: string;
+            data: { x: string; y: number }[];
+        }[] = [];
+
+        for (let col of form.filterDataNoDuplicates(this.getYAxisColumn())) {
+            if (col != undefined && col != "") {
+                allSeries.push(
+                    this.addSeries(col.toString(), this.getSeriesData(col))
+                );
+            }
+        }
+
+        return allSeries;
+    }
+
+    /**
+     * Generate a new series item.
+     *
+     * @param name of the series
+     * @param data of the series
+     * @returns a series
+     */
+    private addSeries(
+        name: string,
+        data: { x: string; y: number }[]
+    ): { name: string; data: { x: string; y: number }[] } {
+        return {
+            name: name,
+            data: data,
+        };
+    }
+
+    /**
+     * Get the data for a series by series name / yaxis value.
+     *
+     * @param value of the y-axis and name of the series
+     * @returns the data of a series
+     */
+    private getSeriesData(
+        value: string | number | boolean | string[] | number[] | boolean[]
+    ): { x: string; y: number }[] {
+        let seriesData: { x: string; y: number }[] = [];
+
+        for (const rows of this.filteredRows) {
+            if (rows.keys.entries[this.getYAxisInput()].value == value) {
+                seriesData.push({
+                    x: rows.keys.entries[this.getXAxisInput()].value,
+                    y:
+                        rows.metrics.entries[this.getMetricToCompareInput()]
+                            .value,
+                });
+            }
+        }
+
+        return seriesData;
     }
 }
 </script>
