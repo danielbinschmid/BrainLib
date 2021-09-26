@@ -5,37 +5,30 @@
             class="mb-3 mx-3"
         >
             <v-container>
-                <v-row>
-                    <v-flex
-                        grow
-                        class="mx-3 d-flex flex-nowrap"
-                        style="max-width: calc(100% - 85px)"
-                    >
-                        <v-text-field
-                            label="name"
-                            requiered
-                            v-model="variable.identifier"
-                        />
-                    </v-flex>
-                    <v-flex shrink class="mx-3 mt-4 d-flex flex-nowrap">
-                        <v-tooltip bottom>
-                            <template v-slot:activator="{ on, attrs }">
-                                <v-btn
-                                    icon
-                                    color="error"
-                                    @click="deleteVariable(idx)"
-                                    v-bind="attrs"
-                                    v-on="on"
-                                >
-                                    <v-icon>
-                                        mdi-close-thick
-                                    </v-icon>
-                                </v-btn>
-                            </template>
-                            <span>Delete</span>
-                        </v-tooltip>
-                    </v-flex>
-                </v-row>
+                <div class="name-container">
+                    <v-text-field
+                        label="name"
+                        requiered
+                        v-model="variable.identifier"
+                        class="name-text-field"
+                    />
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                icon
+                                @click="deleteVariable(idx)"
+                                v-bind="attrs"
+                                v-on="on"
+                                class="ml-2"
+                            >
+                                <v-icon>
+                                    mdi-close-thick
+                                </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>Delete</span>
+                    </v-tooltip>
+                </div>
                 <v-select
                     v-model="variable.type"
                     placeholder="type"
@@ -45,6 +38,7 @@
                     :paramType="variable.type"
                     v-model="variable.defaultValue"
                     class="input-box"
+                    label="default value"
                 />
             </v-container>
         </v-card>
@@ -149,5 +143,12 @@ export default class ConfigPropertiesOption extends Vue {
 .center-container {
     display: flex;
     justify-content: center;
+}
+.name-container {
+    display: flex;
+    align-items: center;
+}
+.name-text-field {
+    flex: 1 1 0px;
 }
 </style>
