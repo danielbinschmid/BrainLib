@@ -101,7 +101,7 @@ export default class BarChart extends Vue {
                 this.dataFrame,
                 [this.getXAxisInput(), this.getYAxisInput()],
                 [this.getMetricToCompareInput()],
-                [{ entries: this.remainderConfig }]
+                [{ entries: this.getRemainderConfigInput() }]
             );
 
         for (const rows of filteredRows) {
@@ -162,6 +162,18 @@ export default class BarChart extends Vue {
         let dependingInput = this.plot.data[this.getMetricToCompareInput()];
         if (dependingInput != undefined) {
             return dependingInput;
+        } else {
+            return [];
+        }
+    }
+
+    /**
+     * Get the data of the remainder config inputs.
+     */
+    private getRemainderConfigInput(): DataFrameEntry[] {
+        let remainderInput = this.plot.data["Duplicate value result"];
+        if (remainderInput != undefined) {
+            return remainderInput.result;
         } else {
             return [];
         }
@@ -239,7 +251,7 @@ export default class BarChart extends Vue {
                 this.dataFrame,
                 [this.getXAxisInput(), this.getYAxisInput()],
                 [this.getMetricToCompareInput()],
-                [{ entries: this.remainderConfig }]
+                [{ entries: this.getRemainderConfigInput() }]
             );
 
         for (const rows of filteredRows) {
@@ -247,9 +259,7 @@ export default class BarChart extends Vue {
                 rows.metrics.entries[this.getMetricToCompareInput()].value ==
                 value
             ) {
-                seriesData.push(
-                    rows.keys.entries[this.getYAxisInput()].value,
-                );
+                seriesData.push(rows.keys.entries[this.getYAxisInput()].value);
             }
         }
 

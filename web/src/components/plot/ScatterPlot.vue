@@ -38,13 +38,6 @@ export default class ScatterPlot extends Vue {
     }[] = this.getAllSeries();
 
     /**
-     * The remaining configuration to get a unique plot.
-     */
-    private remainderConfig: DataFrameEntry[] = [
-        { column: "c:encoding", value: "n-gram" },
-    ];
-
-    /**
      * Getter for the series.
      *
      * @returns the series
@@ -138,6 +131,18 @@ export default class ScatterPlot extends Vue {
     }
 
     /**
+     * Get the data of the remainder config inputs.
+     */
+    private getRemainderConfigInput(): DataFrameEntry[] {
+        let remainderInput = this.plot.data["Duplicate value result"];
+        if (remainderInput != undefined) {
+            return remainderInput.result;
+        } else {
+            return [];
+        }
+    }
+
+    /**
      * Get all series data.
      *
      * @returns a list of all seires
@@ -189,7 +194,7 @@ export default class ScatterPlot extends Vue {
                 this.dataFrame,
                 [this.getXAxisInput(), this.getYAxisInput()],
                 [this.getMetricToCompareInput()],
-                [{ entries: this.remainderConfig }]
+                [{ entries: this.getRemainderConfigInput() }]
             );
 
         for (const rows of filteredRows) {

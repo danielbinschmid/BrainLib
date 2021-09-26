@@ -31,24 +31,6 @@ export default class ConfusionMatrix extends Vue {
     dataFrame!: api.DataFrame;
 
     /**
-     * Data frame which contains the needed data for rendering the plot.
-     */
-    private remainderConfig: DataFrameEntry[] = [
-        {
-            column: "c:VSA",
-            value: "BSC",
-        },
-        {
-            column: "c:dimension",
-            value: 5000,
-        },
-        {
-            column: "c:encoding",
-            value: "n-gram",
-        },
-    ];
-
-    /**
      * Saves all series data in this variable.
      */
     private allSeriesData: {
@@ -74,7 +56,7 @@ export default class ConfusionMatrix extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            [{ entries: this.remainderConfig }]
+            [{ entries: this.getRemainderConfigInput }]
         );
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
@@ -150,6 +132,18 @@ export default class ConfusionMatrix extends Vue {
             return metricToCompareInput.toString();
         } else {
             return "undefined";
+        }
+    }
+
+    /**
+     * Get the data of the remainder config inputs.
+     */
+    private get getRemainderConfigInput(): DataFrameEntry[] {
+        let remainderInput = this.plot.data["Duplicate value result"];
+        if (remainderInput != undefined) {
+            return remainderInput.result;
+        } else {
+            return [];
         }
     }
 
