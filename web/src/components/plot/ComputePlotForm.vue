@@ -307,10 +307,10 @@ export default class ComputePlotForm extends Vue {
     /**
      * Calculates all options for specific remainder configs.
      * Collects all possible metric values.
-     * @param keyColumns
-     * @param metricColumns
-     * @param remainderConfig
-     * @returns
+     * @param keyColumns the key colums of the plot.
+     * @param metricColumns the metric columns of the plot.
+     * @param remainderConfig the RemainderConfig.
+     * @returns a remainderOption
      */
     calculateRemainderOptions(
         currentValues: string[],
@@ -376,7 +376,7 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
-     * Converts input renderer values to a IFormInput.
+     * Converts input renderer values to an IFormInput.
      * @params inputRendererValues
      * @returns
      */
@@ -414,12 +414,13 @@ export default class ComputePlotForm extends Vue {
           }
           i++;
         }
-
         return remainderParameters;
     }
 
     /**
-     * 
+     * Extracts the RemainderConfig from a remainderOption.
+     * @param remainderOption the remainderOption with the informations for the RemainderConfig.
+     * @returns the entries of the RemainderConfig
      */
     private remainderConfigFromRemainderOptions(remainderOption: FormInput.IFormInput[] | null): DataFrameEntry[] {
       let remainderConfig: DataFrameEntry[] = []
@@ -439,7 +440,8 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
-     * 
+     * Updates the remainder option with index indexRemainderOption of the remainderOptionList.
+     * @param indexRemainderOption the index of the remainder option.
      */
     calculateCurrentRemainderOptions(indexRemainderOption: number): void {
       const keyColumns: string[] = this.keyColumns;
@@ -471,7 +473,7 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
-     * 
+     * Checks, whether a new RemainderConfig is necessary and if yes, pushes a new RemainderOption to the RemainderOptionList.
      */
     private spawnNewRemainderConfig(): void {
       const keyColumns: string[] = this.keyColumns;
