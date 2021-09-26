@@ -72,12 +72,11 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
     keyColumns: string[],
     metricColumns: string[],
     remainderConfig: DataFrameEntry[]): api.DataFrame {
+
     const cases = toCases(recentDataFrame, keyColumns);
     const filteredData: api.DataFrame = {id: "1", data: [], dataType: {}}
     let ambiguousCaseFound = false;
     for (const [key, value] of cases) {
-        const keysForCase: DataFrameRow = {entries: {}}
-        const metricsForCase: DataFrameRow = {entries: {}}
         if (value.length > 1) {
             // ambiguous case
             let counter = 0;
@@ -105,38 +104,7 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
                     if (passed) {
                         // initialize row
                         const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-                        let dataType: string;
                         for (const key in rowEntry.entries) {
-                            switch(typeof(value[0].entries[key].value)) {
-                                case "bigint":
-                                    filteredData.dataType[value[0].entries[key].column] = "int";
-                                    break;
-                                case "boolean": 
-                                    filteredData.dataType[value[0].entries[key].column] = "bool";
-                                    break;
-                                case "function":
-                                    filteredData.dataType[value[0].entries[key].column] = "str";
-                                    console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                    break;
-                                case "number": 
-                                    filteredData.dataType[value[0].entries[key].column] = "float";
-                                    break;
-                                case "object":
-                                    filteredData.dataType[value[0].entries[key].column] = "str";
-                                    console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                    break; 
-                                case "string":
-                                    filteredData.dataType[value[0].entries[key].column] = "str";
-                                    break;
-                                case "symbol":
-                                    filteredData.dataType[value[0].entries[key].column] = "str";
-                                    console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                    break;
-                                case "undefined":
-                                    filteredData.dataType[value[0].entries[key].column] = "str";
-                                    console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                    break;
-                            }
                             row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
                         }
                         // push whole row
@@ -156,36 +124,6 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
                 // initialize row
             const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
             for (const key in value[0].entries) {
-                switch(typeof(value[0].entries[key].value)) {
-                    case "bigint":
-                        filteredData.dataType[value[0].entries[key].column] = "int";
-                        break;
-                    case "boolean": 
-                        filteredData.dataType[value[0].entries[key].column] = "bool";
-                        break;
-                    case "function":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break;
-                    case "number": 
-                        filteredData.dataType[value[0].entries[key].column] = "float";
-                        break;
-                    case "object":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break; 
-                    case "string":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        break;
-                    case "symbol":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break;
-                    case "undefined":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break;
-                }
                 row[value[0].entries[key].column] = value[0].entries[key].value            
             }
             // push whole row
@@ -194,13 +132,13 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
             //case has no rows, should not occur
         }
     }
+    filteredData.dataType = recentDataFrame.dataType;
     return filteredData;
 }
 
 
 /**
      * Removes all duplicate values according to the remainderConfig.
-     * TODO
      * @param keyColumns 
      * @param metricColumns 
      * @param remainderConfig 
@@ -216,8 +154,6 @@ export function filterForRemaindingConfigs(
     const filteredData: api.DataFrame = {id: "1", data: [], dataType: {}}
 
     for (const [key, value] of cases) {
-        const keysForCase: DataFrameRow = {entries: {}}
-        const metricsForCase: DataFrameRow = {entries: {}}
         if (value.length > 1) {
             // ambiguous case
             let counter = 0;
@@ -240,8 +176,6 @@ export function filterForRemaindingConfigs(
                     if (rowEntry.entries[metricColumnTitle].value === "" 
                         || rowEntry.entries[metricColumnTitle].value === undefined
                         || rowEntry.entries[metricColumnTitle].value === null) {
-                            console.log("metric is none")
-                            console.log(rowEntry.entries[metricColumnTitle].value);
                             passed = false;
                         }
                 } 
@@ -249,38 +183,7 @@ export function filterForRemaindingConfigs(
                 if (passed) {
                     // initialize row
                     const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-                    let dataType: string;
                     for (const key in rowEntry.entries) {
-                        switch(typeof(value[0].entries[key].value)) {
-                            case "bigint":
-                                filteredData.dataType[value[0].entries[key].column] = "int";
-                                break;
-                            case "boolean": 
-                                filteredData.dataType[value[0].entries[key].column] = "bool";
-                                break;
-                            case "function":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break;
-                            case "number": 
-                                filteredData.dataType[value[0].entries[key].column] = "float";
-                                break;
-                            case "object":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break; 
-                            case "string":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                break;
-                            case "symbol":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break;
-                            case "undefined":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break;
-                        }
                         row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
                     }
                     // push whole row
@@ -292,38 +195,7 @@ export function filterForRemaindingConfigs(
                 // push whole case
                 for (const rowEntry of value) {
                     const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-                    let dataType: string;
                     for (const key in rowEntry.entries) {
-                        switch(typeof(value[0].entries[key].value)) {
-                            case "bigint":
-                                filteredData.dataType[value[0].entries[key].column] = "int";
-                                break;
-                            case "boolean": 
-                                filteredData.dataType[value[0].entries[key].column] = "bool";
-                                break;
-                            case "function":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break;
-                            case "number": 
-                                filteredData.dataType[value[0].entries[key].column] = "float";
-                                break;
-                            case "object":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break; 
-                            case "string":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                break;
-                            case "symbol":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break;
-                            case "undefined":
-                                filteredData.dataType[value[0].entries[key].column] = "str";
-                                console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                                break;
-                        }
                         row[rowEntry.entries[key].column] = rowEntry.entries[key].value;
                     }
                     filteredData.data.push(row);
@@ -338,46 +210,15 @@ export function filterForRemaindingConfigs(
                 // initialize row
             const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
             for (const key in value[0].entries) {
-                switch(typeof(value[0].entries[key].value)) {
-                    case "bigint":
-                        filteredData.dataType[value[0].entries[key].column] = "int";
-                        break;
-                    case "boolean": 
-                        filteredData.dataType[value[0].entries[key].column] = "bool";
-                        break;
-                    case "function":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("FUNCTION IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break;
-                    case "number": 
-                        filteredData.dataType[value[0].entries[key].column] = "float";
-                        break;
-                    case "object":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("OBJECT IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break; 
-                    case "string":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        break;
-                    case "symbol":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("SYMBOL IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break;
-                    case "undefined":
-                        filteredData.dataType[value[0].entries[key].column] = "str";
-                        console.log("UNDEFINED IS NOT string | number | boolean | string[] | number[] | boolean[]")
-                        break;
-                }
                 row[value[0].entries[key].column] = value[0].entries[key].value            
             }
             // push whole row
-            
-
             filteredData.data.push(row)
         }else{
             //case has no rows, should not occur
         }
     }
+    filteredData.dataType = dataFrame.dataType;
     return filteredData;
 }
 
@@ -394,61 +235,18 @@ export function getRows(
     keyColumns: string[], // example above: ["a", "b"]
     metricColumns: string[], // example above: ["wrongs"]
     remainderConfigs: RemainderConfig[]): {keys: DataFrameRow, metrics: DataFrameRow}[] {
-        const cases = toCases(dataFrame, keyColumns);
+        const filteredDataFrame = filterForRemaindingConfigs(dataFrame, keyColumns, metricColumns, remainderConfigs);
         const extractedData: {keys: DataFrameRow, metrics: DataFrameRow}[] = []
-        for (const [key, value] of cases) {
-            const keysForCase: DataFrameRow = {entries: {}}
-            const metricsForCase: DataFrameRow = {entries: {}}
-            if (value.length > 1) {
-                // ambiguous case
-                const rowFound = false;
-                for (const rowEntry of value) {
-                    if (!rowFound) {
-                        // check whether rowEntry fulfills constraints of remainderConfig
-                        let passed = true;
-                        let remainderConfigValid = false;
-                        for (const remainderConfig of remainderConfigs) {
-                            if (vectorSimilar(rowEntry.entries, remainderConfig.entries)) {
-                                remainderConfigValid = true;
-                            }
-                        }
-                        if (!remainderConfigValid) {
-                            passed = false;
-                        }
-
-                        // check whether the metrics are not None
-                        for (const metricColumnTitle of metricColumns) {
-                            if (rowEntry.entries[metricColumnTitle].value == "" 
-                                || rowEntry.entries[metricColumnTitle].value == undefined
-                                || rowEntry.entries[metricColumnTitle].value == null) {
-                                    passed = false;
-                                }
-                        } 
-
-                        if (passed) {
-                            for (const keyColumnTitle of keyColumns) {
-                                keysForCase.entries[keyColumnTitle] = {column: rowEntry.entries[keyColumnTitle].column, value: rowEntry.entries[keyColumnTitle].value }
-                            }
-                            for (const metricColumnTitle of metricColumns) {
-                                if (rowEntry.entries)
-                                metricsForCase.entries[metricColumnTitle] = {column: rowEntry.entries[metricColumnTitle].column, value: rowEntry.entries[metricColumnTitle].value} 
-                            } 
-                        }
-                    }
-                }
-
-            } else if (value.length == 1){
-                // unambiguous case
-                for (const keyColumnTitle of keyColumns) {
-                    keysForCase.entries[keyColumnTitle] = {column: value[0].entries[keyColumnTitle].column, value: value[0].entries[keyColumnTitle].value }
-                }
-                for (const metricColumnTitle of metricColumns) {
-                    metricsForCase.entries[metricColumnTitle] = {column: value[0].entries[metricColumnTitle].column, value: value[0].entries[metricColumnTitle].value} 
-                } 
-            }else{
-                //case has no rows, should not occur
+        for (const row of filteredDataFrame.data){
+            const keys: DataFrameRow = {entries: {}};
+            const metrics: DataFrameRow = {entries: {}};
+            for (const keyColumn of keyColumns) {
+                keys.entries[keyColumn] = {column: keyColumn, value: row[keyColumn]};
             }
-            extractedData.push({keys: keysForCase, metrics: metricsForCase})
+            for (const metricColumn of metricColumns) {
+                metrics.entries[metricColumn] = {column: metricColumn, value: row[metricColumn]};
+            }
+            extractedData.push({keys: keys, metrics: metrics});
         }
         return extractedData;
     }
@@ -482,7 +280,6 @@ export function toCases(
 
         // caseValues consists of the row-entries of the key column
         let caseValuesID = "";
-
         let nullEntry = false;
 
         //iterate through the key columns and initialize caseValues

@@ -147,6 +147,7 @@ import { isUndefined } from "lodash";
     },
 })
 export default class ComputePlotForm extends Vue {
+  // ----------------------Properties---------------------
     /**
      * All assigned names of the plots.
      */
@@ -158,10 +159,11 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     isInSidebar!: boolean;
+  // -----------------------------------------------------
 
-     private dataFrame: api.DataFrame = getExampleDataFrame();
-    //private dataFrame: api.DataFrame = getExampleDataFrameTwoConfigCrossProducts();
-    // private dataFrame: api.DataFrame = getSimpleExampleDataFrameTwoConfigCrossProducts();
+  // ----------------------fields-------------------------
+    private dataFrame: api.DataFrame = getSimpleExampleDataFrameTwoConfigCrossProducts();
+
     private selectedFormInputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
@@ -169,6 +171,7 @@ export default class ComputePlotForm extends Vue {
         default: [],
         otherMetrics: [],
     };
+
     private typeOfPlotInput: FormInput.IFormInput =
         FormInput.generateAutocomplete(
             "Type of Plot",
@@ -176,6 +179,7 @@ export default class ComputePlotForm extends Vue {
             true,
             true
         );
+
     private nameInput: FormInput.IFormInput = FormInput.generateTextField(
         "Name of Plot",
         true,
@@ -184,6 +188,24 @@ export default class ComputePlotForm extends Vue {
 
     private executions: api.PipelineExecutionStatus[] | null = null;
 
+    private executionsInput: FormInput.IFormInput | null = null;
+
+    private dataFrameInput: FormInput.IFormInput =
+        FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
+
+    private duplicateResolvers: FormInput.IFormInput =
+        FormInput.generateAutocomplete(
+            "Available duplicate resolvers",
+            ["Remainder config", "Average"],
+            true,
+            true
+        );
+
+    private remainderOptionList: {option: FormInput.IFormInput[] | null}[]  = [{option: null}];
+  // -----------------------------------------------------
+
+
+  // ----------------------Events-------------------------
     async mounted(): Promise<void> {
       let executions = (await getAllPipelineExecutions())
       if (executions != undefined){
@@ -207,31 +229,80 @@ export default class ComputePlotForm extends Vue {
       }
     }
 
-    /*private executions: api.PipelineExecutionStatus[] = [
-      {
-        id: "1",
-        executionStatus: "Success",
-        dataFrameID: "1",
-        metaPipelineID: "1"
-      }
-    ];*/
+    /**
+     * Get the data for plot computation out of the form, only if
+     * all required inputs are filled out.
+     */
+    compute(): void {
+        //if (this.isFormComplete()) {
+        //  this.$emit("compute", this.typeOfPlotOptions.model);
+        //}{
+        if (this.remainderConfigInputAccepted()) {
+          this.$emit("compute", this.getFormData, this.dataFrame);
+        } else {
+          console.log("remainderConfigInputNotAccepted");
+        }
+        
+    }
 
-    private executionsInput: FormInput.IFormInput | null = null;
+    /**
+     * Adjust the form if the values change.
+     *
+     * @param input which value has changed
+     */
+    formOnChange(input: FormInput.IFormInput): void {
+        if (input.parent) {
+            FormInput.changeChildVisibility(input, this.formInputs);
+        }
+    }
 
-    private dataFrameInput: FormInput.IFormInput =
-        FormInput.generateAutocomplete("DataFrame", ["1"], true, true);
+    /**
+     * Adjust the duplicate form if the values change.
+     *
+     * @param input which value has changed
+     */
+    formOnChangeDuplicateResolver(input: FormInput.IFormInput): void {
+        if (input.model == "Remainder config") {
+          this.calculateCurrentRemainderOptions(0);
+        }
+    }
 
-    private duplicateResolvers: FormInput.IFormInput =
-        FormInput.generateAutocomplete(
-            "Available duplicate resolvers",
-            ["Remainder config", "Average"],
-            true,
-            true
-        );
+    /**
+     * Adjust the duplicate form if the values change.
+     *
+     * @param input which value has changed
+     */
+    formOnChangeRemainderConfigValue(input: FormInput.IFormInput, indexRemainderOption: number): void {
+        this.calculateCurrentRemainderOptions(indexRemainderOption);
+        this.spawnNewRemainderConfig();
+    }
 
-    private remainderOptions: FormInput.IFormInput[] | null = null;
 
-    private remainderOptionList: {option: FormInput.IFormInput[] | null}[]  = [{option: null}]
+    /**
+     * Changes the displayed form, depending on the selected type of plot.
+     */
+    @Watch("typeOfPlotOptions.model")
+    selectFormType(): void {
+        if (this.typeOfPlotOptions.model == PlotType.LINE_CHART) {
+            this.selectedFormInputs = form.getLineChartInputs(this.dataFrame);
+        } else if (this.typeOfPlotOptions.model == PlotType.BAR_CHART) {
+            this.selectedFormInputs = form.getBarChart(this.dataFrame);
+        } else if (this.typeOfPlotOptions.model == PlotType.SCATTER_PLOT) {
+            this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
+        } else if (this.typeOfPlotOptions.model == PlotType.HEAT_MAP) {
+            this.selectedFormInputs = form.getHeatMap(this.dataFrame);
+        } else if (this.typeOfPlotOptions.model == PlotType.CONFUSION_MATRIX) {
+            this.selectedFormInputs = form.getConfusionMatrix(this.dataFrame);
+        } else {
+            this.selectedFormInputs = {
+                default: [],
+                otherMetrics: [],
+            };
+        }
+    }
+  // -----------------------------------------------------
+
+  // -------------Remainder-Config-Methods----------------
     /**
      * Calculates all options for specific remainder configs.
      * Collects all possible metric values.
@@ -276,13 +347,6 @@ export default class ComputePlotForm extends Vue {
           [...dataFrameCaseData]
           .filter(([key, value]) => value.length > 1)
         );
-
-        for (const [key, value] of dataFrameCaseData) {
-          for (const keyColumn of keyColumns){
-            let columnValue = value[0].entries[keyColumn].value
-            let column = keyColumn
-          }
-        }
 
         dataFrame.data = dataFrame.data.filter(data => {
           let anyCaseMatches = false;
@@ -353,6 +417,9 @@ export default class ComputePlotForm extends Vue {
         return remainderParameters;
     }
 
+    /**
+     * 
+     */
     private remainderConfigFromRemainderOptions(remainderOption: FormInput.IFormInput[] | null): DataFrameEntry[] {
       let remainderConfig: DataFrameEntry[] = []
       if (remainderOption != undefined && remainderOption != null){
@@ -369,38 +436,26 @@ export default class ComputePlotForm extends Vue {
       }
       return remainderConfig
     }
+
+    /**
+     * 
+     */
     calculateCurrentRemainderOptions(indexRemainderOption: number): void {
-      let keyColumns: string[] = []
-      let metricColumns: string[] = []
-
-      for (const data of this.formInputs.default) {
-          if (data.visible) {
-              keyColumns.push(data.model as any);
-          }
-      }
-      for (const data of this.formInputs.otherMetrics) {
-          if (data.visible) {
-              metricColumns.push(data.model as any);
-          }
-      }
-
+      const keyColumns: string[] = this.keyColumns;
+      const metricColumns: string[] = this.metricColumns;
 
       let currentDataFrame = this.dataFrame;
-      let currentRemainderConfigs: RemainderConfig[] = []
-      for (let i = 0; i < this.remainderOptionList.length - 1; i++ ) {
-        const remainderConfig = this.remainderConfigFromRemainderOptions(this.remainderOptionList[i].option);
-        currentRemainderConfigs.push({entries: remainderConfig});
-        currentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
-      }
+      currentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, this.previousRemainderConfigs);
+
       const remainderConfig = this.remainderConfigFromRemainderOptions(this.remainderOptionList[this.remainderOptionList.length - 1].option);
       currentDataFrame = filterForSingleRemaindingConfig(currentDataFrame, keyColumns, metricColumns, remainderConfig);
 
       let currentValues: string[] = []
-
       const rem = this.remainderOptionList[indexRemainderOption].option;
       if (rem != undefined) {
         currentValues = rem.map((input) => input.model as any);
       }
+
       const remainderOptions: FormInput.IFormInput[] = this.calculateRemainderOptions(
           currentValues,
           currentDataFrame,
@@ -408,45 +463,26 @@ export default class ComputePlotForm extends Vue {
           metricColumns,
           remainderConfig,
       )
+
       if (this.remainderOptionList != undefined) {
         this.remainderOptionList[indexRemainderOption].option = remainderOptions
       }
     }
 
-
+    /**
+     * 
+     */
     private spawnNewRemainderConfig(): void {
-      let keyColumns: string[] = []
-      let metricColumns: string[] = []
-      for (const data of this.formInputs.otherMetrics) {
-          if (data.visible) {
-              metricColumns.push(data.model as any);
-          }
-      }
-      for (const data of this.formInputs.default) {
-        if (data.visible) {
-          keyColumns.push(data.model as any);
-        }
-      }
+      const keyColumns: string[] = this.keyColumns;
+      const metricColumns: string[] = this.metricColumns;
       let currentDataFrame = this.dataFrame;
-      let currentRemainderConfigs: RemainderConfig[] = []
-      for (let i = 0; i < this.remainderOptionList.length - 1; i++ ) {
-        const remainderConfig = this.remainderConfigFromRemainderOptions(this.remainderOptionList[i].option);
-        currentRemainderConfigs.push({entries: remainderConfig});
+      const previousRemainderConfigs: RemainderConfig[] = this.previousRemainderConfigs;
+      if (previousRemainderConfigs.length != 0) {
+        currentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, previousRemainderConfigs);
       }
-      console.log("DATA FRAME BEFORE FILTERING")
-      console.log(currentDataFrame);
-      if (currentRemainderConfigs.length != 0) {
-        currentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
-      }
-      console.log("DATA FRAME AFTER PRE-FILTERING")
-      console.log(currentDataFrame);
       const remainderConfig = this.remainderConfigFromRemainderOptions(this.remainderOptionList[this.remainderOptionList.length - 1].option);
       currentDataFrame = filterForSingleRemaindingConfig(currentDataFrame, keyColumns, metricColumns, remainderConfig);
-      console.log("DATA FRAME AFTER SINGLE-FILTERING");
-      console.log(currentDataFrame);
       const cases = toCases(currentDataFrame, keyColumns);
-      console.log("CASES")
-      console.log(cases);
       let singleFinishedMaybeSpawnNew = true;
       for (const [key, value] of cases){
           if (value.length > 1) {
@@ -454,81 +490,25 @@ export default class ComputePlotForm extends Vue {
           }
         }
       if (singleFinishedMaybeSpawnNew) {
-        console.log("SINGLE FINISHED MAYBE SPAWN NEW");
         let spawnNew = false;
-        currentRemainderConfigs.push({entries: this.remainderConfigFromRemainderOptions(this.remainderOptionList[this.remainderOptionList.length - 1].option)})
-        const allCurrentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
+        const allCurrentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, this.currentRemainderConfigs);
         const casesAll = toCases(allCurrentDataFrame, keyColumns);
-        console.log("CASESALL")
-        console.log(casesAll);
         for (const [key, value] of casesAll){
           if (value.length > 1) {
             spawnNew = true;
           }
         }
-        // SPAWN
         if (spawnNew) {
           this.remainderOptionList.push({option: null});
           this.calculateCurrentRemainderOptions(this.remainderOptionList.length - 1);
         }
-        
       }
     }
 
-    remainderConfigInputAccepted(): boolean {
-      let isAccepted = true;
-      let keyColumns: string[] = []
-      let metricColumns: string[] = []
+  // -----------------------------------------------------
 
-      for (const data of this.formInputs.otherMetrics) {
-          if (data.visible) {
-              metricColumns.push(data.model as any);
-          }
-      }
-      for (const data of this.formInputs.default) {
-        if (data.visible) {
-          keyColumns.push(data.model as any);
-        }
-      }
-      let currentRemainderConfigs: RemainderConfig[] = []
-      for (const remainderOptions of this.remainderOptionList ) {
-        const remainderConfig = this.remainderConfigFromRemainderOptions(remainderOptions.option);
-        currentRemainderConfigs.push({entries: remainderConfig});
-      }
-      console.log("CURRENT REMAINDER CONFIG");
-      console.log(currentRemainderConfigs);
-      const filteredDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
-      console.log("filered data frame");
-      console.log(filteredDataFrame);
-      const cases = toCases(filteredDataFrame, keyColumns);
-      for (const [key, value] of cases){
-        if (value.length > 1) {
-          isAccepted = false;
-        }
-      }
-      if (cases.size < toCases(this.dataFrame, keyColumns).size) {
-        isAccepted = false;
-      }
-      return isAccepted;
-    }
-
-    /**
-     * Get the data for plot computation out of the form, only if
-     * all required inputs are filled out.
-     */
-    compute(): void {
-        //if (this.isFormComplete()) {
-        //  this.$emit("compute", this.typeOfPlotOptions.model);
-        //}{
-        if (this.remainderConfigInputAccepted()) {
-          this.$emit("compute", this.getFormData, this.dataFrame);
-        } else {
-          console.log("remainderConfigInputNotAccepted");
-        }
-        
-    }
-
-    /**
+  // ----------------------Getter-------------------------
+  /**
      * Getter for the available form inputs and controls.
      *
      * @returns the default list and the list of other metrics
@@ -672,7 +652,6 @@ export default class ComputePlotForm extends Vue {
     {
       var result: any[] = []
       if (this.duplicateResolvers.model == "Remainder config") {
-        // TODO: return remainder config instead of this
         for (const remainderOption of this.remainderOptionList) {
           const remConfig: RemainderConfig = {entries: this.remainderConfigFromRemainderOptions(remainderOption.option)};
           result.push(remConfig);
@@ -683,63 +662,78 @@ export default class ComputePlotForm extends Vue {
         result as any,
       );
     }
+    /**
+     * Getter for the metric columns
+     */
+    private get metricColumns(): string[] {
+      let metricColumns: string[] = []
+
+      for (const data of this.formInputs.otherMetrics) {
+          if (data.visible) {
+              metricColumns.push(data.model as any);
+          }
+      }
+      return metricColumns;
+    }
 
     /**
-     * Adjust the form if the values change.
-     *
-     * @param input which value has changed
+     * Getter for all currently specified remainder configs
      */
-    formOnChange(input: FormInput.IFormInput): void {
-        if (input.parent) {
-            FormInput.changeChildVisibility(input, this.formInputs);
+    private get currentRemainderConfigs(): RemainderConfig[] {
+      let currentRemainderConfigs: RemainderConfig[] = []
+      for (const remainderOptions of this.remainderOptionList ) {
+        const remainderConfig = this.remainderConfigFromRemainderOptions(remainderOptions.option);
+        currentRemainderConfigs.push({entries: remainderConfig});
+      }
+      return currentRemainderConfigs;
+    }
+
+    /**
+     * Getter for all previously configured remainder configs
+     */
+    private get previousRemainderConfigs(): RemainderConfig[] {
+      let previousRemainderConfigs: RemainderConfig[] = []
+      for (let i = 0; i < this.remainderOptionList.length - 1; i++ ) {
+        const remainderConfig = this.remainderConfigFromRemainderOptions(this.remainderOptionList[i].option);
+        previousRemainderConfigs.push({entries: remainderConfig});
+      }
+      return previousRemainderConfigs;
+    }
+
+    /**
+     * Getter for the key columns
+     */
+    private get keyColumns(): string[] {
+      let keyColumns: string[] = [];
+      for (const data of this.formInputs.default) {
+        if (data.visible) {
+          keyColumns.push(data.model as any);
         }
+      }
+      return keyColumns;
     }
 
     /**
-     * Adjust the duplicate form if the values change.
-     *
-     * @param input which value has changed
+     * Getter, whether the remainder Configs result in a specification such that the data frame is resolved uniquely for 
      */
-    formOnChangeDuplicateResolver(input: FormInput.IFormInput): void {
-        //this.formOnChange(input);
-        if (input.model == "Remainder config") {
-          this.calculateCurrentRemainderOptions(0);
+    remainderConfigInputAccepted(): boolean {
+      let isAccepted = true;
+      const keyColumns = this.keyColumns;
+      const metricColumns: string[] = this.metricColumns;
+      const currentRemainderConfigs: RemainderConfig[] = this.currentRemainderConfigs;
+      const filteredDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, currentRemainderConfigs);
+      const cases = toCases(filteredDataFrame, keyColumns);
+      for (const [key, value] of cases){
+        if (value.length > 1) {
+          isAccepted = false;
         }
+      }
+      if (cases.size < toCases(this.dataFrame, keyColumns).size) {
+        isAccepted = false;
+      }
+      return isAccepted;
     }
-
-    /**
-     * Adjust the duplicate form if the values change.
-     *
-     * @param input which value has changed
-     */
-    formOnChangeRemainderConfigValue(input: FormInput.IFormInput, indexRemainderOption: number): void {
-        //this.formOnChange(input);
-        this.calculateCurrentRemainderOptions(indexRemainderOption);
-        this.spawnNewRemainderConfig();
-    }
-
-
-    /**
-     * Changes the displayed form, depending on the selected type of plot.
-     */
-    @Watch("typeOfPlotOptions.model")
-    selectFormType(): void {
-        if (this.typeOfPlotOptions.model == PlotType.LINE_CHART) {
-            this.selectedFormInputs = form.getLineChartInputs(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.BAR_CHART) {
-            this.selectedFormInputs = form.getBarChart(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.SCATTER_PLOT) {
-            this.selectedFormInputs = form.getScatterPlot(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.HEAT_MAP) {
-            this.selectedFormInputs = form.getHeatMap(this.dataFrame);
-        } else if (this.typeOfPlotOptions.model == PlotType.CONFUSION_MATRIX) {
-            this.selectedFormInputs = form.getConfusionMatrix(this.dataFrame);
-        } else {
-            this.selectedFormInputs = {
-                default: [],
-                otherMetrics: [],
-            };
-        }
-    }
+  // -----------------------------------------------------
+    
 }
 </script>
