@@ -137,6 +137,40 @@ export function filterForSingleRemaindingConfig(recentDataFrame: api.DataFrame,
 }
 
 
+export function metricPassed(row: DataFrameRow, metricColumns: string[]): boolean {
+    let metricPassed = true;
+    for (const metricColumnTitle of metricColumns)  {             
+        if (row.entries[metricColumnTitle].value === "" 
+            || row.entries[metricColumnTitle].value === undefined
+            || row.entries[metricColumnTitle].value === null) {
+                metricPassed = false;
+            }
+    } 
+    return metricPassed;
+}
+
+export function pushRowBasedOnRemainderConfig(dataFrame: api.DataFrame, rows: DataFrameRow[], remainderConfig: RemainderConfig, metricColumns: string[]): void {
+    for (const row of rows) {
+        if (vectorSimilar(row.entries, remainderConfig.entries) && metricPassed(row, metricColumns)) {
+            const rowDataFrame: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
+            for (const key in row.entries) {
+                rowDataFrame[row.entries[key].column] = row.entries[key].value            
+            }
+            dataFrame.data.push(rowDataFrame)
+        }
+    }
+}
+
+export function pushAll(dataFrame: api.DataFrame, rows: DataFrameRow[]): void {
+    for (const row of rows) {
+        const rowDataFrame: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
+        for (const key in row.entries) {
+            rowDataFrame[row.entries[key].column] = row.entries[key].value;
+        }
+        dataFrame.data.push(rowDataFrame);
+    }   
+}
+
 /**
      * Removes all duplicate values according to the remainderConfig.
      * @param keyColumns 
@@ -156,64 +190,35 @@ export function filterForRemaindingConfigs(
     for (const [key, value] of cases) {
         if (value.length > 1) {
             // ambiguous case
-            let counter = 0;
-            // iterates through rows
-            for (const rowEntry of value) {
-                    // check whether rowEntry fulfills constraints of remainderConfig
-                        // check whether rowEntry fulfills constraints of remainderConfig
-                let passed = true;
-                let remainderConfigValid = false;
-                for (const remainderConfig of remainderConfigs) {
-                    if (vectorSimilar(rowEntry.entries, remainderConfig.entries)) {
-                        remainderConfigValid = true;
-                    }
-                }
-                if (!remainderConfigValid) {
-                    passed = false;
-                }
-
-                for (const metricColumnTitle of metricColumns)  {                
-                    if (rowEntry.entries[metricColumnTitle].value === "" 
-                        || rowEntry.entries[metricColumnTitle].value === undefined
-                        || rowEntry.entries[metricColumnTitle].value === null) {
-                            passed = false;
+            let caseFound = false;
+            for (let configIndex = 0; configIndex < remainderConfigs.length; configIndex++) {
+                if (!caseFound) {
+                    let passedRows = 0;
+                    for (const row of value) {
+                        if (vectorSimilar(row.entries, remainderConfigs[configIndex].entries) && metricPassed(row, metricColumns)){
+                            passedRows++;
                         }
-                } 
-                // if passed, the function appends the row to the data frame rows
-                if (passed) {
-                    // initialize row
-                    const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-                    for (const key in rowEntry.entries) {
-                        row[rowEntry.entries[key].column] = rowEntry.entries[key].value            
                     }
-                    // push whole row
-                    counter++;
-                    filteredData.data.push(row)
-                }
-            }
-            if (counter == 0){
-                // push whole case
-                for (const rowEntry of value) {
-                    const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-                    for (const key in rowEntry.entries) {
-                        row[rowEntry.entries[key].column] = rowEntry.entries[key].value;
+                    if (passedRows == 0 && configIndex == remainderConfigs.length - 1) {
+                        // push all
+                        pushAll(filteredData, value);
+                    } else if(passedRows == 1) {
+                        // push and set push condition to false
+                        pushRowBasedOnRemainderConfig(filteredData, value, remainderConfigs[configIndex], metricColumns);
+                        caseFound = true;
+                    } else if(passedRows > 1 && configIndex == remainderConfigs.length - 1) {
+                        // push based on last remainder config
+                        pushRowBasedOnRemainderConfig(filteredData, value, remainderConfigs[configIndex], metricColumns);
                     }
-                    filteredData.data.push(row);
                 }
             }
 
+            if (remainderConfigs.length == 0) {
+                pushAll(filteredData, value);
+            }
         } else if (value.length == 1){
             // unambiguous case
-
-            // the data frame row is appended to the data frame rows
-            // if passed, the function appends the row to the data frame rows
-                // initialize row
-            const row: {[name: string]: string | number | boolean | string[] | number[] | boolean[]} = {}
-            for (const key in value[0].entries) {
-                row[value[0].entries[key].column] = value[0].entries[key].value            
-            }
-            // push whole row
-            filteredData.data.push(row)
+            pushAll(filteredData, value);
         }else{
             //case has no rows, should not occur
         }

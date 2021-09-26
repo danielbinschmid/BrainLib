@@ -206,6 +206,7 @@ export default class ComputePlotForm extends Vue {
 
 
   // ----------------------Events-------------------------
+
     async mounted(): Promise<void> {
       let executions = (await getAllPipelineExecutions())
       if (executions != undefined){
@@ -446,6 +447,8 @@ export default class ComputePlotForm extends Vue {
 
       let currentDataFrame = this.dataFrame;
       currentDataFrame = filterForRemaindingConfigs(this.dataFrame, keyColumns, metricColumns, this.previousRemainderConfigs);
+      console.log("DATA FRAME AFTER");
+      console.log(currentDataFrame);
 
       const remainderConfig = this.remainderConfigFromRemainderOptions(this.remainderOptionList[this.remainderOptionList.length - 1].option);
       currentDataFrame = filterForSingleRemaindingConfig(currentDataFrame, keyColumns, metricColumns, remainderConfig);
