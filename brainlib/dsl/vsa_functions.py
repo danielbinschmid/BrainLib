@@ -1,4 +1,5 @@
-from typing import Optional, Union
+from typing import Optional, Union, Tuple
+
 from .dsl_function import DSLFunctionDef
 from .dsl_types import (
     ArrayType,
@@ -8,11 +9,81 @@ from .dsl_types import (
     TupleType,
     VoidType,
     FloatType,
+    DSLType,
 )
 
 
-class Bind(DSLFunctionDef):
+class BindInternal(DSLFunctionDef):
     """
+    .. list-table::
+       :header-rows: 1
+
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - (Vector, Vector[])
+         - Binds an array of vectors and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
+         - Vector[]
+         - (UVector, Vector[])
+         - Binds an array of vectors
+       * - normalize=true and new_vector=true
+         - UVector[]
+         - (Vector, UVector[])
+         - Binds an array of unnormalized vectors and normalizes the result
+       * - normalize=false
+         - UVector[]
+         - (UVector, UVector[])
+         - Binds an array of unnormalized vectors, creates a new vector if new_vector
+    """
+
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
+    def __init__(
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
+    ):
+        self.normalize = normalize
+        self.new_vector = new_vector
+        output_type: Union[VectorType, UVectorType]
+        if normalize:
+            output_type = VectorType()
+        else:
+            output_type = UVectorType()
+        if new_vector:
+            io_configurations = [
+                _create_io_configuration(ArrayType(VectorType()), output_type),
+                _create_io_configuration(ArrayType(UVectorType()), output_type),
+            ]
+        else:
+            io_configurations = [
+                _create_io_configuration(ArrayType(output_type), output_type),
+            ]
+        super().__init__(
+            io_configurations,
+            input_argument,
+        )
+        self.check_composition(input_argument)
+
+
+def Bind(
+    input_argument: Optional[DSLFunctionDef] = None, normalize=False, new_vector=False
+) -> DSLFunctionDef:
+    """Creates a new BindInternal and only returns the first result
+
+    Args:
+        input_argument: The input argument for the function
+        normalize: Flag to specify if the output vector is normalized.
+        new_vector: Flag to manage initialization of new memory versus overwriting an existing vector.
+
     .. list-table::
        :header-rows: 1
 
@@ -24,42 +95,165 @@ class Bind(DSLFunctionDef):
          - Vector[]
          - Vector
          - Binds an array of vectors and normalizes the result, creates a new vector if new_vector
-       * - normalize=false
+       * - normalize=false and new_vector=true
          - Vector[]
          - UVector
-         - Binds an array of vectors, createa a new vector if new_vector
-       * - normalize=true
+         - Binds an array of vectors
+       * - normalize=true and new_vector=true
          - UVector[]
          - Vector
-         - Binds an array of unnormalized vectors and normalizes the result, creates a new vector if new_vector
+         - Binds an array of unnormalized vectors and normalizes the result
        * - normalize=false
          - UVector[]
          - UVector
          - Binds an array of unnormalized vectors, creates a new vector if new_vector
     """
+    return BindInternal(input_argument, normalize, new_vector)[0]
+
+
+class BundleInternal(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - (Vector, Vector[])
+         - Bundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false and new_vector=true
+         - Vector[]
+         - (UVector, Vector[])
+         - Bundles an array of vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
+         - UVector[]
+         - (Vector, UVector[])
+         - Bundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
+       * - normalize=false
+         - UVector[]
+         - (UVector, UVector[])
+         - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
+         - (UVector[], Vector[])
+         - (Vector, (UVector[], Vector[]))
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
+       * - normalize=false
+         - (UVector[], Vector[])
+         - (UVector, (UVector[], Vector[]))
+         - Bundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - (Vector, float)[]
+         - (Vector, (Vector, float)[])
+         - Bundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
+         - (Vector, float)[]
+         - (UVector, (Vector, float)[])
+         - Bundles an array of vector-weighting-pairs
+       * - normalize=true and new_vector=true
+         - (UVector, float)[]
+         - (Vector, (UVector, float)[])
+         - Bundles an array of unnormalized vector-weighting-pairs and normalizes the result
+       * - normalize=false
+         - (UVector, float)[]
+         - (UVector, (UVector, float)[])
+         - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
+       * - normalize=true and new_vector=true
+         - ((UVector, float)[], (Vector, float)[])
+         - (Vector, ((UVector, float)[], (Vector, float)[]))
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
+       * - normalize=false
+         - ((UVector, float)[], (Vector, float)[])
+         - (UVector, ((UVector, float)[], (Vector, float)[]))
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
+    """
+
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
 
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:
             output_type = UVectorType()
+        if new_vector:
+            io_configurations = [
+                _create_io_configuration(ArrayType(VectorType()), output_type),
+                _create_io_configuration(ArrayType(UVectorType()), output_type),
+                _create_io_configuration(
+                    ArrayType(TupleType(VectorType(), FloatType())), output_type
+                ),
+                _create_io_configuration(
+                    ArrayType(TupleType(UVectorType(), FloatType())), output_type
+                ),
+                _create_io_configuration(
+                    TupleType(ArrayType(UVectorType()), ArrayType(VectorType())),
+                    output_type,
+                ),
+                _create_io_configuration(
+                    TupleType(
+                        ArrayType(TupleType(UVectorType(), FloatType())),
+                        ArrayType(TupleType(VectorType(), FloatType())),
+                    ),
+                    output_type,
+                ),
+            ]
+
+        else:
+            io_configurations = [
+                _create_io_configuration(ArrayType(output_type), output_type),
+                _create_io_configuration(
+                    ArrayType(TupleType(output_type, FloatType())), output_type
+                ),
+            ]
+            if not normalize:
+                io_configurations.extend(
+                    [
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(UVectorType()), ArrayType(VectorType())
+                            ),
+                            output_type,
+                        ),
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(TupleType(UVectorType(), FloatType())),
+                                ArrayType(TupleType(VectorType(), FloatType())),
+                            ),
+                            output_type,
+                        ),
+                    ]
+                )
+
         super().__init__(
-            [
-                (ArrayType(VectorType()), output_type),
-                (TupleType(VectorType(), VectorType()), output_type),
-                (ArrayType(UVectorType()), output_type),
-                (TupleType(UVectorType(), UVectorType()), output_type),
-            ],
+            io_configurations,
             input_argument,
         )
         self.check_composition(input_argument)
 
 
-class Bundle(DSLFunctionDef):
-    """
+def Bundle(
+    input_argument: Optional[DSLFunctionDef] = None, normalize=False, new_vector=False
+) -> DSLFunctionDef:
+    """Creates a new BundleInternal and only returns the first result
+
+    Args:
+        input_argument: The input argument for the function
+        normalize: Flag to specify if the output vector is normalized.
+        new_vector: Flag to manage initialization of new memory versus overwriting an existing vector.
+
     .. list-table::
        :header-rows: 1
 
@@ -71,22 +265,22 @@ class Bundle(DSLFunctionDef):
          - Vector[]
          - Vector
          - Bundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=false
+       * - normalize=false and new_vector=true
          - Vector[]
          - UVector
-         - Bundles an array of vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+         - Bundles an array of vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
          - UVector[]
          - Vector
-         - Bundles an array of unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Bundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - UVector[]
          - UVector
          - Bundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - (UVector[], Vector[])
          - Vector
-         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Bundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
          - UVector
@@ -95,51 +289,70 @@ class Bundle(DSLFunctionDef):
          - (Vector, float)[]
          - Vector
          - Bundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
-       * - normalize=false
+       * - normalize=false and new_vector=true
          - (Vector, float)[]
          - UVector
-         - Bundles an array of vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true
+         - Bundles an array of vector-weighting-pairs
+       * - normalize=true and new_vector=true
          - (UVector, float)[]
          - Vector
-         - Bundles an array of unnormalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+         - Bundles an array of unnormalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - (UVector, float)[]
          - UVector
          - Bundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
-       * - normalize=true
+       * - normalize=true and new_vector=true
          - ((UVector, float)[], (Vector, float)[])
          - Vector
-         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+         - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
          - UVector
          - Bundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
+    return BundleInternal(input_argument, normalize, new_vector)[0]
+
+
+class PermutateInternal(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+
+       * - Input
+         - Output
+         - Description
+       * - Vector
+         - (Vector, Vector)
+         - Permutates a vector with the specified permutation one time, creates a new vector if new_vector
+       * - UVector
+         - UVector, UVector)
+         - Permutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector
+       * - (Vector, int)
+         - Vector, Vector)
+         - Permutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector
+       * - (UVector, int)
+         - (UVector, UVector)
+         - Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
+    """
+
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
 
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self, input_argument: Optional[DSLFunctionDef] = None, new_vector=False
     ):
-        output_type: Union[VectorType, UVectorType]
-        if normalize:
-            output_type = VectorType()
-        else:
-            output_type = UVectorType()
+        self.new_vector = new_vector
         super().__init__(
             [
-                (ArrayType(VectorType()), output_type),
-                (TupleType(VectorType(), VectorType()), output_type),
-                (ArrayType(UVectorType()), output_type),
-                (TupleType(UVectorType(), UVectorType()), output_type),
-                (TupleType(UVectorType(), VectorType()), output_type),
-                (TupleType(VectorType(), FloatType()), output_type),
-                (TupleType(UVectorType(), FloatType()), output_type),
+                _create_io_configuration(VectorType(), VectorType()),
+                _create_io_configuration(UVectorType(), UVectorType()),
                 (
-                    TupleType(
-                        ArrayType(TupleType(UVectorType(), FloatType())),
-                        ArrayType(TupleType(VectorType(), FloatType())),
-                    ),
-                    output_type,
+                    TupleType(VectorType(), IntType()),
+                    TupleType(VectorType(), VectorType()),
+                ),
+                (
+                    TupleType(UVectorType(), IntType()),
+                    TupleType(UVectorType(), UVectorType()),
                 ),
             ],
             input_argument,
@@ -147,8 +360,14 @@ class Bundle(DSLFunctionDef):
         self.check_composition(input_argument)
 
 
-class Permutate(DSLFunctionDef):
-    """
+def Permutate(
+    input_argument: Optional[DSLFunctionDef] = None, new_vector=False
+) -> DSLFunctionDef:
+    """Creates a new BundleInternal and only returns the first result
+
+    Args:
+        input_argument: The input argument for the function
+        new_vector: Flag to manage initialization of new memory versus overwriting an existing vector.
     .. list-table::
        :header-rows: 1
 
@@ -168,21 +387,10 @@ class Permutate(DSLFunctionDef):
          - UVector
          - Permutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
-
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__(
-            [
-                (VectorType(), VectorType()),
-                (UVectorType(), UVectorType()),
-                (TupleType(VectorType(), IntType()), VectorType()),
-                (TupleType(UVectorType(), IntType()), UVectorType()),
-            ],
-            input_argument,
-        )
-        self.check_composition(input_argument)
+    return PermutateInternal(input_argument, new_vector)[0]
 
 
-class Unbind(DSLFunctionDef):
+class UnbindInternal(DSLFunctionDef):
     """
     .. list-table::
        :header-rows: 1
@@ -193,44 +401,66 @@ class Unbind(DSLFunctionDef):
          - Description
        * - normalize=true
          - Vector[]
-         - Vector
-         - Unbinds all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector
-       * - normalize=false
+         - (Vector, Vector[])
+         - Unbinds an array of vectors and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
          - Vector[]
-         - UVector
-         - Unbinds all except the first vector from the first vector, createa a new vector if new_vector
-       * - normalize=true
+         - (UVector, Vector[])
+         - Unbinds an array of vectors
+       * - normalize=true and new_vector=true
          - UVector[]
-         - Vector
-         - Unbinds all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector
+         - (Vector, UVector[])
+         - Unbinds an array of unnormalized vectors and normalizes the result
        * - normalize=false
          - UVector[]
-         - UVector
-         - Unbinds all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector
+         - (UVector, UVector[])
+         - Unbinds an array of unnormalized vectors, creates a new vector if new_vector
     """
 
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:
             output_type = UVectorType()
+        if new_vector:
+            io_configurations = [
+                _create_io_configuration(ArrayType(VectorType()), output_type),
+                _create_io_configuration(ArrayType(UVectorType()), output_type),
+            ]
+        else:
+            io_configurations = [
+                _create_io_configuration(ArrayType(output_type), output_type),
+            ]
         super().__init__(
-            [
-                (ArrayType(VectorType()), output_type),
-                (TupleType(VectorType(), VectorType()), output_type),
-                (ArrayType(UVectorType()), output_type),
-                (TupleType(UVectorType(), UVectorType()), output_type),
-            ],
+            io_configurations,
             input_argument,
         )
         self.check_composition(input_argument)
 
 
-class Unbundle(DSLFunctionDef):
-    """
+def Unbind(
+    input_argument: Optional[DSLFunctionDef] = None, normalize=False, new_vector=False
+) -> DSLFunctionDef:
+    """Creates a new UnbindInternal and only returns the first result
+
+    Args:
+        input_argument: The input argument for the function
+        normalize: Flag to specify if the output vector is normalized.
+        new_vector: Flag to manage initialization of new memory versus overwriting an existing vector.
+
     .. list-table::
        :header-rows: 1
 
@@ -241,76 +471,264 @@ class Unbundle(DSLFunctionDef):
        * - normalize=true
          - Vector[]
          - Vector
-         - Unbundle all except the first vector from the first vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=false
+         - Unbinds an array of vectors and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
          - Vector[]
          - UVector
-         - Unbundle all except the first vector from the first vector, creates a new vector if new_vector, the weighting for each vector = 1
-       * - normalize=true
+         - Unbinds an array of vectors
+       * - normalize=true and new_vector=true
          - UVector[]
          - Vector
-         - Unbundle all except the first vector from the first vector (all unnormalized) and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - Unbinds an array of unnormalized vectors and normalizes the result
        * - normalize=false
          - UVector[]
          - UVector
-         - Unbundle all except the first vector from the first vector (all unnormalized), creates a new vector if new_vector, the weighting for each vector = 1
+         - Unbinds an array of unnormalized vectors, creates a new vector if new_vector
+    """
+    return UnbindInternal(input_argument, normalize, new_vector)[0]
+
+
+class UnbundleInternal(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+
+       * - Params
+         - Input
+         - Output
+         - Description
        * - normalize=true
+         - Vector[]
+         - (Vector, Vector[])
+         - Unbundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false and new_vector=true
+         - Vector[]
+         - (UVector, Vector[])
+         - Unbundles an array of vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
+         - UVector[]
+         - (Vector, UVector[])
+         - Unbundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
+       * - normalize=false
+         - UVector[]
+         - (UVector, UVector[])
+         - Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
          - (UVector[], Vector[])
-         - Vector
-         - Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+         - (Vector, (UVector[], Vector[]))
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
        * - normalize=false
          - (UVector[], Vector[])
-         - UVector
-         - Unbundle all normalized vectors and all except the first unnormalized vectors from the first unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+         - (UVector, (UVector[], Vector[]))
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1
        * - normalize=true
          - (Vector, float)[]
-         - Vector
-         - Unbundle all except the first vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector
-       * - normalize=false
+         - (Vector, (Vector, float)[])
+         - Unbundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
          - (Vector, float)[]
-         - UVector
-         - Unbundle all except the first vector-weighting-pairs from the first one, creates a new vector if new_vector
-       * - normalize=true
+         - (UVector, (Vector, float)[])
+         - Unbundles an array of vector-weighting-pairs
+       * - normalize=true and new_vector=true
          - (UVector, float)[]
-         - Vector
-         - Unbundle all except the first unnormalized vector-weighting-pairs from the first one and normalizes the result, creates a new vector if new_vector
+         - (Vector, (UVector, float)[])
+         - Unbundles an array of unnormalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - (UVector, float)[]
-         - UVector
-         - Unbundle all except the first unnormalized vector-weighting-pairs from the first one, creates a new vector if new_vector
-       * - normalize=true
+         - (UVector, (UVector, float)[])
+         - Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
+       * - normalize=true and new_vector=true
          - ((UVector, float)[], (Vector, float)[])
-         - Vector
-         - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one and normalizes the result, creates a new vector if new_vector
+         - (Vector, ((UVector, float)[], (Vector, float)[]))
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
        * - normalize=false
          - ((UVector, float)[], (Vector, float)[])
-         - UVector
-         - Unbundle all normalized vector-weighting-paris and all except the first unnormalized vector-weighting-paris from the first one, creates a new vector if new_vector
+         - (UVector, ((UVector, float)[], (Vector, float)[]))
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
     """
 
+    normalize: bool
+    """Flag to specify if the output vector is normalized."""
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
     def __init__(
-        self, input_argument: Optional[DSLFunctionDef] = None, normalize=False
+        self,
+        input_argument: Optional[DSLFunctionDef] = None,
+        normalize=False,
+        new_vector=False,
     ):
+        self.normalize = normalize
+        self.new_vector = new_vector
         output_type: Union[VectorType, UVectorType]
         if normalize:
             output_type = VectorType()
         else:
             output_type = UVectorType()
-        super().__init__(
-            [
-                (ArrayType(VectorType()), output_type),
-                (TupleType(VectorType(), VectorType()), output_type),
-                (ArrayType(UVectorType()), output_type),
-                (TupleType(UVectorType(), UVectorType()), output_type),
-                (TupleType(UVectorType(), VectorType()), output_type),
-                (TupleType(VectorType(), FloatType()), output_type),
-                (TupleType(UVectorType(), FloatType()), output_type),
-                (
+        if new_vector:
+            io_configurations = [
+                _create_io_configuration(ArrayType(VectorType()), output_type),
+                _create_io_configuration(ArrayType(UVectorType()), output_type),
+                _create_io_configuration(
+                    ArrayType(TupleType(VectorType(), FloatType())), output_type
+                ),
+                _create_io_configuration(
+                    ArrayType(TupleType(UVectorType(), FloatType())), output_type
+                ),
+                _create_io_configuration(
+                    TupleType(ArrayType(UVectorType()), ArrayType(VectorType())),
+                    output_type,
+                ),
+                _create_io_configuration(
                     TupleType(
                         ArrayType(TupleType(UVectorType(), FloatType())),
                         ArrayType(TupleType(VectorType(), FloatType())),
                     ),
                     output_type,
+                ),
+            ]
+
+        else:
+            io_configurations = [
+                _create_io_configuration(ArrayType(output_type), output_type),
+                _create_io_configuration(
+                    ArrayType(TupleType(output_type, FloatType())), output_type
+                ),
+            ]
+            if not normalize:
+                io_configurations.extend(
+                    [
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(UVectorType()), ArrayType(VectorType())
+                            ),
+                            output_type,
+                        ),
+                        _create_io_configuration(
+                            TupleType(
+                                ArrayType(TupleType(UVectorType(), FloatType())),
+                                ArrayType(TupleType(VectorType(), FloatType())),
+                            ),
+                            output_type,
+                        ),
+                    ]
+                )
+        super().__init__(
+            io_configurations,
+            input_argument,
+        )
+        self.check_composition(input_argument)
+
+
+def Unbundle(
+    input_argument: Optional[DSLFunctionDef] = None, normalize=False, new_vector=False
+) -> DSLFunctionDef:
+    """Creates a new UnbundleInternal and only returns the first result
+
+    Args:
+        input_argument: The input argument for the function
+        normalize: Flag to specify if the output vector is normalized.
+        new_vector: Flag to manage initialization of new memory versus overwriting an existing vector.
+
+    .. list-table::
+       :header-rows: 1
+
+       * - Params
+         - Input
+         - Output
+         - Description
+       * - normalize=true
+         - Vector[]
+         - Vector
+         - Unbundles an array of vector and normalizes the result, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=false and new_vector=true
+         - Vector[]
+         - UVector
+         - Unbundles an array of vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
+         - UVector[]
+         - Vector
+         - Unbundles an array of unnormalized vector and normalizes the result, the weighting for each vector = 1
+       * - normalize=false
+         - UVector[]
+         - UVector
+         - Unbundles an array of unnormalized vector, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true and new_vector=true
+         - (UVector[], Vector[])
+         - Vector
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors and normalizes the result, the weighting for each vector = 1
+       * - normalize=false
+         - (UVector[], Vector[])
+         - UVector
+         - Unbundles an array of unnormalized vectors and an array of normalized vectors, creates a new vector if new_vector, the weighting for each vector = 1
+       * - normalize=true
+         - (Vector, float)[]
+         - Vector
+         - Unbundles an array of vector-weighting-pairs and normalizes the result, creates a new vector if new_vector
+       * - normalize=false and new_vector=true
+         - (Vector, float)[]
+         - UVector
+         - Unbundles an array of vector-weighting-pairs
+       * - normalize=true and new_vector=true
+         - (UVector, float)[]
+         - Vector
+         - Unbundles an array of unnormalized vector-weighting-pairs and normalizes the result
+       * - normalize=false
+         - (UVector, float)[]
+         - UVector
+         - Unbundles an array of unnormalized vector-weighting-pairs, creates a new vector if new_vector
+       * - normalize=true and new_vector=true
+         - ((UVector, float)[], (Vector, float)[])
+         - Vector
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs and normalizes the result
+       * - normalize=false
+         - ((UVector, float)[], (Vector, float)[])
+         - UVector
+         - Unbundles an array of unnormalized vector-weighting-pairs and an array of normalized vector-weighting-pairs, creates a new vector if new_vector
+    """
+    return UnbundleInternal(input_argument, normalize, new_vector)[0]
+
+
+class UnpermutateInternal(DSLFunctionDef):
+    """
+    .. list-table::
+       :header-rows: 1
+
+       * - Input
+         - Output
+         - Description
+       * - Vector
+         - (Vector, Vector)
+         - Unpermutates a vector with the specified permutation one time, creates a new vector if new_vector
+       * - UVector
+         - (UVector, UVector)
+         - Unpermutates an unnormalized vector with the specified permutation one time, creates a new vector if new_vector
+       * - (Vector, int)
+         - Vector, Vector)
+         - Unpermutates a vector with the specified permutation a given amount of times, creates a new vector if new_vector
+       * - (UVector, int)
+         - (UVector, UVector)
+         - Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
+    """
+
+    new_vector: bool
+    """Flag to manage initialization of new memory versus overwriting an existing vector."""
+
+    def __init__(
+        self, input_argument: Optional[DSLFunctionDef] = None, new_vector=False
+    ):
+        self.new_vector = new_vector
+        super().__init__(
+            [
+                _create_io_configuration(VectorType(), VectorType()),
+                _create_io_configuration(UVectorType(), UVectorType()),
+                (
+                    TupleType(VectorType(), IntType()),
+                    TupleType(VectorType(), VectorType()),
+                ),
+                (
+                    TupleType(UVectorType(), IntType()),
+                    TupleType(UVectorType(), UVectorType()),
                 ),
             ],
             input_argument,
@@ -318,8 +736,14 @@ class Unbundle(DSLFunctionDef):
         self.check_composition(input_argument)
 
 
-class Unpermutate(DSLFunctionDef):
-    """
+def Unpermutate(
+    input_argument: Optional[DSLFunctionDef] = None, new_vector=False
+) -> DSLFunctionDef:
+    """Creates a new BundleInternal and only returns the first result
+
+    Args:
+        input_argument: The input argument for the function
+        new_vector: Flag to manage initialization of new memory versus overwriting an existing vector.
     .. list-table::
        :header-rows: 1
 
@@ -339,43 +763,42 @@ class Unpermutate(DSLFunctionDef):
          - UVector
          - Unpermutates an unnormalized vector with the specified permutation a permutation the given amount of times, creates a new vector if new_vector
     """
-
-    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
-        super().__init__(
-            [
-                (VectorType(), VectorType()),
-                (UVectorType(), UVectorType()),
-                (TupleType(VectorType(), IntType()), VectorType()),
-                (TupleType(UVectorType(), IntType()), UVectorType()),
-            ],
-            input_argument,
-        )
-        self.check_composition(input_argument)
+    return UnpermutateInternal(input_argument, new_vector)[0]
 
 
 class Normalize(DSLFunctionDef):
-    """Normalizes a vector, creates a new vector if new_vector."""
+    """Normalizes an unnormalized vector, returns the the normalized and the original vector."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
-            [(VectorType(), VectorType()), (UVectorType(), VectorType())],
+            [(UVectorType(), TupleType(VectorType(), UVectorType()))],
             input_argument,
         )
         self.check_composition(input_argument)
 
 
-class CalcSimilarity(DSLFunctionDef):
+class CalcSimilarityInternal(DSLFunctionDef):
     """Calculates the similarity between two vectors, returns a normalized similarity (0 if orthogonal, 1 if identical, -1 if inverse)."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
             [
-                (TupleType(VectorType(), VectorType()), FloatType()),
-                (TupleType(UVectorType(), UVectorType()), FloatType()),
+                (
+                    TupleType(VectorType(), VectorType()),
+                    TupleType(FloatType(), TupleType(VectorType(), VectorType())),
+                ),
+                (
+                    TupleType(UVectorType(), UVectorType()),
+                    TupleType(FloatType(), TupleType(UVectorType(), UVectorType())),
+                ),
             ],
             input_argument,
         )
         self.check_composition(input_argument)
+
+
+def CalcSimilarity(input_argument: Optional[DSLFunctionDef] = None):
+    return CalcSimilarityInternal(input_argument)[0]
 
 
 class RandomVector(DSLFunctionDef):
@@ -385,7 +808,7 @@ class RandomVector(DSLFunctionDef):
         super().__init__([(VoidType(), VectorType())], input_argument)
         self.check_composition(input_argument)
 
-    def check_composition(input_argument):
+    def check_composition(self, input_argument: Optional[DSLFunctionDef]):
         """
         Raises:
             Exception: Input needs to be specified for RandomVector.
@@ -395,7 +818,7 @@ class RandomVector(DSLFunctionDef):
 
 
 class SetVector(DSLFunctionDef):
-    """Sets a vector to the value of another vector, returns both vectors."""
+    """Sets second vector to the value of the first vector argument, returns both vectors."""
 
     def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
         super().__init__(
@@ -426,3 +849,27 @@ class Copy(DSLFunctionDef):
             input_argument,
         )
         self.check_composition(input_argument)
+
+
+class BundleIdentityVector(DSLFunctionDef):
+    """Creates the Bundle identity vector"""
+
+    def __init__(self, input_argument: Optional[DSLFunctionDef] = None):
+        super().__init__([(VoidType(), UVectorType())], input_argument)
+
+
+def _create_io_configuration(
+    input_type: DSLType, output_type: DSLType
+) -> Tuple[DSLType, DSLType]:
+    """Creates a new io_configuration
+
+    Input type remains the same, output type is a tuple of input_type and output_type
+
+    Args:
+        input_type: The input type of the io_configuration
+        output_type: The first part of the output type of the io_configuration
+
+    Returns:
+        The newly created io_configuration
+    """
+    return input_type, TupleType(output_type, input_type)

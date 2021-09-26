@@ -30,8 +30,7 @@ def test_nested_serialization():
     config = MockVSAConfig()
     vsa = MockVSA(implementations, config)
     vsa.value = "TestVSA"
-    plugin = vsa.create_plugin(MockVSAPluginConfig())
-    plugin.value = "TestPlugin"
+    vsa.create_plugin(MockVSAPluginConfig("TestPlugin"))
 
     data = vsa.getstate()
 
@@ -43,8 +42,6 @@ def test_nested_serialization():
     assert data.plugins[0].value == "TestPlugin"
 
     assert new_vsa.value == "TestVSA"
-    assert len(new_vsa.plugins) == 1
-    assert new_vsa.plugins[0].value == "TestPlugin"
 
 
 def test_setstate_has_plugins():
