@@ -18,8 +18,7 @@
 import Vue from "vue";
 import { Component, Watch, Prop } from "vue-property-decorator";
 import ConfigureTemplate from "../components/pipeline-configuration/ConfigureTemplate.vue";
-import {ConfigType } from '@/data/ConfigData';
-import {MetaNode, ConfigParam } from '@/data/ConfigData';
+import {MetaNode, ConfigParam, ConfigType, convert} from '@/data/ConfigData';
 import * as api from "@/data/api";
 import { getMetaPipelineConfigSchema } from "@/api";
 @Component({
@@ -46,46 +45,7 @@ export default class Configure extends Vue {
             let params: ConfigParam[] = []
             
             for (let paramId of Object.keys(nodeSchema.configSchema)){
-                let convertedType: ConfigType;
-                switch(nodeSchema.configSchema[paramId].type) { 
-                    case "int": { 
-                        convertedType = ConfigType.INT
-                        break; 
-                    } 
-                    case "str": {
-                        convertedType = ConfigType.STRING
-                        break;
-                    } 
-                    case "float": { 
-                        convertedType = ConfigType.FLOAT
-                        break;
-                    } 
-                    case "bool": { 
-                        convertedType = ConfigType.BOOL
-                        break; 
-                    } 
-                    case "List[int]": { 
-                        convertedType = ConfigType.INTLIST
-                        break; 
-                    } 
-                    case "List[str]": {
-                        convertedType = ConfigType.STRINGLIST
-                        break;
-                    } 
-                    case "List[float]": { 
-                        convertedType = ConfigType.FLOATLIST
-                        break;
-                    } 
-                    case "List[bool]": { 
-                        convertedType = ConfigType.BOOLLIST
-                        break; 
-                    } 
-                    default: { 
-                        //TODO: raise error
-                        console.log("ERROR: type not specified.")
-                        convertedType = ConfigType.BOOL
-                    } 
-                }    
+                let convertedType: ConfigType = convert(nodeSchema.configSchema[paramId].type);
                 params.push({paramId: nodeSchema.configSchema[paramId].identifier, type: convertedType, defaultValue: nodeSchema.configSchema[paramId].defaultValue})
             }
             this.metaNodes.push({id:nodeSchema.id, params: params})

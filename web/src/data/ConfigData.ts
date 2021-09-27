@@ -50,3 +50,12 @@ export interface BooleanList{
 export interface ConfigBooleans{
     configValues: BooleanList[]
 }
+
+export function convert(str: string): ConfigType {
+    for (const entry of Object.values(ConfigType)) {
+        if (entry == str) {
+            return entry
+        }
+    }
+    throw Error("not known");
+}
