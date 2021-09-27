@@ -330,10 +330,11 @@ export default class ConfigureTemplate extends Vue {
         paramIndex: number,
         configIndex: number,
         metaNodeIndex: number,
-        newValue: string
+        newValue: any,
+        insertIndex: number,
     ): void {
-        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].push(
-            newValue
+        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].splice(
+            insertIndex, 0, newValue
         );
         this.updateConfiguratiosPerConfig();
     }
