@@ -2,7 +2,6 @@
     <div>
         <compute-plot-form
             @compute="addPlot"
-            :plotNames="allPlotNames"
             :isInSidebar="false"
         />
 
@@ -11,7 +10,7 @@
         <v-container fluid>
             <pagination
                 title="Plots"
-                :items="plots"
+                :items="currentPlots"
                 :orderings="plotOrderings"
                 :stringify="stringifyPlot"
                 :pageSize.sync="plotsPageSize"
@@ -36,7 +35,6 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { getExampleDataFrame } from "../../data/ExampleDataFrames";
 import { Component, Prop } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
 import * as api from "../../data/api";
@@ -59,10 +57,23 @@ import Pagination from "../Pagination.vue";
     },
 })
 export default class PlotsLayout extends Vue {
-    private plotsData: Plot[] = [];
-    private activePlot: Plot | null = null;
+    /**
+     * All plots
+     */
+    private plots: Plot[] = [];
 
-    exampleDataFrame: api.DataFrame = getExampleDataFrame();
+    /**
+     * Non-deleted plots
+     */
+    private get currentPlots(): Plot[] {
+        const plotsToDelete = this.$store.state.plotsToDelete as Record<string, any>;
+        return this.plots.filter(plot => !plotsToDelete[plot.id]);
+    }
+
+    /**
+     * Currently selected plot
+     */
+    private activePlot: Plot | null = null;
 
     private readonly plotOrderings = [
         {
@@ -77,57 +88,47 @@ export default class PlotsLayout extends Vue {
     ];
 
     /**
-     * Getter for the plots' data.
-     *
-     * @returns the Plot[] list of plots' data
-     */
-    get plots(): Plot[] {
-        return this.plotsData;
-    }
-
-    /**
-     * Getter for all existing plot names without whitespaces.
-     *
-     * @returns the list of all plot names without whitespaces
-     */
-    get allPlotNames(): string[] {
-        if (this.plots.length > 0) {
-            console.log(this.plots[0].name);
-        }
-        return this.plots.map((data) => {
-            return data.name?.replace(/\s/g, "");
-        });
-    }
-
-    /**
      * Adds a new plot to the data.
      *
      * @param plot id, executionID, type and data of plot to create
      */
-    private async addPlot(plot: Plot): Promise<void> {
-        const plotBody = {
-            name: plot.name,
-            executionID: plot.executionID,
-            type: plot.type,
-            data: plot.data,
-        };
-        await addPlot(plot.id, plotBody);
-        this.loadPlots();
+    private async addPlot(plot: api.PlotInput): Promise<void> {
+        await addPlot(plot);
+        await this.loadPlots();
     }
 
     /**
      * Deletes the specified plot.
      */
     private async deletePlot(plot: Plot): Promise<void> {
-        await deletePlot(plot.id);
-        this.plotsData = this.plotsData.filter((item) => item != plot);
+        this.$store.commit("addPlotToDelete", plot.id);
+        const store = this.$store;
+
+        this.$notifications.showNotification({
+            icon: "mdi-delete",
+            color: "warning",
+            text: `Deleted plot ${plot.name}`,
+            timeout: 10000,
+            buttons: [{
+                icon: "mdi-undo",
+                text: "Undo",
+                key: "undo"
+            }],
+            async onClose(action: string): Promise<void> {
+                if (action == "undo") {
+                    store.commit("removePlotToDelete", plot.id);
+                } else {
+                    await deletePlot(plot.id);
+                }
+            }
+        })
     }
 
     /**
      * Load all plots into the Web-UI.
      */
     private async loadPlots(): Promise<void> {
-        this.plotsData = ((await getPlots()) ?? []).map((plot) => ({
+        this.plots = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
             minimized: false,
         }));

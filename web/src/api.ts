@@ -105,8 +105,8 @@ export async function getExecution(
 
         return result.data;
     } catch (e) {
-        console.log(e)
-        //TODO error notification
+        console.error(e)
+        notifications.showError(`Cannot get execution ${id}`);
         return undefined;
     }
 }
@@ -127,7 +127,7 @@ export async function getDataFrame(
         return result.data;
     } catch (e) {
         console.error(e);
-        notifications.showError(`Cannot get execution ${id}`);
+        notifications.showError(`Cannot get data frame ${id}`);
         return undefined;
     }
 }
@@ -334,7 +334,9 @@ export async function getExecutionStatus(id: string): Promise<api.PipelineExecut
         try {
             const response = await axios.get(`/api/pipeline-executions/${fixedEncodeURIComponent(id)}`);
             return response.data;
-        } catch {
+        } catch(e) {
+            console.error(e);
+            notifications.showError(`Cannotget execution status of execution ${id}`);
             return undefined;
         }
     } else {
@@ -352,7 +354,9 @@ export async function getAllPipelineExecutions(): Promise<
 > {
     try {
         return (await axios.get("/api/pipeline-executions")).data.array;
-    } catch {
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot get pipeline executions`);
         return undefined;
     }
 }
@@ -364,10 +368,10 @@ export async function getAllPipelineExecutions(): Promise<
  */
 export async function getPlots(): Promise<api.Plot[] | undefined> {
     try {
-        return (await axios.get("/api/pipeline-executions")).data.array
+        return (await axios.get("/api/plots")).data.array
     } catch (e) {
         console.error(e);
-        notifications.showError(`Cannot get all executions`);
+        notifications.showError(`Cannot get all plots`);
         return undefined
     }
 }
@@ -378,17 +382,17 @@ export async function getPlots(): Promise<api.Plot[] | undefined> {
  * @param id  The id of the Plot
  * @param plotBody containing the plot type, executionID and plot data
  */
-export async function addPlot(id: string, plotBody: api.PlotInput): Promise<void> {
+export async function addPlot(plotBody: api.PlotInput): Promise<void> {
     try {
         await axios.post(`/api/plots`, {
-            id: id,
             name: plotBody.name,
             executionID: plotBody.executionID,
             type: plotBody.type,
             data: plotBody.data,
         });
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot add plot ${plotBody?.name}`);
     }
 }
 
@@ -403,7 +407,8 @@ export async function getPlot(id: string): Promise<api.Plot | undefined> {
         const result = await axios.get(`/api/plots/${fixedEncodeURIComponent(id)}`);
         return result.data
     } catch (e) {
-        //TODO error notification
+        console.error(e);
+        notifications.showError(`Cannot get plot ${id}`);
         return undefined
     }
 }
@@ -417,8 +422,9 @@ export async function getPlot(id: string): Promise<api.Plot | undefined> {
 export async function updatePlot(id: string, plotBody: api.PlotInput): Promise<void> {
     try {
         await axios.put(`/api/plots/${fixedEncodeURIComponent(id)}`, plotBody);
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot update plot ${id}`);
     }
 }
 
@@ -430,8 +436,9 @@ export async function updatePlot(id: string, plotBody: api.PlotInput): Promise<v
 export async function deletePlot(id: string): Promise<void> {
     try {
         await axios.delete(`/api/plots/${fixedEncodeURIComponent(id)}`);
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot delete plot ${id}`);
     }
 }
 

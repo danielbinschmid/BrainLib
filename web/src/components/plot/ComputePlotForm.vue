@@ -190,11 +190,6 @@ import { isUndefined } from "lodash";
 })
 export default class ComputePlotForm extends Vue {
     // ----------------------Properties---------------------
-    /**
-     * All assigned names of the plots.
-     */
-    @Prop()
-    plotNames!: string[];
 
     /**
      * Flag to specify if component is used in sidebar.
@@ -515,9 +510,8 @@ export default class ComputePlotForm extends Vue {
      * @param indexRemainderOption the index of the remainder option.
      */
     compute(): void {
-        let plot: api.Plot = {
-            id: this.plotNameAlreadyExists(),
-            name: "hi",
+        let plot: api.PlotInput = {
+            name: this.plotName,
             executionID: String(this.executionsInput?.model) ?? "",
             type: String(this.typeOfPlotInput.model),
             data: this.getFormData(),
@@ -525,7 +519,7 @@ export default class ComputePlotForm extends Vue {
         if (this.isFormComplete() && this.remainderConfigInputAccepted()) {
             this.$emit("compute", plot);
         } else {
-            console.log("remainderConfigInputNotAccepted");
+            this.$notifications.showError("Cannot compute: remainder config not accepted");
         }
     }
 
@@ -704,27 +698,12 @@ export default class ComputePlotForm extends Vue {
     }
 
     /**
-     * Checks if the plot name already exists.
-     *
-     * @returns the name unchanged if it doesn't exist, adds "_counter" to the name otherwise
+     * Gets the plot name
      */
-    plotNameAlreadyExists(): string {
-        const nameInput: string = this.getNameInput.model
+    get plotName(): string {
+        return this.getNameInput.model
             .toString()
-            .replace(/\s/g, "");
-
-        let counter = 0;
-        for (let name of this.plotNames) {
-            let suffixLength = counter.toString().length + 1;
-            if (name == nameInput) {
-                counter++;
-            } else if (name.slice(0, -suffixLength) == nameInput) {
-                counter++;
-            }
-        }
-        return this.plotNames.includes(nameInput)
-            ? nameInput + "_" + counter
-            : nameInput;
+            .replaceAll(/\s/g, "");
     }
 
     /**
@@ -739,7 +718,7 @@ export default class ComputePlotForm extends Vue {
         if (executionsInput != null) {
             formData[executionsInput.name] = executionsInput.model;
         }
-        formData[this.getNameInput.name] = this.plotNameAlreadyExists();
+        formData[this.getNameInput.name] = this.plotName;
         formData[this.typeOfPlotOptions.name] = this.typeOfPlotOptions.model;
 
         for (const data of this.formInputs.default) {

@@ -35,50 +35,20 @@
                         <span v-if="!plot.minimized">{{ "Minimize" }}</span>
                         <span v-if="plot.minimized">{{ "Maximize" }}</span>
                     </v-tooltip>
-
-                    <v-dialog v-model="deleteDialog" persistent max-width="290">
-                        <template v-slot:activator="{ on: dialog, attrs }">
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on: tooltip }">
-                                    <v-btn
-                                        icon
-                                        color="accent"
-                                        v-bind="attrs"
-                                        v-on="{ ...tooltip, ...dialog }"
-                                    >
-                                        <v-icon> mdi-close-thick </v-icon>
-                                    </v-btn>
-                                </template>
-                                <span> {{ "Delete " + plot.name }} </span>
-                            </v-tooltip>
-                        </template>
-                        <v-card>
-                            <br />
-                            <br />
-                            <v-card-text class="text-center"
-                                >Are you sure that you want to
-                                <b>delete</b> this <b>plot</b>?</v-card-text
+                    <v-tooltip top>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                icon
+                                color="accent"
+                                v-bind="attrs"
+                                v-on="on"
+                                @click="$emit('deletePlot', plot)"
                             >
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <v-btn
-                                    color="grey"
-                                    text
-                                    @click="deleteDialog = false"
-                                    @click.stop="$emit('deletePlot', plot)"
-                                >
-                                    Delete
-                                </v-btn>
-                                <v-btn
-                                    color="accent"
-                                    text
-                                    @click="deleteDialog = false"
-                                >
-                                    Cancel
-                                </v-btn>
-                            </v-card-actions>
-                        </v-card>
-                    </v-dialog>
+                                <v-icon> mdi-close-thick </v-icon>
+                            </v-btn>
+                        </template>
+                        <span> {{ "Delete " + plot.name }} </span>
+                    </v-tooltip>
                 </v-card-title>
                 <v-expand-transition>
                     <div

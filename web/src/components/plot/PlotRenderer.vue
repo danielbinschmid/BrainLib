@@ -1,8 +1,8 @@
 <template>
-    <div>
+    <div v-if="dataFrame != undefined && plot != undefined">
         <heat-map
             v-if="plot.type == 'Heat Map'"
-            :dataFrame="selectedDataFrame"
+            :dataFrame="dataFrame"
             :plot="plot"
         />
         <scatter-plot
@@ -31,9 +31,8 @@
 <script lang="ts">
 import Vue from "vue";
 import * as api from "../../data/api";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
-import { getExampleDataFrame } from "../../data/ExampleDataFrames";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import LineChart from "./LineChart.vue";
 import HeatMap from "./HeatMap.vue";
@@ -64,48 +63,34 @@ export default class PlotRenderer extends Vue {
     /**
      * Data frame containing the data for plot rendering.
      */
-    dataFrame: api.DataFrame = getExampleDataFrame();
-
-    private dataFrameID = "";
-
-    /**
-     * Data frame containing the data for plot rendering.
-     */
-    private selectedDataFrame: api.DataFrame = {
-        id: "",
-        data: [],
-        dataTypes: {},
-    };
+    private dataFrame: api.DataFrame | null = null;
 
     /**
      * Get the id of the data frame.
      *
      * @returns the id of the data frame
      */
-    private async getDataFrameID(): Promise<void> {
+    private async getDataFrameID(): Promise<string | undefined> {
         if (
             this.plot != undefined &&
             this.plot.executionID != "" &&
             this.plot.executionID != undefined
         ) {
             const execution = await getExecution(this.plot.executionID);
-            if (execution != undefined) {
-                const dataFrameID = execution.dataFrameID;
-                this.dataFrameID = dataFrameID ?? "";
-            }
+            return execution?.dataFrameID ?? undefined;
+        } else {
+            return undefined;
         }
     }
 
     /**
-     * Get the data frame.
+     * Updates the data frame.
      */
-    private async requestDataFrame(): Promise<void> {
-        if (this.plot != undefined && this.dataFrameID != "") {
-            this.selectedDataFrame = (await getDataFrame(this.dataFrameID)) ?? {
-                id: "",
-                data: [],
-                dataTypes: {},
-            };
+    @Watch("plot", {deep: true})
+    private async updateDataFrame(): Promise<void> {
+        const dataFrameId = await this.getDataFrameID();
+        if (this.plot != undefined && dataFrameId != undefined) {
+            this.dataFrame = (await getDataFrame(dataFrameId)) ?? null;
         }
     }
 
@@ -113,8 +98,7 @@ export default class PlotRenderer extends Vue {
      * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
      */
     private async mounted(): Promise<void> {
-        this.getDataFrameID();
-        this.requestDataFrame();
+        this.updateDataFrame();
     }
 }
 </script>

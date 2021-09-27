@@ -10,7 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { Plot, DataFrameEntry, getRows, DataFrameRow } from "../../data/Plot";
+import { Plot, DataFrameEntry, getRows, DataFrameRow, RemainderConfig } from "../../data/Plot";
 import * as form from "../../components/plot/form";
 import * as api from "../../data/api";
 
@@ -34,7 +34,7 @@ export default class HeatMap extends Vue {
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
-    }[] = this.series;
+    }[] = [];
 
     /**
      * Saves all rows filtered with the remainder config.
@@ -52,7 +52,7 @@ export default class HeatMap extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            [{ entries: this.getRemainderConfigInput }]
+            this.getRemainderConfigInput
         );
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
@@ -154,7 +154,7 @@ export default class HeatMap extends Vue {
     /**
      * Get the data of the remainder config inputs.
      */
-    private get getRemainderConfigInput(): DataFrameEntry[] {
+    private get getRemainderConfigInput(): RemainderConfig[] {
         let remainderInput = this.plot.data["Duplicate value result"];
         if (remainderInput != undefined) {
             return remainderInput.result;
@@ -231,7 +231,6 @@ export default class HeatMap extends Vue {
         value: string | number | boolean | string[] | number[] | boolean[]
     ): { x: string; y: number }[] {
         let seriesData: { x: string; y: number }[] = [];
-
         for (const rows of this.filteredRows) {
             if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
@@ -242,7 +241,6 @@ export default class HeatMap extends Vue {
                 });
             }
         }
-
         return seriesData;
     }
 }
