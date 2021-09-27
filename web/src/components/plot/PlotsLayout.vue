@@ -118,6 +118,7 @@ export default class PlotsLayout extends Vue {
     private async addPlot(plot: api.PlotInput): Promise<void> {
         await addPlot(plot);
         await this.loadPlots();
+        this.configureDialog = false;
     }
 
     /**

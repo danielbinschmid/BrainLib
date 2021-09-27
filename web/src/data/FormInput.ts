@@ -19,7 +19,7 @@ import { FormType } from "./FormType"
 export interface IFormInput {
     name: string;
     type: FormType;
-    model: string | number | boolean | string[] | number[] | boolean[];
+    model: string | number | boolean | string[] | number[] | boolean[] | null;
     visible: boolean;
     parent: boolean;
     depends: string | null;
@@ -65,7 +65,7 @@ export function generateAutocomplete(name: string, items: (string | number | boo
     return {
         name: name,
         type: FormType.AUTOCOMPLETE,
-        model: "",
+        model: null,
         visible: isVisibleUndefined(visible),
         parent: false,
         depends: null,

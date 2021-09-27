@@ -4,7 +4,7 @@
             Configure Plot
         </v-card-title>
         <v-card-text>
-            <v-form>
+            <v-form v-model="configurationValid">
                 <v-row>
                     <v-col>
                         <v-row v-show="!isInSidebar">
@@ -157,6 +157,7 @@
                 color="primary" 
                 @click="compute" 
                 text
+                :disabled="!configurationValid || !remainderConfigInputAccepted()"
             >
                 Compute
             </v-btn>
@@ -232,6 +233,11 @@ export default class ComputePlotForm extends Vue {
     );
 
     private executions: api.PipelineExecutionStatus[] | null = null;
+
+    /**
+     * V-model of the form
+     */
+    private configurationValid = false;
 
     /**
      * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
@@ -465,7 +471,7 @@ export default class ComputePlotForm extends Vue {
                     inputRendererValue,
                     inputRendererValueList,
                     true,
-                    true
+                    false,
                 )
             );
         }
@@ -706,8 +712,8 @@ export default class ComputePlotForm extends Vue {
      */
     get plotName(): string {
         return this.getNameInput.model
-            .toString()
-            .replaceAll(/\s/g, "");
+            ?.toString()
+            ?.replaceAll(/\s/g, "") ?? "";
     }
 
     /**
@@ -855,18 +861,17 @@ export default class ComputePlotForm extends Vue {
      * Checks if config alert should be shown to user.
      */
     remainderConfigAlertVisible(): boolean {
-        let visible = true;
         for (const defaults of this.formInputs.default) {
-            if (defaults.model == "") {
-                visible = false;
+            if (!defaults.model) {
+                return false;
             }
         }
         for (const otherMetric of this.formInputs.otherMetrics) {
-            if (otherMetric.model == "") {
-                visible = false;
+            if (!otherMetric.model) {
+                return false;
             }
         }
-        return visible;
+        return true;
     }
 }
 </script>
