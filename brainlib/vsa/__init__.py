@@ -1,21 +1,25 @@
 from .vector_ref import VectorRef, InternalVectorRef
-from .vsa_implementation import VSAImplementation
+from .vsa_implementation import VSAImplementation, PluginNotSupportedError
 from .vsa import (
     VSA,
     VSAConfig,
     VSAData,
-    ConfigConflictError,
     HasPluginsError,
 )
+from .config_conflict_error import ConfigConflictError
 from .vsa_base import VSABase
-from .vsa_plugin import VSAPlugin, VSAPluginConfig, VSAPluginData
+from .vsa_plugin import (
+    VSAPlugin,
+    VSAPluginConfig,
+    VSAPluginData,
+    PluginDSLFunctionDef,
+    VSAPluginImplementation,
+)
 from .dsl_function_registry import (
     DSLCoreFunctionRegistry,
     DSLFunctionRegistry,
 )
-from .mapi import MAPI
-from .mapi_numpy import MAPINumpy
-from .mapi_python import MAPIConfig, MAPIPython
+from .config_conflict_error import ConfigConflictError
 
 
 __all__ = [
@@ -25,16 +29,15 @@ __all__ = [
     "VSA",
     "VSAConfig",
     "VSAData",
-    "ConfigConflictError",
     "HasPluginsError",
     "VSAImplementation",
+    "PluginNotSupportedError",
     "VSAPlugin",
     "VSAPluginConfig",
     "VSAPluginData",
     "DSLCoreFunctionRegistry",
     "DSLFunctionRegistry",
-    "MAPINumpy",
-    "MAPI",
-    "MAPIConfig",
-    "MAPIPython",
+    "ConfigConflictError",
+    "PluginDSLFunctionDef",
+    "VSAPluginImplementation",
 ]

@@ -2,7 +2,8 @@ from numpy.testing import assert_almost_equal
 import pytest
 from math import sqrt, pi, sin, cos, ceil, floor
 from brainlib.dsl import *
-from brainlib.vsa import DSLFunctionRegistry, MAPINumpy, MAPI, MAPIConfig
+from brainlib.vsa import DSLFunctionRegistry
+from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
 
 
 @pytest.fixture

@@ -1,9 +1,9 @@
 from __future__ import annotations
-from typing import List, Tuple, Optional, Any
+from typing import List, Tuple, Optional, Union
 from collections.abc import Callable
 from .dsl_types import DSLType
 from copy import copy
-import brainlib.dsl.core_functions as core_functions
+import brainlib.dsl as dsl
 
 
 class DSLFunctionDef:
@@ -35,9 +35,15 @@ class DSLFunctionDef:
         input_argument: Optional[DSLFunctionDef] = None,
         inner_dsl_function_defs: Optional[List[DSLFunctionDef]] = None,
     ):
-        """
+        """Creates a new DSLFunctionDef
+
         Behavior:
             TODO: Checks if `io_configurations` do not contain any splits.
+
+        Args:
+            io_configurations: List of `io_configurations`.
+            input_argument: Function input argument. Usually passed from subclass.
+            inner_dsl_function_defs: Specific inner DSLFunctionDef for compilation usage.
         """
         self.io_configurations = io_configurations
         self.input_argument = input_argument
@@ -109,18 +115,22 @@ class DSLFunctionDef:
         Raises:
             IncompatibleFunctionInputError: No type can be matched to the given input type out of exisiting `self.io_conficurations`.
         """
-        io_configuration = next(
-            (
-                io_configuration
-                for io_configuration in self.io_configurations
-                if input_type.is_subtype_of(io_configuration[0])
-            ),
-            None,
-        )
-        if io_configuration is not None:
-            self.active_io_configuration = io_configuration
+        if self.input_argument is not None:
+            self.input_argument.with_input(input_type)
+            # self._continue_method(self.check_composition)
         else:
-            raise IncompatibleFunctionInputError()
+            io_configuration = next(
+                (
+                    io_configuration
+                    for io_configuration in self.io_configurations
+                    if input_type.is_subtype_of(io_configuration[0])
+                ),
+                None,
+            )
+            if io_configuration is not None:
+                self.active_io_configuration = io_configuration
+            else:
+                raise IncompatibleFunctionInputError()
         return self
 
     def __rshift__(self, other: DSLFunctionDef) -> DSLFunctionDef:
@@ -141,10 +151,9 @@ class DSLFunctionDef:
         composition = other.composition_to_non_atomic_list()
         for dsl_function_def in reversed(composition):
             dsl_function_def._continue_method(dsl_function_def.check_composition)
-        other._continue_method(other.__getitem__)
         return other
 
-    def __getitem__(self, *key: int) -> DSLFunctionDef:
+    def __getitem__(self, key: Optional[Union[Tuple[int], int]]) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
 
         Args:
@@ -156,7 +165,13 @@ class DSLFunctionDef:
         Behavior:
             A permutatation is return with `key`, a tuple with one element, as the argument.
         """
-        return core_functions.Perm(self, permutation=list(key))
+        if key is None:
+            permutation = None
+        elif isinstance(key, tuple):
+            permutation = list(key)
+        else:
+            permutation = [key]
+        return dsl.Perm(self, permutation=permutation)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -172,10 +187,46 @@ class DSLFunctionDef:
             Creates a permutation according to the bounds.
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
-        if self.active_io_configuration is not None:
-            return core_functions.Perm(self, list(range(lower_bound, upper_bound)))
-        self._postpone_method(self.__getslice__, (lower_bound, upper_bound))
-        return self
+        return dsl.Perm(self, list(range(lower_bound, upper_bound)))
+
+    def __add__(self, other: DSLFunctionDef) -> dsl.Add:
+        return dsl.Add(dsl.ComposeTuple(self, other))
+
+    def __sub__(self, other: DSLFunctionDef) -> dsl.Sub:
+        return dsl.Sub(dsl.ComposeTuple(self, other))
+
+    def __mul__(self, other: DSLFunctionDef) -> dsl.Mul:
+        return dsl.Mul(dsl.ComposeTuple(self, other))
+
+    def __truediv__(self, other: DSLFunctionDef) -> dsl.TrueDiv:
+        return dsl.TrueDiv(dsl.ComposeTuple(self, other))
+
+    def __floordiv__(self, other: DSLFunctionDef) -> dsl.FloorDiv:
+        return dsl.FloorDiv(dsl.ComposeTuple(self, other))
+
+    def __and__(self, other: DSLFunctionDef) -> dsl.And:
+        return dsl.And(dsl.ComposeTuple(self, other))
+
+    def __or__(self, other: DSLFunctionDef) -> dsl.Or:
+        return dsl.Or(dsl.ComposeTuple(self, other))
+
+    def __xor__(self, other: DSLFunctionDef) -> dsl.Xor:
+        return dsl.Xor(dsl.ComposeTuple(self, other))
+
+    def __invert__(self) -> dsl.Not:
+        return dsl.Not(self)
+
+    def __lt__(self, other: DSLFunctionDef) -> dsl.LesserThan:
+        return dsl.LesserThan(dsl.ComposeTuple(self, other))
+
+    def __le__(self, other: DSLFunctionDef) -> dsl.LesserEquals:
+        return dsl.LesserEquals(dsl.ComposeTuple(self, other))
+
+    def __gt__(self, other: DSLFunctionDef) -> dsl.GreaterThan:
+        return dsl.GreaterThan(dsl.ComposeTuple(self, other))
+
+    def __ge__(self, other: DSLFunctionDef) -> dsl.GreaterEquals:
+        return dsl.GreaterEquals(dsl.ComposeTuple(self, other))
 
     def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.
@@ -260,8 +311,7 @@ class DSLFunctionDef:
             Composition of non-atomic `dsl_function_def`.
         """
         dsl_function_def = self
-        composition = []
-        composition.append(dsl_function_def)
+        composition = [dsl_function_def]
         while dsl_function_def.input_argument is not None:
             composition.append(dsl_function_def.input_argument)
             dsl_function_def = dsl_function_def.input_argument
@@ -338,7 +388,7 @@ class DSLFunctionDef:
         self.input_argument = None
         outer_dsl_function_def = DSLFunctionDef.from_composition(outer_composition)
         inner_dsl_function_def = DSLFunctionDef.from_composition(inner_composition)
-        return (outer_dsl_function_def, inner_dsl_function_def)
+        return outer_dsl_function_def, inner_dsl_function_def
 
 
 class IncompatibleFunctionInputError(ValueError):

@@ -329,7 +329,7 @@ export default class App extends Vue {
      * @param node the Node to add
      * @param position the position on the canvas where to add the Node
      */
-    private addNodeAtPos(node: Node, position?: {x: number, y: number}): void {
+    private addNodeAtPos(node: Node, position?: {x: number, y: number} | null): void {
         this.editor.addNode(node);
         position = position ?? {x: 0, y: 0};
         (node as any).position.x = position.x;
@@ -560,7 +560,7 @@ export default class App extends Vue {
     }
 
     /**
-     * Creatse a new DetailedNode with the name
+     * Creates a new DetailedNode with the name
      * Node_x
      * 
      * @returns the newly created DetailedNode

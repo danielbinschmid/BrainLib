@@ -8,3 +8,4 @@ build
 typing_inspect
 dacite
 cloudpickle
+scipy

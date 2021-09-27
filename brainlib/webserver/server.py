@@ -62,7 +62,18 @@ class BrainLibServer:
         self.app = app
 
         @app.route("/")
+        @app.route("/pipelines")
+        @app.route("/executions")
+        @app.route("/plots")
         def root():
+            """Serves index.html on root"""
+
+            return app.send_static_file("index.html")
+
+        @app.route("/pipelines/<path:rest>")
+        @app.route("/executions/<path:rest>")
+        @app.route("/plots/<path:rest>")
+        def catch(rest: str):
             """Serves index.html on root"""
 
             return app.send_static_file("index.html")
@@ -412,7 +423,7 @@ class BrainLibServer:
             """
 
             if plot_id not in instance.plots:
-                return make_response("plots with requested id was not found", 404)
+                return make_response("plot with requested id was not found", 404)
             else:
                 plot = instance.plots[plot_id]
                 return jsonify(plot)

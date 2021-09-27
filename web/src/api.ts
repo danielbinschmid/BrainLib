@@ -265,6 +265,19 @@ export async function isPipelineExecutionIdAvailable(
 }
 
 /**
+ * Gets all pipeline executions and returns them as array of PipelineExecutionStatus.
+ * 
+ * @returns An array of all PipelineExecutionStatus
+ */
+export async function getAllPipelineExecutions(): Promise<api.PipelineExecutionStatus[] | undefined> {
+    try {
+        return (await axios.get("/api/pipeline-executions")).data.array
+    } catch {
+        return undefined
+    }
+}
+
+/** 
  * Requests all pipeline executions of the specified meta pipeline.
  *
  * @param id the id of the meta pipeline
