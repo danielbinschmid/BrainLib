@@ -10,7 +10,13 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { Plot, DataFrameEntry, getRows, DataFrameRow, RemainderConfig } from "../../data/Plot";
+import {
+    Plot,
+    DataFrameEntry,
+    getRows,
+    DataFrameRow,
+    RemainderConfig,
+} from "../../data/Plot";
 import * as form from "../../components/plot/form";
 import * as api from "../../data/api";
 
@@ -19,9 +25,8 @@ import * as api from "../../data/api";
 })
 export default class HeatMap extends Vue {
     /**
-     * Data frame which contains the needed data for rendering the plot.
+     * Plot which contains the needed data for rendering.
      */
-
     @Prop()
     private plot!: Plot;
 
@@ -52,7 +57,7 @@ export default class HeatMap extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            this.getRemainderConfigInput
+            this.getRemainderConfigInput()
         );
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
@@ -75,7 +80,7 @@ export default class HeatMap extends Vue {
                 ],
             },
             title: {
-                text: this.plot.data["Name of Plot"],
+                text: this.plot.name,
                 align: "center",
                 offsetY: 20,
             },
@@ -154,7 +159,7 @@ export default class HeatMap extends Vue {
     /**
      * Get the data of the remainder config inputs.
      */
-    private get getRemainderConfigInput(): RemainderConfig[] {
+    private getRemainderConfigInput(): RemainderConfig[] {
         let remainderInput = this.plot.data["Duplicate value result"];
         if (remainderInput != undefined) {
             return remainderInput.result;
@@ -235,9 +240,8 @@ export default class HeatMap extends Vue {
             if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
                     x: rows.keys.entries[this.getXAxisInput()].value,
-                    y:
-                        rows.metrics.entries[this.getMetricToCompareInput()]
-                            .value,
+                    y: rows.metrics.entries[this.getMetricToCompareInput()]
+                        .value,
                 });
             }
         }

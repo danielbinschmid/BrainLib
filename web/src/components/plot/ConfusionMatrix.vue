@@ -10,7 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
-import { Plot, DataFrameRow, DataFrameEntry, getRows } from "@/data/Plot";
+import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
 
@@ -56,7 +56,7 @@ export default class ConfusionMatrix extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            [{ entries: this.getRemainderConfigInput() }]
+            this.getRemainderConfigInput()
         );
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
@@ -79,7 +79,7 @@ export default class ConfusionMatrix extends Vue {
                 ],
             },
             title: {
-                text: this.plot.data["Name of Plot"],
+                text: this.plot.name,
                 align: "center",
                 offsetY: 20,
             },
@@ -158,7 +158,7 @@ export default class ConfusionMatrix extends Vue {
     /**
      * Get the data of the remainder config inputs.
      */
-    private getRemainderConfigInput(): DataFrameEntry[] {
+    private getRemainderConfigInput(): RemainderConfig[] {
         let remainderInput = this.plot.data["Duplicate value result"];
         if (remainderInput != undefined) {
             return remainderInput.result;
@@ -240,9 +240,8 @@ export default class ConfusionMatrix extends Vue {
             if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
                     x: rows.keys.entries[this.getXAxisInput()].value,
-                    y:
-                        rows.metrics.entries[this.getMetricToCompareInput()]
-                            .value,
+                    y: rows.metrics.entries[this.getMetricToCompareInput()]
+                        .value,
                 });
             }
         }

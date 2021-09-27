@@ -11,7 +11,7 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { DataFrame } from "@/data/api";
-import { Plot, DataFrameRow, DataFrameEntry, getRows } from "@/data/Plot";
+import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
 
 @Component({
     name: "BarChart",
@@ -81,7 +81,7 @@ export default class BarChart extends Vue {
                 colors: ["transparent"],
             },
             title: {
-                text: this.plot.data["Name of Plot"],
+                text: this.plot.name,
                 align: "center",
                 offsetY: this.padding,
             },
@@ -134,7 +134,7 @@ export default class BarChart extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            [{ entries: this.getRemainderConfigInput() }]
+            this.getRemainderConfigInput()
         );
 
         for (const rows of filteredRows) {
@@ -203,7 +203,7 @@ export default class BarChart extends Vue {
     /**
      * Get the data of the remainder config inputs.
      */
-    private getRemainderConfigInput(): DataFrameEntry[] {
+    private getRemainderConfigInput(): RemainderConfig[] {
         let remainderInput = this.plot.data["Duplicate value result"];
         if (remainderInput != undefined) {
             return remainderInput.result;
@@ -269,7 +269,7 @@ export default class BarChart extends Vue {
             this.dataFrame,
             [this.getXAxisInput(), this.getYAxisInput()],
             [this.getMetricToCompareInput()],
-            [{ entries: this.getRemainderConfigInput() }]
+            this.getRemainderConfigInput()
         );
 
         for (const rows of filteredRows) {
