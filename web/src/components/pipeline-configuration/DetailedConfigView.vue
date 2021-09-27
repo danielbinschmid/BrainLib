@@ -1,12 +1,17 @@
 <template>
     <div>
-
-        <v-card class="title-card">
-            <v-card-title class="justify-center">
-                {{ metaNodeId }}
-            </v-card-title>
-        </v-card>
-
+        <v-row>
+            <v-col class="indent-col">
+            </v-col>
+            <v-col class="inline-col">
+                <div :style="{ width: configParamWidth + 'px' }">
+                    <meta-pipeline-visualizer
+                                id="configParams"
+                                :metaNodeNames="paramIds"
+                            />
+                </div>
+            </v-col>    
+        </v-row>
         <v-row v-for="i in 2" :key="i">
             <v-col> </v-col>
         </v-row>
@@ -112,12 +117,13 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
 import { ConfigType, ParamValue } from "@/data/ConfigData";
 import AddNewConfig from "./overviewView/AddNewConfig.vue";
-
+import MetaPipelineVisualizer from "./overviewView/MetaPipelineVisualizer.vue";
 @Component({
     name: "detailed-config-view",
     components: {
         MetaNodeConfig,
         AddNewConfig,
+        MetaPipelineVisualizer,
     },
 })
 export default class DetailedConfigView extends Vue {
