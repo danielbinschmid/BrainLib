@@ -110,6 +110,10 @@ export default class CanvasPipelineOverview extends Vue {
      */
     private context!: CanvasRenderingContext2D;
 
+
+    private isMouseOnCanvas!: boolean;
+
+
     /**
      * Re-draw if theme changes.
      */
@@ -118,7 +122,9 @@ export default class CanvasPipelineOverview extends Vue {
         this.draw();
     }
 
-
+    /**
+     * Called on mount
+     */
     mounted(): void {
         // get context
         let id: string = 'canvas' + this.configIndex;
@@ -136,6 +142,53 @@ export default class CanvasPipelineOverview extends Vue {
             this.metaNodeOffsets.push(offset);
         }
         this.draw();
+
+        this.canvas.addEventListener('mousedown', this.onMouseClick);
+
+        this.canvas.addEventListener('mousemove', this.onMouseMove);
+
+        this.canvas.addEventListener('mouseout', this.onMouseOut);
+
+        this.canvas.addEventListener('mouseenter', this.onMouseEnter);
+    }
+
+    private onMouseEnter(): void {
+        this.isMouseOnCanvas = true;
+    }
+    private onMouseOut(): void {
+        this.isMouseOnCanvas = false;
+        this.draw();
+    }
+    /**
+     * Called, if the mouse is clicked while the mouse is on canvas
+     */
+    private onMouseClick(): void {
+        console.log("mouse clicked");
+    }
+
+    /**
+     * mouse pos, not adjusted to the canvas
+     */
+    private mousePos: Position = {x: 0, y: 0};
+    
+    /**
+     * Called if the mouse moves on canvas
+     */
+    private onMouseMove: { (event: MouseEvent): void } = (event: MouseEvent) => {
+        this.mousePos.x = event.clientX;
+        this.mousePos.y = event.clientY;
+        this.draw();
+    }
+
+    /**
+     * Getter for the mouse pos relative to the canvas
+     */
+    private get mousePosOnCanvas(): Position {
+        let rect = this.canvas.getBoundingClientRect();
+        return {
+            x: Math.round(this.mousePos.x - rect.left),
+            y: Math.round(this.mousePos.y - rect.top)
+        }
     }
 
     /**
@@ -162,12 +215,12 @@ export default class CanvasPipelineOverview extends Vue {
         return configValues;
     }
 
-
     /**
      * Draws the elements on the canvas
      */
     draw(): void {
         // draw divider between meta node subcanvas
+        this.drawMetaNodeHover();
         for (var k = 0; k < this.metaNodeOffsets.length - 1; k++) {
             const offset = this.metaNodeOffsets[k];
             this.drawDottedLine({x:offset + this.metaNodeWidth, y:0},{x:offset + this.metaNodeWidth, y:this.canvasHeight});
@@ -194,6 +247,29 @@ export default class CanvasPipelineOverview extends Vue {
         for (metaNodeIndex = 0;  metaNodeIndex < this.metaNodeOffsets.length; metaNodeIndex++) {
             this.drawDots(posBoolsMetaNode[metaNodeIndex].posBoolsVertical);
         }
+    }
+
+    drawMetaNodeHover(): void {
+        this.context.beginPath();
+        // first draw background
+        if (!this.$vuetify.theme.dark) {
+            this.context.fillStyle = "#FFFFFF";
+        }else {
+            this.context.fillStyle = "#171717";
+        }
+        this.context.fillRect(0, 0, this.canvasWidth, this.canvasWidth);
+        
+        // then draw hover, if mouse is on canvas
+        if (this.isMouseOnCanvas) {
+            if (!this.$vuetify.theme.dark) {
+                this.context.fillStyle = "#E7ECEF";
+            }else {
+                this.context.fillStyle = "#2c2c2c";
+            }
+            var metaNodeIndex = Math.floor(this.mousePosOnCanvas.x / this.metaNodeWidth);
+            this.context.fillRect(this.metaNodeOffsets[metaNodeIndex], 0, this.metaNodeWidth, this.canvasHeight);
+        }
+        this.context.stroke();
     }
 
     /**
