@@ -13,7 +13,7 @@
                                 class="card-title-flex-box"
                                 v-bind="attrs"
                                 v-on="on"
-                                >{{ nameOfPlot }}</span
+                                >{{ plot.name }}</span
                             >
                         </template>
                         <span v-if="!plot.minimized">{{ "Minimize" }}</span>
@@ -49,7 +49,7 @@
                                         <v-icon> mdi-close-thick </v-icon>
                                     </v-btn>
                                 </template>
-                                <span> {{ "Delete " + nameOfPlot }} </span>
+                                <span> {{ "Delete " + plot.name }} </span>
                             </v-tooltip>
                         </template>
                         <v-card>
@@ -86,9 +86,7 @@
                         @click.stop="$emit('selectPlot', plot)"
                     >
                         <div class="plot-no-events">
-                            <plot-renderer
-                                :plot="plot"
-                            />
+                            <plot-renderer :plot="plot" />
                         </div>
                     </div>
                 </v-expand-transition>
@@ -121,24 +119,6 @@ export default class PlotCard extends Vue {
      */
     @Prop({ type: Object })
     plot!: Plot;
-
-    /**
-     * Data frame containing the data for plot rendering.
-     */
-    @Prop()
-    dataFrame!: api.DataFrame;
-
-    /**
-     * Getter for the plot name.
-     */
-    private get nameOfPlot(): string {
-        const name = this.plot.data["Name of Plot"];
-        if (name != undefined) {
-            return String(name);
-        } else {
-            return "";
-        }
-    }
 }
 </script>
 <style>

@@ -22,8 +22,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, ProvideReactive, Vue, Watch } from "vue-property-decorator";
-import { Editor } from "@baklavajs/core";
+import { Component, Prop, Provide, ProvideReactive, Vue, Watch } from "vue-property-decorator";
+import { Editor, NodeInterface } from "@baklavajs/core";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { OptionPlugin } from "@baklavajs/plugin-options-vue";
 import { InterfaceTypePlugin } from "@baklavajs/plugin-interface-types";
@@ -46,6 +46,8 @@ import { partition, getKeyByValue } from "@/util";
 import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
 import { BaseNode } from "./pipeline/BaseNode";
+import cytoscape from "cytoscape";
+import fcose from 'cytoscape-fcose';
 
 @Component({
     components: {
@@ -161,6 +163,17 @@ export default class App extends Vue {
      */
     @Prop({ default: null })
     pipelineValidationError!: api.PipelineValidationError | null;
+
+    /**
+     * Used to mark a node as begin node
+     */
+    @Provide("markAsBeginNode")
+    markAsBeginNode: (node: DetailedNode) => any = node => this.markBeginNode(node);
+    /**
+     * Used to mark a node as end node
+     */
+    @Provide("markAsEndNode")
+    markAsEndNode: (node: DetailedNode) => any = node => this.markEndNode(node);
 
     /**
      * Called after this component has been mounted
@@ -313,6 +326,48 @@ export default class App extends Vue {
         } else {
             return false;
         }
+    }
+
+    /**
+     * Auto layouts the graph
+     */
+    public layoutGraph(): void {
+        cytoscape.use(fcose);
+        const cy = cytoscape({
+            headless: true,
+            elements: {
+                nodes: this.editor.nodes.map(node => ({
+                    data: {
+                        id: node.id,
+                    },
+                    position: positionOfNode(node),
+                })),
+                edges: this.editor.connections.map(connection => ({
+                    data: {
+                        id: connection.id,
+                        source: connection.from.parent.id,
+                        target: connection.to.parent.id
+                    }
+                }))
+            },
+        });
+        
+        cy.elements().layout({
+            name: "fcose",
+            animate: false,
+            nodeRepulsion: () => 4500,
+            idealEdgeLength: () => 300,
+            edgeElasticity: () => 0.45,
+            nodeSeparation: 300,
+            stop: () => {
+                for (const node of this.editor.nodes) {
+                    const cyNode = cy.getElementById(node.id);
+                    const position = cyNode.position();
+                    (node as any).position.x = position.x;
+                    (node as any).position.y = position.y;
+                }
+            }
+        } as any).run();
     }
 
     /**
@@ -498,7 +553,7 @@ export default class App extends Vue {
             node.onSchemaChanged(node.schema);
         }
 
-        const configAdapter = new ConfigAdapter(data.configAdapter, this.showSidebar.bind(this));
+        const configAdapter = new ConfigAdapter(data.configAdapter, this.showSidebar.bind(this), this.generateConfig.bind(this));
         this.addNodeAtPos(configAdapter, data.configAdapter.position);
         this.configAdapter = configAdapter;
         outputAdapterLookup.set(data.configAdapter.id, configAdapter);
@@ -557,7 +612,7 @@ export default class App extends Vue {
     }
 
     /**
-     * Creatse a new DetailedNode with the name
+     * Creates a new DetailedNode with the name
      * Node_x
      * 
      * @returns the newly created DetailedNode
@@ -641,6 +696,112 @@ export default class App extends Vue {
     public showSidebar(variables: api.ConfigParam[]): void {
         this.configVariables = variables;
         this.sidebarActive = true;
+    }
+
+    /**
+     * Automatically generates a config from InputAdapters
+     */
+    private generateConfig(): void {
+        if (this.pipelineDesignerMode == PipelineDesignerMode.DETAILED && this.configAdapter != undefined) {
+            const inputAdapterProperties = partition(this.editor.connections.map(connection => connection.to), inputInterface => inputInterface.parent.id);
+            const adaptersToConnect: {id: string, nodeInterface: NodeInterface, type: string}[] = [];
+            for (const inputAdapter of this.inputAdapters.values()) {
+                const schema = inputAdapter.schema;
+                if (schema != undefined) {
+                    if (inputAdapterProperties.has(inputAdapter.id)) {
+                        const connectedInterfaces = new Set(inputAdapterProperties.get(inputAdapter.id)!
+                            .map(nodeInterface => fromInterfaceName(getKeyByValue(nodeInterface.parent.interfaces, nodeInterface)!)));
+                        for (const variable of schema.inputVariables) {
+                            if (!connectedInterfaces.has(variable.identifier)) {
+                                adaptersToConnect.push({
+                                    id: variable.identifier,
+                                    nodeInterface: inputAdapter.getInterface(inputAdapter.toInputInterfaceName(variable.identifier)),
+                                    type: variable.type
+                                });
+                            }
+                        }
+                    } else {
+                        for (const variable of schema.inputVariables) {
+                            adaptersToConnect.push({
+                                id: variable.identifier,
+                                nodeInterface: inputAdapter.getInterface(inputAdapter.toInputInterfaceName(variable.identifier)),
+                                type: variable.type
+                            });
+                        }
+                    }
+                }
+            }
+            const configTypes = new Set(["str", "int", "float", "bool", "list[str]", "list[int]", "list[float]", "list[bool]"]);
+            const configParams = new Map<string, api.ConfigParam>();
+            const configParamList = this.configAdapter.getData().variables;
+            const newConnections = new Map<string, NodeInterface[]>();
+            for (const configParam of configParamList) {
+                configParams.set(configParam.identifier, configParam);
+            }
+            for (const [name, adapters] of partition(adaptersToConnect.filter(adapter => configTypes.has(adapter.type.toLowerCase())), adapter => adapter.id).entries()) {
+                const adaptersByType = partition(adapters, adapter => adapter.type.toLowerCase());
+                for (const [type, adaptersOfType] of adaptersByType.entries()) {
+                    let paramName: string;
+                    if (configParams.has(`${name}_${type}`) && configParams.get(`${name}_${type}`)!.type.toLowerCase() == type) {
+                        paramName = `${name}_${type}`;
+                    } else if (configParams.has(name) && configParams.get(name)!.type.toLowerCase() == type) {
+                        paramName = name;
+                    } else if (adaptersByType.size == 1 && !configParams.has(name)) {
+                        configParamList.push({
+                            identifier: name,
+                            type: this.typeToConfigType(type)
+                        });
+                        paramName = name;
+                    } else {
+                        paramName = `${name}_${type}`
+                        configParamList.push({
+                            identifier: paramName,
+                            type: this.typeToConfigType(type)
+                        });
+                    }
+                    newConnections.set(paramName, adaptersOfType.map(adapter => adapter.nodeInterface));
+                }
+            }
+            this.configAdapter.stateChanged(configParamList);
+            for (const [paramName, nodeInterfaces] of newConnections.entries()) {
+                const configInterface = this.configAdapter.getInterface(this.configAdapter.toOutputInterfaceName(paramName));
+                for (const nodeInterface of nodeInterfaces) {
+                    this.editor.addConnection(configInterface, nodeInterface);
+                }
+            }
+        }
+    }
+
+    /**
+     * Converts a type to a config type
+     * 
+     * @param type: The type to convert, should be a config type in lowercase
+     * @returns the converted config type
+     */
+    private typeToConfigType(type: string): "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]" {
+        switch(type) {
+            case "str":
+            case "int":
+            case "float":
+            case "bool": {
+                return type;
+            }
+            case "list[str]": {
+                return "List[str]";
+            }
+            case "list[int]": {
+                return "List[int]";
+            }
+            case "list[float]": {
+                return "List[float]";
+            }
+            case "list[bool": {
+                return "List[bool]";
+            }
+            default: {
+                throw Error("unknown type");
+            }
+        }
     }
 
     /**
@@ -742,6 +903,28 @@ export default class App extends Vue {
         }
         this.errorConnections = errorConnections;
     }
+
+    /**
+     * Marks a node as begin node
+     */
+    private markBeginNode(node: DetailedNode): void {
+        if (this.beginNode != undefined &&  this.beginNode != node) {
+            this.beginNode.isBeginNode = false;
+            this.beginNode = node;
+            this.beginNode.isBeginNode = true;
+        }
+    }
+
+    /**
+     * Marks a node as end node
+     */
+    private markEndNode(node: DetailedNode): void {
+        if (this.endNode != undefined &&  this.endNode != node) {
+            this.endNode.isEndNode = false;
+            this.endNode = node;
+            this.endNode.isEndNode = true;
+        }
+    }
 }
 
 </script>
@@ -776,3 +959,7 @@ export default class App extends Vue {
     background-color: var(--v-error-base) !important;
 }
 </style>
+
+function fromPropertyName(id: string): any {
+    throw new Error("Function not implemented.");
+}

@@ -35,55 +35,22 @@
                         <span v-if="!pipeline.minimized">{{ "Minimize" }}</span>
                         <span v-if="pipeline.minimized">{{ "Maximize" }}</span>
                     </v-tooltip>
-
-                    <v-dialog v-model="deleteDialog" persistent max-width="290">
-                        <template v-slot:activator="{ on: dialog, attrs }">
-                            <v-tooltip top>
-                                <template v-slot:activator="{ on: tooltip }">
-                                    <v-btn
-                                        icon
-                                        color="accent"
-                                        v-bind="attrs"
-                                        v-on="{ ...tooltip, ...dialog }"
-                                    >
-                                        <v-icon>
-                                            mdi-close-thick
-                                        </v-icon>
-                                    </v-btn>
-                                </template>
-                                <span> {{ "Delete " + pipeline.id }} </span>
-                            </v-tooltip>
-                        </template>
-                        <v-card>
-                            <br />
-                            <br />
-                            <v-card-text class="text-center"
-                                >Are you sure that you want to
-                                <b>delete</b> this <b>pipeline</b>?</v-card-text
+                    <v-tooltip top>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                icon
+                                color="accent"
+                                v-bind="attrs"
+                                v-on="on"
+                                @click="$emit('deletePipeline', pipeline)"
                             >
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <v-btn
-                                    color="red"
-                                    text
-                                    @click="deleteDialog = false"
-                                    @click.stop="
-                                        $emit('deletePipeline', pipeline)
-                                    "
-                                    :isVisible="false"
-                                >
-                                    Delete
-                                </v-btn>
-                                <v-btn
-                                    color="accent"
-                                    text
-                                    @click="deleteDialog = false"
-                                >
-                                    Cancel
-                                </v-btn>
-                            </v-card-actions>
-                        </v-card>
-                    </v-dialog>
+                                <v-icon>
+                                    mdi-close-thick
+                                </v-icon>
+                            </v-btn>
+                        </template>
+                        <span> {{ "Delete " + pipeline.id }} </span>
+                    </v-tooltip>
                 </v-card-title>
 
                 <v-expand-transition>
@@ -207,7 +174,7 @@ import * as api from "@/data/api";
 import {
     getPipelineExecutions,
     fixedEncodeURIComponent,
-    getValidationResult,
+    validatePipelineById,
 } from "@/api";
 import { Pipeline } from "@/data/Pipeline";
 
@@ -259,7 +226,7 @@ export default class PipelineCard extends Vue {
      * Validates the MetaPipeline
      */
     private async onRevalidateClick(): Promise<void> {
-        this.currentValidationResult = await getValidationResult(this.pipeline.id) ?? null;
+        this.currentValidationResult = await validatePipelineById(this.pipeline.id) ?? null;
     }
 
     /**

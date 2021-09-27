@@ -408,6 +408,7 @@ class BrainLibServer:
             plot_id = uuid.uuid4().hex
             instance.plots[plot_id] = PlotDTO(
                 id=plot_id,
+                name=plot_input_dto.name,
                 type=plot_input_dto.type,
                 executionID=plot_input_dto.executionID,
                 data=plot_input_dto.data,
@@ -423,7 +424,7 @@ class BrainLibServer:
             """
 
             if plot_id not in instance.plots:
-                return make_response("plots with requested id was not found", 404)
+                return make_response("plot with requested id was not found", 404)
             else:
                 plot = instance.plots[plot_id]
                 return jsonify(plot)
@@ -448,6 +449,7 @@ class BrainLibServer:
 
             instance.plots[plot_id] = PlotDTO(
                 id=plot_id,
+                name=plot_input_dto.name,
                 type=plot_input_dto.type,
                 executionID=plot_input_dto.executionID,
                 data=plot_input_dto.data,

@@ -52,6 +52,21 @@
                 <template v-slot:activator="{ on, attrs }">
                     <v-btn
                         icon
+                        @click="onLayoutClick()"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-merge
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Layout graph</span>
+            </v-tooltip>
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
                         @click="onSaveClick()"
                         v-bind="attrs"
                         v-on="on"
@@ -62,22 +77,6 @@
                     </v-btn>
                 </template>
                 <span>Save</span>
-            </v-tooltip>
-            <v-tooltip bottom>
-                <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        icon
-                        color="error"
-                        @click="onDeleteClick()"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                        <v-icon>
-                            mdi-delete
-                        </v-icon>
-                    </v-btn>
-                </template>
-                <span>Delete</span>
             </v-tooltip>
         </page-title>
         <div class="pipeline-designer">
@@ -93,6 +92,42 @@
             @accept="onUpdatePipeline"
             @cancel="updatePipelineDialog = false"
         />
+        <v-dialog 
+            v-model="pendingChangesDialog"
+            max-width="350px"
+        >
+            <v-card>
+                <v-card-title>
+                    Unsaved changes
+                </v-card-title>
+                <v-card-text>
+                    There are unsaved changes
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer/>
+                    <v-btn
+                        text
+                        @click="pendingChangesDialog = false"
+                    >
+                        Cancel
+                    </v-btn>
+                    <v-btn
+                        text
+                        color="error"
+                        @click="navigateToPipelines()"
+                    >
+                        Discard
+                    </v-btn>
+                    <v-btn
+                        text
+                        color="primary"
+                        @click="saveAndGoBack()"
+                    >
+                        Save
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
     </div>
 </template>
 
@@ -104,6 +139,7 @@ import AddPipelineDialog from "@/components/pipeline/AddPipelineDialog.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import * as api from "@/data/api";
 import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline, validateMetaPipeline } from "@/api";
+import { isEqual, cloneDeep } from "lodash";
 
 @Component({
     name: "Pipeline",
@@ -132,6 +168,11 @@ export default class Pipeline extends Vue {
     private pipeline: api.MetaPipeline | null = null;
 
     /**
+     * Last saved version of the pipeline
+     */
+    private lastSavedPipeline: api.MetaPipeline | null = null;
+
+    /**
      * Current pipeline validation result
      */
     private validationResult: api.PipelineValidationResult = {
@@ -142,6 +183,11 @@ export default class Pipeline extends Vue {
      * Controls the dialog used to update the name and description of the MetaPipeline
      */
     private updatePipelineDialog = false;
+
+    /**
+     * Controls the dialog used to inform the user about pending changes
+     */
+    private pendingChangesDialog = false;
 
     /**
      * Current pipeline validation error, null if not existing
@@ -186,10 +232,9 @@ export default class Pipeline extends Vue {
         const pipeline = await getMetaPipeline(this.pipelineId);
         if (pipeline != undefined) {
             this.pipeline = pipeline;
+            this.lastSavedPipeline = cloneDeep(pipeline);
             await this.$nextTick();
             await this.$refs.pipelineDesigner.loadMetaPipeline(this.pipeline);
-        } else {
-            // TODO support unloading pipeline
         }
     }
 
@@ -217,6 +262,7 @@ export default class Pipeline extends Vue {
                 metaPipeline.description = this.pipeline.description;
             }
             await updateMetaPipeline(this.pipelineId, metaPipeline);
+            this.lastSavedPipeline = cloneDeep(metaPipeline);
             this.onValidateClick();
             if (this.pipelineId != metaPipeline.id) {
                 this.$router.replace(`/pipelines/${fixedEncodeURIComponent(metaPipeline.id)}`);
@@ -225,11 +271,10 @@ export default class Pipeline extends Vue {
     }
 
     /**
-     * Deletes the current MetaPipeline and goes to /pipelines
+     * Layouts the graph
      */
-    private async onDeleteClick(): Promise<void> {
-        await deleteMetaPipeline(this.pipelineId);
-        this.$router.push("/pipelines");
+    private async onLayoutClick(): Promise<void> {
+        this.$refs.pipelineDesigner.layoutGraph();
     }
 
     /**
@@ -250,8 +295,27 @@ export default class Pipeline extends Vue {
      */
     private onBack(): void {
         if (!this.$refs.pipelineDesigner.goBackIfPossible()) {
-            this.$router.push("/pipelines");
+            if (isEqual(this.lastSavedPipeline, this.$refs.pipelineDesigner.getMetaPipeline())) {
+                this.navigateToPipelines();
+            } else {
+                this.pendingChangesDialog = true;
+            }
         }
+    }
+
+    /**
+     * Saves and goes back
+     */
+    private async saveAndGoBack(): Promise<void> {
+        await this.onSaveClick();
+        this.navigateToPipelines();
+    }
+
+    /**
+     * Navigates to /pipelines
+     */
+    private navigateToPipelines(): void {
+        this.$router.push("/pipelines");
     }
 
     /**

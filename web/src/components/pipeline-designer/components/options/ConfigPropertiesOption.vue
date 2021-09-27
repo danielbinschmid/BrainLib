@@ -5,37 +5,30 @@
             class="mb-3 mx-3"
         >
             <v-container>
-                <v-row>
-                    <v-flex
-                        grow
-                        class="mx-3 d-flex flex-nowrap"
-                        style="max-width: calc(100% - 85px)"
-                    >
-                        <v-text-field
-                            label="name"
-                            requiered
-                            v-model="variable.identifier"
-                        />
-                    </v-flex>
-                    <v-flex shrink class="mx-3 mt-4 d-flex flex-nowrap">
-                        <v-tooltip bottom>
-                            <template v-slot:activator="{ on, attrs }">
-                                <v-btn
-                                    icon
-                                    color="error"
-                                    @click="deleteVariable(idx)"
-                                    v-bind="attrs"
-                                    v-on="on"
-                                >
-                                    <v-icon>
-                                        mdi-delete
-                                    </v-icon>
-                                </v-btn>
-                            </template>
-                            <span>Delete</span>
-                        </v-tooltip>
-                    </v-flex>
-                </v-row>
+                <div class="name-container">
+                    <v-text-field
+                        label="name"
+                        requiered
+                        v-model="variable.identifier"
+                        class="name-text-field"
+                    />
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                icon
+                                @click="deleteVariable(idx)"
+                                v-bind="attrs"
+                                v-on="on"
+                                class="ml-2"
+                            >
+                                <v-icon>
+                                    mdi-close-thick
+                                </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>Delete</span>
+                    </v-tooltip>
+                </div>
                 <v-select
                     v-model="variable.type"
                     placeholder="type"
@@ -44,26 +37,35 @@
                 <input-box
                     :paramType="variable.type"
                     v-model="variable.defaultValue"
+                    class="input-box"
+                    label="default value"
                 />
             </v-container>
         </v-card>
-        <v-btn
-            title="Add variable"
-            icon
-            large
-            @click="addVariable"
-        >
-            <v-icon>
-                mdi-plus
-            </v-icon>
-        </v-btn>
+        <div class="center-container">
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        @click="addVariable"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon>
+                            mdi-plus
+                        </v-icon>
+                    </v-btn>
+                </template>
+                <span>Add variable</span>
+            </v-tooltip>
+        </div>
     </div>
 </template>
 
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 import * as api from "@/data/api" ;
-import InputBox from "./InputBox.vue";
+import InputBox from "@/components/input-box/InputBox.vue";
 
 /**
  * Component which allows adding / removing config properties
@@ -129,10 +131,24 @@ export default class ConfigPropertiesOption extends Vue {
 
 </script>
 <style>
+.input-box .v-input .v-text-field__details,
 .no-underline .v-text-field__details {
     display: none;
 }
+
+.input-box .v-input,
 .no-underline {
     margin-top: 0 !important;
+}
+.center-container {
+    display: flex;
+    justify-content: center;
+}
+.name-container {
+    display: flex;
+    align-items: center;
+}
+.name-text-field {
+    flex: 1 1 0px;
 }
 </style>

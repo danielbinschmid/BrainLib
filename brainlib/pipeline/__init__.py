@@ -30,7 +30,6 @@ from .task import (
     generate_node_schema,
     generate_node_schema,
     DefaultTask,
-    TaskExecutionException,
 )
 from .variable import Variable
 from .positionable import Positionable, Position
@@ -70,7 +69,6 @@ __all__ = [
     "InputProperty",
     "OutputProperty",
     "Task",
-    "TaskExecutionException",
     "Variable",
     "TaskExtended",
     "DefaultTask",

@@ -2,7 +2,7 @@
     <div>
         <heat-map
             v-if="plot.type == 'Heat Map'"
-            :dataFrame="dataFrame"
+            :dataFrame="selectedDataFrame"
             :plot="plot"
         />
         <scatter-plot
@@ -37,7 +37,7 @@ import { getExampleDataFrame } from "../../data/ExampleDataFrames";
 import ConfusionMatrix from "./ConfusionMatrix.vue";
 import LineChart from "./LineChart.vue";
 import HeatMap from "./HeatMap.vue";
-import { getDataFrame } from "../../api";
+import { getDataFrame, getExecution } from "../../api";
 import ScatterPlot from "./ScatterPlot.vue";
 import BarChart from "./BarChart.vue";
 
@@ -66,13 +66,15 @@ export default class PlotRenderer extends Vue {
      */
     dataFrame: api.DataFrame = getExampleDataFrame();
 
+    private dataFrameID = "";
+
     /**
      * Data frame containing the data for plot rendering.
      */
     private selectedDataFrame: api.DataFrame = {
         id: "",
         data: [],
-        dataType: {},
+        dataTypes: {},
     };
 
     /**
@@ -80,21 +82,29 @@ export default class PlotRenderer extends Vue {
      *
      * @returns the id of the data frame
      */
-    private getDataFrameID(): string {
-        return String(this.plot.data["DataFrame"]) ?? "";
+    private async getDataFrameID(): Promise<void> {
+        if (
+            this.plot != undefined &&
+            this.plot.executionID != "" &&
+            this.plot.executionID != undefined
+        ) {
+            const execution = await getExecution(this.plot.executionID);
+            if (execution != undefined) {
+                const dataFrameID = execution.dataFrameID;
+                this.dataFrameID = dataFrameID ?? "";
+            }
+        }
     }
 
     /**
      * Get the data frame.
      */
     private async requestDataFrame(): Promise<void> {
-        if (this.plot != undefined) {
-            this.selectedDataFrame = (await getDataFrame(
-                this.getDataFrameID()
-            )) ?? {
+        if (this.plot != undefined && this.dataFrameID != "") {
+            this.selectedDataFrame = (await getDataFrame(this.dataFrameID)) ?? {
                 id: "",
                 data: [],
-                dataType: {},
+                dataTypes: {},
             };
         }
     }
@@ -103,6 +113,7 @@ export default class PlotRenderer extends Vue {
      * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
      */
     private async mounted(): Promise<void> {
+        this.getDataFrameID();
         this.requestDataFrame();
     }
 }

@@ -8,6 +8,11 @@ import * as api from "@/data/api" ;
 export class InputAdapter extends Adapter {
 
     /**
+     * Current NodeSchema
+     */
+    public schema?: api.NodeSchema;
+
+    /**
      * Checks if this Node can be removed
      */
     public get canBeRemoved(): boolean {
@@ -38,6 +43,7 @@ export class InputAdapter extends Adapter {
      * @param state the new NodeSchema of the associated DetailedNode
      */
     public stateChanged(state: api.NodeSchema): void {
+        this.schema = state;
         const oldPropertySet = new Set<string>(Object.keys(this.inputInterfaces));
         this.inputVariableLookup = state.inputVariables.reduce((map, variable) => {
             return map.set(variable.identifier, variable);

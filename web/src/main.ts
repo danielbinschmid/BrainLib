@@ -6,6 +6,7 @@ import vuetify from './plugins/vuetify'
 import { BaklavaVuePlugin } from '@baklavajs/plugin-renderer-vue'
 import '@baklavajs/plugin-renderer-vue/dist/styles.css'
 import '@/plugins/apexcharts'
+import { notifications } from "./plugins/notificationHandler";
 
 Vue.config.productionTip = false
 
@@ -15,5 +16,6 @@ new Vue({
     router,
     store,
     vuetify,
+    notifications,
     render: h => h(App)
-}).$mount('#app')
+}).$mount("#app")

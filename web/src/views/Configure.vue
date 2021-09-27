@@ -1,9 +1,9 @@
 <template>
     <div class="mx-5 mt-3">
         <configure-template v-if="loaded"
-        :meta_nodes="meta_nodes"
+        :metaNodes="metaNodes"
         :freeze="freeze"
-        :pipeline_config_set= "pipeline_config_set"
+        :pipelineConfigSet= "pipelineConfigSet"
         :pipelineId="pipelineId"
         @execute="executePipeline" />
         <div v-if="!loaded">
@@ -33,62 +33,62 @@ import { getMetaPipelineConfigSchema } from "@/api";
 export default class Configure extends Vue {
 
     @Prop()
-    private pipeline_config_set: api.MetaPipelineConfigSet | undefined = undefined;
+    private pipelineConfigSet: api.MetaPipelineConfigSet | undefined = undefined;
 
     private freeze = false;
 
     private loaded = false;
-    private meta_nodes: MetaNode[] =  []
+    private metaNodes: MetaNode[] =  []
 
 
-    convertToMetaNodeList(pipeline_schema: api.MetaPipelineConfigSchema): void {
-        for (let node_schema of pipeline_schema.metaNodeConfigSchemas) {
+    convertToMetaNodeList(pipelineSchema: api.MetaPipelineConfigSchema): void {
+        for (let nodeSchema of pipelineSchema.metaNodeConfigSchemas) {
             let params: ConfigParam[] = []
             
-            for (let param_id of Object.keys(node_schema.configSchema)){
-                let converted_type: ConfigType;
-                switch(node_schema.configSchema[param_id].type) { 
+            for (let paramId of Object.keys(nodeSchema.configSchema)){
+                let convertedType: ConfigType;
+                switch(nodeSchema.configSchema[paramId].type) { 
                     case "int": { 
-                        converted_type = ConfigType.INT
+                        convertedType = ConfigType.INT
                         break; 
                     } 
                     case "str": {
-                        converted_type = ConfigType.STRING
+                        convertedType = ConfigType.STRING
                         break;
                     } 
                     case "float": { 
-                        converted_type = ConfigType.FLOAT
+                        convertedType = ConfigType.FLOAT
                         break;
                     } 
                     case "bool": { 
-                        converted_type = ConfigType.BOOL
+                        convertedType = ConfigType.BOOL
                         break; 
                     } 
                     case "List[int]": { 
-                        converted_type = ConfigType.INT_LIST
+                        convertedType = ConfigType.INTLIST
                         break; 
                     } 
                     case "List[str]": {
-                        converted_type = ConfigType.STRING_LIST
+                        convertedType = ConfigType.STRINGLIST
                         break;
                     } 
                     case "List[float]": { 
-                        converted_type = ConfigType.FLOAT_LIST
+                        convertedType = ConfigType.FLOATLIST
                         break;
                     } 
                     case "List[bool]": { 
-                        converted_type = ConfigType.BOOL_LIST
+                        convertedType = ConfigType.BOOLLIST
                         break; 
                     } 
                     default: { 
                         //TODO: raise error
                         console.log("ERROR: type not specified.")
-                        converted_type = ConfigType.BOOL
+                        convertedType = ConfigType.BOOL
                     } 
                 }    
-                params.push({param_id: node_schema.configSchema[param_id].identifier, type: converted_type, default_value: node_schema.configSchema[param_id].defaultValue})
+                params.push({paramId: nodeSchema.configSchema[paramId].identifier, type: convertedType, defaultValue: nodeSchema.configSchema[paramId].defaultValue})
             }
-            this.meta_nodes.push({id:node_schema.id, params: params})
+            this.metaNodes.push({id:nodeSchema.id, params: params})
         }
     }
 

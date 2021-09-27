@@ -10,9 +10,11 @@
 
         <v-container fluid>
             <pagination
+                title="Plots"
                 :items="plots"
-                :stringify="stringifyPlot"
                 :orderings="plotOrderings"
+                :stringify="stringifyPlot"
+                :pageSize.sync="plotsPageSize"
             >
                 <template v-slot:default="{ item }">
                     <plot-card
@@ -70,17 +72,9 @@ export default class PlotsLayout extends Vue {
         {
             name: "Id",
             order: (items: Plot[]) =>
-                items.sort((a, b) =>
-                    a.data["Name of Plot"].localeCompare(b.data["Name of Plot"])
-                ),
+                items.sort((a, b) => a.name.localeCompare(b.name)),
         },
     ];
-
-    /**
-     * Available data for plot and input form rendering.
-     */
-    @Prop()
-    dataFrame!: api.DataFrame;
 
     /**
      * Getter for the plots' data.
@@ -97,8 +91,11 @@ export default class PlotsLayout extends Vue {
      * @returns the list of all plot names without whitespaces
      */
     get allPlotNames(): string[] {
+        if (this.plots.length > 0) {
+            console.log(this.plots[0].name);
+        }
         return this.plots.map((data) => {
-            return data.id.replace(/\s/g, "");
+            return data.name?.replace(/\s/g, "");
         });
     }
 
@@ -109,6 +106,7 @@ export default class PlotsLayout extends Vue {
      */
     private async addPlot(plot: Plot): Promise<void> {
         const plotBody = {
+            name: plot.name,
             executionID: plot.executionID,
             type: plot.type,
             data: plot.data,
@@ -126,7 +124,7 @@ export default class PlotsLayout extends Vue {
     }
 
     /**
-     *
+     * Load all plots into the Web-UI.
      */
     private async loadPlots(): Promise<void> {
         this.plotsData = ((await getPlots()) ?? []).map((plot) => ({
@@ -146,7 +144,21 @@ export default class PlotsLayout extends Vue {
      * Stringifies a plot
      */
     private stringifyPlot(plot: Plot): string {
-        return plot.data["Name of Plot"] + ": " + plot.type;
+        return plot.name + ": " + plot.type;
+    }
+
+    /**
+     * Getter for the page size
+     */
+    private get plotsPageSize(): number {
+        return this.$store.state.persist.plotsPageSize;
+    }
+
+    /**
+     * Setter for the page size
+     */
+    private set plotsPageSize(value: number) {
+        this.$store.commit("setPlotsPageSize", value);
     }
 }
 </script>

@@ -32,10 +32,10 @@
                                         class="card-title-flex-box"
                                         v-bind="attrs"
                                         v-on="on"
-                                        >{{ nameOfPlot }}</span
+                                        >{{ activePlot.name }}</span
                                     >
                                 </template>
-                                <span>{{ nameOfPlot }}</span>
+                                <span>{{ activePlot.name }}</span>
                             </v-tooltip>
 
                             <v-btn icon @click="closeEditView" color="white">
@@ -80,18 +80,6 @@ export default class PlotEditView extends Vue {
      */
     closeEditView(): void {
         this.$emit("closePlot");
-    }
-
-    /**
-     * Getter for the plot name.
-     */
-    private get nameOfPlot(): string {
-        const name = this.activePlot.data["Name of Plot"];
-        if (name != undefined) {
-            return String(name);
-        } else {
-            return "";
-        }
     }
 }
 </script>
