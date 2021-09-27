@@ -144,7 +144,6 @@ export default class CanvasPipelineOverview extends Vue {
     getConfigBools(metaNodeIndex: number): BooleanList[] {
         let configValues: BooleanList[] = []
         for (var configParam = 0; configParam < this.paramValuesInfoConfigSpecific[metaNodeIndex].length; configParam++) {
-            var ln = this.paramValuesInfoConfigSpecific[metaNodeIndex][configParam].length;
             let isUndefinedList: boolean[] = [];
             for (let configValue of this.paramValuesInfoConfigSpecific[metaNodeIndex][configParam]) {
                 if (configValue == undefined){
@@ -178,7 +177,7 @@ export default class CanvasPipelineOverview extends Vue {
         let posBoolsMetaNode: PositionBoolsMetaNode[] = [];
         for (var metaNodeIndex = 0;  metaNodeIndex < this.metaNodeOffsets.length; metaNodeIndex++) {
             let configValues: BooleanList[] = this.getConfigBools(metaNodeIndex);
-            let metaNodePositionsVertical = this.calcPosOfDots(configValues, this.metaNodeWidth, this.canvasHeight, this.metaNodeOffsets[metaNodeIndex], this.metaNodeDotsHorizonzalPadding, this.metaNodeDotsHorizonzalPadding);
+            let metaNodePositionsVertical = this.calcPosOfDots(configValues, this.metaNodeWidth, this.canvasHeight, this.metaNodeOffsets[metaNodeIndex], this.metaNodeDotsHorizonzalPadding, this.verticalPadding);
             posBoolsMetaNode.push({posBoolsVertical: metaNodePositionsVertical});
             configBoolsForMetaNode.push({configValues: configValues});
 
@@ -192,7 +191,6 @@ export default class CanvasPipelineOverview extends Vue {
             }
         }
 
-        // TODO: fix
         for (metaNodeIndex = 0;  metaNodeIndex < this.metaNodeOffsets.length; metaNodeIndex++) {
             this.drawDots(posBoolsMetaNode[metaNodeIndex].posBoolsVertical);
         }
@@ -210,15 +208,16 @@ export default class CanvasPipelineOverview extends Vue {
      * @param topLevelYOffset - the y - offset of the meta node sub-canvas (essentially is zero but could be used if needed)
      * @returns the positions of the drawn dots
      */
-    calcPosOfDots(configValues: BooleanList[], w: number, h: number, topLevelXOffset: number, paddingLeft = 0, paddingRight = 0, topLevelYOffset = 0): PositionBoolsVertical[] {
+    calcPosOfDots(configValues: BooleanList[], w: number, h: number, topLevelXOffset: number, paddingHorizontal = 0, paddingVertical = 0, topLevelYOffset = 0): PositionBoolsVertical[] {
         let positionsVertical: PositionBoolsVertical[] = [];
-        w = w - paddingLeft - paddingRight;
+        w = w - 2 * paddingHorizontal;
+        h = h - 2 * paddingVertical;
         for (var configValueIndex = 0; configValueIndex < configValues.length; configValueIndex++) {
-            var configDotXPos = topLevelXOffset + paddingLeft + (w/ configValues.length) * (configValueIndex + 0.5);  
+            var configDotXPos = topLevelXOffset + paddingHorizontal + (w/ configValues.length) * (configValueIndex + 0.5);  
             var noConfigValues = configValues[configValueIndex].booleans.length;
             let positionsForConfigParam: PositionBool[] = [];
             for (var i = 0; i < noConfigValues; i++) {
-                var configDotYOffset = topLevelYOffset + (h / noConfigValues) * ( i + 0.5);
+                var configDotYOffset = topLevelYOffset + paddingVertical + (h / noConfigValues) * ( i + 0.5);
                 let pos: PositionBool = {x: configDotXPos, y: configDotYOffset, bool: configValues[configValueIndex].booleans[i]};
                 positionsForConfigParam.push(pos)
             }
