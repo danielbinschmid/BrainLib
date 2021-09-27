@@ -1,6 +1,17 @@
 <template>
     <v-container>
-        <v-row v-for="(value, index) in values" :key="index + paramId">
+        <v-row v-for="(value, index) in values" :key="index + paramId" class="input-row">
+            <input-box
+                :paramType="paramType"
+                :value="value"
+                :disabled="freeze"
+                @input="onChangedValue(index, $event)"
+                @submit="onAddDefault(index + 1)"
+                :label="paramType"
+                required
+                class="input-box mx-3"
+                ref="listInputBox"
+            />
             <v-tooltip bottom>
                 <template v-slot:activator="{ on, attrs }">
                     <v-btn
@@ -9,22 +20,13 @@
                         :disabled="freeze"
                         v-bind="attrs"
                         v-on="on"
+                        class="mr-3"
                     >
                         <v-icon> mdi-close-thick </v-icon>
                     </v-btn>
                 </template>
-                <span>remove last</span>
+                <span>remove</span>
             </v-tooltip>
-            <input-box
-                :paramType="paramType"
-                :value="value"
-                :disabled="freeze"
-                @input="onChangedValue(index, $event)"
-                :label="paramType"
-                filled
-                required
-                class="flex-grow-1 mx-3"
-            />
         </v-row>
         <v-row :style="{ margin: '0px' }">
             <v-col> </v-col>
@@ -84,7 +86,7 @@ export default class InputBoxHandler extends Vue {
      * The specified values of the config param.
      */
     @Prop({ default: () => [] })
-    private values!: string[];
+    private values!: any[];
 
     /**
      * If freezed, change functionality is blocked
@@ -95,9 +97,11 @@ export default class InputBoxHandler extends Vue {
     /**
      * Adds a new placeholder parameter value to the config param
      */
-    onAddDefault(): void {
+    async onAddDefault(index = this.values.length): Promise<void> {
         if (!this.freeze) {
-            this.$emit("addedValue", undefined);
+            this.$emit("addedValue", [undefined, index]);
+            await this.$nextTick();
+            (this.$refs.listInputBox as Vue[])[index].$el.querySelector("input")?.focus();
         }
     }
 
@@ -129,5 +133,11 @@ export default class InputBoxHandler extends Vue {
 .middle {
     width: fit-content;
     margin: auto;
+}
+.input-box {
+    flex: 1 1 0;
+}
+.input-row {
+    align-items: center;
 }
 </style>

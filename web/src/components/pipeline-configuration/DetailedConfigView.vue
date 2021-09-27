@@ -192,7 +192,8 @@ export default class DetailedConfigView extends Vue {
 
     addValue(
         paramIndex: number,
-        newValue: string,
+        newValue: any,
+        insertIndex: number,
         configIndex: number
     ): void {
         this.$emit(
@@ -200,7 +201,8 @@ export default class DetailedConfigView extends Vue {
             paramIndex,
             configIndex,
             this.metaNodeIndex,
-            newValue
+            newValue,
+            insertIndex
         );
     }
 
