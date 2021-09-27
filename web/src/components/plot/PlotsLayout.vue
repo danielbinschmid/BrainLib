@@ -1,30 +1,48 @@
 <template>
     <div>
-        <compute-plot-form
-            @compute="addPlot"
-            :isInSidebar="false"
-        />
-
-        <br />
-
-        <v-container fluid>
-            <pagination
-                title="Plots"
-                :items="currentPlots"
-                :orderings="plotOrderings"
-                :stringify="stringifyPlot"
-                :pageSize.sync="plotsPageSize"
-            >
-                <template v-slot:default="{ item }">
-                    <plot-card
-                        :plot="item"
-                        @selectPlot="activePlot = item"
-                        @update:minimized="item.minimized = $event"
-                        @deletePlot="deletePlot"
+        <pagination
+            title="Plots"
+            :items="currentPlots"
+            :orderings="plotOrderings"
+            :stringify="stringifyPlot"
+            :pageSize.sync="plotsPageSize"
+        >
+            <template v-slot:append-title>
+                <v-dialog v-model="configureDialog" persistent max-width="80%">
+                    <template v-slot:activator="{ on: dialog, attrs }">
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on: tooltip }">
+                                <v-btn
+                                    icon
+                                    class="ml-2"
+                                    color="accent"
+                                    v-bind="attrs"
+                                    v-on="{ ...tooltip, ...dialog }"
+                                >
+                                    <v-icon> mdi-plus-circle </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>
+                                Configure plot
+                            </span>
+                        </v-tooltip>
+                    </template>
+                    <compute-plot-form
+                        @compute="addPlot"
+                        @cancel="configureDialog = false"
+                        :isInSidebar="false"
                     />
-                </template>
-            </pagination>
-        </v-container>
+                </v-dialog>
+            </template>
+            <template v-slot:default="{ item }">
+                <plot-card
+                    :plot="item"
+                    @selectPlot="activePlot = item"
+                    @update:minimized="item.minimized = $event"
+                    @deletePlot="deletePlot"
+                />
+            </template>
+        </pagination>
 
         <plot-edit-view
             :activePlot="activePlot"
@@ -86,6 +104,11 @@ export default class PlotsLayout extends Vue {
                 items.sort((a, b) => a.name.localeCompare(b.name)),
         },
     ];
+
+    /**
+     * Controls the configure dialog
+     */
+    private configureDialog = false;
 
     /**
      * Adds a new plot to the data.

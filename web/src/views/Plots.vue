@@ -1,7 +1,5 @@
 <template>
-    <v-container>
-        <plots-layout />
-    </v-container>
+    <plots-layout />
 </template>
 
 <script lang="ts">
