@@ -46,6 +46,7 @@
                             {{ paramId }}
                         </v-card-title>
                         <input-box-handler
+                            :paramId="paramId"
                             :paramType="paramTypes[index]"
                             :paramDefaultValue="paramDefaultValues[index]"
                             :values="valuesForParams[index]"

@@ -77,6 +77,9 @@ export default class InputBoxHandler extends Vue {
     @Prop()
     private paramType!: ConfigType;
 
+    @Prop()
+    private paramId!: string;
+    
     /**
      * The specified values of the config param.
      */

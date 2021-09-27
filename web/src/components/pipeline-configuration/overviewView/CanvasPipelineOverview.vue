@@ -146,7 +146,7 @@ export default class CanvasPipelineOverview extends Vue {
         for (var configParam = 0; configParam < this.paramValuesInfoConfigSpecific[metaNodeIndex].length; configParam++) {
             let isUndefinedList: boolean[] = [];
             for (let configValue of this.paramValuesInfoConfigSpecific[metaNodeIndex][configParam]) {
-                if (configValue == undefined){
+                if (configValue == undefined || configValues === null){
                     isUndefinedList.push(true);
                 }else{
                     isUndefinedList.push(false);
