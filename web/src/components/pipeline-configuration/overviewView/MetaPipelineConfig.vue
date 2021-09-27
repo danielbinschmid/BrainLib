@@ -46,7 +46,8 @@
             :style="{height: this.canvasHeight + 'px'}"
             :paramValuesInfoConfigSpecific="configParamValueInfo"
             :configIndex="configIndex"
-            :metaNodeNames="metaNodeNames"/>
+            :metaNodeNames="metaNodeNames"
+            @metaNodeClicked="metaNodeClicked"/>
 
             <v-hover v-slot="{ hover }">
                 <v-btn class="fold-symbol2" @click="fold()" :style="{width: '100%'}">
@@ -119,6 +120,10 @@ export default class MetaPipelineConfig extends Vue {
         if (this.metaNodeNames.length != 0) {
             this.noArrows = this.metaNodeNames.length;
         }
+    }
+
+    private metaNodeClicked(metaNodeIndex: number) {
+        this.$emit("metaNodeClicked", metaNodeIndex);
     }
 
 }

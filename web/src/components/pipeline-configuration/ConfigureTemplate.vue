@@ -49,6 +49,7 @@
                 :freeze="freeze"
                 :totalConfigurations="totalConfigurations"
                 @metaNodeCardClicked="onMetaNodeCardClicked"
+                @metaNodeClicked="metaNodeClicked"
                 @addConfig="addNewDefaultConfig"
                 @insert="insertConfig"
                 @copy="copyConfig"
@@ -478,6 +479,11 @@ export default class ConfigureTemplate extends Vue {
             console.log("WARNING: META NODE ID NOT FOUND");
         }
         this.noConfigs = noConfigs;
+        this.detailledView = true;
+    }
+
+    metaNodeClicked(metaNodeIndex: number): void {
+        this.currentMetaNodeIndex = metaNodeIndex;
         this.detailledView = true;
     }
 

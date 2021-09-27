@@ -163,7 +163,8 @@ export default class CanvasPipelineOverview extends Vue {
      * Called, if the mouse is clicked while the mouse is on canvas
      */
     private onMouseClick(): void {
-        console.log("mouse clicked");
+        var metaNodeIndex = Math.floor(this.mousePosOnCanvas.x / this.metaNodeWidth);
+        this.$emit("metaNodeClicked", metaNodeIndex);
     }
 
     /**
