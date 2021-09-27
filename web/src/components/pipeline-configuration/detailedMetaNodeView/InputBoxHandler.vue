@@ -65,53 +65,52 @@ import { ParamValue } from "@/data/ConfigData";
     name: "input-box-handler",
     components: { InputBox },
 })
+
+/**
+ * Handles the parameter value input for one configuration parameter.
+ */
 export default class InputBoxHandler extends Vue {
-    @Prop()
-    private noValues!: number;
 
-    @Prop()
-    private paramId!: string;
-
+    /**
+     * Parameter type of the config param
+     */
     @Prop()
     private paramType!: ConfigType;
 
+    /**
+     * The specified values of the config param.
+     */
     @Prop({ default: () => [] })
     private values!: string[];
 
+    /**
+     * If freezed, change functionality is blocked
+     */
     @Prop()
     private freeze!: boolean;
 
+    /**
+     * Adds a new placeholder parameter value to the config param
+     */
     onAddDefault(): void {
         if (!this.freeze) {
-            switch (this.paramType) {
-                case ConfigType.INT: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                case ConfigType.FLOAT: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                case ConfigType.STRING: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                case ConfigType.BOOL: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                default: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-            }
+            this.$emit("addedValue", undefined);
         }
     }
 
+    /**
+     * Changes a parameter value of the config param
+     * @param index the index of the parameter value
+     * @param value the new value
+     */
     onChangedValue(index: number, value: string): void {
         this.$emit("changedValue", { index: index, value: value });
     }
 
+    /**
+     * Removes a parameter value.
+     * @param index - the index of the parameter to be removed
+     */
     onRemove(index: number): void {
         console.log("remove in input box handler with index " + String(index));
         if (!this.freeze) {
