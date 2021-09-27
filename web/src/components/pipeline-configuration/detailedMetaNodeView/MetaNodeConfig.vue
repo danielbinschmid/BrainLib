@@ -56,7 +56,7 @@
                             :freeze="freeze"
                             @addedValue="addValue($event, index)"
                             @changedValue="changedValue($event, index)"
-                            @removeLastValue="removeLastValue(index)"
+                            @removeValue="removeValue($event, index)"
                         />
                     </v-card>
                 </v-col>
@@ -146,9 +146,9 @@ export default class MetaNodeConfig extends Vue {
         this.$emit("changedValue", [paramIndex, newValue]);
     }
 
-    removeLastValue(index: number): void {
+    removeValue(paramValueIndex: number, paramIndex: number): void {
         if (!this.freeze) {
-            this.$emit("removeLastValue", index);
+            this.$emit("removeValue", [paramIndex, paramValueIndex]);
         }
     }
 }

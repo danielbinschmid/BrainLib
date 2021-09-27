@@ -83,7 +83,7 @@
                             :freeze="freeze"
                             @addValue="addValue(...$event, index)"
                             @changedValue="changedValue(...$event, index)"
-                            @removeLastValue="removeLastValue($event, index)"
+                            @removeValue="removeValue(...$event, index)"
                         />
                     </div>
                 </v-col>
@@ -218,12 +218,13 @@ export default class DetailedConfigView extends Vue {
         );
     }
 
-    removeLastValue(paramIndex: number, configIndex: number): void {
+    removeValue(paramIndex: number, paramValueIndex: number,configIndex: number): void {
         this.$emit(
-            "removeLastValue",
+            "removeValue",
             paramIndex,
             configIndex,
-            this.metaNodeIndex
+            this.metaNodeIndex,
+            paramValueIndex
         );
     }
 

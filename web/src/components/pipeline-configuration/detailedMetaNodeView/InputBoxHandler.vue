@@ -1,13 +1,26 @@
 <template>
     <v-container>
         <v-row v-for="(value, index) in values" :key="index + paramId">
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        @click="onRemove(index)"
+                        :disabled="freeze"
+                        v-bind="attrs"
+                        v-on="on"
+                    >
+                        <v-icon> mdi-close-thick </v-icon>
+                    </v-btn>
+                </template>
+                <span>remove last</span>
+            </v-tooltip>
             <input-box
                 :paramType="paramType"
                 :value="value"
                 :disabled="freeze"
                 @input="onChangedValue(index, $event)"
                 :label="paramType"
-                prependIcon="mdi-checkbox-blank-circle-outline"
                 filled
                 required
                 class="flex-grow-1 mx-3"
@@ -38,25 +51,6 @@
                     </v-tooltip>
                 </div>
             </v-col>
-
-            <v-col>
-                <div class="middle">
-                    <v-tooltip bottom>
-                        <template v-slot:activator="{ on, attrs }">
-                            <v-btn
-                                icon
-                                @click="onRemove()"
-                                :disabled="freeze"
-                                v-bind="attrs"
-                                v-on="on"
-                            >
-                                <v-icon> mdi-close-thick </v-icon>
-                            </v-btn>
-                        </template>
-                        <span>remove last</span>
-                    </v-tooltip>
-                </div>
-            </v-col>
         </v-row>
     </v-container>
 </template>
@@ -81,7 +75,7 @@ export default class InputBoxHandler extends Vue {
     @Prop()
     private paramType!: ConfigType;
 
-    @Prop({default: () => []})
+    @Prop({ default: () => [] })
     private values!: string[];
 
     @Prop()
@@ -117,10 +111,12 @@ export default class InputBoxHandler extends Vue {
     onChangedValue(index: number, value: string): void {
         this.$emit("changedValue", { index: index, value: value });
     }
-    onRemove(): void {
+
+    onRemove(index: number): void {
+        console.log("remove in input box handler with index " + String(index));
         if (!this.freeze) {
             if (this.values.length > 1) {
-                this.$emit("removeLastValue");
+                this.$emit("removeValue", index);
             }
         }
     }

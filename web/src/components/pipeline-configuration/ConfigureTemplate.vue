@@ -76,7 +76,7 @@
                 :freeze="freeze"
                 @addValue="addValue"
                 @changedValue="changedValue"
-                @removeLastValue="removeLastValue"
+                @removeValue="removeValue"
                 @insertConfig="insertConfig"
                 @copyConfig="copyConfig"
                 @removeConfig="removeConfig"
@@ -346,14 +346,15 @@ export default class ConfigureTemplate extends Vue {
         ] = newValue.value;
         this.updateConfiguratiosPerConfig();
     }
-    removeLastValue(
+    removeValue(
         paramIndex: number,
         configIndex: number,
-        metaNodeIndex: number
+        metaNodeIndex: number,
+        paramValueIndex: number
     ): void {
         this.paramValuesInfo[configIndex][metaNodeIndex][
             paramIndex
-        ].pop();
+        ].splice(paramValueIndex, 1);
         this.updateConfiguratiosPerConfig();
     }
 
