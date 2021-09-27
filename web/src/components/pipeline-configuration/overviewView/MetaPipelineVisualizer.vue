@@ -16,12 +16,14 @@
                 -->
                 <v-hover v-slot="{ hover }">
                     <v-card
+                        outlined
                         class="meta-node"
                         :elevation="hover ? 12 : 2"
                         @click="onMetaNodeCard(element)"
                     >
                         <v-spacer></v-spacer>
-                        <v-card-title class="justify-center">
+                        <v-card-title 
+                        class="justify-center">
                             {{ element }}
                         </v-card-title>
                         <v-spacer></v-spacer>
@@ -76,7 +78,6 @@ export default class MetaPipelineVisualizer extends Vue {
 }
 .meta-node {
     margin: auto;
-    border: 2px blue !important;
 }
 
 .horizontal-element {

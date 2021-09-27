@@ -1,9 +1,9 @@
 <template>
     <div>
-        <v-row>
+        <v-row class="mt-5">
             <v-col class="indent-col">
             </v-col>
-            <v-col class="inline-col">
+            <v-col class="inline-col2">
                 <div :style="{ width: configParamWidth + 'px' }">
                     <meta-pipeline-visualizer
                                 id="configParams"
@@ -12,9 +12,7 @@
                 </div>
             </v-col>    
         </v-row>
-        <v-row v-for="i in 2" :key="i">
-            <v-col> </v-col>
-        </v-row>
+        
         <div class="horizontal" id="container-width">
             <v-row no-gutters>
                 <v-col> </v-col>
@@ -267,6 +265,12 @@ export default class DetailedConfigView extends Vue {
 .inline-col {
     display: inline-block;
     width: 5%;
+}
+
+.inline-col2 {
+    display: inline-block;
+    width: 5%;
+    padding-top: 0px;
 }
 
 .title-card {
