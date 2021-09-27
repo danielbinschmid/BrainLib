@@ -1,5 +1,5 @@
 <template>
-    <div class="main-wrapper">
+    <div class="main-wrapper" v-if="metaNodesRendered">
         <page-title backButton :title="pageTitle" @back="goBack" class="mx-5 mt-3">
             <v-form v-model="inputValid">
                 <v-text-field
@@ -76,7 +76,7 @@
                     :freeze="freeze"
                     @addValue="addValue"
                     @changedValue="changedValue"
-                    @removeLastValue="removeLastValue"
+                    @removeValue="removeValue"
                     @insertConfig="insertConfig"
                     @copyConfig="copyConfig"
                     @removeConfig="removeConfig"
@@ -172,6 +172,7 @@ export default class ConfigureTemplate extends Vue {
     @Prop()
     private pipelineId!: string;
 
+    private metaNodesRendered = false;
     private noMetaNodes = 0;
     private metaNodeIds: string[] = [];
     private paramValueIds: any[] = [];
@@ -293,6 +294,7 @@ export default class ConfigureTemplate extends Vue {
             this.paramValueTypes.push(types);
             this.viewWidth = Math.max(95, 25 * this.noMetaNodes);
         }
+        this.metaNodesRendered = true;
     }
 
     checkSchemaFields(): boolean {
@@ -347,14 +349,15 @@ export default class ConfigureTemplate extends Vue {
         ] = newValue.value;
         this.updateConfiguratiosPerConfig();
     }
-    removeLastValue(
+    removeValue(
         paramIndex: number,
         configIndex: number,
-        metaNodeIndex: number
+        metaNodeIndex: number,
+        paramValueIndex: number
     ): void {
         this.paramValuesInfo[configIndex][metaNodeIndex][
             paramIndex
-        ].pop();
+        ].splice(paramValueIndex, 1);
         this.updateConfiguratiosPerConfig();
     }
 

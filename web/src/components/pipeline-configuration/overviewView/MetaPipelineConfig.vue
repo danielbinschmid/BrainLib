@@ -115,6 +115,12 @@ export default class MetaPipelineConfig extends Vue {
         this.folded = !this.folded;
     }
 
+    mounted(): void {
+        if (this.metaNodeNames.length != 0) {
+            this.noArrows = this.metaNodeNames.length;
+        }
+    }
+
 }
 </script>
 
