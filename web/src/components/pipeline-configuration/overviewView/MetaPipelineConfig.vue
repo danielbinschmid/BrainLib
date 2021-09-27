@@ -116,7 +116,9 @@ export default class MetaPipelineConfig extends Vue {
     }
 
     mounted(): void {
-        this.noArrows = this.metaNodeNames.length;
+        if (this.metaNodeNames.length != 0) {
+            this.noArrows = this.metaNodeNames.length;
+        }
     }
 
 }

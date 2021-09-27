@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div v-if="metaNodesRendered">
         <page-title backButton :title="pageTitle" @back="goBack">
             <v-form v-model="inputValid">
                 <v-text-field
@@ -171,6 +171,7 @@ export default class ConfigureTemplate extends Vue {
     @Prop()
     private pipelineId!: string;
 
+    private metaNodesRendered = false;
     private noMetaNodes = 0;
     private metaNodeIds: string[] = [];
     private paramValueIds: any[] = [];
@@ -292,6 +293,7 @@ export default class ConfigureTemplate extends Vue {
             this.paramValueTypes.push(types);
             this.viewWidth = Math.max(95, 25 * this.noMetaNodes);
         }
+        this.metaNodesRendered = true;
     }
 
     checkSchemaFields(): boolean {
