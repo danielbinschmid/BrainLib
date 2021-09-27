@@ -49,6 +49,7 @@
                     :freeze="freeze"
                     :totalConfigurations="totalConfigurations"
                     @metaNodeCardClicked="onMetaNodeCardClicked"
+                    @metaNodeClicked="metaNodeClicked"
                     @addConfig="addNewDefaultConfig"
                     @insert="insertConfig"
                     @copy="copyConfig"
@@ -58,7 +59,7 @@
             </div>
             <div v-if="detailledView">
                 <detailed-config-view
-                    :totalConfigurations="totalConfigurations"
+                :totalConfigurations="totalConfigurations"
                     :configurationsPerConfig="configurationsPerConfig"
                     :noConfigs="noConfigs"
                     :metaNodeId="currentMetaNodeId"
@@ -330,10 +331,11 @@ export default class ConfigureTemplate extends Vue {
         paramIndex: number,
         configIndex: number,
         metaNodeIndex: number,
-        newValue: string
+        newValue: any,
+        insertIndex: number,
     ): void {
-        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].push(
-            newValue
+        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].splice(
+            insertIndex, 0, newValue
         );
         this.updateConfiguratiosPerConfig();
     }
@@ -479,6 +481,11 @@ export default class ConfigureTemplate extends Vue {
             console.log("WARNING: META NODE ID NOT FOUND");
         }
         this.noConfigs = noConfigs;
+        this.detailledView = true;
+    }
+
+    metaNodeClicked(metaNodeIndex: number): void {
+        this.currentMetaNodeIndex = metaNodeIndex;
         this.detailledView = true;
     }
 

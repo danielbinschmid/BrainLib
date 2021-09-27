@@ -51,7 +51,7 @@
                             :paramDefaultValue="paramDefaultValues[index]"
                             :values="valuesForParams[index]"
                             :freeze="freeze"
-                            @addedValue="addValue($event, index)"
+                            @addedValue="addValue(...$event, index)"
                             @changedValue="changedValue($event, index)"
                             @removeValue="removeValue($event, index)"
                         />
@@ -65,7 +65,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn
                     class="fold-symbol2"
-                    @click="fold2()"
+                    @click="fold()"
                     :style="{ width: '100%' }"
                 >
                     <v-row>
@@ -165,10 +165,11 @@ export default class MetaNodeConfig extends Vue {
      * Adds a new parameter value
      * @param newValue the new value
      * @param paramIndex the index of the configuration parameter
+     * @param insertIndex where to insert the new value
      */
-    addValue(newValue: string, paramIndex: number): void {
+    addValue(newValue: any, insertIndex: number, paramIndex: number): void {
         if (!this.freeze) {
-            this.$emit("addValue", [paramIndex, newValue]);
+            this.$emit("addValue", [paramIndex, newValue, insertIndex]);
         }
     }
 

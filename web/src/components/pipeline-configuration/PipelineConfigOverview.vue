@@ -88,6 +88,7 @@
                                 "
                                 :configIndex="index"
                                 :metaNodeNames="metaNodeIds"
+                                @metaNodeClicked="metaNodeClicked"
                             />
                         </div>
                     </v-col>
@@ -209,6 +210,10 @@ export default class PipelineConfigOverview extends Vue {
     onMetaNodeCard(metaNodeId: string): void {
         this.$emit("metaNodeCardClicked", metaNodeId, this.configurations);
     }
+
+    metaNodeClicked(metaNodeIndex: number): void {
+        this.$emit("metaNodeClicked", metaNodeIndex);
+    } 
 
     instancesText(num: number): string {
         if (num != 1) {
