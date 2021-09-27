@@ -65,7 +65,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn
                     class="fold-symbol2"
-                    @click="fold2()"
+                    @click="fold()"
                     :style="{ width: '100%' }"
                 >
                     <v-row>
