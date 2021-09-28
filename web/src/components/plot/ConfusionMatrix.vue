@@ -71,6 +71,9 @@ export default class ConfusionMatrix extends Vue {
         return {
             chart: {
                 type: "heatmap",
+                animations: {
+                    enabled: false,
+                },
             },
             stroke: {
                 width: 1,

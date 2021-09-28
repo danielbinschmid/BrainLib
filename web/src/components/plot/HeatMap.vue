@@ -80,6 +80,9 @@ export default class HeatMap extends Vue {
         return {
             chart: {
                 type: "heatmap",
+                animations: {
+                    enabled: false,
+                },
             },
             stroke: {
                 width: 1,

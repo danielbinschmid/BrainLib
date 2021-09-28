@@ -148,6 +148,9 @@ export default class LineChart extends Vue {
                     enabled: true,
                     autoScaleYaxis: true,
                 },
+                animations: {
+                    enabled: false,
+                },
             },
             dataLabels: {
                 enabled: true,
