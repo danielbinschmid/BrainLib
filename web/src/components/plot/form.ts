@@ -136,9 +136,9 @@ export function getLineChartInputs(dataFrame: api.DataFrame | null | undefined):
     };
 
     if (dataFrame != null && dataFrame != undefined) {
-        lineChartInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
-        lineChartInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataTypes)));
-        lineChartInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
+        lineChartInputs.default.push(FormInput.generateAutocomplete("x-Axis", Object.keys(dataFrame.dataTypes), true, true));
+        lineChartInputs.otherMetrics.push(FormInput.generateAutocomplete("y-Axis", onlyNumberOptions(dataFrame)));
+        lineChartInputs.default.push(FormInput.generateAutocomplete("Other configs", Object.keys(dataFrame.dataTypes), true, true));
     }
 
     return lineChartInputs;
@@ -221,9 +221,9 @@ export function getHeatMap(dataFrame: api.DataFrame | null | undefined): {
     };
 
     if (dataFrame != null && dataFrame != undefined) {
-        heatMapInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
-        heatMapInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataTypes)));
-        heatMapInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
+        heatMapInputs.default.push(FormInput.generateAutocomplete("Horizontal", Object.keys(dataFrame.dataTypes), true, true));
+        heatMapInputs.default.push(FormInput.generateAutocomplete("Vertical", Object.keys(dataFrame.dataTypes), true, true));
+        heatMapInputs.otherMetrics.push(FormInput.generateAutocomplete("Metric", onlyNumberOptions(dataFrame)));
     }
 
     return heatMapInputs;
