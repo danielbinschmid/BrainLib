@@ -24,17 +24,77 @@ import * as api from "../../data/api";
     name: "line-chart",
 })
 export default class LineChart extends Vue {
-    /**
-     * Data about the plot, which should be rendered.
-     */
-    @Prop()
-    plot!: Plot;
+
+    private get optionalColumnChips(): (
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+    )[] {
+        let columnChips: (
+            | string
+            | number
+            | boolean
+            | string[]
+            | number[]
+            | boolean[]
+        )[] = [];
+        const optConfig = this.getOtherConfigs();
+        if (optConfig != null) {
+            for (const chip of this.plot.data[optConfig]) {
+                columnChips.push(chip);
+            }
+            return columnChips;
+        }else {
+            return columnChips;
+        }
+    }
+
+    preFilter(): void {
+        const optColumn = this.getOtherConfigs();
+        if (optColumn && this.dataFrame && this.optionalColumnChips.length != 0) {
+            let data: {
+                [name: string]:
+                    | string
+                    | number
+                    | boolean
+                    | string[]
+                    | number[]
+                    | boolean[];
+            }[] = [];
+            for (const row of this.dataFrame.data) {
+                let passed = false;
+                for (const chip of this.optionalColumnChips) {
+                    if (row[optColumn] == chip) {
+                        passed = true;
+                    }
+                }
+                if (passed) {
+                    data.push(row);
+                }   
+            }
+            this.dataFrame.data = data;
+        }
+    }
 
     /**
-     * Data frame which contains the needed data for rendering the plot.
+     * Plot which contains the needed data for rendering.
+     */
+    @Prop()
+    private plot!: Plot;
+
+    /**
+     * Data frame containing the data for plot rendering.
      */
     @Prop()
     dataFrame!: api.DataFrame;
+
+    private allSeriesData: {
+        name: string;
+        data: { x: string; y: number }[];
+    }[] = [];
 
     /**
      * The padding for the plot.
@@ -49,29 +109,27 @@ export default class LineChart extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
-    /**
-     * Saves all series data in this variable.
-     */
-    private allSeriesData: {
-        name: string;
-        data: number[];
-    }[] = [];
-
-    /**
-     * Getter for the series of data.
-     *
-     * @returns a series of data
-     */
     private get series(): {
         name: string;
-        data: number[];
+        data: { x: string; y: number }[];
     }[] {
-        this.filteredRows = getRows(
-            this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
-            this.getRemainderConfigInput()
-        );
+        this.preFilter();
+        const optConfig = this.getOtherConfigs();
+        if (optConfig != null) {
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), optConfig],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
+        } else {
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput()],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
+        }
         this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
     }
@@ -114,9 +172,7 @@ export default class LineChart extends Vue {
                 },
             },
             xaxis: {
-                type: "category",
-                categories: this.getXCategories,
-                showAlways: true,
+                type: "numeric",
                 title: {
                     text: this.getXAxisInput(),
                 },
@@ -143,11 +199,13 @@ export default class LineChart extends Vue {
         };
     }
 
-    /**
-     * Getter for the x-axis categories.
-     *
-     * @returns the array of x-axis categories
-     */
+    private getSortedFilteredRows(): {
+        keys: DataFrameRow;
+        metrics: DataFrameRow;
+    }[] {
+        return this.filteredRows;
+    }
+
     private get getXCategories(): string[] {
         const xCategories: string[] = [];
 
@@ -166,7 +224,7 @@ export default class LineChart extends Vue {
      * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
      */
     private getXAxisInput(): string {
-        let xAxisInput = this.plot.data["x-Axis Metric"];
+        let xAxisInput = this.plot.data["x-Axis"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
         } else {
@@ -179,12 +237,12 @@ export default class LineChart extends Vue {
      *
      * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
      */
-    private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
+    private getOtherConfigs(): string | null {
+        let yAxisInput = this.plot.data["Other config"];
         if (yAxisInput != undefined) {
             return yAxisInput.toString();
         } else {
-            return "undefined";
+            return null;
         }
     }
 
@@ -193,26 +251,12 @@ export default class LineChart extends Vue {
      *
      * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
      */
-    private getMetricToCompareInput(): string {
-        let metricToCompareInput = this.plot.data["Metric to Compare"];
+    private getYAxisInput(): string {
+        let metricToCompareInput = this.plot.data["y-Axis"];
         if (metricToCompareInput != undefined) {
             return metricToCompareInput.toString();
         } else {
             return "undefined";
-        }
-    }
-
-    /**
-     * Get the input, which depends on Metric to Compare input.
-     *
-     * @returns the array of the input which depends on Metric to Compare input
-     */
-    private getMetricToCompareDependingInput(): (string | number | boolean)[] {
-        let dependingInput = this.plot.data[this.getMetricToCompareInput()];
-        if (dependingInput != undefined) {
-            return dependingInput;
-        } else {
-            return [];
         }
     }
 
@@ -229,15 +273,24 @@ export default class LineChart extends Vue {
     }
 
     /**
-     * Sort the filtered rows array.
+     * Get the data frame column of the selected y-axis metric.
      *
-     * @returns a sorted filtered rows array
+     * @returns the data frame column of the selected y-axis metric
      */
-    private getSortedFilteredRows(): {
-        keys: DataFrameRow;
-        metrics: DataFrameRow;
-    }[] {
-        return this.filteredRows;
+    private getOtherConfigsColumn(): (
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+    )[] {
+        const optConfig = this.getOtherConfigs();
+        if (optConfig) {
+            return form.getColumn(this.dataFrame, optConfig);
+        } else {
+            return []
+        }
     }
 
     /**
@@ -247,18 +300,34 @@ export default class LineChart extends Vue {
      */
     private getAllSeries(): {
         name: string;
-        data: number[];
+        data: { x: string; y: number }[];
     }[] {
         const allSeries: {
             name: string;
-            data: number[];
+            data: { x: string; y: number }[];
         }[] = [];
-
-        for (let value of this.getMetricToCompareDependingInput()) {
+        if (this.getOtherConfigs() != null) {
+            for (let col of form.filterDataNoDuplicates(this.getOtherConfigsColumn())) {
+                if (col != undefined && col != "") {
+                    allSeries.push(
+                        this.addSeries(col.toString(), this.getSeriesData(col))
+                    );
+                }
+            }
+        }else{
+            let seriesData: { x: string; y: number }[] = [];
+            for (const rows of this.filteredRows) {
+                seriesData.push({
+                    x: rows.keys.entries[this.getXAxisInput()].value,
+                    y: rows.metrics.entries[this.getYAxisInput()]
+                        .value,
+                });
+            }
             allSeries.push(
-                this.addSeries(value.toString(), this.getSeriesData(value))
+                this.addSeries("Line Chart", seriesData)
             );
         }
+        
 
         return allSeries;
     }
@@ -272,8 +341,8 @@ export default class LineChart extends Vue {
      */
     private addSeries(
         name: string,
-        data: number[]
-    ): { name: string; data: number[] } {
+        data: { x: string; y: number }[]
+    ): { name: string; data: { x: string; y: number }[] } {
         return {
             name: name,
             data: data,
@@ -281,24 +350,28 @@ export default class LineChart extends Vue {
     }
 
     /**
-     * Get the data for a series by series name / y-axis value.
+     * Get the data for a series by series name / yaxis value.
      *
      * @param value of the y-axis and name of the series
      * @returns the data of a series
      */
     private getSeriesData(
         value: string | number | boolean | string[] | number[] | boolean[]
-    ): number[] {
-        let seriesData: number[] = [];
-        for (const row of this.getSortedFilteredRows()) {
-            if (
-                row.metrics.entries[this.getMetricToCompareInput()].value ==
-                value
-            ) {
-                seriesData.push(row.keys.entries[this.getYAxisInput()].value);
+    ): { x: string; y: number }[] {
+        let seriesData: { x: string; y: number }[] = [];
+        for (const rows of this.filteredRows) {
+            const optConfig = this.getOtherConfigs();
+            if (optConfig != null) {
+                if (rows.keys.entries[optConfig].value == value) {
+                seriesData.push({
+                    x: rows.keys.entries[this.getXAxisInput()].value,
+                    y: rows.metrics.entries[this.getYAxisInput()]
+                        .value,
+                });
             }
+            }
+            
         }
-
         return seriesData;
     }
 }

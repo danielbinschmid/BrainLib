@@ -357,7 +357,7 @@ export function setRequired(input: IFormInput, required: boolean): void {
   * @param parent of the child form inputs
   * @param formInputs 
   */
-export function changeChildVisibility(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[] }): void {
+export function changeChildVisibility(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[], optionals: IFormInput[]}): void {
     const childInputs: IFormInput[] = getChildInputs(parent, formInputs);
 
     if (childInputs.length > 0) {
@@ -378,19 +378,27 @@ export function changeChildVisibility(parent: IFormInput, formInputs: { default:
  * @param parent of the child form inputs
  * @returns the IFormInput list of child form inputs
  */
-export function getChildInputs(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[] }): IFormInput[] {
+export function getChildInputs(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[], optionals: IFormInput[] }): IFormInput[] {
     if (parent.parent) {
-        const childInputs: IFormInput[] = getFormInputByDepends(
-            formInputs.default,
+        let childInputs: IFormInput[] = getFormInputByDepends(
+            formInputs.optionals,
             parent.name
         );
         if (childInputs.length > 0) {
             return childInputs;
         } else {
-            return getFormInputByDepends(
-                formInputs.otherMetrics,
+            childInputs = getFormInputByDepends(
+                formInputs.default,
                 parent.name
             );
+            if (childInputs.length > 0) {
+                return childInputs;
+            } else {
+                return getFormInputByDepends(
+                    formInputs.otherMetrics,
+                    parent.name
+                );
+            }
         }
     } else {
         return [];
