@@ -232,5 +232,6 @@ interface PageSize {
 <style scoped>
 .filter-component {
     max-width: 300px;
+    flex-shrink: 5;
 }
 </style>

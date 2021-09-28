@@ -4,7 +4,7 @@
             <v-form v-model="inputValid">
                 <v-text-field
                     v-if="!freeze"
-                    class="ml-5"
+                    class="ml-5 execute-text-field"
                     v-model="id"
                     label="execution id"
                     hint="WARNING: Leading and trailing spaces will be deleted from the input."
@@ -94,12 +94,9 @@ import Vue from "vue";
 import { Component, Watch, Prop } from "vue-property-decorator";
 import PipelineConfigOverview from "./PipelineConfigOverview.vue";
 import DetailedConfigView from "./DetailedConfigView.vue";
-import { ConfigType } from "@/data/ConfigData";
 import { ParamValue, MetaNode } from "@/data/ConfigData";
 import { cloneDeep } from "lodash";
 import * as api from "@/data/api";
-import MetaPipelineConfig from "./overviewView/MetaPipelineConfig.vue";
-import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import { fixedEncodeURIComponent, isPipelineExecutionIdAvailable, addExecution } from "@/api";
 
@@ -209,10 +206,14 @@ export default class ConfigureTemplate extends Vue {
         }
     }
     private get pageTitle(): string {
-        if (this.freeze) {
-            return "Execution config: " + this.$route.params.id;
+        if (this.detailledView) {
+            return "Meta Node: " + this.currentMetaNodeId;
         } else {
-            return "Execute pipeline: " + this.pipelineId;
+            if (this.freeze) {
+                return "Execution config: " + this.$route.params.id;
+            } else {
+                return "Execute pipeline: " + this.pipelineId;
+            }
         }
     }
     initializeParamValuesInfoViaConfigSet(
@@ -571,5 +572,9 @@ export default class ConfigureTemplate extends Vue {
     margin-left: 0%;
     margin-right: 0%;
     max-width: none;
+}
+
+.execute-text-field {
+    min-width: 300px;
 }
 </style>

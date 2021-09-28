@@ -1,5 +1,5 @@
 <template>
-    <div style="display: flex;">
+    <div class="meta-pipeline-visualizer">
         <div
             v-for="(element, index) in metaNodeNames"
             :key="index"
@@ -21,13 +21,11 @@
                         :elevation="hover ? 12 : 2"
                         @click="onMetaNodeCard(element)"
                     >
-                        <v-spacer></v-spacer>
                         <v-card-title 
                             class="justify-center"
                         >
                             {{ element }}
                         </v-card-title>
-                        <v-spacer></v-spacer>
                     </v-card>
                 </v-hover>
             </div>
@@ -70,6 +68,10 @@ export default class MetaPipelineVisualizer extends Vue {
 </script>
 
 <style scoped>
+.meta-pipeline-visualizer {
+    display: flex;
+    align-items: center;
+}
 .card-text {
     min-width: none;
 }
