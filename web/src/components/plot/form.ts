@@ -127,7 +127,21 @@ export function getLineChartInputs(dataFrame: api.DataFrame | null | undefined):
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
-    return defaultForm(dataFrame);
+    const lineChartInputs: {
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
+    } = {
+        default: [],
+        otherMetrics: [],
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        lineChartInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
+        lineChartInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataTypes)));
+        lineChartInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
+    }
+
+    return lineChartInputs;
 }
 
 /**
@@ -228,7 +242,16 @@ export function getConfusionMatrix(dataFrame: api.DataFrame | null | undefined):
     const confusionMatrixInputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
-    } = getHeatMap(dataFrame);
+    } = {
+        default: [],
+        otherMetrics: [],
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        confusionMatrixInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
+        confusionMatrixInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataTypes)));
+        confusionMatrixInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
+    }
 
     return confusionMatrixInputs;
 }
