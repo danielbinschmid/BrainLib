@@ -84,29 +84,31 @@
                         "
                     >
                         <div
-                            class="input-container"
                             v-for="(
                                 remainderOptions,
                                 indexRemainderOption
                             ) in remainderOptionList"
                             :key="indexRemainderOption"
                         >
-                            <div
-                                v-for="(
-                                    input, index
-                                ) in remainderOptions.option"
-                                :key="index"
-                                class="input-element"
-                            >
-                                <input-renderer
-                                    @currentValue="
-                                        formOnChangeRemainderConfigValue(
-                                            $event,
-                                            indexRemainderOption
-                                        )
-                                    "
-                                    :formInput="input"
-                                />
+                            <v-divider class="mb-5 remainder-config-divider" v-if="indexRemainderOption != 0"/>
+                            <div class="input-container">
+                                <div
+                                    v-for="(
+                                        input, index
+                                    ) in remainderOptions.option"
+                                    :key="index"
+                                    class="input-element"
+                                >
+                                    <input-renderer
+                                        @currentValue="
+                                            formOnChangeRemainderConfigValue(
+                                                $event,
+                                                indexRemainderOption
+                                            )
+                                        "
+                                        :formInput="input"
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -849,5 +851,9 @@ export default class ComputePlotForm extends Vue {
 }
 .input-element {
     flex: 1 0 300px;
+}
+.remainder-config-divider {
+    border-color: var(--v-primary-base);
+    border-width: medium 0 0 0;
 }
 </style>
