@@ -5,6 +5,7 @@
             :items="executions"
             :stringify="stringifyExecution"
             :orderings="executionOrderings"
+            :pageSize.sync="executionsPageSize"
         >
             <template v-slot:default="{ item }">
                 <execution-card :execution="item" />
@@ -62,10 +63,13 @@ export default class ExecutionsLayout extends Vue {
      * Get all pipeline executions.
      */
     private async getAllExecutions(): Promise<void> {
+        const currentExecutions = this.executions.reduce((map, execution) => {
+            return map.set(execution.id, execution);
+        }, new Map<string, Execution>());
         this.executions = ((await getAllPipelineExecutions()) ?? []).map(
             (execution) => ({
                 ...execution,
-                minimized: false,
+                minimized: currentExecutions.get(execution.id)?.minimized ?? false,
             })
         );
     }
@@ -75,6 +79,20 @@ export default class ExecutionsLayout extends Vue {
      */
     private stringifyExecution(execution: Execution): string {
         return execution.id + ": " + execution.executionStatus;
+    }
+
+    /**
+     * Getter for the page size
+     */
+    private get executionsPageSize(): number {
+        return this.$store.state.persist.executionsPageSize;
+    }
+
+    /**
+     * Setter for the page size
+     */
+    private set executionsPageSize(value: number) {
+        this.$store.commit("setExecutionsPageSize", value);
     }
 }
 </script>

@@ -8,9 +8,11 @@ import brainlib.pipeline.node_schema as pipeline_node_schema
 from brainlib.pipeline.configuration.instance_meta_node_config import (
     InstanceMetaNodeConfig,
 )
-from brainlib.pipeline.profiling.key_result_mapping import KeyResultMapping
 from typing_inspect import is_tuple_type, get_args
 from .profiling.result_acceptor import ResultAcceptor
+from collections import defaultdict
+import inspect
+from .type_to_str import type_to_str
 
 
 class Task(metaclass=abc.ABCMeta):
@@ -158,12 +160,20 @@ class RawTask(Task):
         outputs = self.schema.task_function(**task_input)
         result = {}
         case = None
-        if isinstance(outputs, tuple):
-            assert len(outputs) == len(self.schema.output_variables)
-            for i, output_var in enumerate(self.schema.output_variables[case]):
-                result[output_var.identifier] = outputs[i]
-        else:
-            result[self.schema.output_variables[case][0].identifier] = outputs
+        if (
+            self.schema.output_variables is not None
+            and len(self.schema.output_variables) > 0
+        ):
+            if len(self.schema.output_variables[None]) > 1:
+                if len(outputs) != len(self.schema.output_variables[None]):
+                    raise MissingOutputException(
+                        f"Missing output for task of schema {self.schema.id}: "
+                        + f"expected: {len(self.schema.output_variables[None])}, found: {len(outputs)}"
+                    )
+                for i, output_var in enumerate(self.schema.output_variables[case]):
+                    result[output_var.identifier] = outputs[i]
+            else:
+                result[self.schema.output_variables[case][0].identifier] = outputs
         return result, None
 
 
@@ -182,17 +192,15 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
     Throws:
         DuplicateInjectedResultAcceptorException: If a ResultAcceptor should be injected twice
     """
-    input_variable_names: List[str] = func.__code__.co_varnames
     input_annotations: Dict[str, Type] = {}
     output_annotations: Dict[Optional[str], Dict[str, Any]] = {None: {}}
-    output_variable_names: List[str] = []
     schema_name = func.__name__
     result_acceptor_param: Optional[str] = None
-    for input_variable_name in input_variable_names:
-        if input_variable_name not in func.__annotations__:
+    for input_variable_name, parameter in inspect.signature(func).parameters.items():
+        if parameter.annotation is inspect.Parameter.empty:
             input_annotations[input_variable_name] = Any
         else:
-            input_type = func.__annotations__[input_variable_name]
+            input_type = parameter.annotation
             if input_type != ResultAcceptor:
                 input_annotations[input_variable_name] = input_type
             else:
@@ -201,32 +209,31 @@ def generate_node_schema(func) -> pipeline_node_schema.NodeSchema:
                 else:
                     result_acceptor_param = input_variable_name
 
-    if "return" not in func.__annotations__:
+    return_types = inspect.signature(func).return_annotation
+    if return_types is inspect.Signature.empty:
         output_annotations[None]["return_0"] = Any
-        output_variable_names.append("return_0")
     else:
-        if is_tuple_type(func.__annotations__["return"]):
-            for i in range(len(get_args(func.__annotations__["return"]))):
-                key = "return_" + str(i)
-                output_variable_names.append(key)
-                output_annotations[None][key] = get_args(
-                    func.__annotations__["return"]
-                )[i]
+        if is_tuple_type(return_types):
+            for index, return_type in enumerate(get_args(return_types)):
+                output_annotations[None][f"return_{index}"] = return_type
         else:
-            output_annotations[None]["return_0"] = func.__annotations__["return"]
-            output_variable_names.append("return_0")
+            output_annotations[None]["return_0"] = return_types
 
     return pipeline_node_schema.RawNodeSchema(
         schema_name,
         func,
         result_acceptor_param,
         input_variables=input_annotations,
-        output_variables=output_annotations,
+        output_variables=output_annotations if return_types is not None else None,
     )
 
 
 class MissingInputException(Exception):
     """Raised if an input is missing."""
+
+
+class MissingOutputException(Exception):
+    """Raised if not enough output is returned."""
 
 
 class DuplicateInjectedResultAcceptorException(Exception):

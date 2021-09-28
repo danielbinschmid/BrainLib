@@ -1,4 +1,4 @@
-import { fromOutputInterfaceName, positionOfNode, toOutputInterfaceName } from "@/components/pipeline-designer/util";
+import { fromInterfaceName, positionOfNode, toOutputInterfaceName } from "@/components/pipeline-designer/util";
 import { Adapter } from "./Adapter";
 import * as api from "@/data/api" ;
 
@@ -10,26 +10,36 @@ export class ConfigAdapter extends Adapter {
     /**
      * ConfigVariables, displayed as OutputAdapters
      */
-    private configVariables: api.ConfigParam[] = [];
+    private configVariables: Map<string, api.ConfigParam> = new Map();
     /**
      * Function which can be called to open the sidebar
      * Takes the ConfigVariables as input
      */
     private openSidebar: (variables: api.ConfigParam[]) => any;
+    /**
+     * Function which can be called to automatically generate 
+     */
+    private generateConfig: () => any;
 
     /**
      * Creates a new ConfigAdapter
      * 
      * @param data if existing, the data which contains the ConfigVariables
      * @param openSidebar function to open the sidebar
+     * @param generateConfig function to automatically generate a config
      */
-    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigParam[]) => any) {
+    public constructor(data: api.ConfigAdapter | undefined, openSidebar: (variables: api.ConfigParam[]) => any, generateConfig: () => any) {
         super("ConfigAdapter", "Config", data?.id);
 
         this.openSidebar = openSidebar;
+        this.generateConfig = generateConfig;
         this.addOption("SidebarButton", "EventButtonOption", undefined, "ConfigPropertiesOption", {
             title: "Edit variables",
             case: "editVariables"
+        });
+        this.addOption("GenerateConfigButton", "EventButtonOption", undefined, "ConfigPropertiesOption", {
+            title: "Generate config",
+            case: "generateVariables"
         });
         if (data != undefined) {
             this.stateChanged(data.variables);
@@ -41,7 +51,11 @@ export class ConfigAdapter extends Adapter {
      * @param input provided by EventButtonOption, ignored
      */
     onButtonClicked(input: string): void {
-        this.openSidebar(this.configVariables);
+        if (input == "editVariables") {
+            this.openSidebar([...this.configVariables.values()]);
+        } else {
+            this.generateConfig();
+        }
     }
 
     /**
@@ -62,24 +76,25 @@ export class ConfigAdapter extends Adapter {
      * @param state the new ConfigVariables
      */
     public stateChanged(state: api.ConfigParam[]): void {
-        const newPropertySet = new Set<string>(state.map(variable => variable.identifier));
-        const oldPropertySet = new Set<string>(this.configVariables.map(variable => variable.identifier));
-        for (const adapter in this.outputInterfaces) {
-            oldPropertySet.add(fromOutputInterfaceName(adapter));
-        }
+        const oldPropertySet = new Set<string>([...this.configVariables.keys()].map(name => this.toOutputInterfaceName(name)));
+        this.configVariables = state.reduce((map, variable) => {
+            return map.set(variable.identifier, variable);
+        }, new Map<string, api.ConfigParam>());
+
+        const newPropertySet = new Set<string>(state.map(variable => this.toOutputInterfaceName(variable.identifier)));
+
         for (const oldProperty of oldPropertySet) {
             if (!newPropertySet.has(oldProperty)) {
-                this.removeInterface(toOutputInterfaceName(oldProperty));
+                this.removeInterface(oldProperty);
             }
         }
         for (const newProperty of newPropertySet) {
             if (!oldPropertySet.has(newProperty)) {
-                this.addOutputInterface(toOutputInterfaceName(newProperty), {
+                this.addOutputInterface(newProperty, {
                     type: "Property"
                 });
             }
         }
-        this.configVariables = state;
     }
 
     /**
@@ -91,8 +106,20 @@ export class ConfigAdapter extends Adapter {
         return {
             id: this.nodeId,
             position: positionOfNode(this),
-            variables: this.configVariables
+            variables: [...this.configVariables.values()]
         };
+    }
+
+    /**
+     * Converts a name in an output interface name
+     * Output interface have a leading space character
+     * to safely distinguish them from input interfaces
+     * 
+     * @param name the name of the variable
+     * @returns name with a leading space character
+     */
+    public toOutputInterfaceName(name: string): string {
+        return toOutputInterfaceName(this.configVariables.get(name)!);
     }
 
 }

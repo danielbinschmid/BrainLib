@@ -1,5 +1,5 @@
 <template>
-    <g :class="{'error-connection': isErrorConnection }">
+    <g :class="{'error-connection': isErrorConnection }" class="connection-wrapper">
         <connection-view :x1="d.x1" :y1="d.y1" :x2="d.x2" :y2="d.y2" :state="state" :connection="connection"></connection-view>
         <circle 
             v-if="hasCircle"
@@ -15,7 +15,6 @@
             :width="1.4 * radius" 
             :height="1.4 * radius" 
             fill="currentColor" 
-            class="bi bi-arrows-angle-contract" 
             viewBox="0 0 16 16"
             :x="transformX((d.x1 + d.x2)/2) - radius * 0.7"
             :y="transformY((d.y1 + d.y2)/2) - radius * 0.7"
@@ -35,9 +34,10 @@
 <script lang="ts">
 import { Component, Inject, InjectReactive, Prop, Vue, Watch } from "vue-property-decorator";
 import { ResizeObserver as ResizeObserverPolyfill } from "@juggle/resize-observer";
-import { Components, ViewPlugin } from "@baklavajs/plugin-renderer-vue";
+import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { TemporaryConnectionState } from "./connection";
 import resolveDom, { IResolvedDomElements } from "./domResolver";
+import ConnectionView from "./ConnectionView.vue";
 const ResizeObserver = (window as any).ResizeObserver || ResizeObserverPolyfill;
 
 /**
@@ -46,7 +46,7 @@ const ResizeObserver = (window as any).ResizeObserver || ResizeObserverPolyfill;
  */
 @Component({
     components: {
-        "connection-view": Components.Connection
+        "connection-view": ConnectionView
     }
 })
 export default class ConnectionWrapper extends Vue {
@@ -102,7 +102,8 @@ export default class ConnectionWrapper extends Vue {
 
     @Watch("connection.from.parent.position", { deep: true })
     @Watch("connection.to.parent.position", { deep: true })
-    updateCoords() {
+    async updateCoords() {
+        await this.$nextTick();
         const from = resolveDom(this.connection.from);
         const to = resolveDom(this.connection.to);
         if (from.node && to.node) {
@@ -215,3 +216,8 @@ export default class ConnectionWrapper extends Vue {
 }
 
 </script>
+<style>
+.connection-wrapper:hover .highlight-path {
+    stroke: var(--v-primary-base);
+}
+</style>

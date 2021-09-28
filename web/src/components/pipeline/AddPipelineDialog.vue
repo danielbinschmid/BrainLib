@@ -42,7 +42,6 @@
             <v-card-actions>
                 <v-spacer></v-spacer>
                 <v-btn 
-                    color="grey" 
                     text
                     @click.stop="cancel()"
                 >
@@ -184,7 +183,3 @@ export default class PipelinesLayout extends Vue {
     }
 }
 </script>
-
-
-<style>
-</style>

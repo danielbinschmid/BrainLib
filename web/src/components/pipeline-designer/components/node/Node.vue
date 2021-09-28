@@ -1,8 +1,8 @@
 <template>
-    <v-card :id="data.id" :class="classes" :style="styles">
+    <v-card :id="data.id" :class="classes" :style="styles" :elevation="elevation">
         <div class="__title" @mousedown.self.stop="startDrag" @contextmenu.self.prevent="openContextMenu">
             <div 
-                style="display: flex" 
+                class="node-title-container" 
                 @mousedown.self.stop="startDrag" 
                 @contextmenu.self.prevent="openContextMenu"
             >
@@ -62,32 +62,14 @@
                         :componentName="option.optionComponent"
                         :node="data"
                         @openSidebar="openSidebar(name)"
+                        class="mb-3"
                     ></component>
-
-                    <portal
-                        :key="'sb_' + name"
-                        to="sidebar"
-                        v-if="
-                            plugin.sidebar.nodeId === data.id &&
-                            plugin.sidebar.optionName === name &&
-                            option.sidebarComponent
-                        "
-                    >
-                        <component
-                            :is="plugin.components.nodeOption"
-                            :key="data.id + name"
-                            :name="name"
-                            :option="option"
-                            :componentName="option.sidebarComponent"
-                            :node="data"
-                        ></component>
-                    </portal>
                 </template>
             </div>
 
-            <div style="display: flex">
+            <div class="input-output-container">
                 <!-- Inputs -->
-                <div class="__inputs column">
+                <div class="__inputs column mr-1">
                     <component
                         :class="{
                             'body-1': true,
@@ -101,7 +83,7 @@
                     ></component>
                 </div>
                 <!-- Outputs -->
-                <div class="__outputs column">
+                <div class="__outputs column ml-1">
                     <component
                         :class="{
                             'body-1': true,
@@ -120,8 +102,9 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop, Inject, InjectReactive } from "vue-property-decorator";
+import { Component, Vue, Prop, Inject } from "vue-property-decorator";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
+import { DetailedNode } from "../../pipeline/DetailedNode";
 interface IPosition {
     x: number;
     y: number;
@@ -144,6 +127,17 @@ export default class NodeView extends Vue {
     plugin!: ViewPlugin;
     @Inject("selectedNodeViews")
     selectedNodeViews!: NodeView[];
+    /**
+     * Used to mark a node as begin node
+     */
+    @Inject("markAsBeginNode")
+    markAsBeginNode!: (node: DetailedNode) => any;
+    /**
+     * Used to mark a node as end node
+     */
+    @Inject("markAsEndNode")
+    markAsEndNode!: (node: DetailedNode) => any;
+    isDragging = false;
     draggingStartPosition: IPosition | null = null;
     draggingStartPoint: IPosition | null = null;
     renaming = false;
@@ -154,14 +148,25 @@ export default class NodeView extends Vue {
         y: 0,
         items: [
             { value: "rename", label: "Rename", disabledFunction: () => !this.data.canEditName },
-            { value: "delete", label: "Delete" },
+            { value: "delete", label: "Delete", disabledFunction: () => !this.data.canBeRemoved },
+            { value: "markAsBeginNode", label: "Mark as begin node", disabledFunction: () => this.data.type != "DetailedNode" },
+            { value: "markAsEndNode", label: "Mark as end node", disabledFunction: () => this.data.type != "DetailedNode" },
         ],
     };
+    get elevation(): number {
+        if (this.isDragging) {
+            return 24;
+        } else if (this.selected) {
+            return 15;
+        } else {
+            return 5;
+        }
+    }
     get classes() {
         return {
             "node": true,
             "--selected": this.selected,
-            "--dragging": !!this.draggingStartPoint,
+            "--dragging": this.isDragging,
             "--two-column": !!this.data.twoColumn,
             [`--type-${this.data.type.replace(" ", "-")}`]: true,
             [this.data.customClasses]: true,
@@ -216,6 +221,7 @@ export default class NodeView extends Vue {
         this.$emit("select", this);
     }
     stopDrag() {
+        this.isDragging = false;
         this.selectedNodeViews.forEach((elem: any) => {
             elem.draggingStartPoint = null;
             elem.draggingStartPosition = null;
@@ -224,6 +230,7 @@ export default class NodeView extends Vue {
         });
     }
     handleMove(ev: MouseEvent) {
+        this.isDragging = true;
         this.selectedNodeViews.forEach((elem: any) => {
             if (elem.draggingStartPoint) {
                 const dx = ev.screenX - elem.draggingStartPoint.x;
@@ -246,6 +253,13 @@ export default class NodeView extends Vue {
             case "rename":
                 this.tempName = this.data.name;
                 this.renaming = true;
+                break;
+            case "markAsBeginNode":
+                this.markAsBeginNode(this.data);
+                break;
+            case "markAsEndNode":
+                this.markAsEndNode(this.data);
+                break;
         }
     }
     doneRenaming() {
@@ -266,20 +280,25 @@ export default class NodeView extends Vue {
 }
 </script>
 <style>
+.input-output-container {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    width: 100%;
+}
+
 .column {
-    flex: 0 0 50%;
+    min-width: 0px;
 }
 
-.column span {
-    text-overflow: ellipsis;
+.node-title-container {
+    display: flex;
     overflow: hidden;
-    display: block;
-    max-width: 80px;
-    white-space: nowrap;
 }
-
 .title-text {
     flex: 1 1 0px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .no-underline .v-text-field__details {
@@ -297,6 +316,26 @@ export default class NodeView extends Vue {
 }
 .white-v-text-field input {
     color: white !important;
+}
+
+.node {
+    filter: unset !important;
+}
+
+.node-interface.--output {
+    padding-right: 0.2em !important;
+}
+
+.node-interface.--input {
+    padding-left: 0.2em !important;
+}
+
+.node-interface.--output .__port {
+    right: -0.9em !important;
+}
+
+.node-interface.--input .__port {
+    left: -0.9em !important; 
 }
 
 </style>

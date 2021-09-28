@@ -1,6 +1,6 @@
 <template>
-    <div v-if="metaNodesRendered">
-        <page-title backButton :title="pageTitle" @back="goBack">
+    <div class="main-wrapper" v-if="metaNodesRendered">
+        <page-title backButton :title="pageTitle" @back="goBack" class="mx-5 mt-3">
             <v-form v-model="inputValid">
                 <v-text-field
                     v-if="!freeze"
@@ -38,51 +38,52 @@
                 </v-text-field>
             </v-form>
         </page-title>
-
-        <div v-if="!detailledView">
-            <pipeline-config-overview
-                :noConfigs="noConfigs"
-                :metaNodeIds="metaNodeIds"
-                :configurationsPerConfig="configurationsPerConfig"
-                :paramValueInfo="paramValuesInfo"
-                :viewWidth="viewWidth"
-                :freeze="freeze"
+        <div class="content-wrapper">
+            <div v-if="!detailedView">
+                <pipeline-config-overview
+                    :noConfigs="noConfigs"
+                    :metaNodeIds="metaNodeIds"
+                    :configurationsPerConfig="configurationsPerConfig"
+                    :paramValueInfo="paramValuesInfo"
+                    :viewWidth="viewWidth"
+                    :freeze="freeze"
+                    :totalConfigurations="totalConfigurations"
+                    @metaNodeCardClicked="onMetaNodeCardClicked"
+                    @metaNodeClicked="metaNodeClicked"
+                    @addConfig="addNewDefaultConfig"
+                    @insert="insertConfig"
+                    @copy="copyConfig"
+                    @remove="removeConfig"
+                    @execute="executeMetaPipelineConfigSet"
+                />
+            </div>
+            <div v-if="detailedView">
+                <detailed-config-view
                 :totalConfigurations="totalConfigurations"
-                @metaNodeCardClicked="onMetaNodeCardClicked"
-                @metaNodeClicked="metaNodeClicked"
-                @addConfig="addNewDefaultConfig"
-                @insert="insertConfig"
-                @copy="copyConfig"
-                @remove="removeConfig"
-                @execute="executeMetaPipelineConfigSet"
-            />
-        </div>
-        <div v-if="detailledView">
-            <detailed-config-view
-            :totalConfigurations="totalConfigurations"
-                :configurationsPerConfig="configurationsPerConfig"
-                :noConfigs="noConfigs"
-                :metaNodeId="currentMetaNodeId"
-                :metaNodeIndex="currentMetaNodeIndex"
-                :paramIds="paramValueIds[currentMetaNodeIndex]"
-                :paramTypes="paramValueTypes[currentMetaNodeIndex]"
-                :defaultParamValues="
-                    paramValueDefaultValues[currentMetaNodeIndex]
-                "
-                :valuesForParamsForConfigs="
-                    valuesForParamsForConfigsForMetaNodes[
-                        currentMetaNodeIndex
-                    ]
-                "
-                :freeze="freeze"
-                @addValue="addValue"
-                @changedValue="changedValue"
-                @removeValue="removeValue"
-                @insertConfig="insertConfig"
-                @copyConfig="copyConfig"
-                @removeConfig="removeConfig"
-                @appendConfig="addNewDefaultConfig"
-            />
+                    :configurationsPerConfig="configurationsPerConfig"
+                    :noConfigs="noConfigs"
+                    :metaNodeId="currentMetaNodeId"
+                    :metaNodeIndex="currentMetaNodeIndex"
+                    :paramIds="paramValueIds[currentMetaNodeIndex]"
+                    :paramTypes="paramValueTypes[currentMetaNodeIndex]"
+                    :defaultParamValues="
+                        paramValueDefaultValues[currentMetaNodeIndex]
+                    "
+                    :valuesForParamsForConfigs="
+                        valuesForParamsForConfigsForMetaNodes[
+                            currentMetaNodeIndex
+                        ]
+                    "
+                    :freeze="freeze"
+                    @addValue="addValue"
+                    @changedValue="changedValue"
+                    @removeValue="removeValue"
+                    @insertConfig="insertConfig"
+                    @copyConfig="copyConfig"
+                    @removeConfig="removeConfig"
+                    @appendConfig="addNewDefaultConfig"
+                />
+            </div>
         </div>
     </div>
 </template>
@@ -176,7 +177,7 @@ export default class ConfigureTemplate extends Vue {
     private paramValueTypes: any[] = [];
     private paramValueDefaultValues: any[] = [];
 
-    private detailledView = false;
+    private detailedView = false;
     private noConfigs = 1;
     private configurationsPerConfig: number[] = [0];
     private totalConfigurations = 0;
@@ -206,7 +207,7 @@ export default class ConfigureTemplate extends Vue {
         }
     }
     private get pageTitle(): string {
-        if (this.detailledView) {
+        if (this.detailedView) {
             return "Meta Node: " + this.currentMetaNodeId;
         } else {
             if (this.freeze) {
@@ -481,17 +482,17 @@ export default class ConfigureTemplate extends Vue {
             console.log("WARNING: META NODE ID NOT FOUND");
         }
         this.noConfigs = noConfigs;
-        this.detailledView = true;
+        this.detailedView = true;
     }
 
     metaNodeClicked(metaNodeIndex: number): void {
         this.currentMetaNodeIndex = metaNodeIndex;
-        this.detailledView = true;
+        this.detailedView = true;
     }
 
     goBack(): void {
-        if (this.detailledView) {
-            this.detailledView = false;
+        if (this.detailedView) {
+            this.detailedView = false;
         } else {
             if (this.freeze) {
                 this.$router.push(`/executions`);
@@ -568,10 +569,17 @@ export default class ConfigureTemplate extends Vue {
 </script>
 
 <style>
-.main-container {
-    margin-left: 0%;
-    margin-right: 0%;
-    max-width: none;
+.main-wrapper {
+    height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content-wrapper {
+    width: 100%;
+    flex-grow: 1;
+    overflow: auto;
 }
 
 .execute-text-field {

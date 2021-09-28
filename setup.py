@@ -14,6 +14,9 @@ setup(
         "brainlib.pipeline.profiling",
         "brainlib.pipeline.execution",
         "brainlib.vsa",
+        "brainlib.vsa.stores",
+        "brainlib.vsa.bsc",
+        "brainlib.vsa.mapi",
         "brainlib.dsl",
     ],
     package_data={

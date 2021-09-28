@@ -60,8 +60,7 @@ class TestExecutionWorkflow(unittest.TestCase):
     def test_execution_with_loop_basic(self):
         """Simple loop execution
         BaseExecutor used for execution"""
-        self.run_execution_with_loop(RayPipelineExecutor())
-        RayPipelineExecutor.shutdown()
+        self.run_execution_with_loop()
 
     def test_execution_with_loop_ray(self):
         """Simple loop execution

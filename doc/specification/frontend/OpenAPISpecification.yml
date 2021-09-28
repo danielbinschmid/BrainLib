@@ -5,7 +5,7 @@ openapi: 3.1.0
 info:
   title: BrainLib API
   description: The API is used for generating and configuring pipelines and for generating plots of the trained pipelines.
-  version: 20/09/2021
+  version: 26/09/2021
 
 
 paths:
@@ -910,7 +910,7 @@ components:
               - type: array
                 items:
                   type: boolean
-        dataType: # Dictionary (string to string (enum values))
+        dataTypes: # Dictionary (string to string (enum values))
           type: object
           additionalProperties:
             type: string
@@ -933,6 +933,8 @@ components:
       properties:
         id:
           type: string
+        name:
+          type: string
         executionID:
           type: string
         type:
@@ -942,6 +944,7 @@ components:
           additionalProperties: true
       required:
         - id
+        - name
         - executionID
         - type
         - data
@@ -959,6 +962,8 @@ components:
     PlotInput:
       type: object
       properties:
+        name:
+          type: string
         executionID:
           type: string
         type:
@@ -967,6 +972,7 @@ components:
           type: object
           additionalProperties: true
       required:
+        - name
         - executionID
         - type
         - data

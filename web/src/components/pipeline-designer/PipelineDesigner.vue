@@ -22,8 +22,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, ProvideReactive, Vue, Watch } from "vue-property-decorator";
-import { Editor } from "@baklavajs/core";
+import { Component, Prop, Provide, ProvideReactive, Vue, Watch } from "vue-property-decorator";
+import { Editor, NodeInterface } from "@baklavajs/core";
 import { ViewPlugin } from "@baklavajs/plugin-renderer-vue";
 import { OptionPlugin } from "@baklavajs/plugin-options-vue";
 import { InterfaceTypePlugin } from "@baklavajs/plugin-interface-types";
@@ -41,10 +41,13 @@ import ContextMenu from "./components/contextmenu/ContextMenu.vue";
 import PipelineEditorView, { PipelineDesignerMode } from "./components/PipelineEditor";
 import { NameRegistry, nameToString } from "./pipeline/NameRegistry";
 import { MetaNode } from "./pipeline/MetaNode";
-import { positionOfNode, fromOutputInterfaceName, toOutputInterfaceName, fromInputInterfaceName, toInputInterfaceName } from "./util";
+import { positionOfNode, fromInterfaceName, toOutputInterfaceName, toInputInterfaceName, nodeInterfaceName } from "./util";
 import { partition, getKeyByValue } from "@/util";
 import { getNodeSchema } from "@/api";
 import * as api from "@/data/api";
+import { BaseNode } from "./pipeline/BaseNode";
+import cytoscape from "cytoscape";
+import fcose from 'cytoscape-fcose';
 
 @Component({
     components: {
@@ -162,7 +165,18 @@ export default class App extends Vue {
     pipelineValidationError!: api.PipelineValidationError | null;
 
     /**
-     * Called after this component has been created
+     * Used to mark a node as begin node
+     */
+    @Provide("markAsBeginNode")
+    markAsBeginNode: (node: DetailedNode) => any = node => this.markBeginNode(node);
+    /**
+     * Used to mark a node as end node
+     */
+    @Provide("markAsEndNode")
+    markAsEndNode: (node: DetailedNode) => any = node => this.markEndNode(node);
+
+    /**
+     * Called after this component has been mounted
      * Creates and initalized all Graph editor related classes
      * Also adds listeners which listen for new or removed nodes,
      * and also handle which nodes / connections can be removed
@@ -220,9 +234,6 @@ export default class App extends Vue {
         this.editor.events.beforeRemoveNode.addListener(this, (node)  => {
             switch (node.type) {
                 case "DetailedNode": {
-                    if ((node == this.beginNode || node == this.endNode) && this.isDetailedMode) {
-                        return false;
-                    }
                     this.nodes.delete(node.id);
                     const nodesToRemove = new Set<Node>();
                     for (const connection of this.editor.connections) {
@@ -250,16 +261,10 @@ export default class App extends Vue {
                             }
                         }
                     }
-                    return !this.isDetailedMode;
-                }
-                case "ConfigAdapter": {
-                    return !this.isDetailedMode;
-                }
-                case "MetaNode": {
                     return true;
                 }
                 default: {
-                    throw new Error("unknown node type");
+                    return true;
                 }
             }
         });
@@ -324,6 +329,48 @@ export default class App extends Vue {
     }
 
     /**
+     * Auto layouts the graph
+     */
+    public layoutGraph(): void {
+        cytoscape.use(fcose);
+        const cy = cytoscape({
+            headless: true,
+            elements: {
+                nodes: this.editor.nodes.map(node => ({
+                    data: {
+                        id: node.id,
+                    },
+                    position: positionOfNode(node),
+                })),
+                edges: this.editor.connections.map(connection => ({
+                    data: {
+                        id: connection.id,
+                        source: connection.from.parent.id,
+                        target: connection.to.parent.id
+                    }
+                }))
+            },
+        });
+        
+        cy.elements().layout({
+            name: "fcose",
+            animate: false,
+            nodeRepulsion: () => 4500,
+            idealEdgeLength: () => 300,
+            edgeElasticity: () => 0.45,
+            nodeSeparation: 300,
+            stop: () => {
+                for (const node of this.editor.nodes) {
+                    const cyNode = cy.getElementById(node.id);
+                    const position = cyNode.position();
+                    (node as any).position.x = position.x;
+                    (node as any).position.y = position.y;
+                }
+            }
+        } as any).run();
+    }
+
+    /**
      * Helper function to add a Node at a specific position
      * 
      * @param node the Node to add
@@ -356,11 +403,11 @@ export default class App extends Vue {
                 .map(connection => ({
                     outputProperty: {
                         adapterID: (connection.from.parent as OutputAdapter).nodeId,
-                        identifier: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
+                        identifier: fromInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
                     },
                     inputProperty: {
                         adapterID: (connection.to.parent as InputAdapter).nodeId,
-                        identifier: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
+                        identifier: fromInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                     },
                     type: this.connectionConnectionTypes.get(connection.id) ?? "NoSplit"
                 })),
@@ -398,6 +445,7 @@ export default class App extends Vue {
         this.updateData();
         await this.loadMetaView();
         this.updateErrorMarker();
+        this.onConfigVariablesChanged([]);
     }
 
     /**
@@ -420,11 +468,11 @@ export default class App extends Vue {
                     .map(connection => ({
                         outputProperty: {
                             adapterID: connection.from.parent.name,
-                            identifier: fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
+                            identifier: fromInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!),
                         },
                         inputProperty: {
                             adapterID: connection.to.parent.name,
-                            identifier: fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
+                            identifier: fromInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!),
                         },
                         type: this.connectionConnectionTypes.get(connection.id) ?? "NoSplit"
                     }))
@@ -491,7 +539,7 @@ export default class App extends Vue {
                 const inputAdapter = new InputAdapter(inputAdapterData.id);
                 this.addNodeAtPos(inputAdapter, inputAdapterData.position);
                 inputAdapterLookup.set(inputAdapterData.id, inputAdapter);
-                this.editor.addConnection(inputAdapter.getInterface("Node"), node.getInterface("Input"));
+                this.editor.addConnection(inputAdapter.getInterface(nodeInterfaceName), node.getInterface("Input"));
             }
 
             for (const outputAdapterData of nodeData.outputAdapters) {
@@ -499,21 +547,23 @@ export default class App extends Vue {
                 this.addNodeAtPos(outputAdapter, outputAdapterData.position);
                 outputAdapterLookup.set(outputAdapterData.id, outputAdapter);
                 outputAdapter.case = outputAdapterData.case;
-                this.editor.addConnection(node.getInterface("Output"), outputAdapter.getInterface("Node"));
+                this.editor.addConnection(node.getInterface("Output"), outputAdapter.getInterface(nodeInterfaceName));
             }
 
             node.onSchemaChanged(node.schema);
         }
 
-        const configAdapter = new ConfigAdapter(data.configAdapter, this.showSidebar.bind(this));
+        const configAdapter = new ConfigAdapter(data.configAdapter, this.showSidebar.bind(this), this.generateConfig.bind(this));
         this.addNodeAtPos(configAdapter, data.configAdapter.position);
         this.configAdapter = configAdapter;
         outputAdapterLookup.set(data.configAdapter.id, configAdapter);
 
         for (const connectionData of data.connections) {
+            const outputAdapter = outputAdapterLookup.get(connectionData.outputProperty.adapterID)!;
+            const inputAdapter = inputAdapterLookup.get(connectionData.inputProperty.adapterID)!;
             const connection = this.editor.addConnection(
-                outputAdapterLookup.get(connectionData.outputProperty.adapterID)!.getInterface(toOutputInterfaceName(connectionData.outputProperty.identifier)),
-                inputAdapterLookup.get(connectionData.inputProperty.adapterID)!.getInterface(toInputInterfaceName(connectionData.inputProperty.identifier))
+                outputAdapter.getInterface(outputAdapter.toOutputInterfaceName(connectionData.outputProperty.identifier)),
+                inputAdapter.getInterface(inputAdapter.toInputInterfaceName(connectionData.inputProperty.identifier))
             );
             if (connection != undefined) {
                 this.connectionConnectionTypes.set(connection.id, connectionData.type);
@@ -551,9 +601,11 @@ export default class App extends Vue {
             }
 
             for (const connectionData of this.pipeline.connections) {
+                const outputMetaNode = metaNodeLookup.get(connectionData.outputProperty.adapterID)!;
+                const inputMetaNode =  metaNodeLookup.get(connectionData.inputProperty.adapterID)!;
                 const connection = this.editor.addConnection(
-                    metaNodeLookup.get(connectionData.outputProperty.adapterID)!.getInterface(toOutputInterfaceName(connectionData.outputProperty.identifier)),
-                    metaNodeLookup.get(connectionData.inputProperty.adapterID)!.getInterface(toInputInterfaceName(connectionData.inputProperty.identifier))
+                    outputMetaNode.getInterface(outputMetaNode.toOutputInterfaceName(connectionData.outputProperty.identifier)),
+                   inputMetaNode.getInterface(inputMetaNode.toInputInterfaceName(connectionData.inputProperty.identifier))
                 );
             }
         }
@@ -647,6 +699,112 @@ export default class App extends Vue {
     }
 
     /**
+     * Automatically generates a config from InputAdapters
+     */
+    private generateConfig(): void {
+        if (this.pipelineDesignerMode == PipelineDesignerMode.DETAILED && this.configAdapter != undefined) {
+            const inputAdapterProperties = partition(this.editor.connections.map(connection => connection.to), inputInterface => inputInterface.parent.id);
+            const adaptersToConnect: {id: string, nodeInterface: NodeInterface, type: string}[] = [];
+            for (const inputAdapter of this.inputAdapters.values()) {
+                const schema = inputAdapter.schema;
+                if (schema != undefined) {
+                    if (inputAdapterProperties.has(inputAdapter.id)) {
+                        const connectedInterfaces = new Set(inputAdapterProperties.get(inputAdapter.id)!
+                            .map(nodeInterface => fromInterfaceName(getKeyByValue(nodeInterface.parent.interfaces, nodeInterface)!)));
+                        for (const variable of schema.inputVariables) {
+                            if (!connectedInterfaces.has(variable.identifier)) {
+                                adaptersToConnect.push({
+                                    id: variable.identifier,
+                                    nodeInterface: inputAdapter.getInterface(inputAdapter.toInputInterfaceName(variable.identifier)),
+                                    type: variable.type
+                                });
+                            }
+                        }
+                    } else {
+                        for (const variable of schema.inputVariables) {
+                            adaptersToConnect.push({
+                                id: variable.identifier,
+                                nodeInterface: inputAdapter.getInterface(inputAdapter.toInputInterfaceName(variable.identifier)),
+                                type: variable.type
+                            });
+                        }
+                    }
+                }
+            }
+            const configTypes = new Set(["str", "int", "float", "bool", "list[str]", "list[int]", "list[float]", "list[bool]"]);
+            const configParams = new Map<string, api.ConfigParam>();
+            const configParamList = this.configAdapter.getData().variables;
+            const newConnections = new Map<string, NodeInterface[]>();
+            for (const configParam of configParamList) {
+                configParams.set(configParam.identifier, configParam);
+            }
+            for (const [name, adapters] of partition(adaptersToConnect.filter(adapter => configTypes.has(adapter.type.toLowerCase())), adapter => adapter.id).entries()) {
+                const adaptersByType = partition(adapters, adapter => adapter.type.toLowerCase());
+                for (const [type, adaptersOfType] of adaptersByType.entries()) {
+                    let paramName: string;
+                    if (configParams.has(`${name}_${type}`) && configParams.get(`${name}_${type}`)!.type.toLowerCase() == type) {
+                        paramName = `${name}_${type}`;
+                    } else if (configParams.has(name) && configParams.get(name)!.type.toLowerCase() == type) {
+                        paramName = name;
+                    } else if (adaptersByType.size == 1 && !configParams.has(name)) {
+                        configParamList.push({
+                            identifier: name,
+                            type: this.typeToConfigType(type)
+                        });
+                        paramName = name;
+                    } else {
+                        paramName = `${name}_${type}`
+                        configParamList.push({
+                            identifier: paramName,
+                            type: this.typeToConfigType(type)
+                        });
+                    }
+                    newConnections.set(paramName, adaptersOfType.map(adapter => adapter.nodeInterface));
+                }
+            }
+            this.configAdapter.stateChanged(configParamList);
+            for (const [paramName, nodeInterfaces] of newConnections.entries()) {
+                const configInterface = this.configAdapter.getInterface(this.configAdapter.toOutputInterfaceName(paramName));
+                for (const nodeInterface of nodeInterfaces) {
+                    this.editor.addConnection(configInterface, nodeInterface);
+                }
+            }
+        }
+    }
+
+    /**
+     * Converts a type to a config type
+     * 
+     * @param type: The type to convert, should be a config type in lowercase
+     * @returns the converted config type
+     */
+    private typeToConfigType(type: string): "str" | "int" | "float" | "bool" | "List[str]" | "List[int]" | "List[float]" | "List[bool]" {
+        switch(type) {
+            case "str":
+            case "int":
+            case "float":
+            case "bool": {
+                return type;
+            }
+            case "list[str]": {
+                return "List[str]";
+            }
+            case "list[int]": {
+                return "List[int]";
+            }
+            case "list[float]": {
+                return "List[float]";
+            }
+            case "list[bool": {
+                return "List[bool]";
+            }
+            default: {
+                throw Error("unknown type");
+            }
+        }
+    }
+
+    /**
      * Called whenever the ConfigVariables in the sidebar change
      * calls onConfigVariablesChanged on the affected ConfigAdapter
      * 
@@ -692,32 +850,33 @@ export default class App extends Vue {
                 const affectedInputAdapters = new Set(this.pipelineValidationError.affectedInputAdapters);
                 for (const inputAdapter of this.inputAdapters.values()) {
                     (inputAdapter as any).customClasses = affectedInputAdapters.has(inputAdapter.nodeId) ? "error-node" : "";
-                    inputAdapter.errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapter.nodeId)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
+                    inputAdapter.errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapter.nodeId)?.map(data => inputAdapter.toInputInterfaceName(data.identifier)) ?? []);
                 }
                 const affectedOutputAdapters = new Set(this.pipelineValidationError.affectedOutputAdapters);
                 for (const outputAdapter of this.outputAdapters.values()) {
                     (outputAdapter as any).customClasses = affectedOutputAdapters.has(outputAdapter.nodeId) ? "error-node" : "";
-                    outputAdapter.errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapter.nodeId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
+                    outputAdapter.errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapter.nodeId)?.map(data => outputAdapter.toOutputInterfaceName(data.identifier)) ?? []);
                 }
                 const affectedConfigAdapters = new Set(this.pipelineValidationError.affectedConfigAdapters);
                 (this.configAdapter as any).customClasses = affectedConfigAdapters.has(this.configAdapter!.nodeId) ? "error-node" : "";
-                this.configAdapter!.errorOutputInterfaces = new Set(affectedOutputProperties.get(this.configAdapter!.nodeId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
+                this.configAdapter!.errorOutputInterfaces = new Set(affectedOutputProperties.get(this.configAdapter!.nodeId)?.map(data => this.configAdapter!.toOutputInterfaceName(data.identifier)) ?? []);
             } else {
                 const affectedMetaNodes = new Set(this.pipelineValidationError.affectedMetaNodes);
                 for (const node of this.editor.nodes) {
                     if (node.type == "MetaNode") {
-                        const metaNodeData = this.metaNodes.get(node.id)!;
-                        (node as any).customClasses = affectedMetaNodes.has((node as MetaNode).name) ? "error-node" : "";
-                        const inputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.beginNodeID)!.inputAdapters[0].id;
-                        const outputAdapterId = metaNodeData.nodes.find(node => node.id == metaNodeData.endNodeID)!.outputAdapters[0].id;
-                        (node as MetaNode).errorInputInterfaces = new Set(affectedInputProperties.get(inputAdapterId)?.map(data => toInputInterfaceName(data.identifier)) ?? []);
-                        (node as MetaNode).errorOutputInterfaces = new Set(affectedOutputProperties.get(outputAdapterId)?.map(data => toOutputInterfaceName(data.identifier)) ?? []);
+                        const metaNode = node as MetaNode;
+                        (node as any).customClasses = affectedMetaNodes.has(metaNode.name) ? "error-node" : "";
+                        metaNode.errorInputInterfaces = new Set(affectedInputProperties.get(metaNode.name)?.map(data => metaNode.toInputInterfaceName(data.identifier)) ?? []);
+                        metaNode.errorOutputInterfaces = new Set(affectedOutputProperties.get(metaNode.name)?.map(data => metaNode.toOutputInterfaceName(data.identifier)) ?? []);
                     }
                 }
             }
         } else {
             for (const node of this.editor.nodes) {
                 (node as any).customClasses = "";
+                const baseNode = node as BaseNode;
+                baseNode.errorInputInterfaces = new Set();
+                baseNode.errorOutputInterfaces = new Set();
             }
         }
     }
@@ -734,8 +893,8 @@ export default class App extends Vue {
                     if (
                         connection.to.parent.id == errorConnection.inputProperty.adapterID
                         && connection.from.parent.id == errorConnection.outputProperty.adapterID
-                        && fromInputInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!) == errorConnection.inputProperty.identifier
-                        && fromOutputInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!) == errorConnection.outputProperty.identifier
+                        && fromInterfaceName(getKeyByValue(connection.to.parent.interfaces, connection.to)!) == errorConnection.inputProperty.identifier
+                        && fromInterfaceName(getKeyByValue(connection.from.parent.interfaces, connection.from)!) == errorConnection.outputProperty.identifier
                     ) {
                         errorConnections.add(connection.id);
                     }
@@ -743,6 +902,28 @@ export default class App extends Vue {
             }
         }
         this.errorConnections = errorConnections;
+    }
+
+    /**
+     * Marks a node as begin node
+     */
+    private markBeginNode(node: DetailedNode): void {
+        if (this.beginNode != undefined &&  this.beginNode != node) {
+            this.beginNode.isBeginNode = false;
+            this.beginNode = node;
+            this.beginNode.isBeginNode = true;
+        }
+    }
+
+    /**
+     * Marks a node as end node
+     */
+    private markEndNode(node: DetailedNode): void {
+        if (this.endNode != undefined &&  this.endNode != node) {
+            this.endNode.isEndNode = false;
+            this.endNode = node;
+            this.endNode.isEndNode = true;
+        }
     }
 }
 
@@ -778,3 +959,7 @@ export default class App extends Vue {
     background-color: var(--v-error-base) !important;
 }
 </style>
+
+function fromPropertyName(id: string): any {
+    throw new Error("Function not implemented.");
+}

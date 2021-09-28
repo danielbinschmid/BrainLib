@@ -5,6 +5,7 @@ from flask import Flask
 from threading import Thread
 from .config import Config
 import brainlib.webserver
+from brainlib.webserver.server import EnumJSONEncoder
 from .pipeline import (
     NodeSchema,
     MetaPipeline,
@@ -15,7 +16,11 @@ from .pipeline import (
 from .pipeline.constraints import ParsedPipeline
 from .pipeline.execution import PipelineExecution, PipelineExecutor
 from .pipeline.execution.pipeline_execution import execute_pipeline
-from .webserver.dtos import PlotDTO
+from .webserver.dtos import PlotDTO, MetaPipelineDTO
+import json
+from dataclasses import asdict
+import dacite
+from enum import Enum
 
 
 class BrainLib:
@@ -73,7 +78,12 @@ class BrainLib:
         else:
             thread = Thread(
                 target=_start_webserver,
-                args=(self.config.host, self.config.port, self._server.app),
+                args=(
+                    self.config.host,
+                    self.config.port,
+                    self._server.app,
+                    self.config.log_webserver,
+                ),
             )
             thread.daemon = True
             thread.start()
@@ -135,6 +145,34 @@ class BrainLib:
             thread.daemon = True
             thread.start()
         return execution
+
+    def export_pipelines(self) -> str:
+        """Exports the pipeline as JSON
+
+        Returns:
+            A string representation of all registered pipelines
+        """
+        pipeline_dtos = [
+            asdict(MetaPipelineDTO.from_meta_pipeline(pipeline))
+            for pipeline in self.pipelines.values()
+        ]
+        return json.dumps(pipeline_dtos, cls=EnumJSONEncoder)
+
+    def import_pipelines(self, pipelines: str) -> None:
+        """Imports all pipelines from a JSON
+
+        Args:
+            A list of pipelines in parsed state
+        """
+        pipeline_dtos = json.loads(pipelines)
+        assert isinstance(pipeline_dtos, list)
+        for meta_pipeline_json in pipeline_dtos:
+            meta_pipeline_dto = dacite.from_dict(
+                MetaPipelineDTO, meta_pipeline_json, dacite.Config(cast=[Enum])
+            )
+            self.register_pipeline(
+                meta_pipeline_dto.to_meta_pipeline(self.node_schemas)
+            )
 
     def generate_node_schema(self, func: Callable) -> NodeSchema:
         """Function decorator to convert a function into a RawNodeSchema.

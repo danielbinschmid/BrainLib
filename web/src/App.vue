@@ -1,5 +1,6 @@
 <template>
     <v-app>
+        <notification-snackbars/>
         <v-app-bar app height="64px">
             <div class="brainlib-logo" v-ripple>
                 <v-tooltip bottom>
@@ -9,7 +10,7 @@
                             style="height: 100%"
                             v-bind="attrs"
                             v-on="on"
-                            @click="$router.push('/')"
+                            @click="gotoRoot()"
                         />
                     </template>
                     <span>Home</span>
@@ -21,7 +22,6 @@
                 show-arrows
             >
                 <v-tab to="/pipelines">Pipelines</v-tab>
-                <v-tab to="/configure">Configure</v-tab>
                 <v-tab to="/executions">Executions</v-tab>
                 <v-tab to="/plots">Plots</v-tab>
             </v-tabs>
@@ -58,11 +58,16 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
+import NotificationSnackbars from "./components/NotificationSnackbars.vue";
+
 /**
  * Main component of the Web UI
  */
 @Component({
     name: "App",
+    components: {
+        NotificationSnackbars
+    }
 })
 export default class App extends Vue {
     /**
@@ -73,12 +78,14 @@ export default class App extends Vue {
             ? "BrainLibLogoDark.svg"
             : "BrainLibLogo.svg";
     }
+
     /**
      * Getter for the darkmode/lightmode button color
      */
     get iconModeColor(): string {
         return this.$vuetify.theme.dark ? "orange" : "accent";
     }
+
     /**
      * Getter for the icon of the darkmode/lightmode toggle button
      */
@@ -91,11 +98,21 @@ export default class App extends Vue {
     get themeMode(): string {
         return this.$vuetify.theme.dark ? "Light Mode" : "Dark Mode";
     }
+
     /**
      * Called to change the theme from darkmode to lightmode and vice versa
      */
-    changeThemeMode(): void {
+    private changeThemeMode(): void {
         this.$vuetify.theme.dark = !this.$vuetify.theme.dark;
+    }
+
+    /**
+     * Goes to /
+     */
+    private gotoRoot(): void {
+        if (this.$route.path != "/pipelines") {
+            this.$router.push('/');
+        }
     }
 }
 </script>
@@ -106,10 +123,11 @@ export default class App extends Vue {
     padding: 4px;
     height: inherit;
     cursor: pointer;
+    min-width: 115px; /* Workaround so that the highlight of the v-tabs is at the correct place */
 }
 
 html {
-    overflow-x: auto !important;
+    overflow-x: hidden !important;
     overflow-y: auto !important;
 }
 </style>
