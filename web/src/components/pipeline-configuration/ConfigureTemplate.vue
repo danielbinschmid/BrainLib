@@ -228,7 +228,7 @@ export default class ConfigureTemplate extends Vue {
                 if (
                     metaNode.id != config.extendedConfigs[metaNodeIndex].id
                 ) {
-                    console.log("MetaNodeIdIndexError");
+                    this.$notifications.showError("meta node not found");
                 }
                 // iterate though config params of meta node
                 for (let configParam of metaNode.params) {
@@ -473,7 +473,7 @@ export default class ConfigureTemplate extends Vue {
             }
         }
         if (debug) {
-            console.log("WARNING: META NODE ID NOT FOUND");
+            this.$notifications.showError("meta node not found");
         }
         this.noConfigs = noConfigs;
         this.detailledView = true;

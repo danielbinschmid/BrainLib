@@ -277,7 +277,6 @@ export default class ScatterPlot extends Vue {
                 this.addSeries("Scatter Plot", seriesData)
             );
         }
-        console.log(allSeries);
 
         return allSeries;
     }
