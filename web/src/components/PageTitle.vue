@@ -53,7 +53,8 @@ export default class PageTitle extends Vue {
 .title-label {
     overflow: hidden;
     text-overflow: ellipsis;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    white-space: nowrap;
 }
 .titlebar {
     display: flex;

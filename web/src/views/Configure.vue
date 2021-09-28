@@ -1,16 +1,76 @@
 <template>
-    <v-container>
-        <h1>Configure</h1>
-    </v-container>
+    <div class="mx-5 mt-3">
+        <configure-template v-if="loaded"
+        :metaNodes="metaNodes"
+        :freeze="freeze"
+        :pipelineConfigSet= "pipelineConfigSet"
+        :pipelineId="pipelineId"
+        @execute="executePipeline" />
+        <div v-if="!loaded">
+            loading..
+        </div>
+    </div>
 </template>
+
+
 
 <script lang="ts">
 import Vue from "vue";
-import { Component } from "vue-property-decorator";
-
+import { Component, Watch, Prop } from "vue-property-decorator";
+import ConfigureTemplate from "../components/pipeline-configuration/ConfigureTemplate.vue";
+import {MetaNode, ConfigParam, ConfigType, convert} from '@/data/ConfigData';
+import * as api from "@/data/api";
+import { getMetaPipelineConfigSchema } from "@/api";
 @Component({
     name: "Configure",
-    components: {},
+    components:  {
+        ConfigureTemplate
+    },
 })
-export default class Configure extends Vue {}
+
+
+export default class Configure extends Vue {
+
+    @Prop()
+    private pipelineConfigSet: api.MetaPipelineConfigSet | undefined = undefined;
+
+    private freeze = false;
+
+    private loaded = false;
+    private metaNodes: MetaNode[] =  []
+
+
+    convertToMetaNodeList(pipelineSchema: api.MetaPipelineConfigSchema): void {
+        for (let nodeSchema of pipelineSchema.metaNodeConfigSchemas) {
+            let params: ConfigParam[] = []
+            
+            for (let paramId of Object.keys(nodeSchema.configSchema)){
+                let convertedType: ConfigType = convert(nodeSchema.configSchema[paramId].type);
+                params.push({paramId: nodeSchema.configSchema[paramId].identifier, type: convertedType, defaultValue: nodeSchema.configSchema[paramId].defaultValue})
+            }
+            this.metaNodes.push({id:nodeSchema.id, params: params})
+        }
+    }
+
+    /**
+     * Pipeline id from route
+     */
+    private get pipelineId(): string {
+        return this.$route.params.id;
+    }
+
+    async mounted(): Promise<void> {
+        const schema = await getMetaPipelineConfigSchema(this.pipelineId);
+        if (schema != undefined) {
+            this.convertToMetaNodeList(schema);
+            this.loaded = true;
+        }
+    }
+
+    executePipeline(configSet: api.MetaPipelineConfigSet): void {
+        this.$emit("execute", configSet);
+
+    }
+
+}
 </script>

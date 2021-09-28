@@ -1,0 +1,247 @@
+<template>
+    <div>
+        <v-row no-gutters class="mt-5">
+            <v-col class="indent-col"> </v-col>
+            <v-col class="inline-col">
+                <div :style="{ width: getWidth() + 'px' }">
+                    <meta-pipeline-visualizer
+                        id="pipeline"
+                        :metaNodeNames="metaNodeIds"
+                        @metaNodeCardPressed="onMetaNodeCard"
+                    />
+                </div>
+            </v-col>
+        </v-row>
+
+        <!--
+                        configuration columns
+                    -->
+        <v-row v-for="(x, index) in noConfigs" :key="index + 'id'">
+            <v-col class="indent-col">
+                <v-divider> </v-divider>
+                <div class="indent">
+                    {{
+                        configurationsPerConfig[index] +
+                        instancesText(configurationsPerConfig[index])
+                    }}
+                </div>
+                <div class="indent">
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                :disabled="freeze"
+                                icon
+                                @click="insertConfiguration(index)"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-table-row-plus-after </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>insert new</span>
+                    </v-tooltip>
+
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                :disabled="freeze"
+                                icon
+                                @click="copyConfiguration(index)"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-content-copy </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>copy</span>
+                    </v-tooltip>
+
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                :disabled="freeze"
+                                icon
+                                @click="removeConfiguration(index)"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-close-thick </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>delete</span>
+                    </v-tooltip>
+                </div>
+            </v-col>
+            <v-col class="inline-col">
+                <div :style="{ width: configWidth + 'px' }" :offset_="0">
+                    <meta-pipeline-config
+                        :canvasWidth="configWidth"
+                        :configParamValueInfo="paramValueInfo[index]"
+                        :configIndex="index"
+                        :metaNodeNames="metaNodeIds"
+                        @metaNodeClicked="metaNodeClicked"
+                    />
+                </div>
+            </v-col>
+        </v-row>
+
+        <v-row>
+            <v-col class="indent-col">
+                <v-divider> </v-divider>
+                <div class="indent">
+                    {{
+                        totalConfigurations + instancesText(totalConfigurations)
+                    }}
+                </div>
+            </v-col>
+            <v-col class="inline-col">
+                <add-new-config
+                    :canvasWidth="configWidth"
+                    @add="addConfiguration()"
+                />
+            </v-col>
+        </v-row>
+    </div>
+</template>
+
+<script lang="ts">
+import Vue from "vue";
+import { Component, Prop, Watch } from "vue-property-decorator";
+import MetaPipelineConfig from "./overviewView/MetaPipelineConfig.vue";
+import MetaPipelineVisualizer from "./overviewView/MetaPipelineVisualizer.vue";
+import AddNewConfig from "./overviewView/AddNewConfig.vue";
+@Component({
+    name: "pipeline-config-overview",
+    components: {
+        MetaPipelineConfig,
+        MetaPipelineVisualizer,
+        AddNewConfig,
+    },
+})
+export default class PipelineConfigOverview extends Vue {
+    private configWidth = 0;
+    private configurations = 0;
+
+    @Prop()
+    private viewWidth!: number;
+    @Prop()
+    private noConfigs!: number;
+
+    @Prop()
+    private metaNodeIds!: string[];
+    @Prop()
+    private configurationsPerConfig!: number[];
+
+    @Prop()
+    private totalConfigurations!: number;
+
+    @Prop()
+    private paramValueInfo!: any[];
+
+    @Prop()
+    private freeze!: boolean;
+
+    mounted(): void {
+        Vue.nextTick(() => {
+            this.configurations = this.noConfigs;
+            this.configWidth = this.getWidth();
+        });
+    }
+
+    created() {
+        window.addEventListener("resize", this.onResize);
+    }
+    destroyed() {
+        window.removeEventListener("resize", this.onResize);
+    }
+
+    onResize(): void {
+        this.configWidth = this.getWidth();
+    }
+
+    private metaNodeProportion = 0.25;
+    getWidth(): number {
+        var summedWidth = Math.ceil(
+            this.metaNodeIds.length *
+                this.metaNodeProportion *
+                window.innerWidth
+        );
+        if (summedWidth > window.innerWidth) {
+            return summedWidth;
+        } else {
+            return window.innerWidth * 0.8;
+        }
+    }
+
+    insertConfiguration(previousIndex: number): void {
+        if (!this.freeze) {
+            this.configurations += 1;
+            this.$emit("insert", previousIndex);
+        }
+    }
+
+    copyConfiguration(index: number): void {
+        if (!this.freeze) {
+            this.configurations += 1;
+            this.$emit("copy", index);
+        }
+    }
+    addConfiguration(): void {
+        if (!this.freeze) {
+            this.configurations += 1;
+            this.configWidth = this.getWidth();
+            this.$emit("addConfig");
+        }
+    }
+    removeConfiguration(index: number): void {
+        if (!this.freeze) {
+            this.configurations -= 1;
+            this.$emit("remove", index);
+        }
+    }
+
+    onMetaNodeCard(metaNodeId: string): void {
+        this.$emit("metaNodeCardClicked", metaNodeId, this.configurations);
+    }
+
+    metaNodeClicked(metaNodeIndex: number): void {
+        this.$emit("metaNodeClicked", metaNodeIndex);
+    }
+
+    instancesText(num: number): string {
+        if (num != 1) {
+            return " instances";
+        } else {
+            return " instance";
+        }
+    }
+}
+</script>
+<style scoped>
+.outer-wrapper {
+    min-width: none;
+}
+
+.wrapper {
+    min-width: none;
+}
+
+.indent-col {
+    display: inline-block;
+    width: 5%;
+    max-width: 10%;
+}
+
+.inline-col {
+    display: inline-block;
+    width: 5%;
+}
+
+.indent-col .indent {
+    width: fit-content;
+    display: block;
+    color: rgb(54, 133, 252);
+    margin-left: auto;
+    margin-right: auto;
+}
+</style>
