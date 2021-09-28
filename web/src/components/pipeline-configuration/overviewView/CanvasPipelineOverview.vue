@@ -167,6 +167,7 @@ export default class CanvasPipelineOverview extends Vue {
 
     private onMouseEnter(): void {
         this.isMouseOnCanvas = true;
+        this.draw();
     }
     private onMouseOut(): void {
         this.isMouseOnCanvas = false;
