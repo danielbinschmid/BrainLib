@@ -290,13 +290,6 @@ export default class NodeView extends Vue {
     min-width: 0px;
 }
 
-.column span {
-    text-overflow: ellipsis;
-    overflow: hidden;
-    display: block;
-    white-space: nowrap;
-}
-
 .node-title-container {
     display: flex;
     overflow: hidden;
