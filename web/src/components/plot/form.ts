@@ -154,7 +154,20 @@ export function getBarChart(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
 } {
-    return defaultForm(dataFrame);
+    const barChartInputs: {
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
+    } = {
+        default: [],
+        otherMetrics: [],
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        barChartInputs.default.push(FormInput.generateAutocomplete("x-Axis", Object.keys(dataFrame.dataTypes), true, true));
+        barChartInputs.otherMetrics.push(FormInput.generateAutocomplete("y-Axis", onlyNumberOptions(dataFrame)));
+    }
+    
+    return barChartInputs;
 }
 
 /**
