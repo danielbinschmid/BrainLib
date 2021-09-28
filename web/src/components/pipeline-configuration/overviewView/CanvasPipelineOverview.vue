@@ -141,6 +141,19 @@ export default class CanvasPipelineOverview extends Vue {
             var offset = i* this.metaNodeWidth;
             this.metaNodeOffsets.push(offset);
         }
+        this.posBoolsMetaNode = [];
+        this.configBoolsForMetaNode = [];
+        for (var metaNodeIndex = 0;  metaNodeIndex < this.metaNodeOffsets.length; metaNodeIndex++) {
+            let configValues: BooleanList[] = this.getConfigBools(metaNodeIndex);
+            let metaNodePositionsVertical = this.calcPosOfDots(configValues, this.metaNodeWidth, this.canvasHeight, this.metaNodeOffsets[metaNodeIndex], this.metaNodeDotsHorizonzalPadding, this.verticalPadding);
+            this.posBoolsMetaNode.push({posBoolsVertical: metaNodePositionsVertical});
+            this.configBoolsForMetaNode.push({configValues: configValues});
+            for (let vertPos of metaNodePositionsVertical){
+                this.dotPositions.push(vertPos);
+            }
+        }
+
+        
         this.draw();
 
         this.canvas.addEventListener('mousedown', this.onMouseClick);
@@ -178,8 +191,18 @@ export default class CanvasPipelineOverview extends Vue {
     private onMouseMove: { (event: MouseEvent): void } = (event: MouseEvent) => {
         this.mousePos.x = event.clientX;
         this.mousePos.y = event.clientY;
-        this.draw();
+        this.checkIfRedraw();
     }
+
+    private checkIfRedraw(): void {
+        var subCanvas = Math.floor(this.mousePosOnCanvas.x / this.metaNodeWidth) ;
+        if (subCanvas != this.currentMetaNodeSubCanvas) {
+            this.currentMetaNodeSubCanvas = Math.floor(this.mousePosOnCanvas.x / this.metaNodeWidth);
+            this.draw();
+        }
+    }
+
+    private currentMetaNodeSubCanvas!: number;
 
     /**
      * Getter for the mouse pos relative to the canvas
@@ -216,6 +239,9 @@ export default class CanvasPipelineOverview extends Vue {
         return configValues;
     }
 
+    private configBoolsForMetaNode: ConfigBooleans[] = [];
+
+    private posBoolsMetaNode: PositionBoolsMetaNode[] = [];
     /**
      * Draws the elements on the canvas
      */
@@ -227,18 +253,8 @@ export default class CanvasPipelineOverview extends Vue {
             this.drawDottedLine({x:offset + this.metaNodeWidth, y:0},{x:offset + this.metaNodeWidth, y:this.canvasHeight});
         }
 
-        let configBoolsForMetaNode: ConfigBooleans[] = [];
-        let posBoolsMetaNode: PositionBoolsMetaNode[] = [];
         for (var metaNodeIndex = 0;  metaNodeIndex < this.metaNodeOffsets.length; metaNodeIndex++) {
-            let configValues: BooleanList[] = this.getConfigBools(metaNodeIndex);
-            let metaNodePositionsVertical = this.calcPosOfDots(configValues, this.metaNodeWidth, this.canvasHeight, this.metaNodeOffsets[metaNodeIndex], this.metaNodeDotsHorizonzalPadding, this.verticalPadding);
-            posBoolsMetaNode.push({posBoolsVertical: metaNodePositionsVertical});
-            configBoolsForMetaNode.push({configValues: configValues});
-
-            for (let vertPos of metaNodePositionsVertical){
-                this.dotPositions.push(vertPos);
-            }
-            if (metaNodePositionsVertical.length > 0){
+            if (this.posBoolsMetaNode[metaNodeIndex].posBoolsVertical.length > 0){
                 for (var i = 0; i < this.dotPositions[0].positions.length; i++){
                     this.drawLines({x:0, y: i}, false, true, false);
                 }
@@ -246,7 +262,7 @@ export default class CanvasPipelineOverview extends Vue {
         }
 
         for (metaNodeIndex = 0;  metaNodeIndex < this.metaNodeOffsets.length; metaNodeIndex++) {
-            this.drawDots(posBoolsMetaNode[metaNodeIndex].posBoolsVertical);
+            this.drawDots(this.posBoolsMetaNode[metaNodeIndex].posBoolsVertical);
         }
     }
 
