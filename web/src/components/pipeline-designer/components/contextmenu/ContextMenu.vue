@@ -90,7 +90,7 @@ export default class ContextMenu extends Vue {
     }
 
     onClick(item: IMenuItem) {
-        if (!item.submenu && item.value) {
+        if (!item.submenu && item.value && !item.disabled) {
             this.$emit("click", item.value);
             this.$emit("input", false);
         }

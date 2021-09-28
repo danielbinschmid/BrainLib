@@ -2,7 +2,7 @@
     <v-card :id="data.id" :class="classes" :style="styles" :elevation="elevation">
         <div class="__title" @mousedown.self.stop="startDrag" @contextmenu.self.prevent="openContextMenu">
             <div 
-                style="display: flex" 
+                class="node-title-container" 
                 @mousedown.self.stop="startDrag" 
                 @contextmenu.self.prevent="openContextMenu"
             >
@@ -290,15 +290,15 @@ export default class NodeView extends Vue {
     min-width: 0px;
 }
 
-.column span {
-    text-overflow: ellipsis;
+.node-title-container {
+    display: flex;
     overflow: hidden;
-    display: block;
-    white-space: nowrap;
 }
-
 .title-text {
     flex: 1 1 0px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .no-underline .v-text-field__details {

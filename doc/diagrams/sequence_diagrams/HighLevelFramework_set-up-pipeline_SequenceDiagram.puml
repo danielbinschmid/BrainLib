@@ -61,7 +61,7 @@ loop for each MetaNode:
 end
 
 == Initialize connections== 
-loop for each connection in the detailled pipeline
+loop for each connection in the detailed pipeline
   User -> Node1: get InputProperty of i-th adapter and j-th property
   activate Node1
   Node1 --> User: return self.input_adapters[i].variables[j]
