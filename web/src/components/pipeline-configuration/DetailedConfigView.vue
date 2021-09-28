@@ -7,16 +7,8 @@
                 <div :style="{ width: configParamWidth + 'px' }">
                     <meta-node-config
                             :paramIds="paramIds"
-                            :paramTypes="paramTypes"
-                            :paramDefaultValues="defaultParamValues"
-                            :valuesForParams="
-                                valuesForParamsForConfigs[index]
-                            "
                             :isHeader="true"
                             :freeze="freeze"
-                            @addValue="addValue(...$event, index)"
-                            @changedValue="changedValue(...$event, index)"
-                            @removeValue="removeValue(...$event, index)"
                         />
                     <!--
                     <meta-pipeline-visualizer

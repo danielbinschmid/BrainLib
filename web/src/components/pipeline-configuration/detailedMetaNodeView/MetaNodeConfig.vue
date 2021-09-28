@@ -1,5 +1,5 @@
 <template>
-    <div :style="{ width: canvasWidth + 'px' }">
+    <div>
         <v-hover v-slot="{ hover }">
             <v-btn
                 v-if="!folded"
