@@ -175,7 +175,12 @@
 <h1>brainlib<a class="headerlink" href="#brainlib" title="Permalink to this headline">¶</a></h1>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="brainlib_vsa.html">brainlib.vsa</a></li>
+<li class="toctree-l1"><a class="reference internal" href="brainlib_vsa.html">brainlib.vsa</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="brainlib_vsa_stores.html">brainlib.vsa.stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brainlib_vsa_bsc.html">brainlib.vsa.bsc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brainlib_vsa_mapi.html">brainlib.vsa.mapi</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="brainlib_dsl.html">brainlib.dsl</a></li>
 <li class="toctree-l1"><a class="reference internal" href="brainlib_pipeline.html">brainlib.pipeline</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="brainlib_pipeline_execution.html">brainlib.pipeline.execution</a></li>
@@ -233,6 +238,20 @@ the results may not be available yet</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="brainlib.BrainLib.export_pipelines">
+<span class="sig-name descname"><span class="pre">export_pipelines</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.BrainLib.export_pipelines" title="Permalink to this definition">¶</a></dt>
+<dd><p>Exports the pipeline as JSON</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>A string representation of all registered pipelines</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>str</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="brainlib.BrainLib.generate_node_schema">
 <span class="sig-name descname"><span class="pre">generate_node_schema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.BrainLib.generate_node_schema" title="Permalink to this definition">¶</a></dt>
 <dd><p>Function decorator to convert a function into a RawNodeSchema.</p>
@@ -266,6 +285,23 @@ the task will carry out.</p>
 </dd>
 <dt class="field-odd">Return type</dt>
 <dd class="field-odd"><p><em>List</em>[<a class="reference internal" href="brainlib_pipeline_execution.html#brainlib.pipeline.execution.PipelineExecution" title="brainlib.pipeline.execution.pipeline_execution.PipelineExecution"><em>PipelineExecution</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.BrainLib.import_pipelines">
+<span class="sig-name descname"><span class="pre">import_pipelines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pipelines</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.BrainLib.import_pipelines" title="Permalink to this definition">¶</a></dt>
+<dd><p>Imports all pipelines from a JSON</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>A list of pipelines in parsed</em>) – </p></li>
+<li><p><strong>pipelines</strong> (<em>str</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
 </dd>
 </dl>
 </dd></dl>

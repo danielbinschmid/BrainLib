@@ -1,0 +1,844 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>brainlib.vsa.stores &mdash; BrainLib  documentation</title>
+  
+
+  
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+
+  
+  
+
+  
+  
+
+  
+
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/doctools.js"></script>
+    
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+
+    
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="brainlib.vsa.bsc" href="brainlib_vsa_bsc.html" />
+    <link rel="prev" title="brainlib.vsa" href="brainlib_vsa.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> BrainLib
+          
+
+          
+            
+            <img src="../_static/BrainLibLogo.svg" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="brainlib.html">brainlib</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="brainlib_vsa.html">brainlib.vsa</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">brainlib.vsa.stores</a></li>
+<li class="toctree-l3"><a class="reference internal" href="brainlib_vsa_bsc.html">brainlib.vsa.bsc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="brainlib_vsa_mapi.html">brainlib.vsa.mapi</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="brainlib_dsl.html">brainlib.dsl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brainlib_pipeline.html">brainlib.pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brainlib_webserver.html">brainlib.webserver</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../requirements/Requirements.html">Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../specification/Specification.html">Specification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../artifacts/Artifacts.html">Artifacts</a></li>
+</ul>
+
+            
+          
+        </div>
+        
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">BrainLib</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="brainlib.html">brainlib</a> &raquo;</li>
+        
+          <li><a href="brainlib_vsa.html">brainlib.vsa</a> &raquo;</li>
+        
+      <li>brainlib.vsa.stores</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="../_sources/modules/brainlib_vsa_stores.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="module-brainlib.vsa.stores">
+<span id="brainlib-vsa-stores"></span><h1>brainlib.vsa.stores<a class="headerlink" href="#module-brainlib.vsa.stores" title="Permalink to this headline">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStore">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">AutoassociativeStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStore" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.store.Store</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Represents a autoassociative store implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">AutoassociativeStoreConfig</span></span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPluginConfig</span></code></a></p>
+<p>Config for a AutoassociativeStore</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreConfig.plugin_id">
+<span class="sig-name descname"><span class="pre">plugin_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreConfig.plugin_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Id of the plugin that should be used</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreData">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">AutoassociativeStoreData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreData" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPluginData</span></code></a></p>
+<p>Data for a AutoassociativeStore</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>collections.abc.Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+<li><p><strong>data</strong> (<em>Set</em><em>[</em><em>collections.abc.Hashable</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreData.data">
+<span class="sig-name descname"><span class="pre">data</span></span><em class="property"><span class="pre">:</span> <span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreData.data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">AutoassociativeStoreImplementation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.store.StoreImplementation</span></code>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vector_ref.InternalVectorRef</span></code></a>]</p>
+<p>Represents a autoassociative store implementation with python.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.data">
+<span class="sig-name descname"><span class="pre">data</span></span><em class="property"><span class="pre">:</span> <span class="pre">Set</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><span class="pre">InternalVectorRef</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Data saved in store</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.get_key_vectors">
+<span class="sig-name descname"><span class="pre">get_key_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.get_key_vectors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all keys of the store</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Iterable</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.get_plugin">
+<span class="sig-name descname"><span class="pre">get_plugin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.get_plugin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets a plugin that represents this VSAPluginImplementation</p>
+<p>Must not return just this VSAPluginImplementation</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created plugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.get_vectors">
+<span class="sig-name descname"><span class="pre">get_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.get_vectors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all vectors this plugin internally saves
+It is guaranteed that these</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>List</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.getstate">
+<span class="sig-name descname"><span class="pre">getstate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.getstate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the state of the plugin</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>A VSAPluginData containing the entire state of the VSAPlugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_all_entries">
+<span class="sig-name descname"><span class="pre">handle_all_entries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_all_entries" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all entries</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>All internal entries</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>List</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_get_entry">
+<span class="sig-name descname"><span class="pre">handle_get_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_get_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the entry associated with a key</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – the key of the value</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The entry associated with the key</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_remove_entry">
+<span class="sig-name descname"><span class="pre">handle_remove_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_remove_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Removes an entry by key</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – the key of the entry to remove</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The removed entry</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_set_entry">
+<span class="sig-name descname"><span class="pre">handle_set_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entry</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.handle_set_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets an entry</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>entry</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – The entry to set</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a></p>
+</dd>
+</dl>
+<dl class="simple">
+<dt>Returns</dt><dd><p>The provided entry</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.AutoassociativeStoreImplementation.setstate">
+<span class="sig-name descname"><span class="pre">setstate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_refs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.AutoassociativeStoreImplementation.setstate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializes the plugin from a predefined VSAPluginData</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a>) – The serializable internal state of the VSAPlugin</p></li>
+<li><p><strong>vector_refs</strong> (<em>Dict</em><em>[</em><em>collections.abc.Hashable</em><em>, </em><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>]</em>) – InternalVectorRefs that may be used by this VSAPlugin
+Must include all InternalVectorRefs returned by get_vectors before serialization</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStore">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">GeneralStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStore" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.store.Store</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Represents a general store implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">GeneralStoreConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPluginConfig</span></code></a></p>
+<p>Config for a general store</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>value_type</strong> (<a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><em>DSLType</em></a>) – </p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreConfig.value_type">
+<span class="sig-name descname"><span class="pre">value_type</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="brainlib_dsl.html#brainlib.dsl.DSLType" title="brainlib.dsl.dsl_types.DSLType"><span class="pre">DSLType</span></a></em><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreConfig.value_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Type of value elements</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreData">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">GeneralStoreData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreData" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPluginData</span></code></a></p>
+<p>Data for a general store</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>collections.abc.Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+<li><p><strong>data</strong> (<em>Dict</em><em>[</em><em>Hashable</em><em>, </em><em>Any</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreData.data">
+<span class="sig-name descname"><span class="pre">data</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreData.data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Data stored in the store</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">GeneralStoreImplementation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.store.StoreImplementation</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Tuple</span></code>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vector_ref.InternalVectorRef</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Any</span></code>]]</p>
+<p>Represents a general store implementation in python.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.data">
+<span class="sig-name descname"><span class="pre">data</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><span class="pre">InternalVectorRef</span></a><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Data saved in store</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.get_key_vectors">
+<span class="sig-name descname"><span class="pre">get_key_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.get_key_vectors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all keys of the store</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Iterable</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.get_plugin">
+<span class="sig-name descname"><span class="pre">get_plugin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.get_plugin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets a plugin that represents this VSAPluginImplementation</p>
+<p>Must not return just this VSAPluginImplementation</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created plugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.get_vectors">
+<span class="sig-name descname"><span class="pre">get_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.get_vectors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all vectors this plugin internally saves
+It is guaranteed that these</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>List</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.getstate">
+<span class="sig-name descname"><span class="pre">getstate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.getstate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the state of the plugin</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>A VSAPluginData containing the entire state of the VSAPlugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.handle_all_entries">
+<span class="sig-name descname"><span class="pre">handle_all_entries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.handle_all_entries" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all entries</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>All internal entries</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>List</em>[<em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.handle_get_entry">
+<span class="sig-name descname"><span class="pre">handle_get_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.handle_get_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the entry associated with a key</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – the key of the value</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The entry associated with the key</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.handle_remove_entry">
+<span class="sig-name descname"><span class="pre">handle_remove_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.handle_remove_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Removes an entry by key</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – the key of the entry to remove</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The removed entry</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.handle_set_entry">
+<span class="sig-name descname"><span class="pre">handle_set_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entry</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.handle_set_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets an entry</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>entry</strong> (<em>Tuple</em><em>[</em><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>, </em><em>Any</em><em>]</em>) – The entry to set</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <em>Any</em>]</p>
+</dd>
+</dl>
+<dl class="simple">
+<dt>Returns</dt><dd><p>The provided entry</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.GeneralStoreImplementation.setstate">
+<span class="sig-name descname"><span class="pre">setstate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_refs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.GeneralStoreImplementation.setstate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializes the plugin from a predefined VSAPluginData</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a>) – The serializable internal state of the VSAPlugin</p></li>
+<li><p><strong>vector_refs</strong> (<em>Dict</em><em>[</em><em>Hashable</em><em>, </em><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>]</em>) – InternalVectorRefs that may be used by this VSAPlugin
+Must include all InternalVectorRefs returned by get_vectors before serialization</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStore">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">HeteroassociativeStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStore" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.store.Store</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<p>Represents a heteroassociative store implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id_</strong> (<em>Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreConfig">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">HeteroassociativeStoreConfig</span></span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreConfig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPluginConfig</span></code></a></p>
+<p>Config for a HeteroassociativeStore</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreConfig.plugin_id">
+<span class="sig-name descname"><span class="pre">plugin_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">collections.abc.Hashable</span></em><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreConfig.plugin_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Id of the plugin that should be used</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreData">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">HeteroassociativeStoreData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreData" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vsa_plugin.VSAPluginData</span></code></a></p>
+<p>Data for a HeteroassociativeStore</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>collections.abc.Hashable</em>) – </p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginConfig" title="brainlib.vsa.vsa_plugin.VSAPluginConfig"><em>VSAPluginConfig</em></a>) – </p></li>
+<li><p><strong>data</strong> (<em>Dict</em><em>[</em><em>collections.abc.Hashable</em><em>, </em><em>collections.abc.Hashable</em><em>]</em>) – </p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreData.data">
+<span class="sig-name descname"><span class="pre">data</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">,</span> </span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreData.data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">HeteroassociativeStoreImplementation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#brainlib.vsa.stores.HeteroassociativeStore" title="brainlib.vsa.stores.heteroassociative_store.HeteroassociativeStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.heteroassociative_store.HeteroassociativeStore</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.stores.store.StoreImplementation</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Tuple</span></code>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vector_ref.InternalVectorRef</span></code></a>, <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><code class="xref py py-class docutils literal notranslate"><span class="pre">brainlib.vsa.vector_ref.InternalVectorRef</span></code></a>]]</p>
+<p>Represents a heteroassociative store implementation in python.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.data">
+<span class="sig-name descname"><span class="pre">data</span></span><em class="property"><span class="pre">:</span> <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">InternalVectorRef</span><span class="p"><span class="pre">,</span> </span><span class="pre">InternalVectorRef</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Data saved in store</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.get_key_vectors">
+<span class="sig-name descname"><span class="pre">get_key_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.get_key_vectors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all keys of the store</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Iterable</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.get_plugin">
+<span class="sig-name descname"><span class="pre">get_plugin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.get_plugin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets a plugin that represents this VSAPluginImplementation</p>
+<p>Must not return just this VSAPluginImplementation</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The created plugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPlugin" title="brainlib.vsa.vsa_plugin.VSAPlugin"><em>VSAPlugin</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.get_vectors">
+<span class="sig-name descname"><span class="pre">get_vectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.get_vectors" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all vectors this plugin internally saves
+It is guaranteed that these</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>List</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.getstate">
+<span class="sig-name descname"><span class="pre">getstate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.getstate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the state of the plugin</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>A VSAPluginData containing the entire state of the VSAPlugin</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_all_entries">
+<span class="sig-name descname"><span class="pre">handle_all_entries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_all_entries" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets all entries</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>All internal entries</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>List</em>[<em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_get_entry">
+<span class="sig-name descname"><span class="pre">handle_get_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_get_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets the entry associated with a key</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – the key of the value</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The entry associated with the key</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_remove_entry">
+<span class="sig-name descname"><span class="pre">handle_remove_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_remove_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Removes an entry by key</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>key</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>) – the key of the entry to remove</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The removed entry</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_set_entry">
+<span class="sig-name descname"><span class="pre">handle_set_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entry</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.handle_set_entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets an entry</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>entry</strong> (<em>Tuple</em><em>[</em><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>, </em><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>]</em>) – The entry to set</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>Tuple</em>[<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>, <a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a>]</p>
+</dd>
+</dl>
+<dl class="simple">
+<dt>Returns</dt><dd><p>The provided entry</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="brainlib.vsa.stores.HeteroassociativeStoreImplementation.setstate">
+<span class="sig-name descname"><span class="pre">setstate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_refs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#brainlib.vsa.stores.HeteroassociativeStoreImplementation.setstate" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializes the plugin from a predefined VSAPluginData</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.VSAPluginData" title="brainlib.vsa.vsa_plugin.VSAPluginData"><em>VSAPluginData</em></a>) – The serializable internal state of the VSAPlugin</p></li>
+<li><p><strong>vector_refs</strong> (<em>Dict</em><em>[</em><em>collections.abc.Hashable</em><em>, </em><a class="reference internal" href="brainlib_vsa.html#brainlib.vsa.InternalVectorRef" title="brainlib.vsa.vector_ref.InternalVectorRef"><em>InternalVectorRef</em></a><em>]</em>) – InternalVectorRefs that may be used by this VSAPlugin
+Must include all InternalVectorRefs returned by get_vectors before serialization</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+        <a href="brainlib_vsa_bsc.html" class="btn btn-neutral float-right" title="brainlib.vsa.bsc" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="brainlib_vsa.html" class="btn btn-neutral float-left" title="brainlib.vsa" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &#169; Copyright 2021, BrainLib team.
+
+    </p>
+  </div>
+    
+    
+    
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    
+    provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>
