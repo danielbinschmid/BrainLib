@@ -18,6 +18,60 @@ import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
     name: "ScatterPlot",
 })
 export default class ScatterPlot extends Vue {
+
+    private get optionalColumnChips(): (
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+    )[] {
+        let columnChips: (
+            | string
+            | number
+            | boolean
+            | string[]
+            | number[]
+            | boolean[]
+        )[] = [];
+        const optConfig = this.getOtherConfigs();
+        if (optConfig != null) {
+            for (const chip of this.plot.data[optConfig]) {
+                columnChips.push(chip);
+            }
+            return columnChips;
+        }else {
+            return columnChips;
+        }
+    }
+
+    preFilter(): void {
+        const optColumn = this.getOtherConfigs();
+        if (optColumn && this.dataFrame && this.optionalColumnChips.length != 0) {
+            let data: {
+                [name: string]:
+                    | string
+                    | number
+                    | boolean
+                    | string[]
+                    | number[]
+                    | boolean[];
+            }[] = [];
+            for (const row of this.dataFrame.data) {
+                let passed = false;
+                for (const chip of this.optionalColumnChips) {
+                    if (row[optColumn] == chip) {
+                        passed = true;
+                    }
+                }
+                if (passed) {
+                    data.push(row);
+                }   
+            }
+            this.dataFrame.data = data;
+        }
+    }
     /**
      * Data about the plot, which should be rendered.
      */
@@ -41,14 +95,40 @@ export default class ScatterPlot extends Vue {
     private allSeriesData: {
         name: string;
         data: [x: number, y: number][];
-    }[] = this.getAllSeries();
+    }[] = [];
+
+    private filteredRows: {
+        keys: DataFrameRow;
+        metrics: DataFrameRow;
+    }[] = [];
 
     /**
      * Getter for the series.
      *
      * @returns the series
      */
-    private get series() {
+    private get series(): {
+        name: string;
+        data: [ x: number, y: number ][];
+    }[] {
+        this.preFilter();
+        const optConfig = this.getOtherConfigs();
+        if (optConfig != null) {
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), optConfig],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
+        } else {
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput()],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
+        }
+        this.allSeriesData = this.getAllSeries();
         return this.allSeriesData;
     }
 
@@ -117,7 +197,7 @@ export default class ScatterPlot extends Vue {
      * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
      */
     private getXAxisInput(): string {
-        let xAxisInput = this.plot.data["x-Axis Metric"];
+        let xAxisInput = this.plot.data["x-Axis"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
         } else {
@@ -131,7 +211,7 @@ export default class ScatterPlot extends Vue {
      * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
      */
     private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
+        let yAxisInput = this.plot.data["y-Axis"];
         if (yAxisInput != undefined) {
             return yAxisInput.toString();
         } else {
@@ -144,12 +224,12 @@ export default class ScatterPlot extends Vue {
      *
      * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
      */
-    private getMetricToCompareInput(): string {
-        let metricToCompareInput = this.plot.data["Metric to Compare"];
+    private getOtherConfigs(): string | null {
+        let metricToCompareInput = this.plot.data["Other config"];
         if (metricToCompareInput != undefined) {
             return metricToCompareInput.toString();
         } else {
-            return "undefined";
+            return null;
         }
     }
 
@@ -176,11 +256,28 @@ export default class ScatterPlot extends Vue {
     }[] {
         const allSeries: { name: string; data: [x: number, y: number][] }[] =
             [];
-        for (let value of form.filterDataNoDuplicates(this.getMetricToCompareColumn())) {
+        if (this.getOtherConfigs() != null) {
+            for (let col of form.filterDataNoDuplicates(this.getOtherConfigsColumn())) {
+                if (col != undefined && col != "") {
+                    allSeries.push(
+                        this.addSeries(col.toString(), this.getSeriesData(col))
+                    );
+                }
+            }
+        }else{
+            let seriesData: [ x: number, y: number ][] = [];
+            for (const rows of this.filteredRows) {
+                seriesData.push([
+                    rows.keys.entries[this.getXAxisInput()].value,
+                    rows.metrics.entries[this.getYAxisInput()]
+                        .value,
+                ]);
+            }
             allSeries.push(
-                this.addSeries(value.toString(), this.getSeriesData(value))
+                this.addSeries("Scatter Plot", seriesData)
             );
         }
+        console.log(allSeries);
 
         return allSeries;
     }
@@ -190,7 +287,12 @@ export default class ScatterPlot extends Vue {
      *
      * @returns the data frame column of the selected y-axis metric
      */
-    private getMetricToCompareColumn(): (
+    /**
+     * Get the data frame column of the selected y-axis metric.
+     *
+     * @returns the data frame column of the selected y-axis metric
+     */
+    private getOtherConfigsColumn(): (
         | string
         | number
         | boolean
@@ -198,7 +300,12 @@ export default class ScatterPlot extends Vue {
         | number[]
         | boolean[]
     )[] {
-        return form.getColumn(this.dataFrame, this.getMetricToCompareInput());
+        const optConfig = this.getOtherConfigs();
+        if (optConfig) {
+            return form.getColumn(this.dataFrame, optConfig);
+        } else {
+            return []
+        }
     }
     /**
      * Generate a new series item.
@@ -218,33 +325,27 @@ export default class ScatterPlot extends Vue {
     }
 
     /**
-     * Get the data for a series by the selected metric to compare values.
+     * Get the data for a series by series name / yaxis value.
      *
-     * @param value of the metric to compare
+     * @param value of the y-axis and name of the series
      * @returns the data of a series
      */
     private getSeriesData(
         value: string | number | boolean | string[] | number[] | boolean[]
-    ): [x: number, y: number][] {
-        let seriesData: [x: number, y: number][] = [];
-        const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
-            getRows(
-                this.dataFrame,
-                [this.getXAxisInput(), this.getMetricToCompareInput()],
-                [this.getYAxisInput()],
-                this.getRemainderConfigInput()
-            );
-
-        for (const rows of filteredRows) {
-            if (
-                rows.keys.entries[this.getMetricToCompareInput()].value ==
-                value
-            ) {
+    ): [ x: number, y: number ][] {
+        let seriesData: [ x: number, y: number ][] = [];
+        for (const rows of this.filteredRows) {
+            const optConfig = this.getOtherConfigs();
+            if (optConfig != null) {
+                if (rows.keys.entries[optConfig].value == value) {
                 seriesData.push([
                     rows.keys.entries[this.getXAxisInput()].value,
-                    rows.metrics.entries[this.getYAxisInput()].value,
+                     rows.metrics.entries[this.getYAxisInput()]
+                        .value,
                 ]);
             }
+            }
+            
         }
         return seriesData;
     }

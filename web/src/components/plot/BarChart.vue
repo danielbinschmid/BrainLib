@@ -197,7 +197,6 @@ export default class BarChart extends Vue {
     }[] {
         const allSeries: { name: string; data: (number | null)[] }[] = [];
         for (let value of form.filterDataNoDuplicates(this.getXAxisColumn())) {
-            console.log(value);
             if (value != undefined && value != null && value != "") {
                 allSeries.push(
                     this.addSeries(value.toString(), this.getSeriesData(value))
