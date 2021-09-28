@@ -60,8 +60,8 @@ export default class LineChart extends Vue {
     }[] {
         this.filteredRows = getRows(
             this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
+            [this.getXAxisInput(), this.getOtherConfigs()],
+            [this.getYAxisInput()],
             this.getRemainderConfigInput()
         );
         this.allSeriesData = this.getAllSeries();
@@ -106,9 +106,7 @@ export default class LineChart extends Vue {
                 },
             },
             xaxis: {
-                type: "category",
-                categories: this.getXCategories,
-                showAlways: true,
+                type: "numeric",
                 title: {
                     text: this.getXAxisInput(),
                 },
@@ -117,7 +115,7 @@ export default class LineChart extends Vue {
                 floating: false,
                 decimalsInFloat: 3,
                 title: {
-                    text: this.getMetricToCompareInput(),
+                    text: this.getYAxisInput(),
                 },
                 labels: {
                     align: "right",
@@ -173,7 +171,7 @@ export default class LineChart extends Vue {
      *
      * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
      */
-    private getYAxisInput(): string {
+    private getOtherConfigs(): string {
         let yAxisInput = this.plot.data["Other configs"];
         if (yAxisInput != undefined) {
             return yAxisInput.toString();
@@ -187,7 +185,7 @@ export default class LineChart extends Vue {
      *
      * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
      */
-    private getMetricToCompareInput(): string {
+    private getYAxisInput(): string {
         let metricToCompareInput = this.plot.data["y-Axis"];
         if (metricToCompareInput != undefined) {
             return metricToCompareInput.toString();
@@ -221,7 +219,7 @@ export default class LineChart extends Vue {
         | number[]
         | boolean[]
     )[] {
-        return form.getColumn(this.dataFrame, this.getYAxisInput());
+        return form.getColumn(this.dataFrame, this.getOtherConfigs());
     }
 
     /**
@@ -277,10 +275,10 @@ export default class LineChart extends Vue {
     ): { x: string; y: number }[] {
         let seriesData: { x: string; y: number }[] = [];
         for (const rows of this.filteredRows) {
-            if (rows.keys.entries[this.getYAxisInput()].value == value) {
+            if (rows.keys.entries[this.getOtherConfigs()].value == value) {
                 seriesData.push({
                     x: rows.keys.entries[this.getXAxisInput()].value,
-                    y: rows.metrics.entries[this.getMetricToCompareInput()]
+                    y: rows.metrics.entries[this.getYAxisInput()]
                         .value,
                 });
             }

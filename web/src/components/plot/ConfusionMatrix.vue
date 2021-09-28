@@ -239,7 +239,7 @@ export default class ConfusionMatrix extends Vue {
         for (const rows of this.filteredRows) {
             if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
-                    x: rows.keys.entries[this.getXAxisInput()].value,
+                    x: String(rows.keys.entries[this.getXAxisInput()].value),
                     y: rows.metrics.entries[this.getMetricToCompareInput()]
                         .value,
                 });

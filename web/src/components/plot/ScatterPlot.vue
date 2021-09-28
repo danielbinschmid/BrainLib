@@ -10,6 +10,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
+import * as form from "../../components/plot/form";
 import { DataFrame } from "@/data/api";
 import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
 
@@ -153,20 +154,6 @@ export default class ScatterPlot extends Vue {
     }
 
     /**
-     * Get the input, which depends on Metric to Compare input.
-     *
-     * @returns the array of the input which depends on Metric to Compare input
-     */
-    private getMetricToCompareDependingInput(): (string | number | boolean)[] {
-        let dependingInput = this.plot.data[this.getMetricToCompareInput()];
-        if (dependingInput != undefined) {
-            return dependingInput;
-        } else {
-            return [];
-        }
-    }
-
-    /**
      * Get the data of the remainder config inputs.
      */
     private getRemainderConfigInput(): RemainderConfig[] {
@@ -189,7 +176,7 @@ export default class ScatterPlot extends Vue {
     }[] {
         const allSeries: { name: string; data: [x: number, y: number][] }[] =
             [];
-        for (let value of this.getMetricToCompareDependingInput()) {
+        for (let value of form.filterDataNoDuplicates(this.getMetricToCompareColumn())) {
             allSeries.push(
                 this.addSeries(value.toString(), this.getSeriesData(value))
             );
@@ -198,6 +185,21 @@ export default class ScatterPlot extends Vue {
         return allSeries;
     }
 
+    /**
+     * Get the data frame column of the selected y-axis metric.
+     *
+     * @returns the data frame column of the selected y-axis metric
+     */
+    private getMetricToCompareColumn(): (
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+    )[] {
+        return form.getColumn(this.dataFrame, this.getMetricToCompareInput());
+    }
     /**
      * Generate a new series item.
      *
@@ -228,19 +230,19 @@ export default class ScatterPlot extends Vue {
         const filteredRows: { keys: DataFrameRow; metrics: DataFrameRow }[] =
             getRows(
                 this.dataFrame,
-                [this.getXAxisInput(), this.getYAxisInput()],
-                [this.getMetricToCompareInput()],
+                [this.getXAxisInput(), this.getMetricToCompareInput()],
+                [this.getYAxisInput()],
                 this.getRemainderConfigInput()
             );
 
         for (const rows of filteredRows) {
             if (
-                rows.metrics.entries[this.getMetricToCompareInput()].value ==
+                rows.keys.entries[this.getMetricToCompareInput()].value ==
                 value
             ) {
                 seriesData.push([
                     rows.keys.entries[this.getXAxisInput()].value,
-                    rows.keys.entries[this.getYAxisInput()].value,
+                    rows.metrics.entries[this.getYAxisInput()].value,
                 ]);
             }
         }

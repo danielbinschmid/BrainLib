@@ -166,7 +166,7 @@ export function getBarChart(dataFrame: api.DataFrame | null | undefined): {
         barChartInputs.default.push(FormInput.generateAutocomplete("x-Axis", Object.keys(dataFrame.dataTypes), true, true));
         barChartInputs.otherMetrics.push(FormInput.generateAutocomplete("y-Axis", onlyNumberOptions(dataFrame)));
     }
-    
+
     return barChartInputs;
 }
 
@@ -190,28 +190,10 @@ export function getScatterPlot(dataFrame: api.DataFrame | null | undefined): {
 
     if (dataFrame != null && dataFrame != undefined) {
         inputs.default.push(xAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.default.push(yAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataTypes)));
-
-        const compareMetric = FormInput.getFormInput(inputs.otherMetrics, "Metric to Compare");
-
-        if (compareMetric != null) {
-            if (typeof (compareMetric.items) != "undefined") {
-                for (const item of compareMetric.items) {
-                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
-                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    }
-                }
-            }
-        }
+        inputs.otherMetrics.push(yAxisMetric(onlyNumberOptions(dataFrame)));
+        inputs.default.push(metricToCompare(Object.keys(dataFrame.dataTypes)));
     }
-
+    
     return inputs;
 }
 
