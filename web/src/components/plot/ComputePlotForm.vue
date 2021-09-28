@@ -5,143 +5,114 @@
         </v-card-title>
         <v-card-text>
             <v-form v-model="configurationValid">
-                <v-row>
-                    <v-col>
-                        <v-row v-show="!isInSidebar">
-                            <v-col>
-                                <input-renderer
-                                    v-if="executionsInput != undefined"
-                                    @currentValue="formOnChangeQueryDataset"
-                                    :formInput="executionsInput"
-                                />
-                            </v-col>
-                            <v-col>
-                                <input-renderer
-                                    v-if="getNameInput != undefined"
-                                    @currentValue="nameInput = $event"
-                                    :formInput="getNameInput"
-                                />
-                            </v-col>
-                            <v-col>
-                                <input-renderer
-                                    v-if="typeOfPlotOptions != undefined"
-                                    @currentValue="typeOfPlotInput = $event"
-                                    :formInput="typeOfPlotOptions"
-                                />
-                            </v-col>
-                        </v-row>
-                        <v-row v-show="isInSidebar">
-                            <v-col>
-                                <input-renderer
-                                    v-if="executionsInput != undefined"
-                                    @currentValue="formOnChangeQueryDataset"
-                                    :formInput="executionsInput"
-                                />
-                            </v-col>
-                        </v-row>
-                        <v-row v-show="isInSidebar">
-                            <v-col>
-                                <input-renderer
-                                    v-if="getNameInput != undefined"
-                                    @currentValue="nameInput = $event"
-                                    :formInput="getNameInput"
-                                />
-                            </v-col>
-                        </v-row>
-                        <v-row v-show="isInSidebar">
-                            <v-col>
-                                <input-renderer
-                                    v-if="typeOfPlotOptions != undefined"
-                                    @currentValue="typeOfPlotInput = $event"
-                                    :formInput="typeOfPlotOptions"
-                                />
-                            </v-col>
-                        </v-row>
-                        <v-row>
-                            <v-col
-                                v-for="input in visibleDefaultMetrics"
-                                :key="input.name"
-                            >
-                                <input-renderer
-                                    v-if="input != undefined"
-                                    @currentValue="formOnChange"
-                                    :formInput="input"
-                                />
-                            </v-col>
-                        </v-row>
-                        <v-row>
-                            <v-col
-                                v-for="input in visibleOtherMetrics"
-                                :key="input.name"
-                            >
-                                <input-renderer
-                                    v-if="input != undefined"
-                                    @currentValue="formOnChange"
-                                    :formInput="input"
-                                />
-                            </v-col>
-                        </v-row>
-                        <div>
-                            <div v-if="remainderConfigAlertVisible()">
-                                <v-alert
-                                    type="info"
-                                    v-if="!remainderConfigInputAccepted()"
+                <div class="input-container">
+                    <input-renderer
+                        class="input-element"
+                        v-if="executionsInput != undefined"
+                        @currentValue="formOnChangeQueryDataset"
+                        :formInput="executionsInput"
+                    />
+                    <input-renderer
+                        class="input-element"
+                        v-if="getNameInput != undefined"
+                        @currentValue="nameInput = $event"
+                        :formInput="getNameInput"
+                    />      
+                    <input-renderer
+                        class="input-element"
+                        v-if="typeOfPlotOptions != undefined"
+                        @currentValue="typeOfPlotInput = $event"
+                        :formInput="typeOfPlotOptions"
+                    />
+                </div>
+                <div class="input-container">
+                    <div
+                        v-for="input in visibleDefaultMetrics"
+                        :key="input.name"
+                        class="input-element"
+                    >
+                        <input-renderer
+                            v-if="input != undefined"
+                            @currentValue="formOnChange"
+                            :formInput="input"
+                        />
+                    </div>
+                </div>
+                <div class="input-container">
+                    <div
+                        v-for="input in visibleOtherMetrics"
+                        :key="input.name"
+                        class="input-element"
+                    >
+                        <input-renderer
+                            v-if="input != undefined"
+                            @currentValue="formOnChange"
+                            :formInput="input"
+                        />
+                    </div>
+                </div>
+                <div>
+                    <div v-if="remainderConfigAlertVisible()">
+                        <v-alert
+                            type="info"
+                            v-if="!remainderConfigInputAccepted()"
+                        >
+                            Duplicate values have to be resolved
+                            before plot creation.
+                        </v-alert>
+                        <v-alert
+                            type="success"
+                            v-if="remainderConfigInputAccepted()"
+                        >
+                            Duplicate values have been resolved
+                            properly.
+                        </v-alert>
+                    </div>
+                    <div class="input-container">
+                        <input-renderer
+                            class="input-element"
+                            @currentValue="
+                                formOnChangeDuplicateResolver
+                            "
+                            :formInput="duplicateResolvers"
+                        />
+                    </div>
+                    <div
+                        v-if="
+                            duplicateResolvers.model ===
+                            'Remainder config'
+                        "
+                    >
+                        <div
+                            v-for="(
+                                remainderOptions,
+                                indexRemainderOption
+                            ) in remainderOptionList"
+                            :key="indexRemainderOption"
+                        >
+                            <v-divider class="mb-5 remainder-config-divider" v-if="indexRemainderOption != 0"/>
+                            <div class="input-container">
+                                <div
+                                    v-for="(
+                                        input, index
+                                    ) in remainderOptions.option"
+                                    :key="index"
+                                    class="input-element"
                                 >
-                                    Duplicate values have to be resolved
-                                    before plot creation.
-                                </v-alert>
-                                <v-alert
-                                    type="success"
-                                    v-if="remainderConfigInputAccepted()"
-                                >
-                                    Duplicate values have been resolved
-                                    properly.
-                                </v-alert>
-                            </div>
-                            <v-row>
-                                <v-col>
                                     <input-renderer
                                         @currentValue="
-                                            formOnChangeDuplicateResolver
+                                            formOnChangeRemainderConfigValue(
+                                                $event,
+                                                indexRemainderOption
+                                            )
                                         "
-                                        :formInput="duplicateResolvers"
+                                        :formInput="input"
                                     />
-                                </v-col>
-                            </v-row>
-                            <div
-                                v-if="
-                                    duplicateResolvers.model ===
-                                    'Remainder config'
-                                "
-                            >
-                                <v-row
-                                    v-for="(
-                                        remainderOptions,
-                                        indexRemainderOption
-                                    ) in remainderOptionList"
-                                    :key="indexRemainderOption"
-                                >
-                                    <v-col
-                                        v-for="(
-                                            input, index
-                                        ) in remainderOptions.option"
-                                        :key="index"
-                                    >
-                                        <input-renderer
-                                            @currentValue="
-                                                formOnChangeRemainderConfigValue(
-                                                    $event,
-                                                    indexRemainderOption
-                                                )
-                                            "
-                                            :formInput="input"
-                                        />
-                                    </v-col>
-                                </v-row>
+                                </div>
                             </div>
                         </div>
-                    </v-col>
-                </v-row>
+                    </div>
+                </div>
             </v-form>
         </v-card-text>
         <v-card-actions>
@@ -201,12 +172,6 @@ export default class ComputePlotForm extends Vue {
      */
     @Prop()
     isInSidebar!: boolean;
-
-    private selectedDataFrame: api.DataFrame = {
-        id: "",
-        data: [],
-        dataTypes: {},
-    };
 
     private dataFrame: api.DataFrame | null = null;
 
@@ -875,3 +840,20 @@ export default class ComputePlotForm extends Vue {
     }
 }
 </script>
+<style scoped>
+.input-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.input-element {
+    flex: 1 0 300px;
+}
+.remainder-config-divider {
+    border-color: var(--v-primary-base);
+    border-width: medium 0 0 0;
+}
+</style>

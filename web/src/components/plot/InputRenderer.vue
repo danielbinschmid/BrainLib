@@ -58,6 +58,7 @@
             v-else-if="formInput.type == 'text'"
             v-model="formInput.model"
             filled
+            dense
             :label="formInput.label"
             :rules="[rule]"
             clearable
