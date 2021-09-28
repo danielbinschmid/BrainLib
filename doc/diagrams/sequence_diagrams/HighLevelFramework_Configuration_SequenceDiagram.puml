@@ -4,7 +4,7 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 
 actor User
-== Set up detailled pipeline==
+== Set up detailed pipeline==
 User -> User: set up pipeline
 User -> config_output_adapter **: during the pipeline set-up, for each MetaNode a config adapter is created
 activate config_output_adapter

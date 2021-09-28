@@ -39,7 +39,7 @@
             </v-form>
         </page-title>
         <div class="content-wrapper">
-            <div v-if="!detailledView">
+            <div v-if="!detailedView">
                 <pipeline-config-overview
                     :noConfigs="noConfigs"
                     :metaNodeIds="metaNodeIds"
@@ -57,7 +57,7 @@
                     @execute="executeMetaPipelineConfigSet"
                 />
             </div>
-            <div v-if="detailledView">
+            <div v-if="detailedView">
                 <detailed-config-view
                 :totalConfigurations="totalConfigurations"
                     :configurationsPerConfig="configurationsPerConfig"
@@ -177,7 +177,7 @@ export default class ConfigureTemplate extends Vue {
     private paramValueTypes: any[] = [];
     private paramValueDefaultValues: any[] = [];
 
-    private detailledView = false;
+    private detailedView = false;
     private noConfigs = 1;
     private configurationsPerConfig: number[] = [0];
     private totalConfigurations = 0;
@@ -207,7 +207,7 @@ export default class ConfigureTemplate extends Vue {
         }
     }
     private get pageTitle(): string {
-        if (this.detailledView) {
+        if (this.detailedView) {
             return "Meta Node: " + this.currentMetaNodeId;
         } else {
             if (this.freeze) {
@@ -482,17 +482,17 @@ export default class ConfigureTemplate extends Vue {
             console.log("WARNING: META NODE ID NOT FOUND");
         }
         this.noConfigs = noConfigs;
-        this.detailledView = true;
+        this.detailedView = true;
     }
 
     metaNodeClicked(metaNodeIndex: number): void {
         this.currentMetaNodeIndex = metaNodeIndex;
-        this.detailledView = true;
+        this.detailedView = true;
     }
 
     goBack(): void {
-        if (this.detailledView) {
-            this.detailledView = false;
+        if (this.detailedView) {
+            this.detailedView = false;
         } else {
             if (this.freeze) {
                 this.$router.push(`/executions`);
