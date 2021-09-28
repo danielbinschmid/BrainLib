@@ -28,6 +28,7 @@ from brainlib.dsl import (
     VectorType,
     FloatType,
     DSLType,
+    BundleIdentityVector,
 )
 import brainlib.vsa as brainlib_vsa
 from .. import InternalVectorRef
@@ -85,6 +86,7 @@ class MAPINumpy(
                 GetEntry: self.dsl_function_get_entry,
                 SetEntry: self.dsl_function_set_entry,
                 RemoveEntry: self.dsl_function_remove_entry,
+                BundleIdentityVector: self.dsl_function_bundle_identity_vector,
             }
         )
 
@@ -139,7 +141,9 @@ class MAPINumpy(
         Returns:
             The InternalVectorRef to the updated vector, and all input vectors
         """
+        assert isinstance(dsl_function_def, BindInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
             vector = numpy.multiply(*[vector[0] for vector in vectors])
             normalization_count = numpy.prod([vector[1] for vector in vectors])
@@ -163,6 +167,7 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         assert isinstance(dsl_function_def, BundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0].is_subtype_of(
             TupleType(DSLType(), DSLType())
         ):
@@ -186,6 +191,8 @@ class MAPINumpy(
     def _dsl_function_bundle_internal(
         self, vector_refs: List[Any], dsl_function_def: DSLFunctionDef
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+        assert isinstance(dsl_function_def, BundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         if dsl_function_def.active_io_configuration[0] == ArrayType(
             UVectorType()
@@ -241,12 +248,22 @@ class MAPINumpy(
         self.set_current_vector(update_vector_ref, vector)
         return update_vector_ref, vector_refs
 
+    OptionallyWeightedInternalVectorRef = Union[
+        InternalVectorRef, Tuple[InternalVectorRef]
+    ]
+
     def _dsl_function_bundle_internal_normalized_and_unnormalized(
         self,
-        input_argument: Tuple[List[Any], List[Any]],
+        input_argument: Tuple[
+            List[OptionallyWeightedInternalVectorRef],
+            List[OptionallyWeightedInternalVectorRef],
+        ],
         dsl_function_def: DSLFunctionDef,
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
         """Resolves tuple overload with existing functionality."""
+        assert isinstance(dsl_function_def, BundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
+        assert isinstance(dsl_function_def.active_io_configuration[0], TupleType)
         (unnormalized_vector_refs, normalized_vector_refs) = input_argument
         (
             unnormalized_dsl_types,
@@ -293,6 +310,8 @@ class MAPINumpy(
     def _dsl_function_permutate_internal(
         self, vector_ref: InternalVectorRef, dsl_function_def: DSLFunctionDef
     ) -> InternalVectorRef:
+        assert isinstance(dsl_function_def, PermutateInternal)
+        assert dsl_function_def.active_io_configuration is not None
         vector = self.get_current_vector(vector_ref)
         if dsl_function_def.active_io_configuration[0] == UVectorType():
             (
@@ -341,10 +360,12 @@ class MAPINumpy(
         Returns:
             The InternalVectorRef to the updated vector, and all input vectors
         """
+        assert isinstance(dsl_function_def, UnbindInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         vector_length = len(vectors[0])
         denominator_vectors = vectors[1:]
         denominator_vectors.append(numpy.ones(vector_length))
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
             denominator_vector = numpy.multiply(
                 *[vector[0] for vector in denominator_vectors]
@@ -379,6 +400,7 @@ class MAPINumpy(
         self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
     ) -> DSLFunction:
         assert isinstance(dsl_function_def, UnbundleInternal)
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0].is_subtype_of(
             TupleType(DSLType(), DSLType())
         ):
@@ -402,9 +424,13 @@ class MAPINumpy(
         return dsl_function_tmp
 
     def _dsl_function_unbundle_internal(
-        self, vector_refs: List[Any], dsl_function_def: DSLFunctionDef
+        self,
+        vector_refs: List[OptionallyWeightedInternalVectorRef],
+        dsl_function_def: DSLFunctionDef,
     ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+        assert isinstance(dsl_function_def, UnbundleInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(
             UVectorType()
         ) or dsl_function_def.active_io_configuration[0] == ArrayType(
@@ -461,13 +487,25 @@ class MAPINumpy(
 
     def _dsl_function_unbundle_internal_normalized_and_unnormalized(
         self,
-        input_argument: Tuple[List[Any], List[Any]],
+        input_argument: Tuple[
+            List[OptionallyWeightedInternalVectorRef],
+            List[OptionallyWeightedInternalVectorRef],
+        ],
         dsl_function_def: DSLFunctionDef,
-    ) -> Tuple[InternalVectorRef, List[InternalVectorRef]]:
+    ) -> Tuple[
+        InternalVectorRef,
+        Tuple[
+            List[OptionallyWeightedInternalVectorRef],
+            List[OptionallyWeightedInternalVectorRef],
+        ],
+    ]:
+        assert isinstance(dsl_function_def, UnbundleInternal)
         """Resolves tuple overload with existing functionality."""
         (unnormalized_vector_refs, normalized_vector_refs) = input_argument
         unnormalized_vector_ref = unnormalized_vector_refs[0]
         unnormalized_vector_refs[1:]
+        assert dsl_function_def.active_io_configuration is not None
+        assert isinstance(dsl_function_def.active_io_configuration[0], TupleType)
         (
             unnormalized_dsl_types,
             normalized_dsl_types,
@@ -520,7 +558,9 @@ class MAPINumpy(
     def _dsl_function_unpermutate_internal(
         self, vector_ref: InternalVectorRef, dsl_function_def: DSLFunctionDef
     ) -> InternalVectorRef:
+        assert isinstance(dsl_function_def, UnpermutateInternal)
         vector = self.get_current_vector(vector_ref)
+        assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == UVectorType():
             (
                 vector,
@@ -688,6 +728,16 @@ class MAPINumpy(
             return dsl_function(store.handle_remove_entry(most_similar_vector))
 
         return dsl_function_tmp
+
+    def dsl_function_bundle_identity_vector(
+        self, dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef
+    ) -> DSLFunction:
+        new_vector_ref = self.next_vector_ref(True)
+        self.set_current_vector(
+            new_vector_ref,
+            (numpy.array([0 for _ in range(self.config.vector_length)], 0)),
+        )
+        return lambda input_: dsl_function(new_vector_ref)
 
     def _get_internal_store(
         self, dsl_function_def: DSLFunctionDef

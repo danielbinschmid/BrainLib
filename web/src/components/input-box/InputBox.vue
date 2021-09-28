@@ -11,6 +11,7 @@
             :required="required"
             :disabled="disabled"
             @input="onSingleInput($event)"
+            @submit="$emit('submit')"
         />
         <v-text-field
             v-if="isListType"

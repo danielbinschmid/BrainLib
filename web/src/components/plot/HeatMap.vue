@@ -36,6 +36,9 @@ export default class HeatMap extends Vue {
     @Prop()
     dataFrame!: api.DataFrame;
 
+    /**
+     * Saves all series data in this variable.
+     */
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
@@ -49,6 +52,11 @@ export default class HeatMap extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
+    /**
+     * Getter for the series of data.
+     *
+     * @returns a series of data
+     */
     private get series(): {
         name: string;
         data: { x: string; y: number }[];

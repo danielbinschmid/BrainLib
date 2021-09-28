@@ -349,7 +349,12 @@ def test_add_plot(setup: Tuple[BrainLib, FlaskClient]):
     instance, client = setup
     client.post(
         "/api/plots",
-        json={"executionID": "test_execution", "name": "test_plot", "type": "line", "data": {"entry": 1}},
+        json={
+            "executionID": "test_execution",
+            "name": "test_plot",
+            "type": "line",
+            "data": {"entry": 1},
+        },
     )
     assert len(instance.plots) == 1
     plot = next(iter(instance.plots.values()))
@@ -363,10 +368,17 @@ def test_add_plot(setup: Tuple[BrainLib, FlaskClient]):
 def test_update_plot(setup: Tuple[BrainLib, FlaskClient]):
     """Tests getting a plot by id"""
     instance, client = setup
-    instance.plots["test_plot"] = PlotDTO("test_plot", "x", "x", {"entry": 1}, id="test_plot")
+    instance.plots["test_plot"] = PlotDTO(
+        "test_plot", "x", "x", {"entry": 1}, id="test_plot"
+    )
     client.put(
         "/api/plots/test_plot",
-        json={"executionID": "test_execution", "name": "test_update", "type": "line", "data": {"entry": 1}},
+        json={
+            "executionID": "test_execution",
+            "name": "test_update",
+            "type": "line",
+            "data": {"entry": 1},
+        },
     )
     assert len(instance.plots) == 1
     plot = next(iter(instance.plots.values()))

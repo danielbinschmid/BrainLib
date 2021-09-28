@@ -1,15 +1,18 @@
 <template>
     <div>
-
-        <v-card class="title-card">
-            <v-card-title class="justify-center">
-                {{ metaNodeId }}
-            </v-card-title>
-        </v-card>
-
-        <v-row v-for="i in 2" :key="i">
-            <v-col> </v-col>
+        <v-row class="mt-5">
+            <v-col class="indent-col">
+            </v-col>
+            <v-col class="inline-col2">
+                <div :style="{ width: configParamWidth + 'px' }">
+                    <meta-pipeline-visualizer
+                                id="configParams"
+                                :metaNodeNames="paramIds"
+                            />
+                </div>
+            </v-col>    
         </v-row>
+        
         <div class="horizontal" id="container-width">
             <v-row no-gutters>
                 <v-col> </v-col>
@@ -80,7 +83,7 @@
                             :freeze="freeze"
                             @addValue="addValue(...$event, index)"
                             @changedValue="changedValue(...$event, index)"
-                            @removeLastValue="removeLastValue($event, index)"
+                            @removeValue="removeValue(...$event, index)"
                         />
                     </div>
                 </v-col>
@@ -112,12 +115,13 @@ import { Component, Prop, Watch } from "vue-property-decorator";
 import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
 import { ConfigType, ParamValue } from "@/data/ConfigData";
 import AddNewConfig from "./overviewView/AddNewConfig.vue";
-
+import MetaPipelineVisualizer from "./overviewView/MetaPipelineVisualizer.vue";
 @Component({
     name: "detailed-config-view",
     components: {
         MetaNodeConfig,
         AddNewConfig,
+        MetaPipelineVisualizer,
     },
 })
 export default class DetailedConfigView extends Vue {
@@ -188,7 +192,8 @@ export default class DetailedConfigView extends Vue {
 
     addValue(
         paramIndex: number,
-        newValue: string,
+        newValue: any,
+        insertIndex: number,
         configIndex: number
     ): void {
         this.$emit(
@@ -196,7 +201,8 @@ export default class DetailedConfigView extends Vue {
             paramIndex,
             configIndex,
             this.metaNodeIndex,
-            newValue
+            newValue,
+            insertIndex
         );
     }
 
@@ -214,12 +220,13 @@ export default class DetailedConfigView extends Vue {
         );
     }
 
-    removeLastValue(paramIndex: number, configIndex: number): void {
+    removeValue(paramIndex: number, paramValueIndex: number,configIndex: number): void {
         this.$emit(
-            "removeLastValue",
+            "removeValue",
             paramIndex,
             configIndex,
-            this.metaNodeIndex
+            this.metaNodeIndex,
+            paramValueIndex
         );
     }
 
@@ -261,6 +268,12 @@ export default class DetailedConfigView extends Vue {
 .inline-col {
     display: inline-block;
     width: 5%;
+}
+
+.inline-col2 {
+    display: inline-block;
+    width: 5%;
+    padding-top: 0px;
 }
 
 .title-card {
