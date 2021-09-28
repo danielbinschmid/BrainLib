@@ -74,10 +74,11 @@ class MetaPipelineDTO(IdentifiableDTO):
                 node.position = node_dto.position
                 nodes[node.id] = node
                 for output_adapter_dto in node_dto.outputAdapters:
-                    output_adapter = node.output_adapters[output_adapter_dto.case]
-                    output_adapters[output_adapter_dto.id] = output_adapter
-                    output_adapter.id = output_adapter_dto.id
-                    output_adapter.position = output_adapter_dto.position
+                    if output_adapter_dto.case in node.output_adapters:
+                        output_adapter = node.output_adapters[output_adapter_dto.case]
+                        output_adapters[output_adapter_dto.id] = output_adapter
+                        output_adapter.id = output_adapter_dto.id
+                        output_adapter.position = output_adapter_dto.position
                 for input_adapter_dto in node_dto.inputAdapters:
                     input_adapter = node.create_input_adapter()
                     input_adapters[input_adapter_dto.id] = input_adapter
@@ -99,28 +100,52 @@ class MetaPipelineDTO(IdentifiableDTO):
                 output_adapters[meta_node_dto.configAdapter.id] = config_output_adapter
                 config_output_adapter.id = meta_node_dto.configAdapter.id
             for connection_dto in meta_node_dto.connections:
+                output_property = connection_dto.outputProperty
+                input_property = connection_dto.inputProperty
+                if (
+                    output_property.adapterID in output_adapters
+                    and output_property.identifier
+                    in output_adapters[output_property.adapterID].properties
+                    and input_property.adapterID in input_adapters
+                    and input_property.identifier
+                    in input_adapters[input_property.adapterID].properties
+                ):
+                    Connection(
+                        output_property=output_adapters[
+                            connection_dto.outputProperty.adapterID
+                        ].properties[connection_dto.outputProperty.identifier],
+                        input_property=input_adapters[
+                            connection_dto.inputProperty.adapterID
+                        ].properties[connection_dto.inputProperty.identifier],
+                        connection_type=connection_dto.type,
+                    )
+        for connection_dto in self.connections:
+            output_property = connection_dto.outputProperty
+            input_property = connection_dto.inputProperty
+            input_node = meta_nodes[connection_dto.inputProperty.adapterID].begin_node
+            output_node = meta_nodes[connection_dto.outputProperty.adapterID].end_node
+            if (
+                len(input_node.input_adapters) == 0
+                and len(input_node.schema.input_variables) > 0
+            ):
+                input_node.create_input_adapter()
+
+            if (
+                None in output_node.output_adapters
+                and output_property.identifier
+                in output_node.output_adapters[None].properties
+                and len(input_node.input_adapters) > 0
+                and input_property.identifier in input_node.input_adapters[0].properties
+            ):
                 Connection(
-                    output_property=output_adapters[
-                        connection_dto.outputProperty.adapterID
-                    ].properties[connection_dto.outputProperty.identifier],
-                    input_property=input_adapters[
-                        connection_dto.inputProperty.adapterID
-                    ].properties[connection_dto.inputProperty.identifier],
+                    output_property=meta_nodes[connection_dto.outputProperty.adapterID]
+                    .end_node.output_adapters[None]
+                    .properties[connection_dto.outputProperty.identifier],
+                    input_property=input_node.input_adapters[0].properties[
+                        connection_dto.inputProperty.identifier
+                    ],
                     connection_type=connection_dto.type,
                 )
-        for connection_dto in self.connections:
-            begin_node = meta_nodes[connection_dto.inputProperty.adapterID].begin_node
-            if len(begin_node.input_adapters) == 0:
-                begin_node.create_input_adapter()
-            Connection(
-                output_property=meta_nodes[connection_dto.outputProperty.adapterID]
-                .end_node.output_adapters[None]
-                .properties[connection_dto.outputProperty.identifier],
-                input_property=begin_node.input_adapters[0].properties[
-                    connection_dto.inputProperty.identifier
-                ],
-                connection_type=connection_dto.type,
-            )
         return MetaPipeline(self.id, list(meta_nodes.values()), self.description)
 
     @staticmethod

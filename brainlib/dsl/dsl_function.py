@@ -3,7 +3,7 @@ from typing import List, Tuple, Optional, Union
 from collections.abc import Callable
 from .dsl_types import DSLType
 from copy import copy
-import brainlib.dsl.core_functions as core_functions
+import brainlib.dsl as dsl
 
 
 class DSLFunctionDef:
@@ -171,7 +171,7 @@ class DSLFunctionDef:
             permutation = list(key)
         else:
             permutation = [key]
-        return core_functions.Perm(self, permutation=permutation)
+        return dsl.Perm(self, permutation=permutation)
 
     def __getslice__(self, lower_bound: int, upper_bound: int) -> DSLFunctionDef:
         """Only applicable if output type is a TupleType.
@@ -187,7 +187,46 @@ class DSLFunctionDef:
             Creates a permutation according to the bounds.
             This operation will be postponed if `self.active_io_configuration` is not set.
         """
-        return core_functions.Perm(self, list(range(lower_bound, upper_bound)))
+        return dsl.Perm(self, list(range(lower_bound, upper_bound)))
+
+    def __add__(self, other: DSLFunctionDef) -> dsl.Add:
+        return dsl.Add(dsl.ComposeTuple(self, other))
+
+    def __sub__(self, other: DSLFunctionDef) -> dsl.Sub:
+        return dsl.Sub(dsl.ComposeTuple(self, other))
+
+    def __mul__(self, other: DSLFunctionDef) -> dsl.Mul:
+        return dsl.Mul(dsl.ComposeTuple(self, other))
+
+    def __truediv__(self, other: DSLFunctionDef) -> dsl.TrueDiv:
+        return dsl.TrueDiv(dsl.ComposeTuple(self, other))
+
+    def __floordiv__(self, other: DSLFunctionDef) -> dsl.FloorDiv:
+        return dsl.FloorDiv(dsl.ComposeTuple(self, other))
+
+    def __and__(self, other: DSLFunctionDef) -> dsl.And:
+        return dsl.And(dsl.ComposeTuple(self, other))
+
+    def __or__(self, other: DSLFunctionDef) -> dsl.Or:
+        return dsl.Or(dsl.ComposeTuple(self, other))
+
+    def __xor__(self, other: DSLFunctionDef) -> dsl.Xor:
+        return dsl.Xor(dsl.ComposeTuple(self, other))
+
+    def __invert__(self) -> dsl.Not:
+        return dsl.Not(self)
+
+    def __lt__(self, other: DSLFunctionDef) -> dsl.LesserThan:
+        return dsl.LesserThan(dsl.ComposeTuple(self, other))
+
+    def __le__(self, other: DSLFunctionDef) -> dsl.LesserEquals:
+        return dsl.LesserEquals(dsl.ComposeTuple(self, other))
+
+    def __gt__(self, other: DSLFunctionDef) -> dsl.GreaterThan:
+        return dsl.GreaterThan(dsl.ComposeTuple(self, other))
+
+    def __ge__(self, other: DSLFunctionDef) -> dsl.GreaterEquals:
+        return dsl.GreaterEquals(dsl.ComposeTuple(self, other))
 
     def _postpone_method(self, method: Callable, parameters: Tuple) -> None:
         """Method execution can be postponed to ensure syntax tree parsing correctness.

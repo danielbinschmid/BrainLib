@@ -24,7 +24,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn
                     class="fold-symbol2"
-                    @click="fold2()"
+                    @click="fold()"
                     :style="{ width: '100%' }"
                 >
                     <v-row>
@@ -41,22 +41,19 @@
             </v-row>
             <v-row>
                 <v-col v-for="(paramId, index) in paramIds" :key="paramId">
-                    <!--
-                    -->
                     <v-card class="input-box-handler">
                         <v-card-title>
                             {{ paramId }}
                         </v-card-title>
                         <input-box-handler
-                            :noValues="paramValues[index]"
                             :paramId="paramId"
                             :paramType="paramTypes[index]"
                             :paramDefaultValue="paramDefaultValues[index]"
                             :values="valuesForParams[index]"
                             :freeze="freeze"
-                            @addedValue="addValue($event, index)"
+                            @addedValue="addValue(...$event, index)"
                             @changedValue="changedValue($event, index)"
-                            @removeLastValue="removeLastValue(index)"
+                            @removeValue="removeValue($event, index)"
                         />
                     </v-card>
                 </v-col>
@@ -68,7 +65,7 @@
             <v-hover v-slot="{ hover }">
                 <v-btn
                     class="fold-symbol2"
-                    @click="fold2()"
+                    @click="fold()"
                     :style="{ width: '100%' }"
                 >
                     <v-row>
@@ -96,59 +93,103 @@ import { ParamValue } from "@/data/ConfigData";
     name: "meta-node-config",
     components: { InputBoxHandler },
 })
-export default class MetaNodeConfig extends Vue {
-    private xOffsets!: number[];
 
+export default class MetaNodeConfig extends Vue {
+
+    /**
+     * The width of the component.
+     */
     @Prop()
     private canvasWidth!: number;
 
+    /**
+     * The ids of the configuration parameter of the meta node.
+     */
     @Prop()
     private paramIds!: string[];
 
+    /**
+     * Types of the configuration parameter
+     */
     @Prop()
     private paramTypes!: ConfigType[];
 
+    /**
+     * default values of the configuration parameter
+     */
     @Prop()
     private paramDefaultValues!: string[];
 
+    /**
+     * Contains all current values for the configuration parameter
+     */
     @Prop()
     private valuesForParams!: any[];
 
+    /**
+     * Block edit functionalities if freezed
+     */
     @Prop()
     private freeze!: boolean;
 
     private paramValues: number[] = [];
+
+    /**
+     * Information whether the component is folded
+     */
     private folded = false;
-    private containerWidth = 1000;
+
+    /**
+     * Number of arrows shown on the fold bar
+     */
     private noArrows = this.paramIds.length;
+
+    /**
+     * Called on mount
+     */
     mounted(): void {
         for (var paramId of this.paramIds) {
             this.paramValues.push(1);
         }
     }
+
+    /**
+     * Folds or unfolds the component, respectively
+     */
     fold(): void {
         this.folded = !this.folded;
         this.$emit("folded", this.folded);
     }
 
-    fold2(): void {
-        this.folded = !this.folded;
-        this.$emit("folded", this.folded);
-    }
-
-    addValue(newValue: string, paramIndex: number): void {
+    /**
+     * Adds a new parameter value
+     * @param newValue the new value
+     * @param paramIndex the index of the configuration parameter
+     * @param insertIndex where to insert the new value
+     */
+    addValue(newValue: any, insertIndex: number, paramIndex: number): void {
         if (!this.freeze) {
-            this.$emit("addValue", [paramIndex, newValue]);
+            this.$emit("addValue", [paramIndex, newValue, insertIndex]);
         }
     }
 
+    /**
+     * Changes a parameter value
+     * @param newValue the parameter value with its index
+     * @param paramIndex the index of the config param
+     */
     changedValue(newValue: ParamValue, paramIndex: number): void {
         this.$emit("changedValue", [paramIndex, newValue]);
     }
 
-    removeLastValue(index: number): void {
+    /**
+     * Removes a parameter value
+     * @param paramValueIndex the index of the config value, regarding the other values of the config parameter
+     * @param paramIndex the index of the config param
+     */
+    removeValue(paramValueIndex: number, paramIndex: number): void {
         if (!this.freeze) {
-            this.$emit("removeLastValue", index);
+            this.$emit("removeValue", [paramIndex, paramValueIndex]);
         }
     }
 }

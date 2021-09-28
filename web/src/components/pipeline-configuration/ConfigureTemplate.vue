@@ -1,5 +1,5 @@
 <template>
-    <div class="main-wrapper">
+    <div class="main-wrapper" v-if="metaNodesRendered">
         <page-title backButton :title="pageTitle" @back="goBack" class="mx-5 mt-3">
             <v-form v-model="inputValid">
                 <v-text-field
@@ -49,6 +49,7 @@
                     :freeze="freeze"
                     :totalConfigurations="totalConfigurations"
                     @metaNodeCardClicked="onMetaNodeCardClicked"
+                    @metaNodeClicked="metaNodeClicked"
                     @addConfig="addNewDefaultConfig"
                     @insert="insertConfig"
                     @copy="copyConfig"
@@ -58,7 +59,7 @@
             </div>
             <div v-if="detailledView">
                 <detailed-config-view
-                    :totalConfigurations="totalConfigurations"
+                :totalConfigurations="totalConfigurations"
                     :configurationsPerConfig="configurationsPerConfig"
                     :noConfigs="noConfigs"
                     :metaNodeId="currentMetaNodeId"
@@ -76,7 +77,7 @@
                     :freeze="freeze"
                     @addValue="addValue"
                     @changedValue="changedValue"
-                    @removeLastValue="removeLastValue"
+                    @removeValue="removeValue"
                     @insertConfig="insertConfig"
                     @copyConfig="copyConfig"
                     @removeConfig="removeConfig"
@@ -172,6 +173,7 @@ export default class ConfigureTemplate extends Vue {
     @Prop()
     private pipelineId!: string;
 
+    private metaNodesRendered = false;
     private noMetaNodes = 0;
     private metaNodeIds: string[] = [];
     private paramValueIds: any[] = [];
@@ -293,6 +295,7 @@ export default class ConfigureTemplate extends Vue {
             this.paramValueTypes.push(types);
             this.viewWidth = Math.max(95, 25 * this.noMetaNodes);
         }
+        this.metaNodesRendered = true;
     }
 
     checkSchemaFields(): boolean {
@@ -328,10 +331,11 @@ export default class ConfigureTemplate extends Vue {
         paramIndex: number,
         configIndex: number,
         metaNodeIndex: number,
-        newValue: string
+        newValue: any,
+        insertIndex: number,
     ): void {
-        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].push(
-            newValue
+        this.paramValuesInfo[configIndex][metaNodeIndex][paramIndex].splice(
+            insertIndex, 0, newValue
         );
         this.updateConfiguratiosPerConfig();
     }
@@ -347,14 +351,15 @@ export default class ConfigureTemplate extends Vue {
         ] = newValue.value;
         this.updateConfiguratiosPerConfig();
     }
-    removeLastValue(
+    removeValue(
         paramIndex: number,
         configIndex: number,
-        metaNodeIndex: number
+        metaNodeIndex: number,
+        paramValueIndex: number
     ): void {
         this.paramValuesInfo[configIndex][metaNodeIndex][
             paramIndex
-        ].pop();
+        ].splice(paramValueIndex, 1);
         this.updateConfiguratiosPerConfig();
     }
 
@@ -476,6 +481,11 @@ export default class ConfigureTemplate extends Vue {
             console.log("WARNING: META NODE ID NOT FOUND");
         }
         this.noConfigs = noConfigs;
+        this.detailledView = true;
+    }
+
+    metaNodeClicked(metaNodeIndex: number): void {
+        this.currentMetaNodeIndex = metaNodeIndex;
         this.detailledView = true;
     }
 

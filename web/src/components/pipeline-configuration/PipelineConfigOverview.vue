@@ -2,7 +2,7 @@
     <div>
         <div class="outer-wrapper">
             <div class="wrapper" :style="{ width: viewWidth + 'vw' }">
-                <v-row no-gutters>
+                <v-row no-gutters class="mt-5">
                     <v-col class="indent-col"> </v-col>
                     <v-col class="inline-col">
                         <meta-pipeline-visualizer
@@ -88,6 +88,7 @@
                                 "
                                 :configIndex="index"
                                 :metaNodeNames="metaNodeIds"
+                                @metaNodeClicked="metaNodeClicked"
                             />
                         </div>
                     </v-col>
@@ -209,6 +210,10 @@ export default class PipelineConfigOverview extends Vue {
     onMetaNodeCard(metaNodeId: string): void {
         this.$emit("metaNodeCardClicked", metaNodeId, this.configurations);
     }
+
+    metaNodeClicked(metaNodeIndex: number): void {
+        this.$emit("metaNodeClicked", metaNodeIndex);
+    } 
 
     instancesText(num: number): string {
         if (num != 1) {

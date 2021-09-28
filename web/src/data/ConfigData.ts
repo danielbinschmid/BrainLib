@@ -1,5 +1,19 @@
 import { Config } from "vuetify";
 
+export interface PositionBool{
+    x: number;
+    y: number;
+    bool: boolean;
+}
+
+export interface PositionBoolsVertical{
+    positions: PositionBool[];
+}
+
+export interface PositionBoolsMetaNode{
+    posBoolsVertical: PositionBoolsVertical[];
+}
+
 
 export enum ConfigType {
     STRING = "str",
@@ -31,4 +45,17 @@ export interface MetaNode{
 
 export interface BooleanList{
     booleans: boolean[]
+}
+
+export interface ConfigBooleans{
+    configValues: BooleanList[]
+}
+
+export function convert(str: string): ConfigType {
+    for (const entry of Object.values(ConfigType)) {
+        if (entry == str) {
+            return entry
+        }
+    }
+    throw Error("not known");
 }

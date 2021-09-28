@@ -1,17 +1,32 @@
 <template>
     <v-container>
-        <v-row v-for="(value, index) in values" :key="index + paramId">
+        <v-row v-for="(value, index) in values" :key="index + paramId" class="input-row">
             <input-box
                 :paramType="paramType"
                 :value="value"
                 :disabled="freeze"
                 @input="onChangedValue(index, $event)"
+                @submit="onAddDefault(index + 1)"
                 :label="paramType"
-                prependIcon="mdi-checkbox-blank-circle-outline"
-                filled
                 required
-                class="flex-grow-1 mx-3"
+                class="input-box mx-3"
+                ref="listInputBox"
             />
+            <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        @click="onRemove(index)"
+                        :disabled="freeze"
+                        v-bind="attrs"
+                        v-on="on"
+                        class="mr-3"
+                    >
+                        <v-icon> mdi-close-thick </v-icon>
+                    </v-btn>
+                </template>
+                <span>remove</span>
+            </v-tooltip>
         </v-row>
         <v-row :style="{ margin: '0px' }">
             <v-col> </v-col>
@@ -38,25 +53,6 @@
                     </v-tooltip>
                 </div>
             </v-col>
-
-            <v-col>
-                <div class="middle">
-                    <v-tooltip bottom>
-                        <template v-slot:activator="{ on, attrs }">
-                            <v-btn
-                                icon
-                                @click="onRemove()"
-                                :disabled="freeze"
-                                v-bind="attrs"
-                                v-on="on"
-                            >
-                                <v-icon> mdi-close-thick </v-icon>
-                            </v-btn>
-                        </template>
-                        <span>remove last</span>
-                    </v-tooltip>
-                </div>
-            </v-col>
         </v-row>
     </v-container>
 </template>
@@ -71,56 +67,62 @@ import { ParamValue } from "@/data/ConfigData";
     name: "input-box-handler",
     components: { InputBox },
 })
+
+/**
+ * Handles the parameter value input for one configuration parameter.
+ */
 export default class InputBoxHandler extends Vue {
-    @Prop()
-    private noValues!: number;
 
-    @Prop()
-    private paramId!: string;
-
+    /**
+     * Parameter type of the config param
+     */
     @Prop()
     private paramType!: ConfigType;
 
-    @Prop({default: () => []})
-    private values!: string[];
+    @Prop()
+    private paramId!: string;
+    
+    /**
+     * The specified values of the config param.
+     */
+    @Prop({ default: () => [] })
+    private values!: any[];
 
+    /**
+     * If freezed, change functionality is blocked
+     */
     @Prop()
     private freeze!: boolean;
 
-    onAddDefault(): void {
+    /**
+     * Adds a new placeholder parameter value to the config param
+     */
+    async onAddDefault(index = this.values.length): Promise<void> {
         if (!this.freeze) {
-            switch (this.paramType) {
-                case ConfigType.INT: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                case ConfigType.FLOAT: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                case ConfigType.STRING: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                case ConfigType.BOOL: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-                default: {
-                    this.$emit("addedValue", undefined);
-                    break;
-                }
-            }
+            this.$emit("addedValue", [undefined, index]);
+            await this.$nextTick();
+            (this.$refs.listInputBox as Vue[])[index].$el.querySelector("input")?.focus();
         }
     }
 
+    /**
+     * Changes a parameter value of the config param
+     * @param index the index of the parameter value
+     * @param value the new value
+     */
     onChangedValue(index: number, value: string): void {
         this.$emit("changedValue", { index: index, value: value });
     }
-    onRemove(): void {
+
+    /**
+     * Removes a parameter value.
+     * @param index - the index of the parameter to be removed
+     */
+    onRemove(index: number): void {
+        console.log("remove in input box handler with index " + String(index));
         if (!this.freeze) {
             if (this.values.length > 1) {
-                this.$emit("removeLastValue");
+                this.$emit("removeValue", index);
             }
         }
     }
@@ -131,5 +133,11 @@ export default class InputBoxHandler extends Vue {
 .middle {
     width: fit-content;
     margin: auto;
+}
+.input-box {
+    flex: 1 1 0;
+}
+.input-row {
+    align-items: center;
 }
 </style>
