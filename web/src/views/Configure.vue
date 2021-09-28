@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="mx-5 mt-3">
         <configure-template v-if="loaded"
         :metaNodes="metaNodes"
         :freeze="freeze"
@@ -69,7 +69,6 @@ export default class Configure extends Vue {
 
     executePipeline(configSet: api.MetaPipelineConfigSet): void {
         this.$emit("execute", configSet);
-
     }
 
 }

@@ -90,7 +90,7 @@
 
                             <b> Status </b>
 
-                            <div class="d-flex align-center">
+                            <div class="d-flex align-center justify-center">
                                 <v-icon 
                                     :color="isValid ? 'success' : 'error'" 
                                     large 
@@ -216,7 +216,7 @@ export default class PipelineCard extends Vue {
      */
     private get validationMessage(): string {
         if (this.isValid) {
-            return "The Pipeline is valid"
+            return "The Pipeline is valid."
         } else {
             return `Error: ${this.validationResult.pipelineValidationError?.message ?? "Unknown error"}`
         }

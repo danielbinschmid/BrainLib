@@ -9,6 +9,7 @@
     },
     "dependencies": {
         "@juggle/resize-observer": "^3.3.1",
+        "apexcharts": "^3.28.1",
         "axios": "^0.21.1",
         "baklavajs": "^1.9.2",
         "chart.js": "^3.4.1",
@@ -17,6 +18,7 @@
         "cytoscape-fcose": "^2.1.0",
         "lodash": "^4.17.21",
         "vue": "^2.6.11",
+        "vue-apexcharts": "^1.6.2",
         "vue-class-component": "^7.2.3",
         "vue-property-decorator": "^9.1.2",
         "vue-router": "^3.2.0",

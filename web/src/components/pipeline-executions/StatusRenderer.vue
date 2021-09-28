@@ -28,6 +28,7 @@
 <script lang="ts">
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
+import { PipelineStatus } from "../../data/PipelineStatus";
 
 @Component({
     name: "StatusRenderer",
@@ -51,15 +52,15 @@ export default class StatusRenderer extends Vue {
      * @returns the icon of the status
      */
     private get statusIcon(): string {
-        if (this.status == "Initializing") {
+        if (this.status == PipelineStatus.INITIALIZING) {
             return "mdi-cached";
-        } else if (this.status == "Pending") {
+        } else if (this.status == PipelineStatus.PENDING) {
             return "mdi-history";
-        } else if (this.status == "Paused") {
+        } else if (this.status == PipelineStatus.PAUSED) {
             return "mdi-pause-circle";
-        } else if (this.status == "Failed") {
+        } else if (this.status == PipelineStatus.FAILED) {
             return "mdi-close-circle";
-        } else if (this.status == "Success") {
+        } else if (this.status == PipelineStatus.SUCCESS) {
             return "mdi-checkbox-marked-circle";
         } else {
             return "";
@@ -72,9 +73,9 @@ export default class StatusRenderer extends Vue {
      * @returns the color of the icon
      */
     private get statusIconColor(): string {
-        if (this.status == "Failed") {
+        if (this.status == PipelineStatus.FAILED) {
             return "red";
-        } else if (this.status == "Success") {
+        } else if (this.status == PipelineStatus.SUCCESS) {
             return "green";
         } else {
             return "primary";

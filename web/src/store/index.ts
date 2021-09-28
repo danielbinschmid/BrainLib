@@ -27,7 +27,6 @@ const persistModule: Module<typeof persistState, any> = {
 
 const sessionState = {
     pipelinesToDelete: {} as Record<string, boolean>,
-    executionsToDelete: {} as Record<string, boolean>,
     plotsToDelete: {} as Record<string, boolean>,
 }
 
@@ -42,19 +41,13 @@ export default new Vuex.Store<typeof sessionState>({
         addPipelineToDelete(state, pipeline: string) {
             Vue.set(state.pipelinesToDelete, pipeline, true);
         },
-        addExecutionsToDelete(state, execution: string) {
-            Vue.set(state.executionsToDelete, execution, true);
-        },
-        addPlotsToDelete(state, plot: string) {
+        addPlotToDelete(state, plot: string) {
             Vue.set(state.plotsToDelete, plot, true);
         },
         removePipelineToDelete(state, pipeline: string) {
             Vue.delete(state.pipelinesToDelete, pipeline);
         },
-        removeExecutionsToDelete(state, execution: string) {
-            Vue.delete(state.executionsToDelete, execution);
-        },
-        removePlotsToDelete(state, plot: string) {
+        removePlotToDelete(state, plot: string) {
             Vue.delete(state.plotsToDelete, plot);
         },
     },

@@ -12,7 +12,10 @@
                 stateless
                 :value="activePlot != null"
             >
-                <v-btn>TEST</v-btn>
+                <compute-plot-form
+                    @compute="formData = $event"
+                    :isInSidebar="true"
+                />
             </v-navigation-drawer>
             <v-fade-transition>
                 <div v-show="activePlot != null" class="overlay-content">
@@ -36,11 +39,11 @@
                             </v-tooltip>
 
                             <v-btn icon @click="closeEditView" color="white">
-                                <v-icon>mdi-close-outline</v-icon>
+                                <v-icon>mdi-close-thick</v-icon>
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plotType="activePlot.type" />
+                        <plot-renderer :plot="activePlot" />
                     </v-card>
                 </div>
             </v-fade-transition>
@@ -50,10 +53,10 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Prop } from "vue-property-decorator";
-import Component from "vue-class-component";
+import { Component, Prop } from "vue-property-decorator";
+import ComputePlotForm from "./ComputePlotForm.vue";
+import { Plot } from "../../data/Plot";
 import PlotRenderer from "./PlotRenderer.vue";
-import { IPlot } from "@/data/Plot";
 
 /**
  * Main component for editing plots on the Web UI.
@@ -62,6 +65,7 @@ import { IPlot } from "@/data/Plot";
     name: "PlotEditView",
     components: {
         PlotRenderer,
+        ComputePlotForm,
     },
 })
 export default class PlotEditView extends Vue {
@@ -69,7 +73,7 @@ export default class PlotEditView extends Vue {
      * Active plot, which is shown in the edit view.
      */
     @Prop({ type: Object })
-    activePlot!: IPlot;
+    activePlot!: Plot;
 
     /**
      * Event closes the plots edit view.

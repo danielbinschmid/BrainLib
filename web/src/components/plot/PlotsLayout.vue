@@ -1,49 +1,48 @@
 <template>
     <div>
-        <br />
-
-        <compute-plot-form :compute="addMoreExamplePlots" />
-
-        <br />
-
-        <v-container fluid>
-            <v-row>
-                <v-col
-                    class="shrink"
-                    v-for="(plot, index) in plots"
-                    :key="plot.name"
-                    xl="3"
-                    lg="4"
-                    md="6"
-                    sm="12"
-                    xs="12"
-                >
-                    <plot-card
-                        :isVisible="index < numberOfPlots"
-                        :plot="plot"
-                        @selectPlot="activePlot = plot"
-                        @update:minimized="plot.minimized = $event"
-                        @deletePlot="deletePlot"
+        <pagination
+            title="Plots"
+            :items="currentPlots"
+            :orderings="plotOrderings"
+            :stringify="stringifyPlot"
+            :pageSize.sync="plotsPageSize"
+        >
+            <template v-slot:append-title>
+                <v-dialog v-model="configureDialog" persistent max-width="80%">
+                    <template v-slot:activator="{ on: dialog, attrs }">
+                        <v-tooltip bottom>
+                            <template v-slot:activator="{ on: tooltip }">
+                                <v-btn
+                                    icon
+                                    class="ml-2"
+                                    color="accent"
+                                    v-bind="attrs"
+                                    v-on="{ ...tooltip, ...dialog }"
+                                >
+                                    <v-icon> mdi-plus-circle </v-icon>
+                                </v-btn>
+                            </template>
+                            <span>
+                                Configure plot
+                            </span>
+                        </v-tooltip>
+                    </template>
+                    <compute-plot-form
+                        @compute="addPlot"
+                        @cancel="configureDialog = false"
+                        :isInSidebar="false"
                     />
-                </v-col>
-            </v-row>
-
-            <br />
-            <br />
-            <br />
-
-            <v-row class="text-center d-flex align-center justify-space-around">
-                <v-btn color="accent" @click="displayMorePlots"
-                    >Display More Plots</v-btn
-                >
-                <v-btn color="accent" @click="displayLessPlots"
-                    >Display Less Plots</v-btn
-                >
-            </v-row>
-
-            <br />
-            <br />
-        </v-container>
+                </v-dialog>
+            </template>
+            <template v-slot:default="{ item }">
+                <plot-card
+                    :plot="item"
+                    @selectPlot="activePlot = item"
+                    @update:minimized="item.minimized = $event"
+                    @deletePlot="deletePlot"
+                />
+            </template>
+        </pagination>
 
         <plot-edit-view
             :activePlot="activePlot"
@@ -54,12 +53,15 @@
 
 <script lang="ts">
 import Vue from "vue";
-import Component from "vue-class-component";
+import { Component, Prop } from "vue-property-decorator";
+import { Plot } from "../../data/Plot";
+import * as api from "../../data/api";
+import { getPlots, deletePlot, addPlot } from "../../api";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
-import exampleData, { IPlot } from "@/data/Plot";
-import { PlotType } from "@/data/PlotType";
+import Pagination from "../Pagination.vue";
+
 /**
  * Main component of the plots' layout for the Web UI.
  */
@@ -69,88 +71,119 @@ import { PlotType } from "@/data/PlotType";
         ComputePlotForm,
         PlotCard,
         PlotEditView,
+        Pagination,
     },
 })
 export default class PlotsLayout extends Vue {
-    private plotsData: IPlot[] = [];
-    private activePlot: IPlot | null = null;
-    private numberOfDisplayedPlots = 6;
-    private defaultNumberOfPlots = 6;
+    /**
+     * All plots
+     */
+    private plots: Plot[] = [];
 
     /**
-     * Getter for the plots' data.
+     * Non-deleted plots
      */
-    get plots(): IPlot[] {
-        return this.plotsData;
-    }
-    /**
-     * Returns true if there is no plots' data available.
-     */
-    get isPlotsDataEmpty(): boolean {
-        return this.plotsData != null && this.plotsData.length != 0
-            ? false
-            : true;
-    }
-    /**
-     * Getter of the number of plots, which should be displayed on the Web UI.
-     */
-    get numberOfPlots(): number {
-        return this.numberOfDisplayedPlots;
+    private get currentPlots(): Plot[] {
+        const plotsToDelete = this.$store.state.plotsToDelete as Record<string, any>;
+        return this.plots.filter(plot => !plotsToDelete[plot.id]);
     }
 
     /**
-     * Increase the number of shown plots on the Web UI.
+     * Currently selected plot
      */
-    displayMorePlots(): void {
-        this.numberOfDisplayedPlots += this.defaultNumberOfPlots;
+    private activePlot: Plot | null = null;
 
-        if (this.numberOfPlots > this.plots.length) {
-            this.numberOfDisplayedPlots = this.plots.length;
-        }
-    }
-    /**
-     * Decrease the number of shown plots on the Web UI.
-     */
-    displayLessPlots(): void {
-        if (this.numberOfPlots % this.defaultNumberOfPlots != 0) {
-            this.numberOfDisplayedPlots -=
-                this.numberOfPlots % this.defaultNumberOfPlots;
-        } else {
-            this.numberOfDisplayedPlots -= this.defaultNumberOfPlots;
-        }
-
-        if (this.numberOfPlots < this.defaultNumberOfPlots) {
-            this.numberOfDisplayedPlots = this.defaultNumberOfPlots;
-        }
-    }
+    private readonly plotOrderings = [
+        {
+            name: "Last updated",
+            order: (items: Plot[]) => items,
+        },
+        {
+            name: "Id",
+            order: (items: Plot[]) =>
+                items.sort((a, b) => a.name.localeCompare(b.name)),
+        },
+    ];
 
     /**
-     * Add more examples of plots to the Web UI.
+     * Controls the configure dialog
      */
-    addMoreExamplePlots(): void {
-        this.plotsData.push({
-            name: "Test: " + this.plotsData.length,
-            type: PlotType.LINE_CHART,
-            minimized: false,
-            columnSize: 4,
-        });
-        this.numberOfDisplayedPlots = this.plotsData.length;
-    }
+    private configureDialog = false;
 
     /**
-     * Vue: Run code after an instance is created.
-     * (Loading the example data into the array before rendering the page.)
+     * Adds a new plot to the data.
+     *
+     * @param plot id, executionID, type and data of plot to create
      */
-    created(): void {
-        this.plotsData = exampleData();
+    private async addPlot(plot: api.PlotInput): Promise<void> {
+        await addPlot(plot);
+        await this.loadPlots();
+        this.configureDialog = false;
     }
 
     /**
      * Deletes the specified plot.
      */
-    deletePlot(plot: IPlot): void {
-        const arrayPosition = this.plots.indexOf(plot);
-        this.plots.splice(arrayPosition, 1);
+    private async deletePlot(plot: Plot): Promise<void> {
+        this.$store.commit("addPlotToDelete", plot.id);
+        const store = this.$store;
+
+        this.$notifications.showNotification({
+            icon: "mdi-delete",
+            color: "warning",
+            text: `Deleted plot ${plot.name}`,
+            timeout: 10000,
+            buttons: [{
+                icon: "mdi-undo",
+                text: "Undo",
+                key: "undo"
+            }],
+            async onClose(action: string): Promise<void> {
+                if (action == "undo") {
+                    store.commit("removePlotToDelete", plot.id);
+                } else {
+                    await deletePlot(plot.id);
+                }
+            }
+        })
+    }
+
+    /**
+     * Load all plots into the Web-UI.
+     */
+    private async loadPlots(): Promise<void> {
+        this.plots = ((await getPlots()) ?? []).map((plot) => ({
+            ...plot,
+            minimized: false,
+        }));
+    }
+
+    /**
+     * Vue mounted(): https://v3.vuejs.org/api/options-lifecycle-hooks.html#mounted
+     */
+    private async mounted(): Promise<void> {
+        this.loadPlots();
+    }
+
+    /**
+     * Stringifies a plot
+     */
+    private stringifyPlot(plot: Plot): string {
+        return plot.name;
+    }
+
+    /**
+     * Getter for the page size
+     */
+    private get plotsPageSize(): number {
+        return this.$store.state.persist.plotsPageSize;
+    }
+
+    /**
+     * Setter for the page size
+     */
+    private set plotsPageSize(value: number) {
+        this.$store.commit("setPlotsPageSize", value);
     }
 }
 </script>
