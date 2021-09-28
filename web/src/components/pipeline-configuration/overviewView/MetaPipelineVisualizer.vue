@@ -1,16 +1,16 @@
 <template>
-    <div>
+    <div class="meta-pipeline-visualizer">
         <div
             v-for="(element, index) in metaNodeNames"
             :key="index"
-            class="horizontal-element"
             :id="element"
-            :style="{ width: 50 + '%' }"
+            class="mx-3"
+            style="flex: 1 0 0px;"
         >
             <!--
                 for each meta node
             -->
-            <div class="horizontal-element-inline" :id="element + '-metaNode'">
+            <div :id="element + '-metaNode'">
                 <!--
                     meta node card
                 -->
@@ -21,12 +21,11 @@
                         :elevation="hover ? 12 : 2"
                         @click="onMetaNodeCard(element)"
                     >
-                        <v-spacer></v-spacer>
                         <v-card-title 
-                        class="justify-center">
+                            class="justify-center"
+                        >
                             {{ element }}
                         </v-card-title>
-                        <v-spacer></v-spacer>
                     </v-card>
                 </v-hover>
             </div>
@@ -47,13 +46,9 @@ export default class MetaPipelineVisualizer extends Vue {
     @Prop()
     metaNodeNames!: string[];
 
-    private cardWidth = 25;
-
     private vert = true;
+
     mounted(): void {
-        if (this.metaNodeNames.length < 4) {
-            this.cardWidth = Math.floor(100 / this.metaNodeNames.length);
-        }
         this.$emit(
             "offset-width_",
             document.getElementById(this.metaNodeNames[0] + "-arrow")
@@ -73,6 +68,10 @@ export default class MetaPipelineVisualizer extends Vue {
 </script>
 
 <style scoped>
+.meta-pipeline-visualizer {
+    display: flex;
+    align-items: center;
+}
 .card-text {
     min-width: none;
 }
@@ -81,13 +80,6 @@ export default class MetaPipelineVisualizer extends Vue {
 }
 
 .horizontal-element {
-    display: inline-block;
-    min-width: 30%;
-}
-.horizontal-element .horizontal-element-inline {
-    margin-left: 5%;
-    margin-right: 5%;
-    width: 90%;
-    display: inline-block;
+    flex: 1 0 0px;
 }
 </style>
