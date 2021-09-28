@@ -70,55 +70,6 @@ export function onlyNumberOptions(dataFrame: api.DataFrame): string[] {
     return metricToCompareOptions;
 }
 
-/**
- * Generates the default input form with input "x-Axis Metric", "y-Axis Metric" and "Metric to Compare".
- * "Metric to Compare" dynamically generates a fourth input that depends
- * on the selected value of "Metric to Compare".
- * 
- * @param dataFrame which contains the information with which the inputs are generated
- * @returns two IFormInput lists, which contains the form inputs for the default form
- */
-function defaultForm(dataFrame: api.DataFrame | null | undefined): {
-    default: FormInput.IFormInput[];
-    otherMetrics: FormInput.IFormInput[];
-    optionals: FormInput.IFormInput[];
-} {
-    const inputs: {
-        default: FormInput.IFormInput[];
-        otherMetrics: FormInput.IFormInput[];
-        optionals: FormInput.IFormInput[];
-    } = {
-        default: [],
-        otherMetrics: [],
-        optionals: []
-    };
-
-    if (dataFrame != null && dataFrame != undefined) {
-        inputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
-        inputs.default.push(yAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataTypes)));
-
-        const compareMetric = FormInput.getFormInput(inputs.otherMetrics, "Metric to Compare");
-
-        if (compareMetric != null) {
-            if (typeof (compareMetric.items) != "undefined") {
-                for (const item of compareMetric.items) {
-                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
-                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    }
-                }
-            }
-        }
-    }
-
-    return inputs;
-}
 
 /**
  * Defines the form for line charts.
@@ -150,15 +101,9 @@ export function getLineChartInputs(dataFrame: api.DataFrame | null | undefined):
         if (compareMetric != null) {
             if (typeof (compareMetric.items) != "undefined") {
                 for (const item of compareMetric.items) {
-                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        lineChartInputs.optionals.push(child);
-                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
-                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        lineChartInputs.optionals.push(child);
-                    }
+                    const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, false);
+                    FormInput.connectFormInputs(compareMetric, child, item.toString());
+                    lineChartInputs.optionals.push(child);
                 }
             }
         }
@@ -228,15 +173,9 @@ export function getScatterPlot(dataFrame: api.DataFrame | null | undefined): {
         if (compareMetric != null) {
             if (typeof (compareMetric.items) != "undefined") {
                 for (const item of compareMetric.items) {
-                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.optionals.push(child);
-                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
-                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.optionals.push(child);
-                    }
+                    const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, false);
+                    FormInput.connectFormInputs(compareMetric, child, item.toString());
+                    inputs.optionals.push(child);
                 }
             }
         }

@@ -121,26 +121,6 @@ export function generateCheckbox(name: string, visible?: boolean): IFormInput {
     }
 }
 
-/**
- * Generates a group of checkboxes.
- * 
- * @param name /id of the checkbox group
- * @param items are the members of the checkbox group
- * @param visible (optional) in the Web UI if true, else not
- * @returns the IFormInput for the type checkbox group
- */
-export function generateCheckboxGroup(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
-    return {
-        name: name,
-        type: FormType.CHECKBOX_GROUP,
-        model: [],
-        visible: isVisibleUndefined(visible),
-        parent: false,
-        depends: null,
-        condition: null,
-        items: items,
-    }
-}
 
 /**
  * Generates a text field form input.
