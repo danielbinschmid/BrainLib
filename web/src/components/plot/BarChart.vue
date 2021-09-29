@@ -65,6 +65,9 @@ export default class BarChart extends Vue {
                     enabled: true,
                     type: "xy",
                 },
+                animations: {
+                    enabled: false,
+                },
             },
             plotOptions: {
                 bar: {

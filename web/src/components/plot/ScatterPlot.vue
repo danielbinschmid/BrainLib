@@ -145,6 +145,9 @@ export default class ScatterPlot extends Vue {
                     enabled: true,
                     type: "xy",
                 },
+                animations: {
+                    enabled: false,
+                },
             },
             title: {
                 text: this.plot.name,

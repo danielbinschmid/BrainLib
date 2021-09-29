@@ -7,7 +7,7 @@
                 :style="{ width: canvasWidth + 'px', height: '40px' }"
             >
                 <v-row>
-                    <v-col v-for="i in noArrows" :key="i">
+                    <v-col v-for="i in iconCount" :key="i">
                         <v-icon> mdi-table-row-plus-after </v-icon>
                     </v-col>
                 </v-row>
@@ -27,10 +27,16 @@ import CanvasPipelineOverview from "./CanvasPipelineOverview.vue";
     name: "add-new-config",
 })
 export default class AddNewConfig extends Vue {
-    private noArrows = 4;
+    
+    /**
+     * Amount of icons displayed
+     */
+    @Prop({ type: Number })
+    iconCount!: number;
 
     @Prop()
     private canvasWidth!: number;
+    
     add(): void {
         this.$emit("add");
     }

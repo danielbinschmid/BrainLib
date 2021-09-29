@@ -11,6 +11,7 @@
             absolute
             temporary
             v-model="sidebarActive"
+            :width="350"
         >
             <config-properties-option
                 class="mt-3"

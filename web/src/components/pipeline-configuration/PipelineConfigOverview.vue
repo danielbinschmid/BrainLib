@@ -13,9 +13,6 @@
             </v-col>
         </v-row>
 
-        <!--
-                        configuration columns
-                    -->
         <v-row v-for="(x, index) in noConfigs" :key="index + 'id'">
             <v-col class="indent-col">
                 <v-divider> </v-divider>
@@ -97,6 +94,7 @@
             <v-col class="inline-col">
                 <add-new-config
                     :canvasWidth="configWidth"
+                    :iconCount="metaNodeIds.length"
                     @add="addConfiguration()"
                 />
             </v-col>
@@ -243,5 +241,8 @@ export default class PipelineConfigOverview extends Vue {
     color: rgb(54, 133, 252);
     margin-left: auto;
     margin-right: auto;
+}
+.indent-col {
+    min-width: 130px;
 }
 </style>

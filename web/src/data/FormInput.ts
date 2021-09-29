@@ -26,7 +26,6 @@ export interface IFormInput {
     condition: string | boolean | number | null;
     label?: string;
     items?: (string | number | boolean | string[] | number[] | boolean[])[];
-    value?: string | number | boolean | string[] | number[] | boolean[];
     min?: number;
     max?: number;
     required?: boolean;
@@ -117,7 +116,6 @@ export function generateCheckbox(name: string, visible?: boolean): IFormInput {
         depends: null,
         condition: null,
         label: name,
-        value: name,
     }
 }
 
@@ -309,16 +307,6 @@ export function setSliderMax(input: IFormInput, max: number): void {
     if (input.type == FormType.SLIDER) {
         input.max = max;
     }
-}
-
-/**
- * Set a new value for the form input.
- * 
- * @param input which value should be changed
- * @param value of the new value of the form input
- */
-export function setValue(input: IFormInput, value: string | number | boolean | string[] | number[] | boolean[]): void {
-    input.value = value;
 }
 
 /**

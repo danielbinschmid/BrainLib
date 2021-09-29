@@ -119,7 +119,6 @@ export default class InputBoxHandler extends Vue {
      * @param index - the index of the parameter to be removed
      */
     onRemove(index: number): void {
-        console.log("remove in input box handler with index " + String(index));
         if (!this.freeze) {
             if (this.values.length > 1) {
                 this.$emit("removeValue", index);
