@@ -13,9 +13,6 @@
             </v-col>
         </v-row>
 
-        <!--
-                        configuration columns
-                    -->
         <v-row v-for="(x, index) in noConfigs" :key="index + 'id'">
             <v-col class="indent-col">
                 <v-divider> </v-divider>
@@ -97,6 +94,7 @@
             <v-col class="inline-col">
                 <add-new-config
                     :canvasWidth="configWidth"
+                    :iconCount="metaNodeIds.length"
                     @add="addConfiguration()"
                 />
             </v-col>

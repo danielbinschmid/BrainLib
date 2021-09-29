@@ -1,25 +1,18 @@
 <template>
     <div>
         <v-row class="mt-5">
-            <v-col class="indent-col">
-            </v-col>
+            <v-col class="indent-col"> </v-col>
             <v-col class="inline-col2">
                 <div :style="{ width: configParamWidth + 'px' }">
                     <meta-node-config
-                            :paramIds="paramIds"
-                            :isHeader="true"
-                            :freeze="freeze"
-                        />
-                    <!--
-                    <meta-pipeline-visualizer
-                                id="configParams"
-                                :metaNodeNames="paramIds"
-                            />
-                    -->
+                        :paramIds="paramIds"
+                        :isHeader="true"
+                        :freeze="freeze"
+                    />
                 </div>
-            </v-col>    
+            </v-col>
         </v-row>
-        
+
         <div class="horizontal" id="container-width">
             <v-row no-gutters>
                 <v-col> </v-col>
@@ -84,9 +77,7 @@
                             :paramIds="paramIds"
                             :paramTypes="paramTypes"
                             :paramDefaultValues="defaultParamValues"
-                            :valuesForParams="
-                                valuesForParamsForConfigs[index]
-                            "
+                            :valuesForParams="valuesForParamsForConfigs[index]"
                             :isHeader="false"
                             :freeze="freeze"
                             @addValue="addValue(...$event, index)"
@@ -100,15 +91,16 @@
                 <v-col class="indent-col">
                     <v-divider> </v-divider>
                     <div class="indent">
-                            {{
-                                totalConfigurations +
-                                instancesText(totalConfigurations)
-                            }}
-                        </div>
+                        {{
+                            totalConfigurations +
+                            instancesText(totalConfigurations)
+                        }}
+                    </div>
                 </v-col>
                 <v-col class="inline-col">
                     <add-new-config
                         :canvasWidth="getWidth()"
+                        :iconCount="paramIds.length"
                         @add="appendConfig()"
                     />
                 </v-col>
@@ -165,7 +157,6 @@ export default class DetailedConfigView extends Vue {
 
     @Prop()
     private freeze!: boolean;
-
 
     getWidth(): number {
         var summedWidth = Math.ceil(
@@ -228,7 +219,11 @@ export default class DetailedConfigView extends Vue {
         );
     }
 
-    removeValue(paramIndex: number, paramValueIndex: number,configIndex: number): void {
+    removeValue(
+        paramIndex: number,
+        paramValueIndex: number,
+        configIndex: number
+    ): void {
         this.$emit(
             "removeValue",
             paramIndex,
@@ -315,5 +310,8 @@ export default class DetailedConfigView extends Vue {
     color: rgb(54, 133, 252);
     margin-left: auto;
     margin-right: auto;
+}
+.indent-col {
+    min-width: 130px;
 }
 </style>

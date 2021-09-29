@@ -38,7 +38,7 @@
                 </v-text-field>
             </v-form>
         </page-title>
-        <div class="content-wrapper mx-5">
+        <div class="content-wrapper px-5">
             <div v-if="!detailedView">
                 <pipeline-config-overview
                     :noConfigs="noConfigs"
@@ -59,7 +59,7 @@
             </div>
             <div v-if="detailedView">
                 <detailed-config-view
-                :totalConfigurations="totalConfigurations"
+                    :totalConfigurations="totalConfigurations"
                     :configurationsPerConfig="configurationsPerConfig"
                     :noConfigs="noConfigs"
                     :metaNodeId="currentMetaNodeId"
