@@ -5,7 +5,9 @@ from brainlib.vsa.vsa import VSA, VSAConfig
 from brainlib.vsa.vsa_implementation import VSAImplementation
 
 
-class MAPI(VSA[numpy.typing.NDArray[numpy.intc], Tuple[numpy.typing.NDArray[numpy.intc], int]]):
+class MAPI(
+    VSA[numpy.typing.NDArray[numpy.intc], Tuple[numpy.typing.NDArray[numpy.intc], int]]
+):
     """VSA using Multiply add permutate with intergers
 
     Bind is defined using elementwise multiplication.
@@ -45,4 +47,4 @@ class MAPIConfig(VSAConfig):
             random_value_range: Minimum and maximum integer for random vector creation.
         """
         super().__init__("MAPI", vector_length)
-        self.random_value_range = random_value_range or [0, 1]
+        self.random_value_range = random_value_range or [-100, 100]
