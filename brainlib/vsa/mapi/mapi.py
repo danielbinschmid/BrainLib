@@ -1,10 +1,11 @@
+from __future__ import annotations
 import numpy.typing
 from typing import List, Tuple, Union, Optional
 from brainlib.vsa.vsa import VSA, VSAConfig
 from brainlib.vsa.vsa_implementation import VSAImplementation
 
 
-class MAPI(VSA[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc]]):
+class MAPI(VSA[numpy.typing.NDArray[numpy.intc], Tuple[numpy.typing.NDArray[numpy.intc], int]]):
     """VSA using Multiply add permutate with intergers
 
     Bind is defined using elementwise multiplication.
@@ -12,8 +13,8 @@ class MAPI(VSA[numpy.typing.NDArray[numpy.intc], numpy.typing.NDArray[numpy.intc
     Permutation is implemented as rotary shift.
     """
 
-    def __init__(self, implementations: List[VSAImplementation]):
-        super().__init__(implementations, MAPIConfig())
+    def __init__(self, implementations: List[VSAImplementation], config: MAPIConfig):
+        super().__init__(implementations, config)
 
     def import_unnormalized_vector(
         self,

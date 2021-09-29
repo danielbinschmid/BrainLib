@@ -11,7 +11,7 @@ from brainlib.vsa.stores import AutoassociativeStoreConfig, AutoassociativeStore
 def setup():
     mapi_config = MAPIConfig()
     implementations = [MAPINumpy(mapi_config)]
-    mapi = MAPI(implementations)
+    mapi = MAPI(implementations, mapi_config)
     return [mapi.implementations[0], mapi]
 
 
@@ -251,7 +251,7 @@ def test_random_vector():
     """Tests if the random vector operation behaves as expected."""
     mapi_config = MAPIConfig(vector_length=3)
     mapi_numpy = MAPINumpy(mapi_config)
-    mapi = MAPI([mapi_numpy])
+    mapi = MAPI([mapi_numpy], mapi_config)
     example_dsl_operation = RandomVector()
     dsl_function = mapi.compile(example_dsl_operation)
     result_vector_ref = dsl_function()

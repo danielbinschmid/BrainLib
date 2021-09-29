@@ -22,7 +22,7 @@ import pytest
 def setup():
     mapi_config = MAPIConfig()
     implementations = [MAPINumpy(mapi_config)]
-    mapi = MAPI(implementations)
+    mapi = MAPI(implementations, mapi_config)
     return [
         mapi.dsl_function_registry.dsl_core_function_registry,
         mapi.dsl_function_registry,
@@ -126,7 +126,7 @@ def test_dsl_function_supports_distributed_function():
         LowerSupportMAPINumpy([Ident]),
         LowerSupportMAPINumpy([Perm]),
     ]
-    mapi = MAPI(implementations)
+    mapi = MAPI(implementations, MAPIConfig())
     example_dsl_operation = Const() >> Ident() >> Perm()
     assert not mapi.dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
@@ -137,7 +137,7 @@ def test_dsl_function_supports_distributed_function():
 def test_dsl_function_does_not_support_distributed_function():
     """Checks for correct support incompatibility without DSLCoreFunctionRegistry."""
     implementations = [LowerSupportMAPINumpy([Const]), LowerSupportMAPINumpy([Perm])]
-    mapi = MAPI(implementations)
+    mapi = MAPI(implementations, MAPIConfig())
     example_dsl_operation = Const() >> Ident() >> Perm()
     assert not mapi.dsl_function_registry._supports_function_without_core_function_registry(
         example_dsl_operation
@@ -147,8 +147,9 @@ def test_dsl_function_does_not_support_distributed_function():
 
 def test_dsl_function_registry_ident_in_core_function_registry():
     """Ident fallback compilation example using LowerSupportMAPINumpy."""
-    mapi_numpy = MAPINumpy(MAPIConfig())
-    mapi = MAPI([mapi_numpy])
+    mapi_config = MAPIConfig()
+    mapi_numpy = MAPINumpy(mapi_config)
+    mapi = MAPI([mapi_numpy], mapi_config)
     example_dsl_operation = Ident().with_input(VectorType()) >> Ident()
     dsl_function = mapi.compile(example_dsl_operation)
     result = dsl_function([numpy.array([1, 2, 3]), numpy.array([1, 2, 3])])
@@ -278,8 +279,9 @@ def test_reduce_dsl_function_def_partition_alternating_implementation(setup):
 
 def test_core_function_registry_fallbacks():
     """Tests registered fallbacks in DSLCoreFunctionDef."""
-    mapi_numpy = MAPINumpy(MAPIConfig())
-    mapi = MAPI([mapi_numpy])
+    mapi_config = MAPIConfig()
+    mapi_numpy = MAPINumpy(mapi_config)
+    mapi = MAPI([mapi_numpy], mapi_config)
 
     def compilation_function(
         dsl_function: DSLFunction,
