@@ -38,7 +38,7 @@
                 </v-text-field>
             </v-form>
         </page-title>
-        <div class="content-wrapper">
+        <div class="content-wrapper mx-5">
             <div v-if="!detailedView">
                 <pipeline-config-overview
                     :noConfigs="noConfigs"
