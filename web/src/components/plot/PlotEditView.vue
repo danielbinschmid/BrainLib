@@ -15,6 +15,7 @@
                 <compute-plot-form
                     @compute="formData = $event"
                     :isInSidebar="true"
+                    :initialPlot="activePlot"
                 />
             </v-navigation-drawer>
             <v-fade-transition>

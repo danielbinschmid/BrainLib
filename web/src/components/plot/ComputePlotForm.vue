@@ -107,7 +107,6 @@
                                     <input-renderer
                                         @currentValue="
                                             formOnChangeRemainderConfigValue(
-                                                $event,
                                                 indexRemainderOption
                                             )
                                         "
@@ -177,6 +176,12 @@ export default class ComputePlotForm extends Vue {
     @Prop()
     isInSidebar!: boolean;
 
+    /**
+     * Plot used to load data from
+     */
+    @Prop({ default: null })
+    initialPlot!: api.Plot;
+
     private dataFrame: api.DataFrame | null = null;
 
     /**
@@ -224,6 +229,46 @@ export default class ComputePlotForm extends Vue {
      * V-model of the form
      */
     private configurationValid = false;
+
+    /**
+     * Called on changes of initialPlot
+     */
+    @Watch("initialPlot")
+    private async onInitialPlotChanged(): Promise<void> {
+        if (this.isInSidebar && this.initialPlot != null) {
+            if (this.executionsInput != undefined) {
+                this.executionsInput.model = this.initialPlot.executionID;
+                await this.formOnChangeQueryDataset(this.executionsInput);
+            }
+            this.typeOfPlotInput.model = this.initialPlot.type;
+            this.nameInput.model = this.initialPlot.name;
+            await this.$nextTick();
+            for (const formInput of [...this.formInputs.default, ...this.formInputs.otherMetrics, ...this.formInputs.optionals]) {
+                formInput.model = this.initialPlot.data[formInput.name];
+                this.formOnChange(formInput);
+            }
+            const duplicateValueResult = this.initialPlot.data["Duplicate value result"];
+            this.duplicateResolvers.model = duplicateValueResult["type"];
+            this.formOnChangeDuplicateResolver(this.duplicateResolvers);
+            await this.$nextTick();
+            if (duplicateValueResult["type"] == "Remainder config" && this.remainderOptionList != null) {
+                const results = duplicateValueResult["result"];
+                for (let i = 0; i < results.length; i++) {
+                    const entries = (results[i]["entries"] as any[]).reduce((map, entry) => {
+                        return map.set(entry["column"], entry["value"]);
+                    }, new Map<string, any>());
+                    const remainderOption = this.remainderOptionList[i];
+                    if (remainderOption.option != null) {
+                        for (const formInput of remainderOption.option) {
+                            formInput.model = entries.get(formInput.name) ?? null;
+                        }
+                    }
+                    this.formOnChangeRemainderConfigValue(i);
+                    await this.$nextTick();
+                }
+            }
+        }
+    }
 
     @Watch("optionalColumnChips")
     preFilter(): void {
@@ -354,7 +399,6 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChangeRemainderConfigValue(
-        input: FormInput.IFormInput,
         indexRemainderOption: number
     ): void {
         this.calculateCurrentRemainderOptions(indexRemainderOption);
@@ -984,7 +1028,7 @@ export default class ComputePlotForm extends Vue {
     gap: 12px;
 }
 .input-element {
-    flex: 1 0 300px;
+    flex: 1 0 250px;
 }
 .remainder-config-divider {
     border-color: var(--v-primary-base);
