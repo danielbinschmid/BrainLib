@@ -9,7 +9,7 @@ from brainlib.vsa.stores import AutoassociativeStoreConfig, AutoassociativeStore
 
 @pytest.fixture
 def setup():
-    mapi_config = MAPIConfig()
+    mapi_config = MAPIConfig(3)
     implementations = [MAPINumpy(mapi_config)]
     mapi = MAPI(implementations, mapi_config)
     return [mapi.implementations[0], mapi]
