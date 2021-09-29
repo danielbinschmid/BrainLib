@@ -200,7 +200,9 @@ export default class ConfusionMatrix extends Vue {
             data: { x: string; y: number }[];
         }[] = [];
 
-        for (let col of form.filterDataNoDuplicates(this.getYAxisColumn())) {
+        const cols = form.filterDataNoDuplicates(this.getYAxisColumn());
+        cols.sort();
+        for (let col of cols) {
             if (col != undefined && col != "") {
                 allSeries.push(
                     this.addSeries(col.toString(), this.getSeriesData(col))
@@ -248,7 +250,10 @@ export default class ConfusionMatrix extends Vue {
                 });
             }
         }
-
+        seriesData.sort((a, b) => {
+            return a.x < b.x ? -1 : a.x == b.x ? 0 : 1
+        });
+        console.log(seriesData);
         return seriesData;
     }
 }
