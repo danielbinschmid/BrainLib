@@ -242,4 +242,7 @@ export default class PipelineConfigOverview extends Vue {
     margin-left: auto;
     margin-right: auto;
 }
+.indent-col {
+    min-width: 130px;
+}
 </style>
