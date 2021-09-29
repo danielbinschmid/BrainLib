@@ -266,11 +266,12 @@ export async function validatePipelineById(
     try {
         return await (
             await axios.post(
-                `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/validate`
+                `/api/meta-pipelines/${fixedEncodeURIComponent(id)}/validation`
             )
         ).data;
-    } catch {
-        //TODO error notification
+    } catch(e) {
+        console.error(e);
+        notifications.showError(`Cannot validate meta pipeline ${id}`);
     }
 }
 
