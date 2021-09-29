@@ -1028,7 +1028,7 @@ export default class ComputePlotForm extends Vue {
     gap: 12px;
 }
 .input-element {
-    flex: 1 0 250px;
+    flex: 1 0 300px;
 }
 .remainder-config-divider {
     border-color: var(--v-primary-base);

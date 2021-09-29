@@ -11,6 +11,7 @@
                 hide-overlay
                 stateless
                 :value="activePlot != null"
+                :width="350"
             >
                 <compute-plot-form
                     @compute="formData = $event"
