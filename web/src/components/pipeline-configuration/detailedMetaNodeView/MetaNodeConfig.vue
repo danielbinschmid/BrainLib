@@ -1,5 +1,5 @@
 <template>
-    <div :style="{ width: canvasWidth + 'px' }">
+    <div>
         <v-hover v-slot="{ hover }">
             <v-btn
                 v-if="!folded"
@@ -20,32 +20,35 @@
             </v-btn>
         </v-hover>
 
-        <v-card v-if="folded" class="meta-node-configuration">
-            <v-hover v-slot="{ hover }">
-                <v-btn
-                    class="fold-symbol2"
-                    @click="fold()"
-                    :style="{ width: '100%' }"
-                >
-                    <v-row>
-                        <v-col v-for="i in noArrows" :key="i">
-                            <v-icon color="blue" :large="hover ? true : false">
-                                mdi-chevron-down
-                            </v-icon>
-                        </v-col>
-                    </v-row>
-                </v-btn>
-            </v-hover>
-            <v-row>
-                <v-col> </v-col>
-            </v-row>
+        <v-card v-if="folded" class="meta-node-configuration" outlined color="transparent">
+            <div v-if="!isHeader">
+                <v-hover v-slot="{ hover }">
+                    <v-btn
+                        class="fold-symbol2"
+                        @click="fold()"
+                        :style="{ width: '100%' }"
+                    >
+                        <v-row>
+                            <v-col v-for="i in noArrows" :key="i">
+                                <v-icon color="blue" :large="hover ? true : false">
+                                    mdi-chevron-down
+                                </v-icon>
+                            </v-col>
+                        </v-row>
+                    </v-btn>
+                </v-hover>
+                <v-row>
+                    <v-col> </v-col>
+                </v-row> 
+            </div>
             <v-row>
                 <v-col v-for="(paramId, index) in paramIds" :key="paramId">
                     <v-card class="input-box-handler">
-                        <v-card-title>
+                        <v-card-title
+                        class="justify-center">
                             {{ paramId }}
                         </v-card-title>
-                        <input-box-handler
+                        <input-box-handler v-if="!isHeader"
                             :paramId="paramId"
                             :paramType="paramTypes[index]"
                             :paramDefaultValue="paramDefaultValues[index]"
@@ -58,25 +61,28 @@
                     </v-card>
                 </v-col>
             </v-row>
-            <v-row>
-                <v-col> </v-col>
-            </v-row>
 
-            <v-hover v-slot="{ hover }">
-                <v-btn
-                    class="fold-symbol2"
-                    @click="fold()"
-                    :style="{ width: '100%' }"
-                >
-                    <v-row>
-                        <v-col v-for="i in noArrows" :key="i">
-                            <v-icon color="blue" :large="hover ? true : false">
-                                mdi-chevron-up
-                            </v-icon>
-                        </v-col>
-                    </v-row>
-                </v-btn>
-            </v-hover>
+            <div v-if="!isHeader">
+                <v-row>
+                    <v-col> </v-col>
+                </v-row>
+
+                <v-hover v-slot="{ hover }">
+                    <v-btn
+                        class="fold-symbol2"
+                        @click="fold()"
+                        :style="{ width: '100%' }"
+                    >
+                        <v-row>
+                            <v-col v-for="i in noArrows" :key="i">
+                                <v-icon color="blue" :large="hover ? true : false">
+                                    mdi-chevron-up
+                                </v-icon>
+                            </v-col>
+                        </v-row>
+                    </v-btn>
+                </v-hover>
+            </div>
         </v-card>
     </div>
 </template>
@@ -101,6 +107,9 @@ export default class MetaNodeConfig extends Vue {
      */
     @Prop()
     private canvasWidth!: number;
+
+    @Prop()
+    private isHeader!: boolean;
 
     /**
      * The ids of the configuration parameter of the meta node.
@@ -148,6 +157,9 @@ export default class MetaNodeConfig extends Vue {
      * Called on mount
      */
     mounted(): void {
+        if (this.isHeader) {
+            this.folded = true;
+        }
         for (var paramId of this.paramIds) {
             this.paramValues.push(1);
         }

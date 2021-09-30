@@ -26,7 +26,6 @@ export interface IFormInput {
     condition: string | boolean | number | null;
     label?: string;
     items?: (string | number | boolean | string[] | number[] | boolean[])[];
-    value?: string | number | boolean | string[] | number[] | boolean[];
     min?: number;
     max?: number;
     required?: boolean;
@@ -117,30 +116,9 @@ export function generateCheckbox(name: string, visible?: boolean): IFormInput {
         depends: null,
         condition: null,
         label: name,
-        value: name,
     }
 }
 
-/**
- * Generates a group of checkboxes.
- * 
- * @param name /id of the checkbox group
- * @param items are the members of the checkbox group
- * @param visible (optional) in the Web UI if true, else not
- * @returns the IFormInput for the type checkbox group
- */
-export function generateCheckboxGroup(name: string, items: (string | number | boolean | string[] | number[] | boolean[])[], visible?: boolean): IFormInput {
-    return {
-        name: name,
-        type: FormType.CHECKBOX_GROUP,
-        model: [],
-        visible: isVisibleUndefined(visible),
-        parent: false,
-        depends: null,
-        condition: null,
-        items: items,
-    }
-}
 
 /**
  * Generates a text field form input.
@@ -332,16 +310,6 @@ export function setSliderMax(input: IFormInput, max: number): void {
 }
 
 /**
- * Set a new value for the form input.
- * 
- * @param input which value should be changed
- * @param value of the new value of the form input
- */
-export function setValue(input: IFormInput, value: string | number | boolean | string[] | number[] | boolean[]): void {
-    input.value = value;
-}
-
-/**
  * Set new required for the form input.
  * 
  * @param input which required should be set
@@ -357,7 +325,7 @@ export function setRequired(input: IFormInput, required: boolean): void {
   * @param parent of the child form inputs
   * @param formInputs 
   */
-export function changeChildVisibility(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[] }): void {
+export function changeChildVisibility(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[], optionals: IFormInput[]}): void {
     const childInputs: IFormInput[] = getChildInputs(parent, formInputs);
 
     if (childInputs.length > 0) {
@@ -378,19 +346,27 @@ export function changeChildVisibility(parent: IFormInput, formInputs: { default:
  * @param parent of the child form inputs
  * @returns the IFormInput list of child form inputs
  */
-export function getChildInputs(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[] }): IFormInput[] {
+export function getChildInputs(parent: IFormInput, formInputs: { default: IFormInput[], otherMetrics: IFormInput[], optionals: IFormInput[] }): IFormInput[] {
     if (parent.parent) {
-        const childInputs: IFormInput[] = getFormInputByDepends(
-            formInputs.default,
+        let childInputs: IFormInput[] = getFormInputByDepends(
+            formInputs.optionals,
             parent.name
         );
         if (childInputs.length > 0) {
             return childInputs;
         } else {
-            return getFormInputByDepends(
-                formInputs.otherMetrics,
+            childInputs = getFormInputByDepends(
+                formInputs.default,
                 parent.name
             );
+            if (childInputs.length > 0) {
+                return childInputs;
+            } else {
+                return getFormInputByDepends(
+                    formInputs.otherMetrics,
+                    parent.name
+                );
+            }
         }
     } else {
         return [];

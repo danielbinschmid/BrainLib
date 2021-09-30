@@ -28,7 +28,6 @@
             v-else-if="formInput.type == 'checkbox'"
             v-model="formInput.model"
             :label="formInput.label"
-            :value="formInput.value"
             @change="$emit('currentValue', formInput)"
         ></v-checkbox>
         <template v-else-if="formInput.type == 'checkbox-group'">
@@ -48,7 +47,6 @@
                         class="pa-0 ma-0"
                         v-model="formInput.model"
                         :label="`${box.toString()}`"
-                        :value="`${box.toString()}`"
                         @change="$emit('currentValue', formInput)"
                     ></v-checkbox>
                 </v-col>
@@ -58,6 +56,7 @@
             v-else-if="formInput.type == 'text'"
             v-model="formInput.model"
             filled
+            dense
             :label="formInput.label"
             :rules="[rule]"
             clearable
@@ -80,7 +79,6 @@
                 v-for="item in formInput.items"
                 :key="item"
                 :label="item"
-                :value="item"
             ></v-radio>
         </v-radio-group>
         <v-slider

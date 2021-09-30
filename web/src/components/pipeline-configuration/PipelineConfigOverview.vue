@@ -1,118 +1,104 @@
 <template>
     <div>
-        <div class="outer-wrapper">
-            <div class="wrapper" :style="{ width: viewWidth + 'vw' }">
-                <v-row no-gutters class="mt-5">
-                    <v-col class="indent-col"> </v-col>
-                    <v-col class="inline-col">
-                        <meta-pipeline-visualizer
-                            id="pipeline"
-                            :metaNodeNames="metaNodeIds"
-                            @metaNodeCardPressed="onMetaNodeCard"
-                        />
-                    </v-col>
-                </v-row>
+        <v-row no-gutters class="mt-5">
+            <v-col class="indent-col"> </v-col>
+            <v-col class="inline-col">
+                <div :style="{ width: getWidth() + 'px' }">
+                    <meta-pipeline-visualizer
+                        id="pipeline"
+                        :metaNodeNames="metaNodeIds"
+                        @metaNodeCardPressed="onMetaNodeCard"
+                    />
+                </div>
+            </v-col>
+        </v-row>
 
-                <!--
-                        configuration columns
-                    -->
-                <v-row v-for="(x, index) in noConfigs" :key="index + 'id'">
-                    <v-col class="indent-col">
-                        <v-divider> </v-divider>
-                        <div class="indent">
-                            {{
-                                configurationsPerConfig[index] +
-                                instancesText(configurationsPerConfig[index])
-                            }}
-                        </div>
-                        <div class="indent">
-                            <v-tooltip bottom>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <v-btn
-                                        :disabled="freeze"
-                                        icon
-                                        @click="insertConfiguration(index)"
-                                        v-bind="attrs"
-                                        v-on="on"
-                                    >
-                                        <v-icon>
-                                            mdi-table-row-plus-after
-                                        </v-icon>
-                                    </v-btn>
-                                </template>
-                                <span>insert new</span>
-                            </v-tooltip>
+        <v-row v-for="(x, index) in noConfigs" :key="index + 'id'">
+            <v-col class="indent-col">
+                <v-divider> </v-divider>
+                <div class="indent">
+                    {{
+                        configurationsPerConfig[index] +
+                        instancesText(configurationsPerConfig[index])
+                    }}
+                </div>
+                <div class="indent">
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                :disabled="freeze"
+                                icon
+                                @click="insertConfiguration(index)"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-table-row-plus-after </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>insert new</span>
+                    </v-tooltip>
 
-                            <v-tooltip bottom>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <v-btn
-                                        :disabled="freeze"
-                                        icon
-                                        @click="copyConfiguration(index)"
-                                        v-bind="attrs"
-                                        v-on="on"
-                                    >
-                                        <v-icon>
-                                            mdi-content-copy
-                                        </v-icon>
-                                    </v-btn>
-                                </template>
-                                <span>copy</span>
-                            </v-tooltip>
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                :disabled="freeze"
+                                icon
+                                @click="copyConfiguration(index)"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-content-copy </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>copy</span>
+                    </v-tooltip>
 
-                            <v-tooltip bottom>
-                                <template v-slot:activator="{ on, attrs }">
-                                    <v-btn
-                                        :disabled="freeze"
-                                        icon
-                                        @click="removeConfiguration(index)"
-                                        v-bind="attrs"
-                                        v-on="on"
-                                    >
-                                        <v-icon> mdi-close-thick </v-icon>
-                                    </v-btn>
-                                </template>
-                                <span>delete</span>
-                            </v-tooltip>
-                        </div>
-                    </v-col>
-                    <v-col class="inline-col">
-                        <div
-                            :style="{ width: configWidth + 'px' }"
-                            :offset_="0"
-                        >
-                            <meta-pipeline-config
-                                :canvasWidth="configWidth"
-                                :configParamValueInfo="
-                                    paramValueInfo[index]
-                                "
-                                :configIndex="index"
-                                :metaNodeNames="metaNodeIds"
-                                @metaNodeClicked="metaNodeClicked"
-                            />
-                        </div>
-                    </v-col>
-                </v-row>
+                    <v-tooltip bottom>
+                        <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                                :disabled="freeze"
+                                icon
+                                @click="removeConfiguration(index)"
+                                v-bind="attrs"
+                                v-on="on"
+                            >
+                                <v-icon> mdi-close-thick </v-icon>
+                            </v-btn>
+                        </template>
+                        <span>delete</span>
+                    </v-tooltip>
+                </div>
+            </v-col>
+            <v-col class="inline-col">
+                <div :style="{ width: configWidth + 'px' }" :offset_="0">
+                    <meta-pipeline-config
+                        :canvasWidth="configWidth"
+                        :configParamValueInfo="paramValueInfo[index]"
+                        :configIndex="index"
+                        :metaNodeNames="metaNodeIds"
+                        @metaNodeClicked="metaNodeClicked"
+                    />
+                </div>
+            </v-col>
+        </v-row>
 
-                <v-row>
-                    <v-col class="indent-col">
-                        <v-divider> </v-divider>
-                        <div class="indent">
-                            {{
-                                totalConfigurations +
-                                instancesText(totalConfigurations)
-                            }}
-                        </div>
-                    </v-col>
-                    <v-col class="inline-col">
-                        <add-new-config
-                            :canvasWidth="configWidth"
-                            @add="addConfiguration()"
-                        />
-                    </v-col>
-                </v-row>
-            </div>
-        </div>
+        <v-row>
+            <v-col class="indent-col">
+                <v-divider> </v-divider>
+                <div class="indent">
+                    {{
+                        totalConfigurations + instancesText(totalConfigurations)
+                    }}
+                </div>
+            </v-col>
+            <v-col class="inline-col">
+                <add-new-config
+                    :canvasWidth="configWidth"
+                    :iconCount="metaNodeIds.length"
+                    @add="addConfiguration()"
+                />
+            </v-col>
+        </v-row>
     </div>
 </template>
 
@@ -171,13 +157,18 @@ export default class PipelineConfigOverview extends Vue {
         this.configWidth = this.getWidth();
     }
 
+    private metaNodeProportion = 0.25;
     getWidth(): number {
-        var summedWidth = 0;
-        var w = document.getElementById("pipeline")?.scrollWidth;
-        if (w != undefined) {
-            summedWidth += w;
+        var summedWidth = Math.ceil(
+            this.metaNodeIds.length *
+                this.metaNodeProportion *
+                window.innerWidth
+        );
+        if (summedWidth > window.innerWidth) {
+            return summedWidth;
+        } else {
+            return window.innerWidth * 0.8;
         }
-        return summedWidth;
     }
 
     insertConfiguration(previousIndex: number): void {
@@ -213,7 +204,7 @@ export default class PipelineConfigOverview extends Vue {
 
     metaNodeClicked(metaNodeIndex: number): void {
         this.$emit("metaNodeClicked", metaNodeIndex);
-    } 
+    }
 
     instancesText(num: number): string {
         if (num != 1) {
@@ -251,5 +242,7 @@ export default class PipelineConfigOverview extends Vue {
     margin-left: auto;
     margin-right: auto;
 }
-
+.indent-col {
+    min-width: 130px;
+}
 </style>

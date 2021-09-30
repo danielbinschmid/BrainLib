@@ -8,7 +8,7 @@ from brainlib.vsa.mapi import MAPINumpy, MAPI, MAPIConfig
 def setup():
     mapi_config = MAPIConfig()
     implementations = [MAPINumpy(mapi_config)]
-    mapi = MAPI(implementations)
+    mapi = MAPI(implementations, mapi_config)
     return [mapi.implementations[0], mapi]
 
 

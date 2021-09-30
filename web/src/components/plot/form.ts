@@ -38,7 +38,7 @@ function metricToCompare(options: (string | number | boolean | string[] | number
  * @returns a filtered list without duplicates
  */
 export function filterDataNoDuplicates(data: (string | number | boolean | string[] | number[] | boolean[])[]): (string | number | boolean | string[] | number[] | boolean[])[] {
-    return data.filter((value, id, da) => da.indexOf(value) === id);
+    return data.filter((value, id, da) => da.indexOf(value) === id && value != null);
 }
 
 /**
@@ -70,52 +70,6 @@ export function onlyNumberOptions(dataFrame: api.DataFrame): string[] {
     return metricToCompareOptions;
 }
 
-/**
- * Generates the default input form with input "x-Axis Metric", "y-Axis Metric" and "Metric to Compare".
- * "Metric to Compare" dynamically generates a fourth input that depends
- * on the selected value of "Metric to Compare".
- * 
- * @param dataFrame which contains the information with which the inputs are generated
- * @returns two IFormInput lists, which contains the form inputs for the default form
- */
-function defaultForm(dataFrame: api.DataFrame | null | undefined): {
-    default: FormInput.IFormInput[];
-    otherMetrics: FormInput.IFormInput[];
-} {
-    const inputs: {
-        default: FormInput.IFormInput[];
-        otherMetrics: FormInput.IFormInput[];
-    } = {
-        default: [],
-        otherMetrics: [],
-    };
-
-    if (dataFrame != null && dataFrame != undefined) {
-        inputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
-        inputs.default.push(yAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataTypes)));
-
-        const compareMetric = FormInput.getFormInput(inputs.otherMetrics, "Metric to Compare");
-
-        if (compareMetric != null) {
-            if (typeof (compareMetric.items) != "undefined") {
-                for (const item of compareMetric.items) {
-                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
-                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    }
-                }
-            }
-        }
-    }
-
-    return inputs;
-}
 
 /**
  * Defines the form for line charts.
@@ -126,8 +80,38 @@ function defaultForm(dataFrame: api.DataFrame | null | undefined): {
 export function getLineChartInputs(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
+    optionals: FormInput.IFormInput[];
 } {
-    return defaultForm(dataFrame);
+    const lineChartInputs: {
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
+        optionals: FormInput.IFormInput[];
+    } = {
+        default: [],
+        otherMetrics: [],
+        optionals: [],
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        lineChartInputs.default.push(FormInput.generateAutocomplete("x-Axis", Object.keys(dataFrame.dataTypes), true, true));
+        lineChartInputs.otherMetrics.push(FormInput.generateAutocomplete("y-Axis", onlyNumberOptions(dataFrame)));
+        lineChartInputs.optionals.push(FormInput.generateAutocomplete("Other config", Object.keys(dataFrame.dataTypes), true, false));
+
+        const compareMetric = FormInput.getFormInput(lineChartInputs.optionals, "Other config");
+        if (compareMetric != null) {
+            if (typeof (compareMetric.items) != "undefined") {
+                for (const item of compareMetric.items) {
+                    const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, false);
+                    FormInput.connectFormInputs(compareMetric, child, item.toString());
+                    lineChartInputs.optionals.push(child);
+                }
+            }
+        }
+    }
+
+    
+
+    return lineChartInputs;
 }
 
 /**
@@ -139,8 +123,24 @@ export function getLineChartInputs(dataFrame: api.DataFrame | null | undefined):
 export function getBarChart(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
+    optionals: FormInput.IFormInput[];
 } {
-    return defaultForm(dataFrame);
+    const barChartInputs: {
+        default: FormInput.IFormInput[];
+        otherMetrics: FormInput.IFormInput[];
+        optionals: FormInput.IFormInput[];
+    } = {
+        default: [],
+        otherMetrics: [],
+        optionals: []
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        barChartInputs.default.push(FormInput.generateAutocomplete("x-Axis", Object.keys(dataFrame.dataTypes), true, true));
+        barChartInputs.otherMetrics.push(FormInput.generateAutocomplete("y-Axis", onlyNumberOptions(dataFrame)));
+    }
+
+    return barChartInputs;
 }
 
 /**
@@ -152,39 +152,34 @@ export function getBarChart(dataFrame: api.DataFrame | null | undefined): {
 export function getScatterPlot(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
+    optionals: FormInput.IFormInput[];
 } {
     const inputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
+        optionals: FormInput.IFormInput[];
     } = {
         default: [],
         otherMetrics: [],
+        optionals: [],
     };
 
     if (dataFrame != null && dataFrame != undefined) {
-        inputs.default.push(xAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.default.push(yAxisMetric(onlyNumberOptions(dataFrame)));
-        inputs.otherMetrics.push(metricToCompare(Object.keys(dataFrame.dataTypes)));
+        inputs.default.push(FormInput.generateAutocomplete("x-Axis", Object.keys(dataFrame.dataTypes), true, true));
+        inputs.otherMetrics.push(FormInput.generateAutocomplete("y-Axis", onlyNumberOptions(dataFrame)));
+        inputs.optionals.push(FormInput.generateAutocomplete("Other config", Object.keys(dataFrame.dataTypes), true, false));
 
-        const compareMetric = FormInput.getFormInput(inputs.otherMetrics, "Metric to Compare");
-
+        const compareMetric = FormInput.getFormInput(inputs.optionals, "Other config");
         if (compareMetric != null) {
             if (typeof (compareMetric.items) != "undefined") {
                 for (const item of compareMetric.items) {
-                    if (dataFrame.dataTypes[item.toString()] == "str" || dataFrame.dataTypes[item.toString()] == "int" || dataFrame.dataTypes[item.toString()] == "float") {
-                        const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, true);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    } else if (dataFrame.dataTypes[item.toString()] == "bool") {
-                        const child = FormInput.generateCheckboxGroup(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false);
-                        FormInput.connectFormInputs(compareMetric, child, item.toString());
-                        inputs.otherMetrics.push(child);
-                    }
+                    const child = FormInput.generateAutocompleteChips(item.toString(), filterDataNoDuplicates(getColumn(dataFrame, item.toString())), false, false);
+                    FormInput.connectFormInputs(compareMetric, child, item.toString());
+                    inputs.optionals.push(child);
                 }
             }
         }
     }
-
     return inputs;
 }
 
@@ -197,19 +192,22 @@ export function getScatterPlot(dataFrame: api.DataFrame | null | undefined): {
 export function getHeatMap(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
+    optionals: FormInput.IFormInput[];
 } {
     const heatMapInputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
+        optionals: FormInput.IFormInput[];
     } = {
         default: [],
         otherMetrics: [],
+        optionals: []
     };
 
     if (dataFrame != null && dataFrame != undefined) {
-        heatMapInputs.default.push(xAxisMetric(Object.keys(dataFrame.dataTypes)));
-        heatMapInputs.default.push(yAxisMetric(Object.keys(dataFrame.dataTypes)));
-        heatMapInputs.otherMetrics.push(metricToCompare(onlyNumberOptions(dataFrame)));
+        heatMapInputs.default.push(FormInput.generateAutocomplete("Horizontal", Object.keys(dataFrame.dataTypes), true, true));
+        heatMapInputs.default.push(FormInput.generateAutocomplete("Vertical", Object.keys(dataFrame.dataTypes), true, true));
+        heatMapInputs.otherMetrics.push(FormInput.generateAutocomplete("Metric", onlyNumberOptions(dataFrame)));
     }
 
     return heatMapInputs;
@@ -224,11 +222,23 @@ export function getHeatMap(dataFrame: api.DataFrame | null | undefined): {
 export function getConfusionMatrix(dataFrame: api.DataFrame | null | undefined): {
     default: FormInput.IFormInput[];
     otherMetrics: FormInput.IFormInput[];
+    optionals: FormInput.IFormInput[];
 } {
     const confusionMatrixInputs: {
         default: FormInput.IFormInput[];
         otherMetrics: FormInput.IFormInput[];
-    } = getHeatMap(dataFrame);
+        optionals: FormInput.IFormInput[];
+    } = {
+        default: [],
+        otherMetrics: [],
+        optionals: [],
+    };
+
+    if (dataFrame != null && dataFrame != undefined) {
+        confusionMatrixInputs.default.push(FormInput.generateAutocomplete("Horizontal", Object.keys(dataFrame.dataTypes), true, true));
+        confusionMatrixInputs.default.push(FormInput.generateAutocomplete("Vertical", Object.keys(dataFrame.dataTypes), true, true));
+        confusionMatrixInputs.otherMetrics.push(FormInput.generateAutocomplete("Metric", onlyNumberOptions(dataFrame)));
+    }
 
     return confusionMatrixInputs;
 }

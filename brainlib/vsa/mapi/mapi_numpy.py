@@ -145,10 +145,10 @@ class MAPINumpy(
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
         assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
-            vector = numpy.multiply(*[vector[0] for vector in vectors])
+            vector = numpy.prod([vector[0] for vector in vectors], axis=0)
             normalization_count = numpy.prod([vector[1] for vector in vectors])
         else:
-            vector = numpy.multiply(*vectors)
+            vector = numpy.prod(vectors, axis=0)
             normalization_count = len(vectors)
         vector = (vector, normalization_count)
 
@@ -324,7 +324,7 @@ class MAPINumpy(
             vector = numpy.roll(vector, 1)
 
         if dsl_function_def.new_vector:
-            update_vector_ref = self.next_vector_ref(dsl_function_def.normalize)
+            update_vector_ref = self.next_vector_ref(vector_ref.unnormalized)
         else:
             update_vector_ref = vector_ref
             if isinstance(update_vector_ref, tuple):
@@ -362,13 +362,12 @@ class MAPINumpy(
         """
         assert isinstance(dsl_function_def, UnbindInternal)
         vectors = [self.get_current_vector(vector_ref) for vector_ref in vector_refs]
-        vector_length = len(vectors[0])
         denominator_vectors = vectors[1:]
-        denominator_vectors.append(numpy.ones(vector_length))
         assert dsl_function_def.active_io_configuration is not None
         if dsl_function_def.active_io_configuration[0] == ArrayType(UVectorType()):
-            denominator_vector = numpy.multiply(
-                *[vector[0] for vector in denominator_vectors]
+            denominator_vectors.append((numpy.ones(self.config.vector_length), 1))
+            denominator_vector = numpy.prod(
+                [vector[0] for vector in denominator_vectors], axis=0
             )
             (
                 vector,
@@ -381,7 +380,8 @@ class MAPINumpy(
             normalization_count = normalization_count / denominator_normalization_count
             vector = (vector, normalization_count)
         else:
-            denominator_vector = numpy.multiply(*denominator_vectors)
+            denominator_vectors.append(numpy.ones(self.config.vector_length))
+            denominator_vector = numpy.prod(denominator_vectors, axis=0)
             vector = vectors[0] / denominator_vector
             vector = (vector, 1)
 

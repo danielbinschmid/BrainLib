@@ -169,7 +169,7 @@ export default class PlotsLayout extends Vue {
      * Stringifies a plot
      */
     private stringifyPlot(plot: Plot): string {
-        return plot.name + ": " + plot.type;
+        return plot.name;
     }
 
     /**

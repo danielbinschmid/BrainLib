@@ -138,7 +138,7 @@ import PipelineDesigner from "@/components/pipeline-designer/PipelineDesigner.vu
 import AddPipelineDialog from "@/components/pipeline/AddPipelineDialog.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import * as api from "@/data/api";
-import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline, validateMetaPipeline } from "@/api";
+import { deleteMetaPipeline, fixedEncodeURIComponent, getMetaPipeline, getNodeSchemas, updateMetaPipeline, validateMetaPipeline, validatePipelineById } from "@/api";
 import { isEqual, cloneDeep } from "lodash";
 
 @Component({
@@ -235,6 +235,10 @@ export default class Pipeline extends Vue {
             this.lastSavedPipeline = cloneDeep(pipeline);
             await this.$nextTick();
             await this.$refs.pipelineDesigner.loadMetaPipeline(this.pipeline);
+            const validationResult = await validatePipelineById(this.pipelineId);
+            if (validationResult != undefined) {
+                this.validationResult = validationResult;
+            }
         }
     }
 

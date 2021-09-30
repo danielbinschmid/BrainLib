@@ -296,6 +296,7 @@ interface PageSize {
 <style scoped>
 .filter-component {
     max-width: 300px;
+    flex-shrink: 5;
 }
 .pagination-container {
     height: calc(100vh - 64px);

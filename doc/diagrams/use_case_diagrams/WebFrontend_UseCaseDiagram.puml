@@ -3,83 +3,123 @@ left to right direction
 skinparam monochrome true
 skinparam packageStyle rectangle
 actor frontendUser as "(web)-frontend user"
-actor frontendInterface as "(web)-frontend interface"
 actor API
 actor IOSystem as "I/O-System"
 actor docSide as "documentation webside"
 
 rectangle webFrontend as "(web)-frontend"{
-    
-    package Generation {
 
-        usecase addPlot as "add plot
-        --
-        [show new model and plot form]"
-
-        usecase modelConfig as "model configuration"
-        usecase plotConfig as "plot configuration"
-        usecase calculatePlot as "calculate plot"
-
+    package Pipelines {
+        usecase addPipeline as "add a new pipeline"
+        usecase deletePipeline as "delete pipeline"
+        usecase designPipeline as "generate pipeline graphically"
+        usecase checkPipeline as "check if pipeline is valid"
+        usecase editPipeline as "edit existing pipeline"
+        usecase revalidate as "revalidate existing pipeline"
+        usecase addDescription as "add id & description"
+        usecase editDescription as "edit id & description"
     }
 
-    package Display {
-        
-        usecase editDisplay as "edit plot display
-        --
-        [after hiding the plot is invisible for the user]
-        [after showing the plot is visible again for the user]
-        [interactive plot]
-        [after deletion the plot is removed from the display]"
+    package Configuration {
+        usecase pipelineConfig as "configure pipeline for execution"
+        usecase multipleConfigures as "configure multiple pipeline executions at once"
+        usecase startExecution as "start execution"
+    }
 
+    package Executions {
+        usecase displayExecutions as "display all pipeline executions"
+        usecase showStatus as "display pipeline execution status"
+        usecase showProgress as "display the pipeline execution progress"
+        usecase showError as "display error message if the pipeline executions fails"
+    }
+
+    package Plots {
+        usecase addPlot as "add plot"
         usecase deletePlot as "delete plot"
-        usecase hidePlot as "hide plot"
-        usecase showPlot as "show plot"
+        usecase hidePlotElements as "hide / show plot elements"
+        usecase plotConfig as "plot configuration"
+        usecase computePlot as "compute plot"
+        usecase editPlot as "edit plot"
         usecase interactPlot as "interact with plot"
+        usecase savePlot as "save plot on computer"
+        usecase zoom as "zoom in and out"
+        usecase hover as "hover over plot element to get the specific values at this position"
+        usecase highlight as "highlight different plot elements"
     }
 
-    frontendUser -- editDisplay
-    editDisplay -- frontendInterface
+    package Basic {
+        usecase pagination as "change number of displayed cards on the page"
+        usecase search as "search cards by name / ID"
+        usecase sortCards as "sort the cards on the page"
+        usecase undoDelete as "undo delete card"
+        usecase darkMode as "switch between dark and light mode"
+        usecase documentation as "get to the documentation page"
+        usecase minimizeCard as "minimize / maximize card"
+    }
 
-    frontendUser -- deletePlot
-    deletePlot -- frontendInterface
-    deletePlot .> editDisplay : extends
-
-    frontendUser -- hidePlot
-    hidePlot -- frontendInterface
-    hidePlot .> editDisplay : extends
-
-    frontendUser -- showPlot
-    showPlot -- frontendInterface
-    showPlot .> editDisplay : extends
-
-    frontendUser -- interactPlot
-    interactPlot -- frontendInterface
-    interactPlot .> editDisplay : extends
-
-    
-    frontendUser -- modelConfig
-    modelConfig -- frontendInterface
-
-    frontendUser -- plotConfig
-    plotConfig -- frontendInterface
-
+    frontendUser -- pagination
+    frontendUser -- search
+    frontendUser -- sortCards
+    frontendUser -- undoDelete
+    frontendUser -- darkMode
+    frontendUser -- documentation
+    frontendUser -- minimizeCard
     frontendUser -- addPlot
-    addPlot -- frontendInterface
+    frontendUser -- deletePlot
+    frontendUser -- hidePlotElements
+    frontendUser -- plotConfig
+    frontendUser -- computePlot
+    frontendUser -- editPlot
+    frontendUser -- interactPlot
+    frontendUser -- savePlot
+    frontendUser -- zoom
+    frontendUser -- hover
+    frontendUser -- highlight
+    frontendUser -- displayExecutions
+    frontendUser -- pipelineConfig
+    frontendUser -- multipleConfigures
+    frontendUser -- startExecution
+    frontendUser -- addPipeline
+    frontendUser -- deletePipeline
+    frontendUser -- designPipeline
+    frontendUser -- checkPipeline
+    frontendUser -- editPipeline
+    frontendUser -- revalidate
+    frontendUser -- addDescription
+    frontendUser -- editDescription
 
-    frontendUser -- calculatePlot
+    addPipeline -- API
+    deletePipeline -- API
+    editPipeline -- API
+    startExecution -- API
+    displayExecutions -- API
+    showProgress -- API
+    showError -- API
+    showStatus -- API
+    addPlot -- API
+    deletePlot -- API
+    plotConfig -- API
     calculatePlot -- API
-    calculatePlot -- frontendInterface
-    calculatePlot .> plotConfig : include
-    calculatePlot .> modelConfig : include
 
-    frontendUser -- (save plot)
-    (save plot) -- IOSystem
+    savePlot -- IOSystem
 
-    frontendUser -- (open existing plot)
-    (open existing plot) -- IOSystem
+    documentation -- docSide
 
-    frontendUser -- (view documentation)
-    (view documentation) -- frontendInterface
-    (view documentation) -- docSide
+    (displayExecutions) .> (showStatus) : include
+    (displayExecutions) .> (showProgress) : include
+    (displayExecutions) .> (showError) : include
+    
+    (addPipeline) .> (designPipeline) : include
+    (addPipeline) .> (addDescription) : include
+
+    (zoom) .> (interactPlot) : extends
+    (hover) .>  (interactPlot) : extends
+    (highlight) .> (interactPlot) : extends
+    (hidePlotElements) .> (interactPlot) : extends
+    (addPlot) .> (plotConfig) : include
+    (addPlot) .> (computePlot) : include
+
+    (undoDelete) .> (deletePlot) : extends
+    (undoDelete) .> (deletePipeline) : extends
 }
 @enduml

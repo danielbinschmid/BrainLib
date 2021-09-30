@@ -9,6 +9,12 @@ import * as api from "@/data/api"
  * of the beginNode and endNode
  */
 export class MetaNode extends NamedNode {
+
+    /**
+     * More width because often two columns
+     */
+    public width = 350;
+
     /**
      * Checks if this Node can be removed
      */

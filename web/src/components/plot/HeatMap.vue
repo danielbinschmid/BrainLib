@@ -36,6 +36,9 @@ export default class HeatMap extends Vue {
     @Prop()
     dataFrame!: api.DataFrame;
 
+    /**
+     * Saves all series data in this variable.
+     */
     private allSeriesData: {
         name: string;
         data: { x: string; y: number }[];
@@ -49,6 +52,11 @@ export default class HeatMap extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
+    /**
+     * Getter for the series of data.
+     *
+     * @returns a series of data
+     */
     private get series(): {
         name: string;
         data: { x: string; y: number }[];
@@ -72,6 +80,9 @@ export default class HeatMap extends Vue {
         return {
             chart: {
                 type: "heatmap",
+                animations: {
+                    enabled: false,
+                },
             },
             stroke: {
                 width: 1,
@@ -114,13 +125,14 @@ export default class HeatMap extends Vue {
         };
     }
 
+    
     /**
      * Get the selected x-axis input.
      *
      * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
      */
     private getXAxisInput(): string {
-        let xAxisInput = this.plot.data["x-Axis Metric"];
+        let xAxisInput = this.plot.data["Horizontal"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
         } else {
@@ -134,7 +146,7 @@ export default class HeatMap extends Vue {
      * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
      */
     private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
+        let yAxisInput = this.plot.data["Vertical"];
         if (yAxisInput != undefined) {
             return yAxisInput.toString();
         } else {
@@ -148,7 +160,7 @@ export default class HeatMap extends Vue {
      * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
      */
     private getMetricToCompareInput(): string {
-        let metricToCompareInput = this.plot.data["Metric to Compare"];
+        let metricToCompareInput = this.plot.data["Metric"];
         if (metricToCompareInput != undefined) {
             return metricToCompareInput.toString();
         } else {
@@ -239,7 +251,7 @@ export default class HeatMap extends Vue {
         for (const rows of this.filteredRows) {
             if (rows.keys.entries[this.getYAxisInput()].value == value) {
                 seriesData.push({
-                    x: rows.keys.entries[this.getXAxisInput()].value,
+                    x: String(rows.keys.entries[this.getXAxisInput()].value),
                     y: rows.metrics.entries[this.getMetricToCompareInput()]
                         .value,
                 });

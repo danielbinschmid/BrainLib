@@ -11,6 +11,7 @@
 import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { DataFrame } from "@/data/api";
+import * as form from "./form";
 import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
 
 @Component({
@@ -63,6 +64,9 @@ export default class BarChart extends Vue {
                 zoom: {
                     enabled: true,
                     type: "xy",
+                },
+                animations: {
+                    enabled: false,
                 },
             },
             plotOptions: {
@@ -132,8 +136,8 @@ export default class BarChart extends Vue {
             metrics: DataFrameRow;
         }[] = getRows(
             this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
+            [this.getXAxisInput()],
+            [this.getYAxisInput()],
             this.getRemainderConfigInput()
         );
 
@@ -150,7 +154,7 @@ export default class BarChart extends Vue {
      * @returns the value of the selected x-axis input or "undefined" if x-axis input is undefined
      */
     private getXAxisInput(): string {
-        let xAxisInput = this.plot.data["x-Axis Metric"];
+        let xAxisInput = this.plot.data["x-Axis"];
         if (xAxisInput != undefined) {
             return xAxisInput.toString();
         } else {
@@ -164,7 +168,7 @@ export default class BarChart extends Vue {
      * @returns the value of the selected y-axis input or "undefined" if y-axis input is undefined
      */
     private getYAxisInput(): string {
-        let yAxisInput = this.plot.data["y-Axis Metric"];
+        let yAxisInput = this.plot.data["y-Axis"];
         if (yAxisInput != undefined) {
             return yAxisInput.toString();
         } else {
@@ -172,33 +176,6 @@ export default class BarChart extends Vue {
         }
     }
 
-    /**
-     * Get the selected Metric to Compare input.
-     *
-     * @returns the value of the selected Metric to Compare input or "undefined" if Metric to Compare input is undefined
-     */
-    private getMetricToCompareInput(): string {
-        let metricToCompareInput = this.plot.data["Metric to Compare"];
-        if (metricToCompareInput != undefined) {
-            return metricToCompareInput.toString();
-        } else {
-            return "undefined";
-        }
-    }
-
-    /**
-     * Get the input, which depends on Metric to Compare input.
-     *
-     * @returns the array of the input which depends on Metric to Compare input
-     */
-    private getMetricToCompareDependingInput(): (string | number | boolean)[] {
-        let dependingInput = this.plot.data[this.getMetricToCompareInput()];
-        if (dependingInput != undefined) {
-            return dependingInput;
-        } else {
-            return [];
-        }
-    }
 
     /**
      * Get the data of the remainder config inputs.
@@ -222,8 +199,7 @@ export default class BarChart extends Vue {
         data: (number | null)[];
     }[] {
         const allSeries: { name: string; data: (number | null)[] }[] = [];
-
-        for (let value of this.getMetricToCompareDependingInput()) {
+        for (let value of form.filterDataNoDuplicates(this.getXAxisColumn())) {
             if (value != undefined && value != null && value != "") {
                 allSeries.push(
                     this.addSeries(value.toString(), this.getSeriesData(value))
@@ -232,6 +208,22 @@ export default class BarChart extends Vue {
         }
 
         return allSeries;
+    }
+
+    /**
+     * Get the data frame column of the selected y-axis metric.
+     *
+     * @returns the data frame column of the selected y-axis metric
+     */
+    private getXAxisColumn(): (
+        | string
+        | number
+        | boolean
+        | string[]
+        | number[]
+        | boolean[]
+    )[] {
+        return form.getColumn(this.dataFrame, this.getXAxisInput());
     }
 
     /**
@@ -267,17 +259,17 @@ export default class BarChart extends Vue {
             metrics: DataFrameRow;
         }[] = getRows(
             this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
+            [this.getXAxisInput()],
+            [this.getYAxisInput()],
             this.getRemainderConfigInput()
         );
 
         for (const rows of filteredRows) {
             if (
-                rows.metrics.entries[this.getMetricToCompareInput()].value ==
+                rows.keys.entries[this.getXAxisInput()].value ==
                 value
             ) {
-                seriesData.push(rows.keys.entries[this.getYAxisInput()].value);
+                seriesData.push(rows.metrics.entries[this.getYAxisInput()].value);
             }
         }
 

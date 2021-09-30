@@ -4,7 +4,7 @@
             <v-form v-model="inputValid">
                 <v-text-field
                     v-if="!freeze"
-                    class="ml-5"
+                    class="ml-5 execute-text-field"
                     v-model="id"
                     label="execution id"
                     hint="WARNING: Leading and trailing spaces will be deleted from the input."
@@ -38,8 +38,8 @@
                 </v-text-field>
             </v-form>
         </page-title>
-        <div class="content-wrapper">
-            <div v-if="!detailledView">
+        <div class="content-wrapper px-5">
+            <div v-if="!detailedView">
                 <pipeline-config-overview
                     :noConfigs="noConfigs"
                     :metaNodeIds="metaNodeIds"
@@ -57,9 +57,9 @@
                     @execute="executeMetaPipelineConfigSet"
                 />
             </div>
-            <div v-if="detailledView">
+            <div v-if="detailedView">
                 <detailed-config-view
-                :totalConfigurations="totalConfigurations"
+                    :totalConfigurations="totalConfigurations"
                     :configurationsPerConfig="configurationsPerConfig"
                     :noConfigs="noConfigs"
                     :metaNodeId="currentMetaNodeId"
@@ -95,12 +95,9 @@ import Vue from "vue";
 import { Component, Watch, Prop } from "vue-property-decorator";
 import PipelineConfigOverview from "./PipelineConfigOverview.vue";
 import DetailedConfigView from "./DetailedConfigView.vue";
-import { ConfigType } from "@/data/ConfigData";
 import { ParamValue, MetaNode } from "@/data/ConfigData";
 import { cloneDeep } from "lodash";
 import * as api from "@/data/api";
-import MetaPipelineConfig from "./overviewView/MetaPipelineConfig.vue";
-import MetaNodeConfig from "./detailedMetaNodeView/MetaNodeConfig.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import { fixedEncodeURIComponent, isPipelineExecutionIdAvailable, addExecution } from "@/api";
 
@@ -180,7 +177,7 @@ export default class ConfigureTemplate extends Vue {
     private paramValueTypes: any[] = [];
     private paramValueDefaultValues: any[] = [];
 
-    private detailledView = false;
+    private detailedView = false;
     private noConfigs = 1;
     private configurationsPerConfig: number[] = [0];
     private totalConfigurations = 0;
@@ -210,10 +207,14 @@ export default class ConfigureTemplate extends Vue {
         }
     }
     private get pageTitle(): string {
-        if (this.freeze) {
-            return "Execution config: " + this.$route.params.id;
+        if (this.detailedView) {
+            return "Meta Node: " + this.currentMetaNodeId;
         } else {
-            return "Execute pipeline: " + this.pipelineId;
+            if (this.freeze) {
+                return "Execution config: " + this.$route.params.id;
+            } else {
+                return "Execute pipeline: " + this.pipelineId;
+            }
         }
     }
     initializeParamValuesInfoViaConfigSet(
@@ -230,7 +231,7 @@ export default class ConfigureTemplate extends Vue {
                 if (
                     metaNode.id != config.extendedConfigs[metaNodeIndex].id
                 ) {
-                    console.log("MetaNodeIdIndexError");
+                    this.$notifications.showError("meta node not found");
                 }
                 // iterate though config params of meta node
                 for (let configParam of metaNode.params) {
@@ -478,20 +479,20 @@ export default class ConfigureTemplate extends Vue {
             }
         }
         if (debug) {
-            console.log("WARNING: META NODE ID NOT FOUND");
+            this.$notifications.showError("meta node not found");
         }
         this.noConfigs = noConfigs;
-        this.detailledView = true;
+        this.detailedView = true;
     }
 
     metaNodeClicked(metaNodeIndex: number): void {
         this.currentMetaNodeIndex = metaNodeIndex;
-        this.detailledView = true;
+        this.detailedView = true;
     }
 
     goBack(): void {
-        if (this.detailledView) {
-            this.detailledView = false;
+        if (this.detailedView) {
+            this.detailedView = false;
         } else {
             if (this.freeze) {
                 this.$router.push(`/executions`);
@@ -579,5 +580,9 @@ export default class ConfigureTemplate extends Vue {
     width: 100%;
     flex-grow: 1;
     overflow: auto;
+}
+
+.execute-text-field {
+    min-width: 300px;
 }
 </style>
