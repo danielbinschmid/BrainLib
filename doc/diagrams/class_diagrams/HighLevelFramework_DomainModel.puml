@@ -30,13 +30,13 @@ package configuration {
     + __init__(meta_node: MetaNode, values: dict[str, Any])
   }
 
-  class InstanceMetaPipelineConfig {
+  class InstanceMetaPipelineConfig extends MetaPipelineConfigSetLike {
     + __init__(pipeline: MetaPipeline, node_configs: list[InstanceMetaNodeConfig])
   }
 
   InstanceMetaPipelineConfig x--> "0..* : node_configs" InstanceMetaNodeConfig
 
-  class MetaPipelineConfigSet {
+  class MetaPipelineConfigSet extends MetaPipelineConfigSetLike {
     + __init__(pipeline: MetaPipeline)
     ..
     + create_instances() -> list[InstanceMetaPipelineConfig]
@@ -45,7 +45,7 @@ package configuration {
 
   MetaPipelineConfigSet x--> "0..* : configs" MetaPipelineConfig
 
-  class MetaPipelineConfig {
+  class MetaPipelineConfig extends MetaPipelineConfigSetLike {
     + __init__(pipeline: MetaPipeline, extended_configs: list[MetaNodeConfig])
     ..
     + create_instances() -> list[InstanceMetaPipelineConfig]
@@ -66,6 +66,11 @@ package configuration {
     + values: list[Any]
     --
     + __init__(identifier: str, values: list[Any])
+  }
+
+  abstract MetaPipelineConfigSetLike {
+    ..
+    + to_meta_pipline_config_set() -> MetaPipelineConfigSet
   }
 
 }
