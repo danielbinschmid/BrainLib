@@ -15,64 +15,65 @@ package vsa {
         class VSAConfig implements Serializable {
             + vsa_id: Hashable
             + vector_length: int
-            + force_implementation: Optional[Hashable]
         }
 
         interface VSABase {
             + compile(dsl_function_def: DSLFunctionDef) -> DSLFunction
-            + import_vector(vector: VectorType) -> VectorRef
-            + export_vector(vector_ref: VectorRef) -> VectorType
+            + export_vector(vector_ref: VectorRef) -> Union[TVector, TUnnormalizedVector]
             + delete_vector(vector_ref: VectorRef) -> None
-            + start_profiling(*profilers: List[Hashable]) -> None
-            + end_profiling() -> Dict[Hashable, Any]
         }
 
         abstract class VSA implements Serializable, VSABase {
-            + supported_profilers: List[Hashable]
-            --
-            + __init__(registry: VSAPluginRegistry, config: VSAConfig, data: Optional[VSAData])
+            + __init__(implementations: List[VSAImplementation], config: VSAConfig, dsl_core_function_registry: DSLCoreFunctionRegistry = None, data: Optional[VSAData[TVector, TUnnormalizedVector]] = None)
             ..
-            + create_plugin(config: VSAPluginConfig, data: Optional[VSAPluginData]) -> VSAPlugin
-            ..
-            + __get_state__() -> VSAData
-            + __set_state__(data: VSAData) -> None
+            + supports_function(dsl_function_def: DSLFunctionDef) -> bool
+            + import_vector(vector: TVector, implementation: Optional[VSAImplementation] = None) -> VectorRef
+            + import_unnormalized_vector(vector: TUnnormalizedVector, implementation: Optional[VSAImplementation] = None) -> VectorRef
+            + start_profiling(*profilers: Hashable, implementations: Optional[List[VSAImplementation]] = None) -> None
+            + end_profiling(implementations: Optional[List[VSAImplementation]] = None) -> Dict[VSAImplementation, Dict[Hashable, Any]])
+            + create_plugin(config: VSAPluginConfig) -> VSAPlugin
+            + setstate(state: VSAData[TVector, TUnnormalizedVector]) -> None
+            + getstate() -> VSAData[TVector, TUnnormalizedVector]
         }
 
-        VSA "1 : vsa" <--> "1 : _implementation" VSAImplementation 
+        VSA "1 : vsa" <--> "0..* : implementations" VSAImplementation 
         VSA "0..*" x--> "1 : config" VSAConfig
-        VSA "0..*" x--> "1 : _registry" VSAPluginRegistry
-
-        class VSAImplementationDef implements Serializable {
-            + implementation_id: Hashable
-            + vsa_id: Hashable
-            + is_hardware_supported() -> bool
-            + supports_config(vsa_config: VSAConfig) -> bool
-            + calc_efficiency(vsa_config: VSAConfig) -> float
-            + create_implementation(vsa_config: VSAConfig) -> VSAImplementation
-        }
+        VSAImplementation "0..*" x--> "1 : config" VSAConfig
+        VSA "0..*" x--> "1 : dsl_function_registry" VSAPluginRegistry
 
         class VSAData implements Serializable {
+            + plugins: List[VSAPluginData]
+            + vector_refs: List[Hashable]
+            + vector_datas: Dict[Hashable, TVector]
+            + unnormalized_vector_datas: Dict[Hashable, TUnnormalizedVector]
         }
 
         VSAData "0..*" x--> "1 : config" VSAConfig
 
         abstract class VSAImplementation implements VSABase {
-            + supports_int: bool
-            + supports_float: bool
-            + supports_bool: bool
-            + supported_profilers: List[Hashable]
+            + supports_int: bool = False  
+            + supports_float: bool = False
+            + supports_bool: bool = False
+            + supported_profilers: List[Hashable]  
+            + plugin_implementations: Dict[Hashable, VSAPluginImplementation]    
             --
             + __init__(config: VSAConfig)
             ..
-            + {abstract} supports_function(function: Type[DSLFunctionDef]) -> bool
-            + {abstract} supports_plugin(plugin_: VSAPluginDef) -> bool
-            + {abstract} create_plugin(config: VSAPluginConfig) -> VSAPlugin
+            + create_implementation(vsa_config: VSAConfig) -> VSAImplementation
+            + next_vector_ref(unnormalized: bool) -> InternalVectorRef
         }
 
         class VectorRef implements Serializable  {
             + id: Hashable
+            + unnormalized: bool
         }
-    
+
+        class InternalVectorRef implements VectorRef {
+            + update_counter: int = 0
+            + owning_implementation: VSAImplementation
+            + reference_counter: int = 0
+        }
+
     }
 
     package "vsa plugin" {
@@ -198,14 +199,14 @@ package DSL {
 
     class ArrayType extends DSLType {
         + types: DSLType
-        + ArrayType(dsl_type: DSLType)
+        + __init__(dsl_type: DSLType)
         ..operator overloads..
         + __eq__(other: Any) -> bool
     }
 
     class TupleType extends DSLType {
         + types: List[DSLType]
-        + ArrayType(*dsl_types: List[DSLType])
+        + __init__(*dsl_types: List[DSLType])
         ..operator overloads..
         + __eq__(other: Any) -> bool
     }
@@ -354,27 +355,27 @@ package DSL {
         }
 
         class Bundle extends DSLFunctionDef {
-            + Bundle(new_vector: bool = False, normalize: bool = True)
+            + __init__(new_vector: bool = False, normalize: bool = True)
         }
 
         class Bind extends DSLFunctionDef {
-            + Bind(new_vector: bool = False, normalize: bool = True)
+            + __init__(new_vector: bool = False, normalize: bool = True)
         }
 
         class Unpermutate extends DSLFunctionDef {
-            + Unpermutate(new_vector: bool = False, permutation: Optional[List[int]] = None)
+            + __init__(new_vector: bool = False, permutation: Optional[List[int]] = None)
         }
 
         class Unbundle extends DSLFunctionDef {
-            + Unbundle(new_vector: bool = False, normalize: bool = True)
+            + __init__(new_vector: bool = False, normalize: bool = True)
         }
 
         class Unbind extends DSLFunctionDef {
-            + Unbind(new_vector: bool = False, normalize: bool = True)
+            + __init__(new_vector: bool = False, normalize: bool = True)
         }
 
         class Normalize extends DSLFunctionDef {
-            + Normalize(new_vector: bool = False)
+            + __init__(new_vector: bool = False)
         }
 
         class CalcSimilarity extends DSLFunctionDef {
@@ -398,39 +399,39 @@ package DSL {
     package "core functions" {
 
         class Ident extends DSLCoreFunctionDef {
-            + Ident()
+            + __init__()
         }
 
         class Perm extends DSLCoreFunctionDef {
-            + Perm(permutation: Optional[List[int]] = None)
+            + __init__(permutation: Optional[List[int]] = None)
         }
 
         class Foreach extends DSLCoreFunctionDef {
-            + Foreach(map_function: DSLFunctionDef, parallel: bool = False)
+            + __init__(map_function: DSLFunctionDef, parallel: bool = False)
         }
 
         class If extends DSLCoreFunctionDef {
-            + If(condition_function, if_function: DSLFunctionDef, else_function: DSLFunctionDef)
+            + __init__(condition_function: Callable, if_function: DSLFunctionDef, else_function: DSLFunctionDef)
         }
 
         class Seq extends DSLCoreFunctionDef {
-            + Seq(*inner_dsl_function_defs: DSLFunctionDef)
+            + __init__(*inner_dsl_function_defs: DSLFunctionDef)
         }
 
         class ComposeTuple extends DSLCoreFunctionDef {
-            + ComposeTuple(*inner_dsl_function_defs: DSLFunctionDef)
+            + __init__(*inner_dsl_function_defs: DSLFunctionDef)
         }
 
         class ComposeArray extends DSLCoreFunctionDef {
-            + ComposeArray(*inner_dsl_function_defs: DSLFunctionDef)
+            + __init__(*inner_dsl_function_defs: DSLFunctionDef)
         }
 
         class Const extends DSLCoreFunctionDef {
-            + Const(value: Optional[PythonDSLType] = None)
+            + __init__(value: Optional[PythonDSLType] = None)
         }
 
         class PythonFunction extends DSLCoreFunctionDef {
-            + PythonFunction(python_function: Callable[..., PythonDSLType], io_configuration: Tuple[DSLType, DSLType])
+            + __init__(python_function: Callable[..., PythonDSLType], io_configuration: Tuple[DSLType, DSLType])
         }
     
     }
