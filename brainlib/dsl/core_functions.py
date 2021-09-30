@@ -540,7 +540,7 @@ class If(DSLCoreFunctionDef):
 
     def __init__(
         self,
-        condition_function,
+        condition_function: Callable,
         if_function: DSLFunctionDef,
         else_function: DSLFunctionDef,
         input_argument: Optional[DSLFunctionDef] = None,

@@ -172,6 +172,8 @@ package DSL {
     
     class DSLType implements Serializable {
         + is_subtype_of(other: DSLType) -> bool
+        ..operator overloads..
+        + __eq__(other: Any) -> bool
     }
 
     class FloatType extends DSLType {
@@ -197,11 +199,15 @@ package DSL {
     class ArrayType extends DSLType {
         + types: DSLType
         + ArrayType(dsl_type: DSLType)
+        ..operator overloads..
+        + __eq__(other: Any) -> bool
     }
 
     class TupleType extends DSLType {
         + types: List[DSLType]
         + ArrayType(*dsl_types: List[DSLType])
+        ..operator overloads..
+        + __eq__(other: Any) -> bool
     }
 
     class VoidType extends DSLType {
@@ -209,30 +215,36 @@ package DSL {
     }
 
     class DSLFunctionDef implements Serializable {
-        # _io_configurations: List[tuple[DSLType, DSLType]]
-        # _active_io_configuration: tuple[DSLType, DSLType]
+        # io_configurations: List[Tuple[DSLType, DSLType]]
+        # input_argument: Optional[DSLFunctionDef]
+        # inner_dsl_function_defs: Optional[List[DSLFunctionDef]]
+        # active_io_configuration: Optional[Tuple[DSLType, DSLType]]
+        postponed_methods: List[Tuple[Callable, Tuple]]
         --
-        + is_implementation_supported(implementation: VSAImplementation) -> bool
+        + check_composition(input_argument: Optional[DSLFunctionDef]) -> None
         + with_input(input_type: DSLType) -> DSLFunctionDef
+        + traverse_to_inner() -> DSLFunctionDef
+        + to_atomic_dsl_function_def() -> DSLFunctionDef
         ..operator overloads..
-        + __add__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __radd__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __sub__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __rsub__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __mul__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __rmul__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __truediv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __rtruediv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __floordiv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __rfloordiv__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __lt__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __le__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __gt__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __ge__(other: Union[int, float, DSLFunctionDef]) -> DSLFunctionDef
-        + __eq__(other: Any) -> DSLFunctionDef
-        + __ne__(other: Any) -> DSLFunctionDef
-        + __index__(indices: List[int]) -> DSLFunctionDef
-        + __rshift__(other: DSLFunctionDef) -> DSLFunctionDef
+        + __getitem__(key: Optional[Union[Tuple[int], int]]) -> DSLFunctionDef
+        + __getslice__(lower_bound: int, upper_bound: int) -> DSLFunctionDef
+        + __add__(other: DSLFunctionDef) -> Add
+        + __sub__(other: DSLFunctionDef) -> Sub
+        + __mul__(other: DSLFunctionDef) -> Mul
+        + __truediv__(other: DSLFunctionDef) -> TrueDiv
+        + __floordiv__(other: DSLFunctionDef) -> FloorDiv
+        + __and__(other: DSLFunctionDef) -> And
+        + __or__(other: DSLFunctionDef) -> Or
+        + __xor__(other: DSLFunctionDef) -> Xor
+        + __invert__() -> Not:
+        + __lt__(other: DSLFunctionDef) -> LesserThan
+        + __le__(other: DSLFunctionDef) -> LesserEquals
+        + __gt__(other: DSLFunctionDef) -> GreaterThan
+        + __ge__(other: DSLFunctionDef) -> GreaterEquals
+    }
+
+    class DSLCoreFunctionDef extends DSLFunctionDef {
+        + compile(dsl_function: DSLFunction, inner_dsl_functions: Optional[List[DSLFunction]] = None) -> DSLFunction
     }
 
     class DSLFunction {
@@ -245,91 +257,91 @@ package DSL {
 
     package "math functions" {
 
-        class Add extends DSLFunctionDef {
+        class Add extends DSLCoreFunctionDef {
             
         }
 
-        class Sub extends DSLFunctionDef {
+        class Sub extends DSLCoreFunctionDef {
 
         }
 
-        class Mul extends DSLFunctionDef {
+        class Mul extends DSLCoreFunctionDef {
 
         }
 
-        class TrueDiv extends DSLFunctionDef {
+        class TrueDiv extends DSLCoreFunctionDef {
 
         }
 
-        class FloorDiv extends DSLFunctionDef {
+        class FloorDiv extends DSLCoreFunctionDef {
 
         }
 
-        class And extends DSLFunctionDef {
+        class And extends DSLCoreFunctionDef {
 
         }
 
-        class Or extends DSLFunctionDef {
+        class Or extends DSLCoreFunctionDef {
 
         }
 
-        class Xor extends DSLFunctionDef {
+        class Xor extends DSLCoreFunctionDef {
 
         }
 
-        class Not extends DSLFunctionDef {
+        class Not extends DSLCoreFunctionDef {
 
         }
 
-        class LesserThan extends DSLFunctionDef {
+        class LesserThan extends DSLCoreFunctionDef {
 
         }
 
-        class LesserEquals extends DSLFunctionDef {
+        class LesserEquals extends DSLCoreFunctionDef {
 
         }
 
-        class GreaterThan extends DSLFunctionDef {
+        class GreaterThan extends DSLCoreFunctionDef {
 
         }
 
-        class GreaterEquals extends DSLFunctionDef {
+        class GreaterEquals extends DSLCoreFunctionDef {
 
         }
 
-        class Equals extends DSLFunctionDef {
+        class Equals extends DSLCoreFunctionDef {
 
         }
 
-        class Min extends DSLFunctionDef {
+        class Min extends DSLCoreFunctionDef {
 
         }
 
-        class Max extends DSLFunctionDef {
+        class Max extends DSLCoreFunctionDef {
 
         }
 
-        class Sqrt extends DSLFunctionDef {
+        class Sqrt extends DSLCoreFunctionDef {
 
         }
 
-        class Sin extends DSLFunctionDef {
+        class Sin extends DSLCoreFunctionDef {
 
         }
 
-        class Cos extends DSLFunctionDef {
+        class Cos extends DSLCoreFunctionDef {
 
         }
 
-        class Floor extends DSLFunctionDef {
+        class Floor extends DSLCoreFunctionDef {
 
         }
 
-        class Ceil extends DSLFunctionDef {
+        class Ceil extends DSLCoreFunctionDef {
 
         }
 
-        class Round extends DSLFunctionDef {
+        class Round extends DSLCoreFunctionDef {
 
         }
 
@@ -350,15 +362,15 @@ package DSL {
         }
 
         class Unpermutate extends DSLFunctionDef {
-            + Permutate(new_vector: bool = False, permutation: Optional[List[int]] = None)
+            + Unpermutate(new_vector: bool = False, permutation: Optional[List[int]] = None)
         }
 
         class Unbundle extends DSLFunctionDef {
-            + Bundle(new_vector: bool = False, normalize: bool = True)
+            + Unbundle(new_vector: bool = False, normalize: bool = True)
         }
 
         class Unbind extends DSLFunctionDef {
-            + Bind(new_vector: bool = False, normalize: bool = True)
+            + Unbind(new_vector: bool = False, normalize: bool = True)
         }
 
         class Normalize extends DSLFunctionDef {
@@ -385,49 +397,40 @@ package DSL {
 
     package "core functions" {
 
-        class Ident extends DSLFunctionDef {
-            + Ident(types: DSLType)
+        class Ident extends DSLCoreFunctionDef {
+            + Ident()
         }
 
-        class Perm extends DSLFunctionDef {
-            + Perm(indices: List[int])
-            + indices_to_delete : List[int]
+        class Perm extends DSLCoreFunctionDef {
+            + Perm(permutation: Optional[List[int]] = None)
         }
 
-        class Substitution extends DSLFunctionDef {
-            + Substitution(outer: DSLFunctionDef, inner: DSLFunctionDef)
+        class Foreach extends DSLCoreFunctionDef {
+            + Foreach(map_function: DSLFunctionDef, parallel: bool = False)
         }
 
-        class Foreach extends DSLFunctionDef {
-            + Foreach(function: DSLFunctionDef, parallel: bool = False)
+        class If extends DSLCoreFunctionDef {
+            + If(condition_function, if_function: DSLFunctionDef, else_function: DSLFunctionDef)
         }
 
-        class If extends DSLFunctionDef {
-            + If(condition: DSLFunctionDef, if_function: DSLFunctionDef, else_function: Optional[DSLFunctionDef])
+        class Seq extends DSLCoreFunctionDef {
+            + Seq(*inner_dsl_function_defs: DSLFunctionDef)
         }
 
-        class Seq extends DSLFunctionDef {
-            + Seq(*functions: List[DSLFunctionDef])
+        class ComposeTuple extends DSLCoreFunctionDef {
+            + ComposeTuple(*inner_dsl_function_defs: DSLFunctionDef)
         }
 
-        class ComposeTuple extends DSLFunctionDef {
-            + ComposeTuple(*function: List[DSLFunctionDef])
+        class ComposeArray extends DSLCoreFunctionDef {
+            + ComposeArray(*inner_dsl_function_defs: DSLFunctionDef)
         }
 
-        class ComposeArray extends DSLFunctionDef {
-            + ComposeArray(*function: List[DSLFunctionDef])
+        class Const extends DSLCoreFunctionDef {
+            + Const(value: Optional[PythonDSLType] = None)
         }
 
-        class TupleToArray extends DSLFunctionDef {
-            + TupleToArray()
-        }
-
-        class Const extends DSLFunctionDef {
-            + Const(value: Any)
-        }
-
-        class PythonFunction extends DSLFunctionDef {
-            + PythonFunction(function: Callable[[Any], Any], input_type: DSLType, output_type: DSLType)
+        class PythonFunction extends DSLCoreFunctionDef {
+            + PythonFunction(python_function: Callable[..., PythonDSLType], io_configuration: Tuple[DSLType, DSLType])
         }
     
     }
