@@ -13,8 +13,8 @@ package vsa {
     package "core vsa" {
 
         class VSAConfig implements Serializable {
-            + vsa_id: Hashable
-            + vector_length: int
+            # vsa_id: Hashable
+            # vector_length: int
         }
 
         interface VSABase {
@@ -39,23 +39,22 @@ package vsa {
         VSA "1 : vsa" <--> "0..* : implementations" VSAImplementation 
         VSA "0..*" x--> "1 : config" VSAConfig
         VSAImplementation "0..*" x--> "1 : config" VSAConfig
-        VSA "0..*" x--> "1 : dsl_function_registry" VSAPluginRegistry
 
         class VSAData implements Serializable {
-            + plugins: List[VSAPluginData]
-            + vector_refs: List[Hashable]
-            + vector_datas: Dict[Hashable, TVector]
-            + unnormalized_vector_datas: Dict[Hashable, TUnnormalizedVector]
+            # plugins: List[VSAPluginData]
+            # vector_refs: List[Hashable]
+            # vector_datas: Dict[Hashable, TVector]
+            # unnormalized_vector_datas: Dict[Hashable, TUnnormalizedVector]
         }
 
         VSAData "0..*" x--> "1 : config" VSAConfig
 
         abstract class VSAImplementation implements VSABase {
-            + supports_int: bool = False  
-            + supports_float: bool = False
-            + supports_bool: bool = False
-            + supported_profilers: List[Hashable]  
-            + plugin_implementations: Dict[Hashable, VSAPluginImplementation]    
+            # supports_int: bool = False  
+            # supports_float: bool = False
+            # supports_bool: bool = False
+            # supported_profilers: List[Hashable]  
+            # plugin_implementations: Dict[Hashable, VSAPluginImplementation]    
             --
             + __init__(config: VSAConfig)
             ..
@@ -64,14 +63,30 @@ package vsa {
         }
 
         class VectorRef implements Serializable  {
-            + id: Hashable
-            + unnormalized: bool
+            # id: Hashable
+            # unnormalized: bool
         }
 
         class InternalVectorRef implements VectorRef {
-            + update_counter: int = 0
-            + owning_implementation: VSAImplementation
-            + reference_counter: int = 0
+            # update_counter: int = 0
+            # owning_implementation: VSAImplementation
+            # reference_counter: int = 0
+        }
+
+        class DSLCoreFunctionRegistry {
+            # registered_dsl_functions: Dict[Type[DSLFunctionDef], List[_ImplementationElement]]
+            --
+            + register(dsl_function_def_type: Type[DSLFunctionDef], supports_dsl_function_def: Callable[[DSLFunctionDef], bool], compilation_function: Callable[[DSLFunctionDef, List[DSLFunction]], DSLFunction]) -> None
+            + compile(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef, inner_dsl_functions: Optional[List[DSLFunction]] = None) -> DSLFunction)
+            + supports_function(dsl_function_def: DSLFunctionDef) -> bool
+        }
+
+        DSLFunctionRegistry "1" <--> "1 : dsl_core_function_registry" DSLCoreFunctionRegistry
+        DSLFunctionRegistry "1 : dsl_function_registry" <--> "1 : vsa" VSA
+
+        class DSLFunctionRegistry {
+            + compile(dsl_function_def: DSLFunctionDef) -> DSLFunction
+            + supports_function(dsl_function_def: DSLFunctionDef) -> bool
         }
 
     }
@@ -79,60 +94,96 @@ package vsa {
     package "vsa plugin" {
 
         class VSAPluginDef implements Serializable {
-            + plugin_id: Hashable
-            + implementation_id: Hashable
-            + is_hardware_supported() -> bool
-            + supports_config(config: VSAPluginConfig) -> bool
-            + calc_efficiency(config: VSAPluginConfig, vsa: VSA) -> float
-            + create_plugin(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
+            # id: Hashable
+        }
+
+        abstract class VSAPluginImplementation {
+            --
+            + setstate(state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]) -> None
+            + getstate() -> VSAPluginData
+            + get_vectors() -> List[InternalVectorRef]
+            + get_plugin() -> VSAPlugin
         }
 
         class VSAPluginConfig implements Serializable {
-            + plugin_id: Hashable
-            + force_implementation: Optional[Hashable]
+            # plugin_id: Hashable
         }
 
         abstract class VSAPlugin {
-            + {abstract} __get_state__() -> VSAPluginData
-            + {abstract} __set_state__(data: VSAPluginData) -> None
+            # id: Hashable
         }
 
-        VSAPlugin "0..* : plugins" <--> "1 : vsa" VSA 
         VSAPlugin "0..*" x--> "1 : config" VSAPluginConfig
 
-
         class VSAPluginData implements Serializable {
-
+            # id: Hashable
         }
 
         VSAPluginData "0..*" x--> "1 : config" VSAPluginConfig
         VSAData "0..1" x--> "0..* : plugins" VSAPluginData
 
+        class PluginDSLFunctionDef {
+        }
+
+        VSAPlugin "0..*" x--> "1 : plugin" PluginDSLFunctionDef
+
+    }
+
+    package "store" {
+        abstract class Store {
+            --
+            + all_entries(input_argument: Optional[DSLFunctionDef] = None) -> DSLFunctionDef
+            + get_entry(input_argument: Optional[DSLFunctionDef] = None) -> DSLFunctionDef
+            + set_entry(input_argument: Optional[DSLFunctionDef] = None) -> DSLFunctionDef
+            + remove_entry(input_argument: Optional[DSLFunctionDef] = None) -> DSLFunctionDef
+        }
+
+        abstract class StoreImplementation<T> {
+            --
+            + get_key_vectors() -> Iterable[InternalVectorRef]
+            + handle_all_entries() -> List[T]
+            + handle_get_entry(key: InternalVectorRef) -> T
+            + handle_set_entry(entry: T) -> T
+            + handle_remove_entry(key: InternalVectorRef) -> T
+        }
     }
 
     package "associative stores" {
 
-        abstract class AssociativeStore extends VSAPlugin {
-            + all_vectors() -> DSLFunctionDef
-            + get_vector() -> DSLFunctionDef
-            + remove() -> DSLFunctionDef
+        class AutoassocitiveStore extends Store {
         }
 
-        class AutoAssocitiveStore extends AssociativeStore  {
-            + set_vector() -> DSLFunctionDef
+        class AssociativeStoreImplementation extends StoreImplementation {
+            # data: Set[InternalVectorRef]
+            --
+            + setstate(state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]) -> None
+            + getstate() -> VSAPluginData
+            + get_vectors() -> List[InternalVectorRef]
+            + get_plugin() -> VSAPlugin
         }
 
-        class HeteroAssociativeStore extends AssociativeStore  {
-            + all_entries() -> DSLFunctionDef
-            + set_vector() -> DSLFunctionDef
+        class AutoassociativeStoreConfig extends VSAPluginConfig{
+        }
+
+        class AutoassociativeStoreData extends VSAPluginData{
+        }
+
+        abstract class HeteroassociativeStore extends Store  {
         }
         
-        class AutoAssocitiveStoreData extends VSAPluginData {
-            + vectors: List[tuple[VectorRef, VectorType]]
+        class HeteroassociativeStoreImplementation extends StoreImplementation {
+            # data: Dict[InternalVectorRef, InternalVectorRef]
+            --
+            + setstate(state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]) -> None
+            + getstate() -> VSAPluginData
+            + get_vectors() -> List[InternalVectorRef]
+            + get_plugin() -> VSAPlugin
         }
 
-        class HeteroAssociativeStoreData extends VSAPluginData {
-            + entries: List[tuple[tuple[VectorRef, VectorType], tuple[VectorRef, VectorType]]]
+        class HeteroassociativeStoreConfig extends VSAPluginConfig{
+        }
+
+        class HeteroassociativeStoreData extends VSAPluginData{
         }
     
     }
@@ -140,31 +191,25 @@ package vsa {
     package "general store" {
 
         class GeneralStoreConfig extends VSAPluginConfig {
-            + value_type: DSLType
+            # value_type: DSLType
         }
 
-        class GeneralStore extends VSAPlugin {
-            + all_entries() -> DSLFunctionDef
-            + set_value() -> DSLFunctionDef
-            + get_value() -> DSLFunctionDef
-            + remove() -> DSLFunctionDef
+        abstract class GeneralStore extends Store {
+        }
+
+        class GeneralStoreImplementation extends StoreImplementation {
+            # data: Dict[InternalVectorRef, Any]
+            --
+            + setstate(state: VSAPluginData, vector_refs: Dict[Hashable, InternalVectorRef]) -> None
+            + getstate() -> VSAPluginData
+            + get_vectors() -> List[InternalVectorRef]
+            + get_plugin() -> VSAPlugin
         }
 
         class GeneralStoreData extends VSAPluginData {
-            + entries: List[tuple[tuple[VectorRef, VectorType], Any]]
+            # data: Dict[Hashable, Any]
         }
 
-    }
-
-    class VSAPluginRegistry implements Serializable {
-        + implementation_defs : Dict[Hashable, VSAImplementationDef]
-        + implementation_defs_per_vsa : Dict[Hashable, List[VSAImplementationDef]]
-        + plugin_defs : Dict[Hashable, VSAPluginDef]
-        + plugin_defs_per_plugin : Dict[Hashable, List[VSAPluginDef]]
-        + register_implementation(implementation_def: VSAImplementationDef) -> None
-        + register_plugin(plugin_def: VSAPluginDef) -> None
-        + create_implementation(config: VSAConfig, vsa: VSA) -> VSAImplementation
-        + create_plugin(config: VSAPluginConfig, vsa: VSA) -> VSAPlugin
     }
 
 }
@@ -198,14 +243,14 @@ package DSL {
     }
 
     class ArrayType extends DSLType {
-        + types: DSLType
+        # types: DSLType
         + __init__(dsl_type: DSLType)
         ..operator overloads..
         + __eq__(other: Any) -> bool
     }
 
     class TupleType extends DSLType {
-        + types: List[DSLType]
+        # types: List[DSLType]
         + __init__(*dsl_types: List[DSLType])
         ..operator overloads..
         + __eq__(other: Any) -> bool
@@ -220,7 +265,7 @@ package DSL {
         # input_argument: Optional[DSLFunctionDef]
         # inner_dsl_function_defs: Optional[List[DSLFunctionDef]]
         # active_io_configuration: Optional[Tuple[DSLType, DSLType]]
-        postponed_methods: List[Tuple[Callable, Tuple]]
+        # postponed_methods: List[Tuple[Callable, Tuple]]
         --
         + check_composition(input_argument: Optional[DSLFunctionDef]) -> None
         + with_input(input_type: DSLType) -> DSLFunctionDef
