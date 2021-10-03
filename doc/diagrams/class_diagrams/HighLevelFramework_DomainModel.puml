@@ -76,207 +76,341 @@ package configuration {
 }
 
 
+package execution {
+
+  class ExecutionInput {
+    + inputs: dict[str, Any]
+    + merge_states: dict[str, MergeState]
+  }
+
+  abstract ExecutorBasis {
+    + config_node_lookup: dict[Node, InstanceMetaNodeConfig]
+    ..
+    + __init__(pipeline: ParsedPipeline, meta_pipeline: MetaPipeline, pipeline_config: InstanceMetaPipelineConfig, config: Config)
+    + {abstract} execute_task(task: Task, input_parameter: dict[str, Any]) -> Any
+    + {abstract} get_task_result(task_to_execute: dict[Any, ExecutionNode]) -> Tuple[Any, Dict[str, Any], Optional[str], List[KeyResultMapping]]
+    --
+    + get_task_internal(node: Node, inputs: dict[str, Any], config_node_lookup: dict[Node, InstanceMetaNodeConfig]) -> Any
+    + execute() -> MetaPipelineResults
+  }
+
+  class RayExecutor implements ExecutorBasis {
+
+  }
+
+  class MultiprocessingExecutor implements ExecutorBasis {
+
+  }
+
+  class BaseExecutor implements ExecutorBasis {
+
+  }
+
+  class MergeState {
+    + required_inputs: int
+    + exisiting_inputs: int
+  }
+
+  class RayPipelineExecutor implements PipelineExecutor {
+    + {static} shutdown() -> None
+  }
+
+  class MultiprocessingPipelineExecutor implements PipelineExecutor {
+
+  }
+
+  class BasePipelineExecutor implements PipelineExecutor {
+
+  }
+
+  class TaskRun {
+    + task: Task
+    + inputs: dict[str, Any]
+    --
+    + __init__(task: Task, inputs: dict[str, Any])
+    + run() -> Tuple[dict[str, Any], Optional[str], List[KeyResultMapping]]
+  }
+
+  class PipelineExecution {
+    + id: str
+    + result: Optional[MetaPipelineRestults]
+    + config_set: MetaPipelineConfigSet
+    + prefixes: bool
+    + failure_message: Optional[str]
+    + total_sub_executions: int
+    + finished_sub_executions: int
+  }
+
+  enum PipelineExecutionStatus {
+    PENDING
+    RUNNING
+    PAUSED
+    FAILED
+    SUCCESS
+  }
+
+  abstract PipelineExecutor {
+    + {abstract} execute_pipeline(config: InstanceMetaPipelineConfig)
+  }
+
+  class ExecutionNode {
+    + node: Node
+    + pipeline_execution: _PipelineExecution
+    + finshed: bool
+    + input: dict[InputAdapter, ExecutionInput]
+    ..
+    + __init__(node: Node, pipeline_execution: _PipelineExecution, executor: ExecutorBasis, inputs: Optional[dict[InputAdapter, ExecutionInput]])
+    + update_with_input(value: Any, prop: InputProperty, input_count: Optional[int], index: Optional[int]) -> None
+    + execute_if_possible(adapter: Optional[InputAdapter]) -> Optional[Any]
+    + copy(new_pipeline_execution: _PipelineExecution) -> ExecutionNode
+  }
+
+  MergeState "0...*: merge_states" x-> "1" ExecutionInput
+}
+
+
 package profiling {
 
   class MetaPipelineResults{
     + pipeline: MetaPipeline
     + results: set[KeyResultMapping]
-    + metrics: dict[str, str]
     --
-    + __init__(pipeline: MetaPipeline)
+    + __init__(pipeline: MetaPipeline, results: list[KeyResultMapping], type_checking: bool, interfere_types: bool)
     ..
-    + to_dict(prefixes: bool = False): -> OrderedDict[str, List[Optional[Any]]]
+    + to_list(prefixes: bool) -> list[dict[str, Optional[Any]]]
     + to_pandas_data_frame(prefixes: bool = False) -> DataFrame
-    + add_key_result_mapping(key_to_result: KeyToResult) -> None 
   }
   
   MetaPipelineResults "1" --> "0..*: results" KeyResultMapping
   
-  
   class KeyResultMapping{
-    + keys: list[Key]
-    + result: Result
+    + keys: list[ResultEntry]
+    + result: ResultEntry
     --
-    + __init__(keys: list[Key], result: Result)
+    + __init__(keys: list[ResultEntry], result: ResultEntry)
   }
-  
-  KeyResultMapping "0..*" --> "1..*: keys" Key
-  
+    
   class KeyGenerator {
-    + local_key_schema: List[str]
-    + config_key_template: List[str]
+    + config_keys: list[ResultEntry]
     --
     + __init__(self, pipeline: pipeline_meta_pipeline.MetaPipeline)
     .. 
-    + to_global_key(self, config: InstanceMetaPipelineConfig, meta_node: MetaNode) -> List[Key]
-    + to_final_key(self, global_key: List[Key], local_key: List[Key], metric: str) -> List[Key]
-    + to_local_key(self, local_keys: List[Key]) -> List[Key]
-    + register_local_keys(self, new_local_keys: Set[str]) -> None
-    + unify_keys(self, key_result_mappings: List[KeyResultMapping], prefixes: bool = False) -> List[KeyResultMapping]
+    + to_global_mapping(key_result_mapping: KeyResultMapping, meta_node: MetaNode) -> KeyResultMapping
   }
-  
-  class Key {
+
+  class ResultEntry {
     + identifier: str
-    + value: str
+    + prefix: Optional[str]
+    + value: Optional[Any]
+    + var_type: Optional[Type]
     --
-    + __init__(id: str, value: str)
+    + __init__(identifier: str, prefix: Optional[str], value: Optional[Any], var_type: Optional[Type])
+    ..
+    + full_identifier(prefixes: bool) -> str
   }
 
-  Result "1: result" <-- "0..* " KeyResultMapping 
-  
+  KeyResultMapping "1" --> "0...*: keys" ResultEntry
+  KeyGenerator "1" --> "0...*: config_keys" ResultEntry 
 
-  class Result {
-    + metric: str
-    + result: Any
+  class Param {
+    + value: Optional[Any]
+    + var_type: Optional[Type]
     --
-    + __init__(metric: str, result: Any)
+    + __init__(value: Optional[Any], var_type: Optional[Any])
+  }  
+
+  abstract ResultAcceptor {
+    --
+    + {abstract} with_key(**keys: Untion[Any, Param]) -> ResultAcceptor
+    + {abstract} add_result(**results: Union[Any, Param]) -> None
   }
-  
+
+  class BaseResultAcceptor implements ResultAcceptor {
+    + results: list[KeyResultMapping]
+    --
+    + add_key_result_mapping(key_result_mapping: KeyResultMapping) -> None
+  }
 }
 
 package pipeline {
+
+  enum ConnectionType {
+    NO_SPLIT
+    SPLIT
+    MERGE
+  }
     
-    class Variable {
-        + identifier: str,
-        + type: Type
-        --
-        + __init__(identifier: str, type: Type)
-    }
-    Variable "1: variable" <--x "0..*" ConfigParam
-  
-    interface Adapter<PropertyType> {
-        + properties: list[PropertyType]
-        --
-        + __init__(properties: list[PropertyType])
-    }
-    Adapter "1" --> "0..*: connections" Connection
-    class InputAdapter implements Adapter {
-    }
-
-    class OutputAdapter implements Adapter {
-      + case: Optional[str]
-    }
-
-    class Connection {
-        + type: Enum{NoSplit, Merge, Split}
-        --
-        + __init__(input_property: InputProperty, output_property: OutputProperty)
-    }
-
-    Connection --> "1 : input_property" InputProperty
-
-    Connection --> "1 : output_property" OutputProperty
-
-    interface NodeSchema {
-      + __init__(self, id_: str, output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None, input_variables: Optional[Dict[str, Type]] = None)
-
-      + create_task(node: Node) -> Task
-    }
-
-    NodeSchema --> "0..* - input_variables" Variable
-    NodeSchema --> "0..* - output_variables" Variable
-    
-    class ConfigNodeSchema implements NodeSchema{
-      + __init__(self, output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None, input_variables: Optional[Dict[str, Type]] = None)
-      + create_task(self, node: pipeline_node.Node) -> ConfigTask:
-    }
-
-    class NodeSchemaFromTask implements NodeSchema {
-      + task_class: Type[TaskExtended]
-      + __init__(self, task_class: Type[pipeline_task.TaskExtended]):
-    }
-
-    class ConfigTask implements Task {
-      + config: InstanceMetaNodeConfig = None
-      + __init__(self, node: pipeline_node.Node):
-      + run(self, inputs: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str], List[KeyResultMapping]]:
-    }
-
-    abstract class TaskExtended implements Task { 
-      + input_variables: Dict[str, Type] = None
-      + output_variables: Dict[Optional[str], Dict[str, Type]] = None
-      + schema_name: Optional[str] = None
-      + __init__(self, node: Node)
-      + def get_node_schema(cls) -> NodeSchema
-    }
-
-    class TaskFromFunc extends TaskExtended{
-      + input_variables: Dict[str, Type]
-      + output_variables: Dict[Optional[str], Dict[str, Any]]
-      + input_names: List[str]
-      + output_names: List[str]
-      + schema_name = func.__name__
-    }
-
-    class Node {
-        + __init__(schema: NodeSchema)
-        + create_input_adapter() -> InputAdapter
-    }
-  
-    Node "0..*" --> "1 - schema" NodeSchema
-    Node "1" <--x "0..*" Task
-    Node "1: node" <--> "0..* - output_adapters" OutputAdapter
-    Node "1: node" <--> "0..* - input_adapters" InputAdapter
-    
-    
-    class MetaPipeline {
-      + meta_nodes: list[MetaNode]
-      + name_id: str
+  class Variable {
+      + identifier: str,
+      + var_type: Type
       --
-      + __init__(name_id: str, meta_nodes: list[MetaNode])
-    }
-
-    MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
-    MetaPipeline "1 : pipeline" <--> "1 : config_schema" MetaPipelineConfigSchema
-    MetaPipeline "1: pipeline" <-- "1" MetaPipelineResults
-    MetaPipeline "1" <-- KeyGenerator
-    MetaPipeline "1 : pipeline" <--x InstanceMetaPipelineConfig
-    MetaPipeline "1" <--x  MetaPipelineConfigSet
-    MetaPipeline "1" <--x  MetaPipelineConfig
-    MetaPipeline "1" <--> "0..*: results" KeyResultMapping
-    
-    
-    interface Task {
-      + __init__(node: Node, result_acceptor: ResultAcceptor)
+      + __init__(identifier: str, var_type: Type)
+  }
+  
+  Variable "1: variable" <--x "0..*" ConfigParam
+  
+  interface Adapter<PropertyType> {
+      + properties: list[PropertyType]
+      --
+      + __init__(properties: list[PropertyType])
+  }
+  
+  Adapter ..|> Positionable
+  '^interface doesn't allow the "implements"arrow so this is the resolving hack^
+  Adapter "1" --> "0..*: connections" Connection
+  Adapter x-> "1: node" Node
+  
+  class InputAdapter implements Adapter {
+  }
+  
+  class OutputAdapter implements Adapter {
+    + case: Optional[str]
+  }
+  
+  class Connection {
+    --
+    + __init__(input_property: InputProperty, output_property: OutputProperty, connection_type: ConnectionType = ConnectionType.NO_SPLIT)
+  }
+  
+  Connection --> "1 : input_property" InputProperty
+  Connection --> "1 : connection_type" ConnectionType
+  Connection --> "1 : output_property" OutputProperty
+  
+  interface NodeSchema {
+    + id: str
+    + output_variables: dict[Optional[str], List[Variable]]
+    + input_variables: list[Variable]
+    --
+    + __init__(self, id_: str, output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None, input_variables: Optional[Dict[str, Type]] = None)
+    ..
+    + cases() -> List[Optional[str]]
+    + {abstract}create_task(node: Node) -> Task
+  }
+  
+  NodeSchema --> "0..*: input_variables" Variable
+  NodeSchema --> "0..*: output_variables" Variable
+  
+  class ConfigNodeSchema implements NodeSchema{
+    --
+    + __init__(self, output_variables: Optional[Dict[Optional[str], Dict[str, Type]]] = None, input_variables: Optional[Dict[str, Type]] = None)
+  }
+  
+  class NodeSchemaFromTask implements NodeSchema {
+    + task_class: Type[TaskExtended]
+    --
+    + __init__(self, task_class: Type[pipeline_task.TaskExtended]):
+  }
+  
+  class RawNodeSchema implements NodeSchema {
+    + task_function: Callable
+    + result_acceptor_param: Optional[str]
+    --
+    + __init__(id_: str, task_function: Callable, result_acceptor_param: Optional[str], output_variables: Optional[dict[Optional[str], dict[str, Type]] = None, input_variables: Optional[dict[str, Type]] = None)
+  }
+  
+  interface Task {
+    + __init__(node: Node)
+    ..
+    + {abstract} run(input_properties: list[Any]) -> Tuple[dict[str, Any], Optional[str]]
+  }
+  
+  class ConfigTask implements Task {
+    + config: InstanceMetaNodeConfig = None
+  }
+  
+  ConfigTask x-> "0...1: config" InstanceMetaNodeConfig
+  
+  abstract class TaskExtended implements Task { 
+    + input_variables: dict[str, Type] = None
+    + output_variables: dict[Optional[str], dict[str, Type]] = None
+    + schema_name: Optional[str] = None
+    --
+    + __init__(self, node: Node)
+    ..
+    + get_node_schema(cls) -> NodeSchema
+  }
+  
+  class DefaultTask implements TaskExtended {
+    + input_variables: dict[str, Type] = {}
+    + output_variables: dict[Optional[str], dict[str, Type]] = {}
+  }
+  
+  class RawTask implements Task {
+    --
+    + __init__(node: Node: schema: RawNodeSchema)
+  }
+  
+  RawTask x-> "1: schema" RawNodeSchema
+  
+  class Node implements Positionable{
+      + id: str
       ..
-      + run(input_properties: list[Any]) -> TaskResult
-    }
-  
-    class MetaNode {
-      + name: str
-      + index: int
-      + meta_pipeline: MetaPipeline
-      + begin_node: BeginNode
-      + end_node: EndNode
-      + config_output_adapter: OutputAdapter
+      + __init__(id_: strschema: NodeSchema)
       --
-      + __init__(begin_node: Node, end_node: Node, config: MetaNodeConfigSchema)
-    }
-    
-    MetaNode "0..1" x--> "1 - begin_node" Node
-    MetaNode "0..1" x--> "1 - end_node" Node
-    MetaNode "1 : meta_node" <--> "1 : config_schema" MetaNodeConfigSchema
-    MetaNode "1" <-- KeyGenerator
-    MetaNode "1 : node" <--x InstanceMetaNodeConfig
-    MetaNode "1" <--x  MetaNodeConfig
-    MetaNode x--> "1 : config_output_adapter" OutputAdapter
-    MetaNode "1" <--x "1" ResultAcceptor
-    
-    abstract class Property<AdapterType>{
-        + __init__(variable: Variable)
-    }
+      + create_input_adapter() -> InputAdapter
+      + cases() -> list[Optional[str]]
+  }
   
-    Property "0..*" x--> "1: variable" Variable 
-    Property "1..* : properties" <--> "1 : adapter" Adapter
-
-    class InputProperty extends Property {
-
-    }
-
-    class OutputProperty extends Property {
-
-    }
+  Node "0..*" --> "1 - schema" NodeSchema
+  Node "1" <--x "0..*" Task
+  Node "1: node" <--> "0..* - output_adapters" OutputAdapter
+  Node "1: node" <--> "0..* - input_adapters" InputAdapter
     
+  class MetaPipeline {
+    + meta_nodes: list[MetaNode]
+    + id: str
+    + description: str
+    --
+    + __init__(name_id: str, meta_nodes: list[MetaNode])
+  }
+  
+  MetaPipeline "1" <--> "0..* - meta_nodes" MetaNode
+  MetaPipeline "1 : pipeline" <--> "1 : config_schema" MetaPipelineConfigSchema
+  MetaPipeline "1: pipeline" <-- "1" MetaPipelineResults
+  MetaPipeline "1" <-- KeyGenerator
+  MetaPipeline "1 : pipeline" <--x InstanceMetaPipelineConfig
+  MetaPipeline "1" <--x  MetaPipelineConfigSet
+  MetaPipeline "1" <--x  MetaPipelineConfig  
+  
+  class MetaNode implements Positionable{
+    + id: str
+    + pipeline: Optional[MetaPipeline]
+    --
+    + __init__(id_: str, begin_node: Optional[Node] = None, end_node: Optional[Node] = None, config_schema: Optional[MetaNodeConfigSchema] = None)
+  }
+    
+  MetaNode "0..1" x--> "1 - begin_node" Node
+  MetaNode "0..1" x--> "1 - end_node" Node
+  MetaNode "1 : meta_node" <--> "1 : config_schema" MetaNodeConfigSchema
+  MetaNode "1" <-- KeyGenerator
+  MetaNode "1 : node" <--x InstanceMetaNodeConfig
+  MetaNode "1" <--x  MetaNodeConfig
+  MetaNode x--> "1 : config_output_adapter" OutputAdapter
+  MetaNode "1" <--x "1" ResultAcceptor
+  
+  abstract class Property<AdapterType>{
+    --
+      + __init__(variable: Variable)
+    ..
+    + identifier() -> str
+    + var_type() -> Type
+  }
+  
+  Property "0..*" x--> "1: variable" Variable 
+  Property "1..* : properties" <--> "1 : adapter" Adapter
+  
+  class InputProperty extends Property {
+
+  }
+  
+  class OutputProperty extends Property {
+
+  }
+  
+  class Positionable {
+    + position: Optional[Position]
+  }
+  
 }
 
 package instance {
@@ -307,19 +441,6 @@ package instance {
     + get_execution_status(id: str) -> JSON
     + get_execution_result(id: str) -> JSON
     + get_node_schemas() -> JSON
-  }
-  
-  
-  class PipelineExecutor {
-    + {abstract} execute_pipeline(config: InstanceMetaPipelineConfig)
-  }
-
-  enum PipelineExecutionStatus {
-    PENDING
-    RUNNING
-    PAUSED
-    FAILED
-    SUCCESS
   }
 
   class PipelineExecution {
