@@ -413,48 +413,48 @@ package pipeline {
   
 }
 
-package instance {
-
-  class Instance {
-    + pipelines: dict[str, MetaPipeline]
-    + pipeline_executions: dict[str, PipelineExecution]
-
-    + register_pipeline(pipeline: MetaPipeline) -> None
+package webserver {
+  class BrainLibServer {
+    + app: Flask
+    + pipeline_validations: WeakKeyDictionary[MetaPipeline, PipelineValidationResultDTO]
     --
-    + __init__()
-  }
-
-  Instance "1" --> "0..* : pipelines" MetaPipeline
-  Instance "1" <--> "1" Webserver
-  Instance "1" x--> "1 : executor" PipelineExecutor
-  
-  class Webserver {
-    + __init__(pipeline_executor: PipelineExecutor, start_webserver: boolean = true, webserver_port: int = 8080)
+    + __init__(instance: BrainLib)
     ..
-    + get_pipelines() -> JSON 
-    + add_pipeline(pipeline: MetaPipeline) -> JSON    
-    + get_pipeline(id: str) -> JSON
-    + post_update_pipeline(id: str, pipeline: MetaPipeline) -> JSON
-    + post_validate_pipeline(pipeline: MetaPipeline) -> JSON
-    + delete_pipeline(id: str) -> JSON
-    + post_execute_pipeline(id: str, meta_config_set: MetaPipelineConfigSet) -> JSON
-    + get_execution_status(id: str) -> JSON
-    + get_execution_result(id: str) -> JSON
-    + get_node_schemas() -> JSON
+    + get_validation_result(pipeline: MetaPipeline, force_recalculation: bool)
   }
-
-  class PipelineExecution {
-    id: str
-    result: MetaPipeLineResult
-    --
-    + __init__(id: str, result: MetaPipelineResult)
-  }
-
-  PipelineExecution "0..*" x--> "1 : result" MetaPipelineResults
-  PipelineExecution "0..*" x--> "1 : status" PipelineExecutionStatus
-  PipelineExecution "0..*" x--> "1 : pipeline" MetaPipeline
-  PipelineExecution x--> "1 : config" InstanceMetaPipelineConfig
 }
 
+class brainlib {
+  + node_schemas: dict[str, NodeSchema]
+  + pipelines: dict[str, MetaPipeline]
+  + pipeline_executions: dict[str, PipelineExecution]
+  + plots: dict[str, PlotDTO]
+  --
+  + __init__(config: Optional[Config])
+  ..
+  + start_webserver(blocking: bool) -> None
+  + register_node_schema(node_schema: NodeSchema) -> None
+  + register_pipeline(pipeline: MetaPipeline) -> None
+  + execute_pipeline(id_: str, config_set: MetaPipelineConfigSetLike, executor: Optional[PipelineExecutor], blocking: bool) -> PipelineExecution
+  + export_pipelines() -> str
+  + import_pipelines(pipelines: str) -> None
+  + generate_node_schema(func: Callables) -> NodeSchema
+  + get_pipeline_executions(meta_pipeline: MetaPipeline) -> List[PipelineExecution]
+}
+
+brainlib x-> "1: config" Config
+
+class Config {
+  + host: str
+  + port: int
+  + start_webserver: bool
+  + log_webserver: bool
+  + pipeline_static_type_checks: bool
+  + profiling_type_checking: bool
+  + profiling_interfere_types: bool
+  + profiling_prefixes: bool
+}
+
+Config "1:default_executor" x-> PipelineExecutor
 
 @enduml
