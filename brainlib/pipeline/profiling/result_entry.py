@@ -40,7 +40,7 @@ class ResultEntry:
         self.value = value
         self.var_type = var_type
 
-    def full_identifier(self, prefixes: bool):
+    def full_identifier(self, prefixes: bool) -> str:
         """Creates the full identifier
 
         If no prefix is available, prefixes is ignored
