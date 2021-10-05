@@ -76,7 +76,7 @@ package vsa {
         class DSLCoreFunctionRegistry {
             # registered_dsl_functions: Dict[Type[DSLFunctionDef], List[_ImplementationElement]]
             --
-            + register(dsl_function_def_type: Type[DSLFunctionDef], supports_dsl_function_def: Callable[[DSLFunctionDef], bool], compilation_function: Callable[[DSLFunctionDef, List[DSLFunction]], DSLFunction]) -> None
+            + register(dsl_function_def_type: Type[DSLFunctionDef], supports_dsl_function_def: Callable[[DSLFunctionDef ], bool], compilation_function: Callable[[DSLFunctionDef, List[DSLFunction]], DSLFunction]) -> None
             + compile(dsl_function: DSLFunction, dsl_function_def: DSLFunctionDef, inner_dsl_functions: Optional[List[DSLFunction]] = None) -> DSLFunction)
             + supports_function(dsl_function_def: DSLFunctionDef) -> bool
         }
