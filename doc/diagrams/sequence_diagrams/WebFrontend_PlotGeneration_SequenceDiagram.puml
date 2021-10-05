@@ -5,58 +5,47 @@ skinparam Monochrome true
 actor frontendUser as "(web-)frontend user" order 1
 participant frontendInterface as "(web-)frontend interface" order 2
 participant restAPI as "REST API" order 3
-participant highLevelFramework as "high level framework" order 4
-participant IOSystem as "I/O-System" order 5
+participant IOSystem as "I/O-System" order 4
 
-== pipeline configuration ==
-frontendInterface -> restAPI: get_pipelines()
-restAPI ->> highLevelFramework: get_pipelines()
-restAPI <<-- highLevelFramework: return: get_pipelines()
-frontendInterface <<-- restAPI: return: get_pipelines()
-frontendInterface -> frontendInterface: load pipeline configuration page
-frontendUser <- frontendInterface: display pipeline configuration page
+== dynamic form ==
+frontendInterface -> restAPI: Request getAllPipelineExecutions()
+frontendInterface <<-- restAPI: Response PipelineExecutionStatus[]
 
-loop
-frontendUser -> frontendInterface: edit pipeline parameters
-frontendUser <<-- frontendInterface: update configuration pipeline parameters display
+loop execution of PipelineExecutionStatus[]
+alt execution.executionStatus == "Success"
+frontendInterface -> frontendInterface: add execution to options of execution input
+end
 end
 
-frontendUser -> frontendInterface: execute pipeline with selected parameters
-frontendInterface ->> restAPI: post_execute_pipeline(id, config)
-restAPI ->> highLevelFramework: post_execute_pipeline(id, config)
+frontendUser -> frontendInterface: select pipeline execution in form
+frontendInterface -> restAPI: Request getDataFrame(execution.dataFrameID)
+frontendInterface <<-- restAPI: Response DataFrame
+frontendInterface -> frontendInterface: create form dynamical from DataFrame
 
-loop
-frontendInterface -> restAPI: get_execution_status(id)
-restAPI ->> highLevelFramework: get_execution_status(id)
-restAPI <<-- highLevelFramework: return: get_execution_status(id)
-frontendInterface <<-- restAPI: return: get_execution_status(id)
-frontendUser <<-- frontendInterface: display execution status
+== compute plot ==
+
+frontendUser -> frontendInterface: select options for x- and y-axis of the plot
+frontendInterface -> frontendInterface: calculate remainder config
+
+loop duplicate values
+frontendUser -> frontendInterface: select options for remainder config
+frontendInterface -> frontendInterface: calculate remainder config
 end
-
-frontendInterface ->> restAPI: get_execution_result(id)
-restAPI ->> highLevelFramework: get_execution_result(id)
-restAPI <<-- highLevelFramework: return: get_execution_result(id) 
-frontendInterface <<-- restAPI: return: get_execution_result(id)
-
-== plot configuration ==
-
-frontendInterface -> frontendInterface: load plot configuration page
-frontendUser <<-- frontendInterface: display plot configuration page
-
-loop
-frontendUser -> frontendInterface: configurate plot
-frontendUser <<-- frontendInterface: update display
-end 
 
 frontendUser -> frontendInterface: compute plot
-frontendUser <<-- frontendInterface: show plot
+frontendInterface -> restAPI: addPlot(PlotInput)
+frontendInterface -> restAPI: Request getPlots()
+frontendInterface <<-- restAPI: Response Plot[]
 
-loop
-frontendUser -> frontendInterface: edit plot / explore plot
-frontendUser <<-- frontendInterface: update plot display
+loop plot of Plot[]
+frontendInterface -> restAPI: Request getExecution(plot.executionID)
+frontendInterface <<-- restAPI: Response PipelineExecution
+frontendInterface -> restAPI: Request getDataFrame(PipelineExecution.dataFrameID)
+frontendInterface <<-- restAPI: Response DataFrame
+frontendInterface -> frontendInterface: render plot dynamical from DataFrame 
 end
 
 frontendUser -> frontendInterface: save plot
-frontendInterface ->> IOSystem: save plot
+frontendInterface -> IOSystem: save plot
 
 @enduml

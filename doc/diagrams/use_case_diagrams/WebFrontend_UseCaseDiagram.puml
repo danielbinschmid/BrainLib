@@ -99,7 +99,7 @@ rectangle webFrontend as "(web)-frontend"{
     addPlot -- API
     deletePlot -- API
     plotConfig -- API
-    calculatePlot -- API
+    computePlot -- API
 
     savePlot -- IOSystem
 
