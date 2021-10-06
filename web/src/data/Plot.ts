@@ -171,6 +171,7 @@ export function filterForRemaindingConfigs(
     metricColumns: string[],
     remainderConfigs: RemainderConfig[],
 ): api.DataFrame {
+    console.log("filterForRemaindingConfigs");
     const cases = toCases(dataFrame, keyColumns);
     const filteredData: api.DataFrame = { id: "1", data: [], dataTypes: {} }
 
@@ -213,6 +214,7 @@ export function filterForRemaindingConfigs(
     return filteredData;
 }
 
+
 /**
  * Takes keyColumns, metricColumns and a remainderConfig and yields the filtered data frame in a compressed output data structure.
  * 
@@ -225,8 +227,8 @@ export function filterForRemaindingConfigs(
  */
 export function getRows(
     dataFrame: api.DataFrame,
-    keyColumns: string[], // example above: ["a", "b"]
-    metricColumns: string[], // example above: ["wrongs"]
+    keyColumns: string[],
+    metricColumns: string[],
     remainderConfigs: RemainderConfig[]): { keys: DataFrameRow, metrics: DataFrameRow }[] {
     const filteredDataFrame = filterForRemaindingConfigs(dataFrame, keyColumns, metricColumns, remainderConfigs);
     const extractedData: { keys: DataFrameRow, metrics: DataFrameRow }[] = []
@@ -246,8 +248,8 @@ export function getRows(
 }
 
 
-
 /**
+ * O(n)
  * Maps an api.DataFrame to a data structure where for specified columns all the similar rows are listed. 
  * 
  * Rows for which an entry of a key column is not specified are ignored. 
@@ -260,7 +262,7 @@ export function getRows(
 export function toCases(
     dataFrame: api.DataFrame,
     keyColumns: string[]): Map<string, DataFrameRow[]> {
-
+    console.log("toCases");
     // create a copy of the data
     const dataFrameData: {
         [name: string]: string | number | boolean | string[] | number[] | boolean[];
