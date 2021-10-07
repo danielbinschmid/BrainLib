@@ -14,6 +14,7 @@
                 :width="350"
             >
                 <compute-plot-form
+                    @compute="emitAddPlot"
                     @update="updatePlot"
                     :isInSidebar="true"
                     :initialPlot="activePlot"
@@ -62,7 +63,7 @@ import { Component, Prop } from "vue-property-decorator";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import { Plot } from "../../data/Plot";
 import PlotRenderer from "./PlotRenderer.vue";
-import { deletePlot, addPlot } from "../../api";
+import { updatePlot } from "../../api";
 import * as api from "../../data/api";
 
 /**
@@ -94,8 +95,7 @@ export default class PlotEditView extends Vue {
      */
     private async updatePlot(plotInput: api.PlotInput): Promise<void> {
         if (this.activePlot != undefined) {
-            await deletePlot(this.activePlot.id);
-            await addPlot(plotInput);
+            await updatePlot(this.activePlot.id, plotInput);
         } else {
             this.$notifications.showNotification({
                 icon: "mdi-delete",
@@ -111,6 +111,13 @@ export default class PlotEditView extends Vue {
                 ],
             });
         }
+    }
+
+    /**
+     * Propagates addPlot emit.
+     */
+    private async emitAddPlot(plotInput: api.PlotInput): Promise<void> {
+        this.$emit("compute", plotInput);
     }
 }
 </script>
