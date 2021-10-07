@@ -14,7 +14,7 @@
                 :width="350"
             >
                 <compute-plot-form
-                    @compute="formData = $event"
+                    @compute="updatePlot"
                     :isInSidebar="true"
                     :initialPlot="activePlot"
                 />
@@ -45,8 +45,10 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plot="activePlot" 
-                        :cachedSeries="activePlot.cachedSeries"/>
+                        <plot-renderer
+                            :plot="activePlot"
+                            :cachedSeries="activePlot.cachedSeries"
+                        />
                     </v-card>
                 </div>
             </v-fade-transition>
@@ -60,6 +62,8 @@ import { Component, Prop } from "vue-property-decorator";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import { Plot } from "../../data/Plot";
 import PlotRenderer from "./PlotRenderer.vue";
+import { deletePlot, addPlot } from "../../api";
+import * as api from "../../data/api";
 
 /**
  * Main component for editing plots on the Web UI.
@@ -83,6 +87,30 @@ export default class PlotEditView extends Vue {
      */
     closeEditView(): void {
         this.$emit("closePlot");
+    }
+
+    /**
+     * Updates existing active plot with PlotInput.
+     */
+    private async updatePlot(plotInput: api.PlotInput): Promise<void> {
+        if (this.activePlot != undefined) {
+            await deletePlot(this.activePlot.id);
+            await addPlot(plotInput);
+        } else {
+            this.$notifications.showNotification({
+                icon: "mdi-delete",
+                color: "warning",
+                text: `Plot is missing and could not be updated.`,
+                timeout: 10000,
+                buttons: [
+                    {
+                        icon: "mdi-undo",
+                        text: "Undo",
+                        key: "undo",
+                    },
+                ],
+            });
+        }
     }
 }
 </script>

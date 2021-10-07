@@ -22,9 +22,7 @@
                                     <v-icon> mdi-plus-circle </v-icon>
                                 </v-btn>
                             </template>
-                            <span>
-                                Configure plot
-                            </span>
+                            <span> Configure plot </span>
                         </v-tooltip>
                     </template>
                     <compute-plot-form
@@ -76,7 +74,6 @@ import Pagination from "../Pagination.vue";
     },
 })
 export default class PlotsLayout extends Vue {
-
     private selectPlot(plot: Plot, cachedSeries: any): void {
         this.activePlot = plot;
     }
@@ -86,7 +83,7 @@ export default class PlotsLayout extends Vue {
         this.cachedSeriesDict[plot.id] = cachedSeries;
     }
 
-    private cachedSeriesDict: {[plotId: string]: any} = {}
+    private cachedSeriesDict: { [plotId: string]: any } = {};
     /**
      * All plots
      */
@@ -96,8 +93,11 @@ export default class PlotsLayout extends Vue {
      * Non-deleted plots
      */
     private get currentPlots(): Plot[] {
-        const plotsToDelete = this.$store.state.plotsToDelete as Record<string, any>;
-        return this.plots.filter(plot => !plotsToDelete[plot.id]);
+        const plotsToDelete = this.$store.state.plotsToDelete as Record<
+            string,
+            any
+        >;
+        return this.plots.filter((plot) => !plotsToDelete[plot.id]);
     }
 
     /**
@@ -127,8 +127,8 @@ export default class PlotsLayout extends Vue {
      *
      * @param plot id, executionID, type and data of plot to create
      */
-    private async addPlot(plot: api.PlotInput): Promise<void> {
-        await addPlot(plot);
+    private async addPlot(plotInput: api.PlotInput): Promise<void> {
+        await addPlot(plotInput);
         await this.loadPlots();
         this.configureDialog = false;
     }
@@ -136,7 +136,7 @@ export default class PlotsLayout extends Vue {
     /**
      * Deletes the specified plot.
      */
-    private async deletePlot(plot: Plot): Promise<void> {
+    private async deletePlot(plot: api.Plot): Promise<void> {
         this.$store.commit("addPlotToDelete", plot.id);
         const store = this.$store;
 
@@ -145,19 +145,21 @@ export default class PlotsLayout extends Vue {
             color: "warning",
             text: `Deleted plot ${plot.name}`,
             timeout: 10000,
-            buttons: [{
-                icon: "mdi-undo",
-                text: "Undo",
-                key: "undo"
-            }],
+            buttons: [
+                {
+                    icon: "mdi-undo",
+                    text: "Undo",
+                    key: "undo",
+                },
+            ],
             async onClose(action: string): Promise<void> {
                 if (action == "undo") {
                     store.commit("removePlotToDelete", plot.id);
                 } else {
                     await deletePlot(plot.id);
                 }
-            }
-        })
+            },
+        });
     }
 
     /**
@@ -167,7 +169,7 @@ export default class PlotsLayout extends Vue {
         this.plots = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
             minimized: true,
-            loaded: false
+            loaded: false,
         }));
         for (let plot of this.plots) {
             if (this.cachedSeriesDict[plot.id]) {
