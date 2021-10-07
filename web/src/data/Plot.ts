@@ -6,6 +6,8 @@ import * as api from "@/data/api";
  */
 export interface Plot extends api.Plot {
     minimized: boolean;
+    loaded: boolean;
+    cachedSeries?: any;
 }
 
 /**
@@ -171,7 +173,6 @@ export function filterForRemaindingConfigs(
     metricColumns: string[],
     remainderConfigs: RemainderConfig[],
 ): api.DataFrame {
-    console.log("filterForRemaindingConfigs");
     const cases = toCases(dataFrame, keyColumns);
     const filteredData: api.DataFrame = { id: "1", data: [], dataTypes: {} }
 
@@ -262,7 +263,6 @@ export function getRows(
 export function toCases(
     dataFrame: api.DataFrame,
     keyColumns: string[]): Map<string, DataFrameRow[]> {
-    console.log("toCases");
     // create a copy of the data
     const dataFrameData: {
         [name: string]: string | number | boolean | string[] | number[] | boolean[];

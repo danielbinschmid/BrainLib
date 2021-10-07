@@ -9,7 +9,7 @@
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import {
     Plot,
     DataFrameEntry,
@@ -52,6 +52,16 @@ export default class HeatMap extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
+    @Prop()
+    private isLoaded = false;
+
+    private isLoadedLocal = false;
+
+    @Watch("isLoaded")
+    private onLoadChange(): void {
+        this.isLoadedLocal = this.isLoaded;
+    }
+
     /**
      * Getter for the series of data.
      *
@@ -61,14 +71,32 @@ export default class HeatMap extends Vue {
         name: string;
         data: { x: string; y: number }[];
     }[] {
-        this.filteredRows = getRows(
-            this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
-            this.getRemainderConfigInput()
-        );
-        this.allSeriesData = this.getAllSeries();
-        return this.allSeriesData;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.filteredRows = getRows(
+                    this.dataFrame,
+                    [this.getXAxisInput(), this.getYAxisInput()],
+                    [this.getMetricToCompareInput()],
+                    this.getRemainderConfigInput()
+                );
+                this.allSeriesData = this.getAllSeries();
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+                return this.allSeriesData;
+            
+            }else {
+                this.isLoadedLocal = false;
+                return this.plot.cachedSeries;
+            }
+        }else {
+            if (!this.plot.cachedSeries) {
+                return [];
+            } else {
+                return this.plot.cachedSeries;
+            }
+            
+        }
     }
 
     /**

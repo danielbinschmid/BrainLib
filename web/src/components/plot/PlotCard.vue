@@ -13,21 +13,37 @@
                                 class="card-title-flex-box"
                                 v-bind="attrs"
                                 v-on="on"
-                                >{{ plot.name }}</span
-                            >
+                                >{{ plot.name }}
+                            </span>
                         </template>
+
                         <span v-if="!plot.minimized">{{ "Minimize" }}</span>
                         <span v-if="plot.minimized">{{ "Maximize" }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
+
+                    <v-tooltip top
+                    v-if="plot.minimized">
+                        <template v-slot:activator="{ on, attrs }">
+                            <span v-bind="attrs" v-on="on">
+                                <v-btn
+                                    icon
+                                    color="accent"
+                                    @click="pressLoad"
+                                >
+                                    <v-icon>mdi-cached</v-icon>
+                                </v-btn>
+                            </span>
+                        </template>
+                        <span> {{ "Load " + plot.name }} </span>
+                    </v-tooltip>
+
+                    <v-tooltip top
+                    v-if="!plot.minimized">
                         <template v-slot:activator="{ on, attrs }">
                             <span v-bind="attrs" v-on="on">
                                 <v-btn icon color="accent">
-                                    <v-icon v-show="!plot.minimized"
+                                    <v-icon
                                         >mdi-window-minimize</v-icon
-                                    >
-                                    <v-icon v-show="plot.minimized"
-                                        >mdi-window-maximize</v-icon
                                     >
                                 </v-btn>
                             </span>
@@ -51,12 +67,13 @@
                     </v-tooltip>
                 </v-card-title>
                 <v-expand-transition>
-                    <div
-                        v-show="!plot.minimized"
-                        @click.stop="$emit('selectPlot', plot)"
-                    >
+                    <div v-show="!plot.minimized" @click.stop="selectPlot">
                         <div class="plot-no-events">
-                            <plot-renderer :plot="plot" />
+                            <plot-renderer
+                                :plot="plot"
+                                :loaded="loadPlot"
+                                @cacheSeries="cacheSeries"
+                            />
                         </div>
                     </div>
                 </v-expand-transition>
@@ -89,6 +106,20 @@ export default class PlotCard extends Vue {
      */
     @Prop({ type: Object })
     plot!: Plot;
+
+    private loadPlot = false;
+
+    private pressLoad(): void {
+        this.loadPlot = true;
+    }
+    private cacheSeries(cachedSeries: any): void {
+        this.loadPlot = false;
+        this.$emit("update:cachedSeries", cachedSeries);
+    }
+
+    private selectPlot(): void {
+        this.$emit("selectPlot", this.plot);
+    }
 }
 </script>
 <style>

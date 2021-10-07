@@ -9,7 +9,7 @@
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
@@ -45,23 +45,59 @@ export default class ConfusionMatrix extends Vue {
         keys: DataFrameRow;
         metrics: DataFrameRow;
     }[] = [];
+    
+    @Prop()
+    private isLoaded = false;
 
+    private isLoadedLocal = false;
+
+    @Watch("isLoaded")
+    private onLoadChange(): void {
+        this.isLoadedLocal = this.isLoaded;
+    }
     /**
      * Getter for the series of data.
      *
      * @returns a series of data
      */
     private get series() {
-        this.filteredRows = getRows(
-            this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
-            this.getRemainderConfigInput()
-        );
-        this.allSeriesData = this.getAllSeries();
-        return this.allSeriesData;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.filteredRows = getRows(
+                    this.dataFrame,
+                    [this.getXAxisInput(), this.getYAxisInput()],
+                    [this.getMetricToCompareInput()],
+                    this.getRemainderConfigInput()
+                );
+                this.allSeriesData = this.getAllSeries();
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+                return this.allSeriesData;
+            
+            }else {
+                this.isLoadedLocal = false;
+                return this.plot.cachedSeries;
+            }
+        }else {
+            if (!this.plot.cachedSeries) {
+                return [];
+            } else {
+                return this.plot.cachedSeries;
+            }
+            
+        }
+        
     }
 
+    @Prop()
+    private cachedSeries!: { name: string;
+        data: { x: string; y: number }[];
+    }[];
+
+    private displayedSeries:  { name: string;
+        data: { x: string; y: number }[];
+    }[] = []
     /**
      * Getter for the chart options.
      *

@@ -37,7 +37,8 @@
             <template v-slot:default="{ item }">
                 <plot-card
                     :plot="item"
-                    @selectPlot="activePlot = item"
+                    @selectPlot="selectPlot"
+                    @update:cachedSeries="cacheSeries(item, $event)"
                     @update:minimized="item.minimized = $event"
                     @deletePlot="deletePlot"
                 />
@@ -75,6 +76,17 @@ import Pagination from "../Pagination.vue";
     },
 })
 export default class PlotsLayout extends Vue {
+
+    private selectPlot(plot: Plot, cachedSeries: any): void {
+        this.activePlot = plot;
+    }
+
+    private cacheSeries(plot: Plot, cachedSeries: any) {
+        plot.cachedSeries = cachedSeries;
+        this.cachedSeriesDict[plot.id] = cachedSeries;
+    }
+
+    private cachedSeriesDict: {[plotId: string]: any} = {}
     /**
      * All plots
      */
@@ -154,8 +166,15 @@ export default class PlotsLayout extends Vue {
     private async loadPlots(): Promise<void> {
         this.plots = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
-            minimized: false,
+            minimized: true,
+            loaded: false
         }));
+        for (let plot of this.plots) {
+            if (this.cachedSeriesDict[plot.id]) {
+                plot.cachedSeries = this.cachedSeriesDict[plot.id];
+                plot.minimized = false;
+            }
+        }
     }
 
     /**

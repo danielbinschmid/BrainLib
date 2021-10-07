@@ -45,7 +45,8 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plot="activePlot" />
+                        <plot-renderer :plot="activePlot" 
+                        :cachedSeries="activePlot.cachedSeries"/>
                     </v-card>
                 </div>
             </v-fade-transition>

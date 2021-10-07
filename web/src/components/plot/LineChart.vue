@@ -12,7 +12,7 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import { Plot, RemainderConfig, getRows, DataFrameRow } from "../../data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
@@ -24,7 +24,6 @@ import * as api from "../../data/api";
     name: "line-chart",
 })
 export default class LineChart extends Vue {
-
     private get optionalColumnChips(): (
         | string
         | number
@@ -47,14 +46,18 @@ export default class LineChart extends Vue {
                 columnChips.push(chip);
             }
             return columnChips;
-        }else {
+        } else {
             return columnChips;
         }
     }
 
     preFilter(): void {
         const optColumn = this.getOtherConfigs();
-        if (optColumn && this.dataFrame && this.optionalColumnChips.length != 0) {
+        if (
+            optColumn &&
+            this.dataFrame &&
+            this.optionalColumnChips.length != 0
+        ) {
             let data: {
                 [name: string]:
                     | string
@@ -73,7 +76,7 @@ export default class LineChart extends Vue {
                 }
                 if (passed) {
                     data.push(row);
-                }   
+                }
             }
             this.dataFrame.data = data;
         }
@@ -100,7 +103,15 @@ export default class LineChart extends Vue {
      * The padding for the plot.
      */
     private padding = 30;
+    @Prop()
+    private isLoaded = false;
 
+    private isLoadedLocal = false;
+
+    @Watch("isLoaded")
+    private onLoadChange(): void {
+        this.isLoadedLocal = this.isLoaded;
+    }
     /**
      * Saves all rows filtered with the remainder config.
      */
@@ -113,25 +124,41 @@ export default class LineChart extends Vue {
         name: string;
         data: { x: string; y: number }[];
     }[] {
-        this.preFilter();
-        const optConfig = this.getOtherConfigs();
-        if (optConfig != null) {
-            this.filteredRows = getRows(
-                this.dataFrame,
-                [this.getXAxisInput(), optConfig],
-                [this.getYAxisInput()],
-                this.getRemainderConfigInput()
-            );
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.preFilter();
+                const optConfig = this.getOtherConfigs();
+                if (optConfig != null) {
+                    this.filteredRows = getRows(
+                        this.dataFrame,
+                        [this.getXAxisInput(), optConfig],
+                        [this.getYAxisInput()],
+                        this.getRemainderConfigInput()
+                    );
+                } else {
+                    this.filteredRows = getRows(
+                        this.dataFrame,
+                        [this.getXAxisInput()],
+                        [this.getYAxisInput()],
+                        this.getRemainderConfigInput()
+                    );
+                }
+                this.allSeriesData = this.getAllSeries();
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+                return this.allSeriesData;
+            } else {
+                this.isLoadedLocal = false;
+                return this.plot.cachedSeries;
+            }
         } else {
-            this.filteredRows = getRows(
-                this.dataFrame,
-                [this.getXAxisInput()],
-                [this.getYAxisInput()],
-                this.getRemainderConfigInput()
-            );
+            if (!this.plot.cachedSeries) {
+                return [];
+            } else {
+                return this.plot.cachedSeries;
+            }
         }
-        this.allSeriesData = this.getAllSeries();
-        return this.allSeriesData;
     }
 
     /**
@@ -292,7 +319,7 @@ export default class LineChart extends Vue {
         if (optConfig) {
             return form.getColumn(this.dataFrame, optConfig);
         } else {
-            return []
+            return [];
         }
     }
 
@@ -310,27 +337,25 @@ export default class LineChart extends Vue {
             data: { x: string; y: number }[];
         }[] = [];
         if (this.getOtherConfigs() != null) {
-            for (let col of form.filterDataNoDuplicates(this.getOtherConfigsColumn())) {
+            for (let col of form.filterDataNoDuplicates(
+                this.getOtherConfigsColumn()
+            )) {
                 if (col != undefined && col != "") {
                     allSeries.push(
                         this.addSeries(col.toString(), this.getSeriesData(col))
                     );
                 }
             }
-        }else{
+        } else {
             let seriesData: { x: string; y: number }[] = [];
             for (const rows of this.filteredRows) {
                 seriesData.push({
                     x: rows.keys.entries[this.getXAxisInput()].value,
-                    y: rows.metrics.entries[this.getYAxisInput()]
-                        .value,
+                    y: rows.metrics.entries[this.getYAxisInput()].value,
                 });
             }
-            allSeries.push(
-                this.addSeries("Line Chart", seriesData)
-            );
+            allSeries.push(this.addSeries("Line Chart", seriesData));
         }
-        
 
         return allSeries;
     }
@@ -366,14 +391,12 @@ export default class LineChart extends Vue {
             const optConfig = this.getOtherConfigs();
             if (optConfig != null) {
                 if (rows.keys.entries[optConfig].value == value) {
-                seriesData.push({
-                    x: rows.keys.entries[this.getXAxisInput()].value,
-                    y: rows.metrics.entries[this.getYAxisInput()]
-                        .value,
-                });
+                    seriesData.push({
+                        x: rows.keys.entries[this.getXAxisInput()].value,
+                        y: rows.metrics.entries[this.getYAxisInput()].value,
+                    });
+                }
             }
-            }
-            
         }
         return seriesData;
     }

@@ -9,10 +9,11 @@
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch} from "vue-property-decorator";
 import { DataFrame } from "@/data/api";
 import * as form from "./form";
 import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
+import { component } from "vue/types/umd";
 
 @Component({
     name: "BarChart",
@@ -41,7 +42,7 @@ export default class BarChart extends Vue {
     private allSeriesData: {
         name: string;
         data: (number | null)[];
-    }[] = this.getAllSeries();
+    }[] = [{name: "default", data: [0]}];
 
     /**
      * Getter for the series.
@@ -49,7 +50,52 @@ export default class BarChart extends Vue {
      * @returns the series
      */
     private get series() {
-        return this.allSeriesData;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.filteredRows = getRows(
+                    this.dataFrame,
+                    [this.getXAxisInput()],
+                    [this.getYAxisInput()],
+                    this.getRemainderConfigInput()
+                )
+                this.allSeriesData = this.getAllSeries();
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+                this.updateCategories();
+                return this.allSeriesData;
+            
+            }else {
+                this.isLoadedLocal = false;
+                this.updateCategories();
+                return this.plot.cachedSeries;
+            }
+        }else {
+            if (!this.plot.cachedSeries) {
+                return [{name: "default", data: [0]}];
+            } else {
+                this.updateCategories();
+                return this.plot.cachedSeries;
+            }
+            
+        }
+
+    }
+
+    private updateCategories(): void {
+        let categories: string[] = [];
+        
+
+        if (this.plot.cachedSeries) {
+            for (const mhm of this.plot.cachedSeries) {
+            if (mhm) {
+                categories.push(mhm.name as string);
+            }
+            
+            }
+        }
+
+        this.xAxisCategories = categories;
     }
 
     /**
@@ -128,25 +174,7 @@ export default class BarChart extends Vue {
      *
      * @returns an array with categories
      */
-    private get xAxisCategories(): string[] {
-        let categories: string[] = [];
-
-        const filteredRows: {
-            keys: DataFrameRow;
-            metrics: DataFrameRow;
-        }[] = getRows(
-            this.dataFrame,
-            [this.getXAxisInput()],
-            [this.getYAxisInput()],
-            this.getRemainderConfigInput()
-        );
-
-        for (const rows of filteredRows) {
-            categories.push(rows.keys.entries[this.getXAxisInput()].value);
-        }
-
-        return categories;
-    }
+    private xAxisCategories: string[] = [];
 
     /**
      * Get the selected x-axis input.
@@ -188,7 +216,15 @@ export default class BarChart extends Vue {
             return [];
         }
     }
+    @Prop()
+    private isLoaded = false;
 
+    private isLoadedLocal = false;
+
+    @Watch("isLoaded")
+    private onLoadChange(): void {
+        this.isLoadedLocal = this.isLoaded;
+    }
     /**
      * Get all series data.
      *
@@ -243,6 +279,10 @@ export default class BarChart extends Vue {
         };
     }
 
+    private filteredRows: {
+            keys: DataFrameRow;
+            metrics: DataFrameRow;
+        }[] = [];
     /**
      * Get the data for a series.
      *
@@ -254,17 +294,8 @@ export default class BarChart extends Vue {
     ): (number | null)[] {
         let seriesData: (number | null)[] = [];
 
-        const filteredRows: {
-            keys: DataFrameRow;
-            metrics: DataFrameRow;
-        }[] = getRows(
-            this.dataFrame,
-            [this.getXAxisInput()],
-            [this.getYAxisInput()],
-            this.getRemainderConfigInput()
-        );
 
-        for (const rows of filteredRows) {
+        for (const rows of this.filteredRows) {
             if (
                 rows.keys.entries[this.getXAxisInput()].value ==
                 value
