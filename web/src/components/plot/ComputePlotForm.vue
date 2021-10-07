@@ -363,6 +363,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChange(input: FormInput.IFormInput): void {
+        this.remainderConfigInputAcceptedField = false;
         if (input.parent) {
             FormInput.changeChildVisibility(input, this.formInputs);
         }
@@ -374,6 +375,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     async formOnChangeQueryDataset(input: FormInput.IFormInput): Promise<void> {
+        this.remainderConfigInputAcceptedField = false;
         if (this.executionsInput != undefined) {
             if (this.executionsInput.model != undefined) {
                 let dataFrame = await getDataFrame(
@@ -393,6 +395,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChangeDuplicateResolver(input: FormInput.IFormInput): void {
+        this.remainderConfigInputAcceptedField = false;
         if (input.model == "Remainder config") {
             this.calculateCurrentRemainderOptions(0);
         }
@@ -406,6 +409,7 @@ export default class ComputePlotForm extends Vue {
     formOnChangeRemainderConfigValue(
         indexRemainderOption: number
     ): void {
+        this.remainderConfigInputAcceptedField = false;
         this.calculateCurrentRemainderOptions(indexRemainderOption);
         this.spawnNewRemainderConfig();
     }
@@ -603,11 +607,50 @@ export default class ComputePlotForm extends Vue {
         };
         if (this.isFormComplete() && this.remainderConfigInputAcceptedField) {
             this.$emit("compute", plot);
+            this.clearInputs();
         } else {
             this.$notifications.showError(
                 "Cannot compute: remainder config not accepted"
             );
         }
+    }
+
+    private clearInputs(): void {
+        if (this.executionsInput) {
+            this.executionsInput.model = null
+        }
+        if (this.getNameInput) {
+            this.getNameInput.model = null
+        }
+        if (this.typeOfPlotOptions) {
+            this.typeOfPlotOptions.model = null
+        }
+        for (let default_ of this.formInputs.default){
+            default_.model = null
+        }
+
+        for (let otherMetrics_ of this.formInputs.otherMetrics){
+            otherMetrics_.model = null
+        }
+
+        for (let optionals_ of this.formInputs.optionals){
+            if (optionals_.type == FormType.AUTOCOMPLETE_CHIPS) {
+                optionals_.model = []
+            } else {
+                optionals_.model = null
+            }
+            
+        }
+
+        this.duplicateResolvers.model = null;
+
+        this.remainderOptionList = [this.remainderOptionList[0]]
+        if (this.remainderOptionList[0].option) {
+            for (let remainderOpt of this.remainderOptionList[0].option) {
+                remainderOpt.model = null
+            }
+        }
+        this.remainderConfigInputAcceptedField = false;
     }
 
     validate(): void {
@@ -974,7 +1017,7 @@ export default class ComputePlotForm extends Vue {
             if (data.visible && data.type == FormType.AUTOCOMPLETE_CHIPS) {
                 const modelList = data.model as any;
                 for (const val of modelList) {
-                    columnChips.push(val as any);
+                    if (val) columnChips.push(val as any);
                 }
             }
         }
