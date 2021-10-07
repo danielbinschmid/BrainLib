@@ -14,7 +14,7 @@
                 :width="350"
             >
                 <compute-plot-form
-                    @compute="updatePlot"
+                    @update="updatePlot"
                     :isInSidebar="true"
                     :initialPlot="activePlot"
                 />

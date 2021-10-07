@@ -135,7 +135,7 @@
             <v-btn
                 v-if="isInSidebar"
                 color="primary"
-                @click="compute"
+                @click="compute(true)"
                 text
                 :disabled="computeDisabled"
             >
@@ -143,7 +143,7 @@
             </v-btn>
             <v-btn
                 color="primary"
-                @click="compute"
+                @click="compute(false)"
                 text
                 :disabled="computeDisabled"
             >
@@ -619,7 +619,7 @@ export default class ComputePlotForm extends Vue {
      * Updates the remainder option with index indexRemainderOption of the remainderOptionList.
      * @param indexRemainderOption the index of the remainder option.
      */
-    compute(): void {
+    compute(isUpdate: boolean): void {
         let plotInput: api.PlotInput = {
             name: this.plotName,
             executionID: String(this.executionsInput?.model) ?? "",
@@ -627,7 +627,11 @@ export default class ComputePlotForm extends Vue {
             data: this.getFormData(),
         };
         if (this.isFormComplete() && this.remainderConfigInputAcceptedField) {
-            this.$emit("compute", plotInput);
+            if (isUpdate) {
+                this.$emit("update", plotInput);
+            } else {
+                this.$emit("compute", plotInput);
+            }
             this.clearInputs();
         } else {
             this.$notifications.showError(

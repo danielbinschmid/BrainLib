@@ -44,6 +44,7 @@
         </pagination>
 
         <plot-edit-view
+            @compute="addPlot"
             :activePlot="activePlot"
             @closePlot="activePlot = null"
         />
@@ -166,6 +167,7 @@ export default class PlotsLayout extends Vue {
      * Load all plots into the Web-UI.
      */
     private async loadPlots(): Promise<void> {
+        console.log("load");
         this.plots = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
             minimized: true,
