@@ -44,8 +44,11 @@
         </pagination>
 
         <plot-edit-view
+            @update="updatePlot"
+            @update:cachedSeries="cacheSeriesActivePlot($event)"
             @compute="addPlot"
             :activePlot="activePlot"
+            :loadPlotParent="load"
             @closePlot="activePlot = null"
         />
     </div>
@@ -56,7 +59,7 @@ import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
 import * as api from "../../data/api";
-import { getPlots, deletePlot, addPlot } from "../../api";
+import { getPlots, getPlot, deletePlot, addPlot } from "../../api";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
@@ -80,8 +83,17 @@ export default class PlotsLayout extends Vue {
     }
 
     private cacheSeries(plot: Plot, cachedSeries: any) {
+        this.load = false
         plot.cachedSeries = cachedSeries;
         this.cachedSeriesDict[plot.id] = cachedSeries;
+    }
+
+    private cacheSeriesActivePlot(cachedSeries: any) {
+        this.load = false
+        if (this.activePlot) {
+            this.cachedSeriesDict[this.activePlot.id] = cachedSeries;
+            this.loadPlots();
+        }
     }
 
     private cachedSeriesDict: { [plotId: string]: any } = {};
@@ -167,17 +179,37 @@ export default class PlotsLayout extends Vue {
      * Load all plots into the Web-UI.
      */
     private async loadPlots(): Promise<void> {
-        console.log("load");
         this.plots = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
             minimized: true,
             loaded: false,
         }));
+        this.assignCachedSeriesToPlots()
+    }
+
+    private assignCachedSeriesToPlots(): void  {
         for (let plot of this.plots) {
             if (this.cachedSeriesDict[plot.id]) {
                 plot.cachedSeries = this.cachedSeriesDict[plot.id];
                 plot.minimized = false;
             }
+        }
+    }
+    private load = false;
+
+    private async updatePlot(id: string): Promise<void> {
+        const updatedPlot = await getPlot(id);
+        if (updatedPlot) {
+            this.cachedSeriesDict[id] = undefined;
+            this.activePlot = {
+                ...updatedPlot,
+                minimized: true,
+                loaded: false,
+            }
+            await this.loadPlots();
+            this.load = true;
+        }else{
+            this.$notifications.showError("Plot ID for plot lost during updating plot, please reload page")
         }
     }
 
