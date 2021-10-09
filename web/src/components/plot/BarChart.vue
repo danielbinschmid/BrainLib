@@ -43,7 +43,11 @@ export default class BarChart extends Vue {
         name: string;
         data: (number | null)[];
     }[] = [{name: "default", data: [0]}];
-      
+
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
+    }
 
     @Watch("isLoaded")
     private async onLoadChange(): Promise<void> {

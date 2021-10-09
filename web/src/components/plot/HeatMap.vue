@@ -80,6 +80,11 @@ export default class HeatMap extends Vue {
         }
     }
 
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
+    }
+
     private mounted(): void {
         this.onLoadChange();
     }

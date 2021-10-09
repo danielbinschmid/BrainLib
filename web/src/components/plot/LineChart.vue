@@ -162,7 +162,10 @@ export default class LineChart extends Vue {
         this.onLoadChange();
     }
 
-      
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
+    }
 
     /**
      * Getter for the chart options.

@@ -157,6 +157,11 @@ export default class ScatterPlot extends Vue {
         return this.getAllSeries();
     }
 
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
+    }
+
     /**
      * Getter for the chart options.
      *
