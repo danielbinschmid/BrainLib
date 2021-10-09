@@ -51,6 +51,13 @@ export default class ConfusionMatrix extends Vue {
 
     private isLoadedLocal = false;
 
+
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
+    }
+
+
     @Watch("isLoaded")
     private async onLoadChange(): Promise<void> {
         this.isLoadedLocal = this.isLoaded;
