@@ -4,7 +4,7 @@
             <apexchart
                 type="line"
                 :options="chartOptions"
-                :series="series"
+                :series="allSeriesData"
             ></apexchart>
         </div>
     </div>
@@ -109,8 +109,25 @@ export default class LineChart extends Vue {
     private isLoadedLocal = false;
 
     @Watch("isLoaded")
-    private onLoadChange(): void {
+    private async onLoadChange(): Promise<void> {
         this.isLoadedLocal = this.isLoaded;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = ((await this.computeSeries()) ?? [{name: "default", data: [0]}]);
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+            } else {
+                this.isLoadedLocal = false;
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        } else {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = [];
+            } else {
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        }
     }
     /**
      * Saves all rows filtered with the remainder config.
@@ -120,46 +137,32 @@ export default class LineChart extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
-    private get series(): {
-        name: string;
-        data: { x: string; y: number }[];
-    }[] {
-        if (this.isLoadedLocal) {
-            if (!this.plot.cachedSeries) {
-                this.preFilter();
-                const optConfig = this.getOtherConfigs();
-                if (optConfig != null) {
-                    this.filteredRows = getRows(
-                        this.dataFrame,
-                        [this.getXAxisInput(), optConfig],
-                        [this.getYAxisInput()],
-                        this.getRemainderConfigInput()
-                    );
-                } else {
-                    this.filteredRows = getRows(
-                        this.dataFrame,
-                        [this.getXAxisInput()],
-                        [this.getYAxisInput()],
-                        this.getRemainderConfigInput()
-                    );
-                }
-                this.allSeriesData = this.getAllSeries();
-                this.plot.cachedSeries = this.allSeriesData;
-                this.$emit("cacheSeries", this.allSeriesData);
-                this.isLoadedLocal = false;
-                return this.allSeriesData;
-            } else {
-                this.isLoadedLocal = false;
-                return this.plot.cachedSeries;
-            }
+    private async computeSeries(): Promise<any> {
+        this.preFilter();
+        const optConfig = this.getOtherConfigs();
+        if (optConfig != null) {
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), optConfig],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
         } else {
-            if (!this.plot.cachedSeries) {
-                return [];
-            } else {
-                return this.plot.cachedSeries;
-            }
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput()],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
         }
+        return this.getAllSeries();
     }
+
+    private mounted() {
+        this.onLoadChange();
+    }
+
+      
 
     /**
      * Getter for the chart options.

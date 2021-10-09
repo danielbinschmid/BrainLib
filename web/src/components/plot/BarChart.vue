@@ -3,7 +3,7 @@
         <apexchart
             type="bar"
             :options="chartOptions"
-            :series="series"
+            :series="allSeriesData"
         ></apexchart>
     </div>
 </template>
@@ -43,43 +43,46 @@ export default class BarChart extends Vue {
         name: string;
         data: (number | null)[];
     }[] = [{name: "default", data: [0]}];
+      
 
-    /**
-     * Getter for the series.
-     *
-     * @returns the series
-     */
-    private get series() {
+    @Watch("isLoaded")
+    private async onLoadChange(): Promise<void> {
+        this.isLoadedLocal = this.isLoaded;
         if (this.isLoadedLocal) {
             if (!this.plot.cachedSeries) {
-                this.filteredRows = getRows(
+                this.allSeriesData = ((await this.computeSeries()) ?? [{name: "default", data: [0]}]);
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+                this.updateCategories();
+            }else {
+                this.isLoadedLocal = false;
+                this.updateCategories();
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        }else {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = [{name: "default", data: [0]}];
+            } else {
+                this.updateCategories();
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+            
+        }
+    }
+
+    private async computeSeries(): Promise<any> {
+        this.filteredRows = getRows(
                     this.dataFrame,
                     [this.getXAxisInput()],
                     [this.getYAxisInput()],
                     this.getRemainderConfigInput()
                 )
-                this.allSeriesData = this.getAllSeries();
-                this.plot.cachedSeries = this.allSeriesData;
-                this.$emit("cacheSeries", this.allSeriesData);
-                this.isLoadedLocal = false;
-                this.updateCategories();
-                return this.allSeriesData;
-            
-            }else {
-                this.isLoadedLocal = false;
-                this.updateCategories();
-                return this.plot.cachedSeries;
-            }
-        }else {
-            if (!this.plot.cachedSeries) {
-                return [{name: "default", data: [0]}];
-            } else {
-                this.updateCategories();
-                return this.plot.cachedSeries;
-            }
-            
-        }
+        return this.getAllSeries();
+    }
 
+    private mounted(): void {
+        this.onLoadChange();
     }
 
     private updateCategories(): void {
@@ -221,10 +224,6 @@ export default class BarChart extends Vue {
 
     private isLoadedLocal = false;
 
-    @Watch("isLoaded")
-    private onLoadChange(): void {
-        this.isLoadedLocal = this.isLoaded;
-    }
     /**
      * Get all series data.
      *

@@ -3,7 +3,7 @@
         <apexchart
             type="heatmap"
             :options="chartOptions"
-            :series="series"
+            :series="allSeriesData"
         ></apexchart>
     </div>
 </template>
@@ -58,47 +58,41 @@ export default class HeatMap extends Vue {
     private isLoadedLocal = false;
 
     @Watch("isLoaded")
-    private onLoadChange(): void {
+    private async onLoadChange(): Promise<void> {
         this.isLoadedLocal = this.isLoaded;
-    }
-
-    /**
-     * Getter for the series of data.
-     *
-     * @returns a series of data
-     */
-    private get series(): {
-        name: string;
-        data: { x: string; y: number }[];
-    }[] {
         if (this.isLoadedLocal) {
             if (!this.plot.cachedSeries) {
-                this.filteredRows = getRows(
-                    this.dataFrame,
-                    [this.getXAxisInput(), this.getYAxisInput()],
-                    [this.getMetricToCompareInput()],
-                    this.getRemainderConfigInput()
-                );
-                this.allSeriesData = this.getAllSeries();
+                this.allSeriesData = ((await this.computeSeries()) ?? []);
                 this.plot.cachedSeries = this.allSeriesData;
                 this.$emit("cacheSeries", this.allSeriesData);
                 this.isLoadedLocal = false;
-                return this.allSeriesData;
-            
             }else {
                 this.isLoadedLocal = false;
-                return this.plot.cachedSeries;
+                this.allSeriesData = this.plot.cachedSeries;
             }
         }else {
             if (!this.plot.cachedSeries) {
-                return [];
+                this.allSeriesData = [];
             } else {
-                return this.plot.cachedSeries;
+                this.allSeriesData = this.plot.cachedSeries;
             }
             
         }
     }
 
+    private mounted(): void {
+        this.onLoadChange();
+    }
+
+    private async computeSeries(): Promise<any> {
+        this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), this.getYAxisInput()],
+                [this.getMetricToCompareInput()],
+                this.getRemainderConfigInput()
+            );
+        return this.getAllSeries();
+    }
     /**
      * Getter for the chart options.
      *

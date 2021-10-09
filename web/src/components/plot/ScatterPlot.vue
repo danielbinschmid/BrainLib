@@ -3,7 +3,7 @@
         <apexchart
             type="scatter"
             :options="chartOptions"
-            :series="series"
+            :series="allSeriesData"
         ></apexchart>
     </div>
 </template>
@@ -87,8 +87,29 @@ export default class ScatterPlot extends Vue {
     private isLoadedLocal = false;
 
     @Watch("isLoaded")
-    private onLoadChange(): void {
+    private async onLoadChange(): Promise<void> {
         this.isLoadedLocal = this.isLoaded;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = ((await this.computeSeries()) ?? []);
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+            } else {
+                this.isLoadedLocal = false;
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        } else {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = [];
+            } else {
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        }
+    }
+
+    private mounted(): void {
+        this.onLoadChange();
     }
 
     /**
@@ -115,50 +136,25 @@ export default class ScatterPlot extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
-    /**
-     * Getter for the series.
-     *
-     * @returns the series
-     */
-    private get series(): {
-        name: string;
-        data: [x: number, y: number][];
-    }[] {
-        if (this.isLoadedLocal) {
-            if (!this.plot.cachedSeries) {
-                this.preFilter();
-                const optConfig = this.getOtherConfigs();
-                if (optConfig != null) {
-                    this.filteredRows = getRows(
-                        this.dataFrame,
-                        [this.getXAxisInput(), optConfig],
-                        [this.getYAxisInput()],
-                        this.getRemainderConfigInput()
-                    );
-                } else {
-                    this.filteredRows = getRows(
-                        this.dataFrame,
-                        [this.getXAxisInput()],
-                        [this.getYAxisInput()],
-                        this.getRemainderConfigInput()
-                    );
-                }
-                this.allSeriesData = this.getAllSeries();
-                this.plot.cachedSeries = this.allSeriesData;
-                this.$emit("cacheSeries", this.allSeriesData);
-                this.isLoadedLocal = false;
-                return this.allSeriesData;
-            } else {
-                this.isLoadedLocal = false;
-                return this.plot.cachedSeries;
-            }
+    private async computeSeries(): Promise<any> {
+        this.preFilter();
+        const optConfig = this.getOtherConfigs();
+        if (optConfig != null) {
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput(), optConfig],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
         } else {
-            if (!this.plot.cachedSeries) {
-                return [];
-            } else {
-                return this.plot.cachedSeries;
-            }
+            this.filteredRows = getRows(
+                this.dataFrame,
+                [this.getXAxisInput()],
+                [this.getYAxisInput()],
+                this.getRemainderConfigInput()
+            );
         }
+        return this.getAllSeries();
     }
 
     /**
