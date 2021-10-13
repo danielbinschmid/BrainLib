@@ -51,5 +51,5 @@ class BSCConfig(VSAConfig):
             bundle_use_float_weighting: If true, Bundles uses floats for weightings, and rounds
             to ints after the calculation. Otherwise, each factor is rounded to an int before the calculation
         """
-        super().__init__("MAPI", vector_length)
+        super().__init__("BSC", vector_length)
         self.bundle_use_float_weighting = bundle_use_float_weighting
