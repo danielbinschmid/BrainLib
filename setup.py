@@ -32,7 +32,7 @@ setup(
         "flask",
         "gevent",
         "typing_utils",
-        "ray[default]",
+        "ray>=1.7",
         "typing_inspect",
         "dacite",
         "pandas",
