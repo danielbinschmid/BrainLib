@@ -22,9 +22,7 @@
                                     <v-icon> mdi-plus-circle </v-icon>
                                 </v-btn>
                             </template>
-                            <span>
-                                Configure plot
-                            </span>
+                            <span> Configure plot </span>
                         </v-tooltip>
                     </template>
                     <compute-plot-form
@@ -37,7 +35,8 @@
             <template v-slot:default="{ item }">
                 <plot-card
                     :plot="item"
-                    @selectPlot="activePlot = item"
+                    @selectPlot="selectPlot"
+                    @update:cachedSeries="cacheSeries(item, $event)"
                     @update:minimized="item.minimized = $event"
                     @deletePlot="deletePlot"
                 />
@@ -45,7 +44,11 @@
         </pagination>
 
         <plot-edit-view
+            @update="updatePlot"
+            @update:cachedSeries="cacheSeriesActivePlot($event)"
+            @compute="addPlot"
             :activePlot="activePlot"
+            :loadPlotParent="load"
             @closePlot="activePlot = null"
         />
     </div>
@@ -56,7 +59,7 @@ import Vue from "vue";
 import { Component, Prop } from "vue-property-decorator";
 import { Plot } from "../../data/Plot";
 import * as api from "../../data/api";
-import { getPlots, deletePlot, addPlot } from "../../api";
+import { getPlots, getPlot, deletePlot, addPlot } from "../../api";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import PlotCard from "./PlotCard.vue";
 import PlotEditView from "./PlotEditView.vue";
@@ -75,6 +78,25 @@ import Pagination from "../Pagination.vue";
     },
 })
 export default class PlotsLayout extends Vue {
+    private selectPlot(plot: Plot, cachedSeries: any): void {
+        this.activePlot = plot;
+    }
+
+    private cacheSeries(plot: Plot, cachedSeries: any) {
+        this.load = false
+        plot.cachedSeries = cachedSeries;
+        this.cachedSeriesDict[plot.id] = cachedSeries;
+    }
+
+    private cacheSeriesActivePlot(cachedSeries: any) {
+        this.load = false
+        if (this.activePlot) {
+            this.cachedSeriesDict[this.activePlot.id] = cachedSeries;
+            this.loadPlots();
+        }
+    }
+
+    private cachedSeriesDict: { [plotId: string]: any } = {};
     /**
      * All plots
      */
@@ -84,8 +106,11 @@ export default class PlotsLayout extends Vue {
      * Non-deleted plots
      */
     private get currentPlots(): Plot[] {
-        const plotsToDelete = this.$store.state.plotsToDelete as Record<string, any>;
-        return this.plots.filter(plot => !plotsToDelete[plot.id]);
+        const plotsToDelete = this.$store.state.plotsToDelete as Record<
+            string,
+            any
+        >;
+        return this.plots.filter((plot) => !plotsToDelete[plot.id]);
     }
 
     /**
@@ -115,8 +140,8 @@ export default class PlotsLayout extends Vue {
      *
      * @param plot id, executionID, type and data of plot to create
      */
-    private async addPlot(plot: api.PlotInput): Promise<void> {
-        await addPlot(plot);
+    private async addPlot(plotInput: api.PlotInput): Promise<void> {
+        await addPlot(plotInput);
         await this.loadPlots();
         this.configureDialog = false;
     }
@@ -124,7 +149,7 @@ export default class PlotsLayout extends Vue {
     /**
      * Deletes the specified plot.
      */
-    private async deletePlot(plot: Plot): Promise<void> {
+    private async deletePlot(plot: api.Plot): Promise<void> {
         this.$store.commit("addPlotToDelete", plot.id);
         const store = this.$store;
 
@@ -133,19 +158,21 @@ export default class PlotsLayout extends Vue {
             color: "warning",
             text: `Deleted plot ${plot.name}`,
             timeout: 10000,
-            buttons: [{
-                icon: "mdi-undo",
-                text: "Undo",
-                key: "undo"
-            }],
+            buttons: [
+                {
+                    icon: "mdi-undo",
+                    text: "Undo",
+                    key: "undo",
+                },
+            ],
             async onClose(action: string): Promise<void> {
                 if (action == "undo") {
                     store.commit("removePlotToDelete", plot.id);
                 } else {
                     await deletePlot(plot.id);
                 }
-            }
-        })
+            },
+        });
     }
 
     /**
@@ -154,8 +181,36 @@ export default class PlotsLayout extends Vue {
     private async loadPlots(): Promise<void> {
         this.plots = ((await getPlots()) ?? []).map((plot) => ({
             ...plot,
-            minimized: false,
+            minimized: true,
+            loaded: false,
         }));
+        this.assignCachedSeriesToPlots()
+    }
+
+    private assignCachedSeriesToPlots(): void  {
+        for (let plot of this.plots) {
+            if (this.cachedSeriesDict[plot.id]) {
+                plot.cachedSeries = this.cachedSeriesDict[plot.id];
+                plot.minimized = false;
+            }
+        }
+    }
+    private load = false;
+
+    private async updatePlot(id: string): Promise<void> {
+        const updatedPlot = await getPlot(id);
+        if (updatedPlot) {
+            this.cachedSeriesDict[id] = undefined;
+            this.activePlot = {
+                ...updatedPlot,
+                minimized: true,
+                loaded: false,
+            }
+            await this.loadPlots();
+            this.load = true;
+        }else{
+            this.$notifications.showError("Plot ID for plot lost during updating plot, please reload page")
+        }
     }
 
     /**

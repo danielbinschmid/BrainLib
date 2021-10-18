@@ -3,13 +3,13 @@
         <apexchart
             type="scatter"
             :options="chartOptions"
-            :series="series"
+            :series="allSeriesData"
         ></apexchart>
     </div>
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import * as form from "../../components/plot/form";
 import { DataFrame } from "@/data/api";
 import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
@@ -18,7 +18,6 @@ import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
     name: "ScatterPlot",
 })
 export default class ScatterPlot extends Vue {
-
     private get optionalColumnChips(): (
         | string
         | number
@@ -41,14 +40,18 @@ export default class ScatterPlot extends Vue {
                 columnChips.push(chip);
             }
             return columnChips;
-        }else {
+        } else {
             return columnChips;
         }
     }
 
     preFilter(): void {
         const optColumn = this.getOtherConfigs();
-        if (optColumn && this.dataFrame && this.optionalColumnChips.length != 0) {
+        if (
+            optColumn &&
+            this.dataFrame &&
+            this.optionalColumnChips.length != 0
+        ) {
             let data: {
                 [name: string]:
                     | string
@@ -67,7 +70,7 @@ export default class ScatterPlot extends Vue {
                 }
                 if (passed) {
                     data.push(row);
-                }   
+                }
             }
             this.dataFrame.data = data;
         }
@@ -77,6 +80,37 @@ export default class ScatterPlot extends Vue {
      */
     @Prop()
     plot!: Plot;
+
+    @Prop()
+    private isLoaded = false;
+
+    private isLoadedLocal = false;
+
+    @Watch("isLoaded")
+    private async onLoadChange(): Promise<void> {
+        this.isLoadedLocal = this.isLoaded;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = ((await this.computeSeries()) ?? []);
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+            } else {
+                this.isLoadedLocal = false;
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        } else {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = [];
+            } else {
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        }
+    }
+
+    private mounted(): void {
+        this.onLoadChange();
+    }
 
     /**
      * Data frame which contains the needed data for rendering the plot.
@@ -102,15 +136,7 @@ export default class ScatterPlot extends Vue {
         metrics: DataFrameRow;
     }[] = [];
 
-    /**
-     * Getter for the series.
-     *
-     * @returns the series
-     */
-    private get series(): {
-        name: string;
-        data: [ x: number, y: number ][];
-    }[] {
+    private async computeSeries(): Promise<any> {
         this.preFilter();
         const optConfig = this.getOtherConfigs();
         if (optConfig != null) {
@@ -128,8 +154,12 @@ export default class ScatterPlot extends Vue {
                 this.getRemainderConfigInput()
             );
         }
-        this.allSeriesData = this.getAllSeries();
-        return this.allSeriesData;
+        return this.getAllSeries();
+    }
+
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
     }
 
     /**
@@ -260,25 +290,24 @@ export default class ScatterPlot extends Vue {
         const allSeries: { name: string; data: [x: number, y: number][] }[] =
             [];
         if (this.getOtherConfigs() != null) {
-            for (let col of form.filterDataNoDuplicates(this.getOtherConfigsColumn())) {
+            for (let col of form.filterDataNoDuplicates(
+                this.getOtherConfigsColumn()
+            )) {
                 if (col != undefined && col != "") {
                     allSeries.push(
                         this.addSeries(col.toString(), this.getSeriesData(col))
                     );
                 }
             }
-        }else{
-            let seriesData: [ x: number, y: number ][] = [];
+        } else {
+            let seriesData: [x: number, y: number][] = [];
             for (const rows of this.filteredRows) {
                 seriesData.push([
                     rows.keys.entries[this.getXAxisInput()].value,
-                    rows.metrics.entries[this.getYAxisInput()]
-                        .value,
+                    rows.metrics.entries[this.getYAxisInput()].value,
                 ]);
             }
-            allSeries.push(
-                this.addSeries("Scatter Plot", seriesData)
-            );
+            allSeries.push(this.addSeries("Scatter Plot", seriesData));
         }
 
         return allSeries;
@@ -306,7 +335,7 @@ export default class ScatterPlot extends Vue {
         if (optConfig) {
             return form.getColumn(this.dataFrame, optConfig);
         } else {
-            return []
+            return [];
         }
     }
     /**
@@ -334,20 +363,18 @@ export default class ScatterPlot extends Vue {
      */
     private getSeriesData(
         value: string | number | boolean | string[] | number[] | boolean[]
-    ): [ x: number, y: number ][] {
-        let seriesData: [ x: number, y: number ][] = [];
+    ): [x: number, y: number][] {
+        let seriesData: [x: number, y: number][] = [];
         for (const rows of this.filteredRows) {
             const optConfig = this.getOtherConfigs();
             if (optConfig != null) {
                 if (rows.keys.entries[optConfig].value == value) {
-                seriesData.push([
-                    rows.keys.entries[this.getXAxisInput()].value,
-                     rows.metrics.entries[this.getYAxisInput()]
-                        .value,
-                ]);
+                    seriesData.push([
+                        rows.keys.entries[this.getXAxisInput()].value,
+                        rows.metrics.entries[this.getYAxisInput()].value,
+                    ]);
+                }
             }
-            }
-            
         }
         return seriesData;
     }

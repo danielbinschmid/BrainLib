@@ -66,14 +66,14 @@
                     <div v-if="remainderConfigAlertVisible()">
                         <v-alert
                             type="info"
-                            v-if="!remainderConfigInputAccepted()"
+                            v-if="!remainderConfigInputAcceptedField"
                         >
                             Duplicate values have to be resolved before plot
                             creation.
                         </v-alert>
                         <v-alert
                             type="success"
-                            v-if="remainderConfigInputAccepted()"
+                            v-if="remainderConfigInputAcceptedField"
                         >
                             Duplicate values have been resolved properly.
                         </v-alert>
@@ -126,13 +126,28 @@
             </v-btn>
             <v-btn
                 color="primary"
-                @click="compute"
+                @click="validate"
                 text
-                :disabled="
-                    !configurationValid || !remainderConfigInputAccepted()
-                "
+                :disabled="!remainderConfigAlertVisible()"
             >
-                Compute
+                Validate
+            </v-btn>
+            <v-btn
+                v-if="isInSidebar"
+                color="primary"
+                @click="compute(true)"
+                text
+                :disabled="computeDisabled"
+            >
+                Update plot
+            </v-btn>
+            <v-btn
+                color="primary"
+                @click="compute(false)"
+                text
+                :disabled="computeDisabled"
+            >
+                Add plot
             </v-btn>
         </v-card-actions>
     </v-card>
@@ -184,6 +199,7 @@ export default class ComputePlotForm extends Vue {
 
     private dataFrame: api.DataFrame | null = null;
 
+    private remainderConfigInputAcceptedField = false;
     /**
      * The initial data frame
      */
@@ -243,24 +259,36 @@ export default class ComputePlotForm extends Vue {
             this.typeOfPlotInput.model = this.initialPlot.type;
             this.nameInput.model = this.initialPlot.name;
             await this.$nextTick();
-            for (const formInput of [...this.formInputs.default, ...this.formInputs.otherMetrics, ...this.formInputs.optionals]) {
+            for (const formInput of [
+                ...this.formInputs.default,
+                ...this.formInputs.otherMetrics,
+                ...this.formInputs.optionals,
+            ]) {
                 formInput.model = this.initialPlot.data[formInput.name];
                 this.formOnChange(formInput);
             }
-            const duplicateValueResult = this.initialPlot.data["Duplicate value result"];
+            const duplicateValueResult =
+                this.initialPlot.data["Duplicate value result"];
             this.duplicateResolvers.model = duplicateValueResult["type"];
             this.formOnChangeDuplicateResolver(this.duplicateResolvers);
             await this.$nextTick();
-            if (duplicateValueResult["type"] == "Remainder config" && this.remainderOptionList != null) {
+            if (
+                duplicateValueResult["type"] == "Remainder config" &&
+                this.remainderOptionList != null
+            ) {
                 const results = duplicateValueResult["result"];
                 for (let i = 0; i < results.length; i++) {
-                    const entries = (results[i]["entries"] as any[]).reduce((map, entry) => {
-                        return map.set(entry["column"], entry["value"]);
-                    }, new Map<string, any>());
+                    const entries = (results[i]["entries"] as any[]).reduce(
+                        (map, entry) => {
+                            return map.set(entry["column"], entry["value"]);
+                        },
+                        new Map<string, any>()
+                    );
                     const remainderOption = this.remainderOptionList[i];
                     if (remainderOption.option != null) {
                         for (const formInput of remainderOption.option) {
-                            formInput.model = entries.get(formInput.name) ?? null;
+                            formInput.model =
+                                entries.get(formInput.name) ?? null;
                         }
                     }
                     this.formOnChangeRemainderConfigValue(i);
@@ -358,6 +386,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChange(input: FormInput.IFormInput): void {
+        this.remainderConfigInputAcceptedField = false;
         if (input.parent) {
             FormInput.changeChildVisibility(input, this.formInputs);
         }
@@ -369,6 +398,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     async formOnChangeQueryDataset(input: FormInput.IFormInput): Promise<void> {
+        this.remainderConfigInputAcceptedField = false;
         if (this.executionsInput != undefined) {
             if (this.executionsInput.model != undefined) {
                 let dataFrame = await getDataFrame(
@@ -388,6 +418,7 @@ export default class ComputePlotForm extends Vue {
      * @param input which value has changed
      */
     formOnChangeDuplicateResolver(input: FormInput.IFormInput): void {
+        this.remainderConfigInputAcceptedField = false;
         if (input.model == "Remainder config") {
             this.calculateCurrentRemainderOptions(0);
         }
@@ -398,9 +429,8 @@ export default class ComputePlotForm extends Vue {
      *
      * @param input which value has changed
      */
-    formOnChangeRemainderConfigValue(
-        indexRemainderOption: number
-    ): void {
+    formOnChangeRemainderConfigValue(indexRemainderOption: number): void {
+        this.remainderConfigInputAcceptedField = false;
         this.calculateCurrentRemainderOptions(indexRemainderOption);
         this.spawnNewRemainderConfig();
     }
@@ -589,20 +619,66 @@ export default class ComputePlotForm extends Vue {
      * Updates the remainder option with index indexRemainderOption of the remainderOptionList.
      * @param indexRemainderOption the index of the remainder option.
      */
-    compute(): void {
-        let plot: api.PlotInput = {
+    compute(isUpdate: boolean): void {
+        let plotInput: api.PlotInput = {
             name: this.plotName,
             executionID: String(this.executionsInput?.model) ?? "",
             type: String(this.typeOfPlotInput.model),
             data: this.getFormData(),
         };
-        if (this.isFormComplete() && this.remainderConfigInputAccepted()) {
-            this.$emit("compute", plot);
+        if (this.isFormComplete() && this.remainderConfigInputAcceptedField) {
+            if (isUpdate) {
+                this.$emit("update", plotInput);
+            } else {
+                this.$emit("compute", plotInput);
+            }
+            this.clearInputs();
         } else {
             this.$notifications.showError(
                 "Cannot compute: remainder config not accepted"
             );
         }
+    }
+
+    private clearInputs(): void {
+        if (this.executionsInput) {
+            this.executionsInput.model = null;
+        }
+        if (this.getNameInput) {
+            this.getNameInput.model = null;
+        }
+        if (this.typeOfPlotOptions) {
+            this.typeOfPlotOptions.model = null;
+        }
+        for (let default_ of this.formInputs.default) {
+            default_.model = null;
+        }
+
+        for (let otherMetrics_ of this.formInputs.otherMetrics) {
+            otherMetrics_.model = null;
+        }
+
+        for (let optionals_ of this.formInputs.optionals) {
+            if (optionals_.type == FormType.AUTOCOMPLETE_CHIPS) {
+                optionals_.model = [];
+            } else {
+                optionals_.model = null;
+            }
+        }
+
+        this.duplicateResolvers.model = null;
+
+        this.remainderOptionList = [this.remainderOptionList[0]];
+        if (this.remainderOptionList[0].option) {
+            for (let remainderOpt of this.remainderOptionList[0].option) {
+                remainderOpt.model = null;
+            }
+        }
+        this.remainderConfigInputAcceptedField = false;
+    }
+
+    validate(): void {
+        this.remainderConfigInputAccepted();
     }
 
     calculateCurrentRemainderOptions(indexRemainderOption: number): void {
@@ -651,6 +727,19 @@ export default class ComputePlotForm extends Vue {
     // -----------------------------------------------------
 
     // ----------------------Getter-------------------------
+
+    private get computeDisabled(): boolean {
+        if (this.configurationValid) {
+            return false;
+        } else {
+            if (this.remainderConfigAlertVisible()) {
+                if (!this.remainderConfigInputAcceptedField) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
     /**
      * Getter for the available form inputs and controls.
      *
@@ -952,7 +1041,7 @@ export default class ComputePlotForm extends Vue {
             if (data.visible && data.type == FormType.AUTOCOMPLETE_CHIPS) {
                 const modelList = data.model as any;
                 for (const val of modelList) {
-                    columnChips.push(val as any);
+                    if (val) columnChips.push(val as any);
                 }
             }
         }
@@ -962,7 +1051,7 @@ export default class ComputePlotForm extends Vue {
     /**
      * Getter, whether the remainder Configs result in a specification such that the data frame is resolved uniquely for
      */
-    remainderConfigInputAccepted(): boolean {
+    remainderConfigInputAccepted(): void {
         let isAccepted = true;
         const keyColumns = this.keyColumns;
         const metricColumns: string[] = this.metricColumns;
@@ -984,13 +1073,10 @@ export default class ComputePlotForm extends Vue {
                     isAccepted = false;
                 }
             }
-            if (cases.size < toCases(this.dataFrame, keyColumns).size) {
-                isAccepted = false;
-            }
         } else {
             isAccepted = false;
         }
-        return isAccepted;
+        this.remainderConfigInputAcceptedField = isAccepted;
     }
 
     /**
@@ -1013,7 +1099,6 @@ export default class ComputePlotForm extends Vue {
         if (!this.typeOfPlotOptions.model) {
             return false;
         }
-
         return true;
     }
 }

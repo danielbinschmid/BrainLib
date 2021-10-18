@@ -14,7 +14,8 @@
                 :width="350"
             >
                 <compute-plot-form
-                    @compute="formData = $event"
+                    @compute="emitAddPlot"
+                    @update="updatePlot"
                     :isInSidebar="true"
                     :initialPlot="activePlot"
                 />
@@ -45,7 +46,12 @@
                             </v-btn>
                         </v-card-title>
 
-                        <plot-renderer :plot="activePlot" />
+                        <plot-renderer
+                            :plot="activePlot"
+                            :cachedSeries="activePlot.cachedSeries"
+                            :loaded="loadPlot"
+                            @cacheSeries="cacheSeries"
+                        />
                     </v-card>
                 </div>
             </v-fade-transition>
@@ -55,10 +61,12 @@
 
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import ComputePlotForm from "./ComputePlotForm.vue";
 import { Plot } from "../../data/Plot";
 import PlotRenderer from "./PlotRenderer.vue";
+import { updatePlot, getPlot} from "../../api";
+import * as api from "../../data/api";
 
 /**
  * Main component for editing plots on the Web UI.
@@ -82,6 +90,55 @@ export default class PlotEditView extends Vue {
      */
     closeEditView(): void {
         this.$emit("closePlot");
+    }   
+
+    @Prop()
+    private loadPlotParent!: boolean;
+
+    @Watch("loadPlotParent")
+    private load(): void {
+        if (this.loadPlotParent) {
+            this.loadPlot = true;
+        }else {
+            this.loadPlot = false;
+        }
+    }
+    private loadPlot = false;
+
+    private cacheSeries(cachedSeries: any): void {
+        this.loadPlot = false;
+        this.$emit("update:cachedSeries", cachedSeries);
+    }
+
+    /**
+     * Updates existing active plot with PlotInput.
+     */
+    private async updatePlot(plotInput: api.PlotInput): Promise<void> {
+        if (this.activePlot != undefined) {
+            await updatePlot(this.activePlot.id, plotInput);
+            this.$emit("update", this.activePlot.id);
+        } else {
+            this.$notifications.showNotification({
+                icon: "mdi-delete",
+                color: "warning",
+                text: `Plot is missing and could not be updated.`,
+                timeout: 10000,
+                buttons: [
+                    {
+                        icon: "mdi-undo",
+                        text: "Undo",
+                        key: "undo",
+                    },
+                ],
+            });
+        }
+    }
+
+    /**
+     * Propagates addPlot emit.
+     */
+    private async emitAddPlot(plotInput: api.PlotInput): Promise<void> {
+        this.$emit("compute", plotInput);
     }
 }
 </script>

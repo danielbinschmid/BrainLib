@@ -3,13 +3,13 @@
         <apexchart
             type="heatmap"
             :options="chartOptions"
-            :series="series"
+            :series="allSeriesData"
         ></apexchart>
     </div>
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { Component, Prop } from "vue-property-decorator";
+import { Component, Prop, Watch } from "vue-property-decorator";
 import { Plot, DataFrameRow, RemainderConfig, getRows } from "@/data/Plot";
 import * as form from "./form";
 import * as api from "../../data/api";
@@ -45,23 +45,62 @@ export default class ConfusionMatrix extends Vue {
         keys: DataFrameRow;
         metrics: DataFrameRow;
     }[] = [];
+    
+    @Prop()
+    private isLoaded = false;
 
-    /**
-     * Getter for the series of data.
-     *
-     * @returns a series of data
-     */
-    private get series() {
-        this.filteredRows = getRows(
-            this.dataFrame,
-            [this.getXAxisInput(), this.getYAxisInput()],
-            [this.getMetricToCompareInput()],
-            this.getRemainderConfigInput()
-        );
-        this.allSeriesData = this.getAllSeries();
-        return this.allSeriesData;
+    private isLoadedLocal = false;
+
+
+    @Watch("plot.cachedSeries")
+    private onCacheChange(): void {
+        this.onLoadChange();
     }
 
+
+    @Watch("isLoaded")
+    private async onLoadChange(): Promise<void> {
+        this.isLoadedLocal = this.isLoaded;
+        if (this.isLoadedLocal) {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = ((await this.computeSeries()) ?? []);
+                this.plot.cachedSeries = this.allSeriesData;
+                this.$emit("cacheSeries", this.allSeriesData);
+                this.isLoadedLocal = false;
+            }else {
+                this.isLoadedLocal = false;
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        }else {
+            if (!this.plot.cachedSeries) {
+                this.allSeriesData = [];
+            } else {
+                this.allSeriesData = this.plot.cachedSeries;
+            }
+        }
+    }
+
+    private async computeSeries(): Promise<any> {
+        this.filteredRows = getRows(
+                    this.dataFrame,
+                    [this.getXAxisInput(), this.getYAxisInput()],
+                    [this.getMetricToCompareInput()],
+                    this.getRemainderConfigInput()
+                );
+        return this.getAllSeries();
+    }
+    private mounted(): void {
+        this.onLoadChange();
+    }
+
+    @Prop()
+    private cachedSeries!: { name: string;
+        data: { x: string; y: number }[];
+    }[];
+
+    private displayedSeries:  { name: string;
+        data: { x: string; y: number }[];
+    }[] = []
     /**
      * Getter for the chart options.
      *

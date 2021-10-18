@@ -2,26 +2,36 @@
     <div v-if="dataFrame != undefined && plot != undefined">
         <heat-map
             v-if="plot.type == 'Heat Map'"
+            @cacheSeries="cacheSeries"
+            :isLoaded="isLoaded"
             :dataFrame="dataFrame"
             :plot="plot"
         />
         <scatter-plot
             v-if="plot.type == 'Scatter Plot'"
+            @cacheSeries="cacheSeries"
+            :isLoaded="isLoaded"
             :dataFrame="dataFrame"
             :plot="plot"
         />
         <bar-chart
             v-if="plot.type == 'Bar Chart'"
+            @cacheSeries="cacheSeries"
+            :isLoaded="isLoaded"
             :dataFrame="dataFrame"
             :plot="plot"
         />
         <line-chart
             v-if="plot.type == 'Line Chart'"
+            @cacheSeries="cacheSeries"
+            :isLoaded="isLoaded"
             :dataFrame="dataFrame"
             :plot="plot"
         />
         <confusion-matrix
             v-if="plot.type == 'Confusion Matrix'"
+            @cacheSeries="cacheSeries"
+            :isLoaded="isLoaded"
             :dataFrame="dataFrame"
             :plot="plot"
         />
@@ -60,11 +70,30 @@ export default class PlotRenderer extends Vue {
     @Prop({ type: Object })
     plot!: Plot;
 
+    @Prop()
+    cachedSeries!: any;
+
+    @Prop()
+    loaded!: boolean;
+
+    private isLoaded = false;
+
+    @Watch("loaded")
+    private load(): void {
+        if (this.loaded) {
+            this.isLoaded = true;
+        }else {
+            this.isLoaded = false
+        }
+    }
     /**
      * Data frame containing the data for plot rendering.
      */
     private dataFrame: api.DataFrame | null = null;
 
+    private cacheSeries(cachedSeries: any): void {
+        this.$emit("cacheSeries", cachedSeries);
+    }
     /**
      * Get the id of the data frame.
      *
