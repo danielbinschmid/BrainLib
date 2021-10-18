@@ -30,7 +30,7 @@ python build_web.py
 
 ## Install package locally
 ```sh
-python setup.py install
+pip install .
 ```
 
 ## Package module including UI
